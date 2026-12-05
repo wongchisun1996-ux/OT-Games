@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>形狀恆常偵探社｜視覺知覺訓練模組</title>
+  <style>
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --primary-soft: #f0f9ff;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    /* 1. 頂部導覽列 */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .module-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-hint {
+      background: var(--warning-bg);
+      color: #b45309;
+      border: 1.5px solid #fcd34d;
+    }
+    .btn-hint.pulse-hint {
+      animation: hintPulse 1.2s infinite;
+      border-color: #d97706;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* 2. 治療師參數控制列 */
+    .control-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .student-pill {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* 3. 主訓練容器 */
+    .container {
+      max-width: 1020px;
+      width: 100%;
+      margin: 18px auto 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 進度與狀態指標列 */
+    .status-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #0d9488);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .stats-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stat-chip span { color: var(--primary); }
+
+    /* 目標樣本展示區 + 候選網格區 */
+    .arena-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .target-banner {
+      background: var(--primary-soft);
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .target-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .target-box {
+      width: 104px;
+      height: 104px;
+      background: #ffffff;
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.12);
+      flex-shrink: 0;
+    }
+    .target-instruction h2 {
+      font-size: 18px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .target-instruction p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .found-counter {
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .found-counter .big {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .found-counter .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* 候選圖形網格 */
+    .choices-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 640px) {
+      .grid-cols-3 { grid-template-columns: repeat(2, 1fr); }
+      .grid-cols-4 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .choice-tile {
+      aspect-ratio: 1 / 1;
+      min-height: 118px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+    .choice-tile:active {
+      transform: scale(0.96);
+    }
+    .choice-tile.correct-hit {
+      background: var(--success-bg);
+      border-color: var(--success);
+      border-width: 3px;
+      cursor: default;
+    }
+    .choice-tile.correct-hit::after {
+      content: "✓";
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .choice-tile.wrong-tap {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      animation: shakeTile 0.35s ease;
+    }
+    .choice-tile.eliminated-hint {
+      opacity: 0.22;
+      pointer-events: none;
+      background: #f1f5f9;
+    }
+    @keyframes shakeTile {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 挑戰模式背景斜紋干擾層 */
+    .noise-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #64748b 0px,
+        #64748b 2px,
+        transparent 2px,
+        transparent 11px
+      );
+    }
+
+    .chinese-glyph {
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1;
+      display: inline-block;
+    }
+
+    /* 4. 結算與臨床報告卡片 */
+    .summary-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .summary-card.show { display: block; }
+    .summary-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .summary-header h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .metric-box .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .soap-box {
+      background: var(--primary-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部導覽列 -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+      <div class="module-title">🔷 形狀恆常偵探社</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- 2. 治療師即時參數調整列 -->
+  <div class="control-bar">
+    <div class="control-group">
+      <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+      <label style="font-weight:700;">題庫類型：</label>
+      <select id="bankSelect" class="control-select" onchange="restartSession()">
+        <option value="geometric">幾何複合圖形（基礎形狀恆常）</option>
+        <option value="symbol">抽象符號與箭頭（方向與細節辨識）</option>
+        <option value="chinese">漢字形近部件（閱讀與書寫字形）</option>
+      </select>
+
+      <label style="font-weight:700;">難度：</label>
+      <select id="diffSelect" class="control-select" onchange="restartSession()">
+        <option value="easy">初階（6選2｜基礎縮放與90°旋轉）</option>
+        <option value="medium" selected>進階（9選3｜任意角度＋鏡像干擾）</option>
+        <option value="hard">挑戰（12選4｜任意旋轉＋背景斜紋干擾）</option>
+      </select>
+
+      <label style="font-weight:700;">題數：</label>
+      <select id="roundsSelect" class="control-select" onchange="restartSession()">
+        <option value="5">5 題</option>
+        <option value="8" selected>8 題</option>
+        <option value="10">10 題</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-hint" id="hintBtn" onclick="useEliminateHint()">💡 提示：排除 1 個干擾項</button>
+    </div>
+  </div>
+
+  <!-- 3. 主訓練區 -->
+  <main class="container">
+    <!-- 進度與即時指標 -->
+    <div class="status-strip" id="statusStrip">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="roundProgressText">第 1 / 8 題</span>
+          <span id="modeBadgeText">練習模式</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="stats-badges">
+        <div class="stat-chip">✅ 正確：<span id="liveHits">0</span></div>
+        <div class="stat-chip">❌ 誤選：<span id="liveErrors">0</span></div>
+        <div class="stat-chip" id="timerChip">⏱️ 時間：<span id="liveTimer">0.0s</span></div>
+      </div>
+    </div>
+
+    <!-- 遊戲操作舞台 -->
+    <div class="arena-card" id="arenaCard">
+      <div class="target-banner">
+        <div class="target-left">
+          <div class="target-box" id="targetDisplayBox"></div>
+          <div class="target-instruction">
+            <h2>請找出所有與左圖「形狀完全相同」的圖案</h2>
+            <p id="subInstructionText">圖案可能會變大、變小或旋轉角度，但不能左右翻轉（鏡像）喔！</p>
+          </div>
+        </div>
+        <div class="found-counter">
+          <div class="big"><span id="roundFoundNum">0</span> / <span id="roundTotalTargets">3</span></div>
+          <div class="lbl">本題已找到</div>
+        </div>
+      </div>
+
+      <div class="choices-grid grid-cols-3" id="choicesGrid"></div>
+    </div>
+
+    <!-- 結算與臨床評估報告 -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-header">
+        <div style="font-size:38px; margin-bottom:6px;">🏆</div>
+        <h2>形狀恆常訓練完成！</h2>
+        <p style="color:var(--muted); font-size:14px;">以下為本次視覺知覺表現分析與臨床病歷摘要</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="val" id="sumAccuracy">--%</div>
+          <div class="lbl">點選正確率</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumAvgTime">--s</div>
+          <div class="lbl">平均單題完成時間</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumMirrorErr">0 次</div>
+          <div class="lbl">鏡像反轉誤選（左右混淆）</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumFeatureErr">0 次</div>
+          <div class="lbl">細節特徵誤選（區辨不足）</div>
+        </div>
+      </div>
+
+      <div class="soap-box" id="soapSummaryText"></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // 1. 2D 嚴格非對稱（Chiral）幾何圖形題庫：確保鏡像反轉後絕對不等於任何2D旋轉
+  const GEOMETRIC_BANK = [
+    {
+      name: '缺角旗幟多邊形',
+      targetSvg: `<polygon points="24,16 76,16 62,42 76,68 42,68 42,86 24,86" fill="#0284c7" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`,
+      variantSvg: `<polygon points="24,16 76,16 76,52 54,52 54,86 24,86" fill="#0284c7" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`
+    },
+    {
+      name: '非對稱階梯Z型',
+      targetSvg: `<polygon points="18,22 62,22 62,48 84,48 84,78 40,78 40,52 18,52" fill="#0d9488" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`,
+      variantSvg: `<polygon points="18,22 78,22 78,44 46,44 46,60 78,60 78,80 18,80" fill="#0d9488" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`
+    },
+    {
+      name: '偏心缺口直角梯形',
+      targetSvg: `<g><polygon points="22,20 56,20 82,80 22,80" fill="#7c3aed" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><circle cx="38" cy="64" r="7" fill="#ffffff"/></g>`,
+      variantSvg: `<g><polygon points="22,20 56,20 82,80 22,80" fill="#7c3aed" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><circle cx="38" cy="36" r="7" fill="#ffffff"/></g>`
+    },
+    {
+      name: '高低雙峰冠狀形',
+      targetSvg: `<polygon points="18,80 18,24 42,52 60,38 82,56 82,80" fill="#d97706" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`,
+      variantSvg: `<polygon points="18,80 18,38 44,24 62,54 82,42 82,80" fill="#d97706" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`
+    },
+    {
+      name: '長短臂F型幾何塊',
+      targetSvg: `<polygon points="24,18 80,18 80,36 44,36 44,48 68,48 68,64 44,64 44,84 24,84" fill="#2563eb" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`,
+      variantSvg: `<polygon points="24,18 64,18 64,36 44,36 44,48 80,48 80,64 44,64 44,84 24,84" fill="#2563eb" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`
+    },
+    {
+      name: '斜尾P型幾何塊',
+      targetSvg: `<path d="M24,18 H68 A18,18 0 0 1 68,54 H44 L76,84 H52 L36,54 V84 H24 Z" fill="#db2777" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`,
+      variantSvg: `<path d="M24,18 H68 A18,18 0 0 1 68,54 H44 V84 H24 Z" fill="#db2777" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>`
+    },
+    {
+      name: '單側帶點不等邊三角形',
+      targetSvg: `<g><polygon points="20,20 84,74 20,82" fill="#059669" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><rect x="28" y="62" width="11" height="11" fill="#fef08a"/></g>`,
+      variantSvg: `<g><polygon points="20,20 84,74 20,82" fill="#059669" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><polygon points="34,58 41,72 27,72" fill="#fef08a"/></g>`
+    },
+    {
+      name: '非對稱螺旋鉤',
+      targetSvg: `<path d="M74,24 H24 V78 H76 V48 H48 V60 H62 V66 H38 V36 H74 Z" fill="#0369a1" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>`,
+      variantSvg: `<path d="M74,24 H24 V78 H76 V42 H58 V66 H38 V36 H74 Z" fill="#0369a1" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>`
+    }
+  ];
+
+  // 2. 抽象符號與方向鉤題庫
+  const SYMBOL_BANK = [
+    {
+      name: '雙橫鉤箭頭',
+      targetSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M26,20 V80"/><path d="M26,24 H74 L60,12"/><path d="M26,52 H56"/></g>`,
+      variantSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M26,20 V80"/><path d="M26,24 H56"/><path d="M26,52 H74 L60,40"/></g>`
+    },
+    {
+      name: '角點折線符號',
+      targetSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M22,26 H68 L44,76 H78"/><circle cx="28" cy="64" r="6" fill="#0284c7" stroke="none"/></g>`,
+      variantSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M22,26 H68 L44,76 H78"/><circle cx="68" cy="52" r="6" fill="#0284c7" stroke="none"/></g>`
+    },
+    {
+      name: '三叉分枝符號',
+      targetSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M30,18 V82"/><path d="M30,32 L72,20"/><path d="M30,54 H64"/><circle cx="72" cy="20" r="5" fill="#dc2626" stroke="none"/></g>`,
+      variantSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M30,18 V82"/><path d="M30,32 H64"/><path d="M30,54 L72,68"/><circle cx="72" cy="68" r="5" fill="#dc2626" stroke="none"/></g>`
+    },
+    {
+      name: '半框斜槓符號',
+      targetSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M72,22 H26 V78 H72"/><path d="M26,50 L66,24"/></g>`,
+      variantSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M72,22 H26 V78 H72"/><path d="M26,50 L66,76"/></g>`
+    },
+    {
+      name: '旗桿圓環符號',
+      targetSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M28,18 V82"/><circle cx="56" cy="34" r="14" stroke="#0284c7"/><path d="M28,64 H66"/></g>`,
+      variantSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" fill="none"><path d="M28,18 V82"/><circle cx="56" cy="64" r="14" stroke="#0284c7"/><path d="M28,34 H66"/></g>`
+    },
+    {
+      name: '階梯雙點符號',
+      targetSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20,74 H48 V46 H78 V22"/><circle cx="32" cy="34" r="6" fill="#059669" stroke="none"/></g>`,
+      variantSvg: `<g stroke="#0f172a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M20,74 H48 V46 H78 V22"/><circle cx="66" cy="64" r="6" fill="#059669" stroke="none"/></g>`
+    }
+  ];
+
+  // 3. 漢字形近部件題庫（不同字體、大小與微傾角）
+  const CHINESE_BANK = [
+    { targetChar: '士', distractors: ['土', '干', '工', '王'] },
+    { targetChar: '未', distractors: ['末', '本', '木', '禾'] },
+    { targetChar: '日', distractors: ['目', '曰', '白', '田'] },
+    { targetChar: '己', distractors: ['已', '巳', '巴', '乙'] },
+    { targetChar: '貝', distractors: ['見', '頁', '具', '負'] },
+    { targetChar: '人', distractors: ['入', '八', '个', '大'] },
+    { targetChar: '千', distractors: ['干', '于', '十', '壬'] },
+    { targetChar: '刀', distractors: ['力', '刃', '九', '乃'] }
+  ];
+
+  const CHINESE_FONTS = [
+    '"KaiTi", "DFKai-SB", "BiauKai", serif',
+    '"PingFang HK", "Microsoft JhengHei", sans-serif',
+    '"Songti TC", "PMingLiU", serif'
+  ];
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let timerMode = 'practice';
+  let studentLabel = '';
+
+  let totalRounds = 8;
+  let currentRound = 1;
+  let totalHits = 0;
+  let totalErrors = 0;
+  let mirrorErrors = 0;
+  let featureErrors = 0;
+  let consecutiveErrors = 0;
+
+  let roundFoundCount = 0;
+  let roundTargetCount = 3;
+  let roundLocked = false;
+  let currentTiles = [];
+
+  let sessionStartTime = 0;
+  let timerInterval = null;
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      if (type === 'hit') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === 'miss') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(160, now + 0.18);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === 'complete') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const diff = params.get('diff');
+    const mode = params.get('mode');
+    const student = params.get('student');
+
+    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
+      document.getElementById('diffSelect').value = diff;
+    }
+    if (mode === 'timed' || mode === 'practice') {
+      timerMode = mode;
+    }
+    if (student) {
+      studentLabel = student;
+      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    }
+    document.getElementById('modeBadgeText').textContent =
+      timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '🧩 練習模式';
+  }
+
+  function getDiffConfig() {
+    const diff = document.getElementById('diffSelect').value;
+    if (diff === 'easy') {
+      return {
+        gridSize: 6,
+        colsClass: 'grid-cols-3',
+        targetCount: 2,
+        angles: [0, 90, 180, 270],
+        scales: [0.75, 1.0, 1.25],
+        allowMirror: false,
+        addNoise: false
+      };
+    }
+    if (diff === 'hard') {
+      return {
+        gridSize: 12,
+        colsClass: 'grid-cols-4',
+        targetCount: 4,
+        angles: [25, 55, 80, 115, 145, 175, 210, 245, 290, 325],
+        scales: [0.65, 0.8, 1.15, 1.3],
+        allowMirror: true,
+        addNoise: true
+      };
+    }
+    return {
+      gridSize: 9,
+      colsClass: 'grid-cols-3',
+      targetCount: 3,
+      angles: [30, 60, 90, 135, 180, 225, 270, 315],
+      scales: [0.72, 0.92, 1.22],
+      allowMirror: true,
+      addNoise: false
+    };
+  }
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    sessionStartTime = Date.now();
+    timerInterval = setInterval(() => {
+      const sec = ((Date.now() - sessionStartTime) / 1000).toFixed(1);
+      document.getElementById('liveTimer').textContent = `${sec}s`;
+    }, 100);
+  }
+
+  function restartSession() {
+    totalRounds = Number(document.getElementById('roundsSelect').value) || 8;
+    currentRound = 1;
+    totalHits = 0;
+    totalErrors = 0;
+    mirrorErrors = 0;
+    featureErrors = 0;
+    consecutiveErrors = 0;
+
+    document.getElementById('liveHits').textContent = '0';
+    document.getElementById('liveErrors').textContent = '0';
+    document.getElementById('summaryCard').classList.remove('show');
+    document.getElementById('arenaCard').style.display = 'block';
+    document.getElementById('statusStrip').style.display = 'flex';
+    document.getElementById('hintBtn').classList.remove('pulse-hint');
+
+    startTimer();
+    generateRound();
+  }
+
+  function renderSvgWrapper(innerSvg, scale, angle, mirror) {
+    const mirrorTransform = mirror ? ' scale(-1, 1)' : '';
+    return `
+      <svg viewBox="0 0 100 100" width="96" height="96" style="overflow:visible;">
+        <g transform="translate(50,50) rotate(${angle}) scale(${scale})${mirrorTransform} translate(-50,-50)">
+          ${innerSvg}
+        </g>
+      </svg>
+    `;
+  }
+
+  function renderChineseWrapper(char, scale, angle, fontIdx) {
+    const fontSize = Math.round(54 * scale);
+    const fontFamily = CHINESE_FONTS[fontIdx % CHINESE_FONTS.length];
+    return `
+      <span class="chinese-glyph" style="font-size:${fontSize}px; font-family:${fontFamily}; transform:rotate(${angle}deg);">
+        ${char}
+      </span>
+    `;
+  }
+
+  function generateRound() {
+    roundLocked = false;
+    roundFoundCount = 0;
+    const bankType = document.getElementById('bankSelect').value;
+    const cfg = getDiffConfig();
+    roundTargetCount = cfg.targetCount;
+
+    document.getElementById('roundProgressText').textContent = `第 ${currentRound} / ${totalRounds} 題`;
+    document.getElementById('progressFill').style.width = `${((currentRound - 1) / totalRounds) * 100}%`;
+    document.getElementById('roundFoundNum').textContent = '0';
+    document.getElementById('roundTotalTargets').textContent = String(roundTargetCount);
+
+    const gridEl = document.getElementById('choicesGrid');
+    gridEl.className = `choices-grid ${cfg.colsClass}`;
+
+    const tiles = [];
+
+    if (bankType === 'chinese') {
+      document.getElementById('subInstructionText').textContent =
+        '漢字可能會改變字體、大小或微幅傾斜，請找出與左邊完全相同的國字！';
+      const item = pickRandom(CHINESE_BANK);
+      document.getElementById('targetDisplayBox').innerHTML = renderChineseWrapper(item.targetChar, 1.0, 0, 0);
+
+      for (let i = 0; i < cfg.targetCount; i++) {
+        const s = cfg.scales[i % cfg.scales.length];
+        const a = pickRandom([-22, -12, 0, 14, 24]);
+        tiles.push({
+          isTarget: true,
+          errorKind: null,
+          html: renderChineseWrapper(item.targetChar, s, a, i)
+        });
+      }
+
+      const distractorCount = cfg.gridSize - cfg.targetCount;
+      for (let j = 0; j < distractorCount; j++) {
+        const dChar = item.distractors[j % item.distractors.length];
+        const s = pickRandom(cfg.scales);
+        const a = pickRandom([-20, -10, 0, 12, 20]);
+        tiles.push({
+          isTarget: false,
+          errorKind: 'feature',
+          html: renderChineseWrapper(dChar, s, a, j + 1)
+        });
+      }
+    } else {
+      document.getElementById('subInstructionText').textContent =
+        '圖案可能會變大、變小或旋轉角度，但不能左右翻轉（鏡像）喔！';
+      const bank = bankType === 'symbol' ? SYMBOL_BANK : GEOMETRIC_BANK;
+      const targetItem = pickRandom(bank);
+      const otherItems = bank.filter(b => b.name !== targetItem.name);
+
+      document.getElementById('targetDisplayBox').innerHTML = renderSvgWrapper(targetItem.targetSvg, 1.0, 0, false);
+
+      // 建立正確目標項
+      for (let i = 0; i < cfg.targetCount; i++) {
+        const s = cfg.scales[i % cfg.scales.length];
+        const a = cfg.angles[(i * 2 + currentRound) % cfg.angles.length];
+        tiles.push({
+          isTarget: true,
+          errorKind: null,
+          html: renderSvgWrapper(targetItem.targetSvg, s, a, false)
+        });
+      }
+
+      // 建立干擾項（鏡像反轉 + 局部特徵變異 + 其他圖形）
+      const distractorCount = cfg.gridSize - cfg.targetCount;
+      for (let j = 0; j < distractorCount; j++) {
+        const s = pickRandom(cfg.scales);
+        const a = pickRandom(cfg.angles);
+
+        if (cfg.allowMirror && j % 3 === 0) {
+          tiles.push({
+            isTarget: false,
+            errorKind: 'mirror',
+            html: renderSvgWrapper(targetItem.targetSvg, s, a, true)
+          });
+        } else if (j % 3 === 1) {
+          tiles.push({
+            isTarget: false,
+            errorKind: 'feature',
+            html: renderSvgWrapper(targetItem.variantSvg, s, a, false)
+          });
+        } else {
+          const other = pickRandom(otherItems);
+          tiles.push({
+            isTarget: false,
+            errorKind: 'feature',
+            html: renderSvgWrapper(other.targetSvg, s, a, false)
+          });
+        }
+      }
+    }
+
+    currentTiles = shuffleArray(tiles).map((t, idx) => ({
+      ...t,
+      index: idx,
+      found: false,
+      eliminated: false
+    }));
+
+    renderGrid(cfg.addNoise);
+  }
+
+  function renderGrid(addNoise) {
+    const gridEl = document.getElementById('choicesGrid');
+    gridEl.innerHTML = currentTiles.map(tile => `
+      <div class="choice-tile ${tile.found ? 'correct-hit' : ''} ${tile.eliminated ? 'eliminated-hint' : ''}"
+           id="tile_${tile.index}"
+           onclick="handleTileClick(${tile.index})">
+        ${tile.html}
+        ${addNoise ? '<div class="noise-overlay"></div>' : ''}
+      </div>
+    `).join('');
+  }
+
+  function handleTileClick(idx) {
+    if (roundLocked) return;
+    const tile = currentTiles[idx];
+    if (!tile || tile.found || tile.eliminated) return;
+
+    const el = document.getElementById(`tile_${idx}`);
+
+    if (tile.isTarget) {
+      tile.found = true;
+      roundFoundCount++;
+      totalHits++;
+      consecutiveErrors = 0;
+      document.getElementById('hintBtn').classList.remove('pulse-hint');
+
+      el.classList.add('correct-hit');
+      document.getElementById('roundFoundNum').textContent = String(roundFoundCount);
+      document.getElementById('liveHits').textContent = String(totalHits);
+      playTone('hit');
+
+      if (roundFoundCount >= roundTargetCount) {
+        roundLocked = true;
+        setTimeout(() => {
+          if (currentRound < totalRounds) {
+            currentRound++;
+            generateRound();
+          } else {
+            finishSession();
+          }
+        }, 620);
+      }
+    } else {
+      totalErrors++;
+      consecutiveErrors++;
+      if (tile.errorKind === 'mirror') {
+        mirrorErrors++;
+      } else {
+        featureErrors++;
+      }
+
+      document.getElementById('liveErrors').textContent = String(totalErrors);
+      el.classList.remove('wrong-tap');
+      void el.offsetWidth;
+      el.classList.add('wrong-tap');
+      playTone('miss');
+
+      if (consecutiveErrors >= 2) {
+        document.getElementById('hintBtn').classList.add('pulse-hint');
+      }
+    }
+  }
+
+  function useEliminateHint() {
+    const candidate = currentTiles.find(t => !t.isTarget && !t.eliminated);
+    if (!candidate) {
+      showToast('本題已無可排除的干擾項');
+      return;
+    }
+    candidate.eliminated = true;
+    const el = document.getElementById(`tile_${candidate.index}`);
+    if (el) el.classList.add('eliminated-hint');
+    document.getElementById('hintBtn').classList.remove('pulse-hint');
+    showToast('已排除 1 個干擾圖案！');
+  }
+
+  function finishSession() {
+    clearInterval(timerInterval);
+    playTone('complete');
+    document.getElementById('progressFill').style.width = '100%';
+
+    const totalSec = (Date.now() - sessionStartTime) / 1000;
+    const avgSec = (totalSec / totalRounds).toFixed(1);
+    const totalClicks = totalHits + totalErrors;
+    const accuracy = totalClicks > 0 ? Math.round((totalHits / totalClicks) * 100) : 100;
+
+    document.getElementById('sumAccuracy').textContent = `${accuracy}%`;
+    document.getElementById('sumAvgTime').textContent = `${avgSec}s`;
+    document.getElementById('sumMirrorErr').textContent = `${mirrorErrors} 次`;
+    document.getElementById('sumFeatureErr').textContent = `${featureErrors} 次`;
+
+    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const today = new Date().toISOString().split('T')[0];
+
+    const clinicalNote = [
+      `【視覺知覺訓練紀錄：形狀恆常 (Form Constancy)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      `訓練設定：${bankLabel}｜難度「${diffLabel}」｜共 ${totalRounds} 題`,
+      `表現數據：點選正確率 ${accuracy}%（命中 ${totalHits} 次，誤選 ${totalErrors} 次），總耗時 ${totalSec.toFixed(1)} 秒（平均 ${avgSec} 秒/題）。`,
+      `錯誤型態分析：鏡像反轉誤選 ${mirrorErrors} 次；局部特徵／形近變異誤選 ${featureErrors} 次。`,
+      `臨床觀察：${accuracy >= 85 ? '個案在圖形縮放與旋轉干擾下能穩定維持形狀恆常辨識，可考慮進階至更高角度旋轉或背景干擾層級。' : '個案在圖形旋轉或相似干擾下較易出現混淆，建議搭配手指描邊或旋轉角度提示策略進行分級訓練。'}`
+    ].join('\n');
+
+    document.getElementById('soapSummaryText').textContent = clinicalNote;
+    document.getElementById('arenaCard').style.display = 'none';
+    document.getElementById('statusStrip').style.display = 'none';
+    document.getElementById('summaryCard').classList.add('show');
+  }
+
+  function copySoapNote() {
+    const text = document.getElementById('soapSummaryText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已複製臨床訓練摘要至剪貼簿！');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initFromUrl();
+    restartSession();
+  });
+</script>
+</body>
+</html>
