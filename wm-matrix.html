@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>星空亮燈序列記憶｜視覺與工作記憶訓練模組</title>
+  <style>
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-light: #ede9fe;
+      --primary-soft: #f5f3ff;
+      --sky-blue: #0284c7;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    /* 1. 頂部導覽列 */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .module-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-outline { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-hint {
+      background: var(--warning-bg);
+      color: #b45309;
+      border: 1.5px solid #fcd34d;
+    }
+    .btn-hint.pulse-hint {
+      animation: hintPulse 1.2s infinite;
+      border-color: #d97706;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* 2. 治療師參數控制列 */
+    .control-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .student-pill {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* 3. 主訓練容器 */
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 18px auto 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 進度與狀態指標列 */
+    .status-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c3aed, #0284c7);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .stats-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stat-chip span { color: var(--primary); }
+
+    /* 4. 星空記憶操作舞台 */
+    .arena-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    /* 階段與方向指示橫幅 */
+    .phase-banner {
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      transition: 0.2s ease;
+    }
+    .phase-banner.phase-watch {
+      border-color: #fbbf24;
+      background: #fffbeb;
+    }
+    .phase-banner.phase-recall-fwd {
+      border-color: #7dd3fc;
+      background: #f0f9ff;
+    }
+    .phase-banner.phase-recall-bwd {
+      border-color: #c4b5fd;
+      background: #f5f3ff;
+    }
+    .phase-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .phase-desc {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .span-indicator {
+      background: #ffffff;
+      border: 1.5px solid #ddd6fe;
+      padding: 8px 14px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 112px;
+    }
+    .span-indicator .num {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .span-indicator .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* 序列進度圓點列 */
+    .sequence-dots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      min-height: 24px;
+    }
+    .seq-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 2px solid #cbd5e1;
+      transition: 0.2s;
+    }
+    .seq-dot.lit {
+      background: #fbbf24;
+      border-color: #d97706;
+      transform: scale(1.2);
+    }
+    .seq-dot.recalled {
+      background: #10b981;
+      border-color: #059669;
+    }
+
+    /* 深空網格盤面 */
+    .sky-board-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .sky-grid {
+      display: grid;
+      gap: 12px;
+      width: 100%;
+      max-width: 430px;
+      aspect-ratio: 1 / 1;
+      background: radial-gradient(circle at 30% 25%, #1e293b 0%, #0f172a 100%);
+      padding: 18px;
+      border-radius: 20px;
+      box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.45), 0 8px 22px rgba(15, 23, 42, 0.16);
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .sky-3 { grid-template-columns: repeat(3, 1fr); }
+    .sky-4 { grid-template-columns: repeat(4, 1fr); }
+    .sky-5 { grid-template-columns: repeat(5, 1fr); gap: 9px; padding: 14px; }
+
+    .star-node {
+      background: rgba(255, 255, 255, 0.07);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .star-node .star-glyph {
+      font-size: 28px;
+      opacity: 0.22;
+      filter: grayscale(100%);
+      transition: transform 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+      pointer-events: none;
+    }
+    .sky-5 .star-node .star-glyph { font-size: 22px; }
+
+    /* 示範亮燈狀態 */
+    .star-node.star-lit {
+      background: radial-gradient(circle, #fef08a 0%, #f59e0b 85%);
+      border-color: #ffffff;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.9), 0 0 44px rgba(245, 158, 11, 0.55);
+      transform: scale(1.06);
+    }
+    .star-node.star-lit .star-glyph {
+      opacity: 1;
+      filter: none;
+      transform: scale(1.22);
+    }
+
+    /* 提示下一顆微光 */
+    .star-node.star-cue {
+      border-color: #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.75);
+      animation: cuePulse 1s infinite;
+    }
+    .star-node.star-cue .star-glyph {
+      opacity: 0.75;
+      filter: none;
+    }
+    @keyframes cuePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* 學生點擊正確狀態 */
+    .star-node.star-hit {
+      background: radial-gradient(circle, #6ee7b7 0%, #059669 90%);
+      border-color: #a7f3d0;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.75);
+    }
+    .star-node.star-hit .star-glyph {
+      opacity: 1;
+      filter: none;
+    }
+    .step-badge {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 學生點擊錯誤狀態 */
+    .star-node.star-miss {
+      background: radial-gradient(circle, #fca5a5 0%, #dc2626 90%);
+      border-color: #fecaca;
+      animation: starShake 0.35s ease;
+    }
+    @keyframes starShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* 5. 結算與臨床報告卡片 */
+    .summary-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .summary-card.show { display: block; }
+    .summary-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .summary-header h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .metric-box .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .soap-box {
+      background: var(--primary-soft);
+      border: 1px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部導覽列 -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+      <div class="module-title">✨ 星空亮燈序列記憶</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- 2. 治療師即時參數調整列 -->
+  <div class="control-bar">
+    <div class="control-group">
+      <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+      <label style="font-weight:700;">回憶規則：</label>
+      <select id="directionSelect" class="control-select" onchange="restartSession()">
+        <option value="forward" selected>正向順序回憶（視覺空間短期記憶）</option>
+        <option value="backward">逆向倒序回憶（執行工作記憶操作）</option>
+        <option value="mixed">混合交替挑戰（正向／倒序隨機切換）</option>
+      </select>
+
+      <label style="font-weight:700;">網格難度：</label>
+      <select id="diffSelect" class="control-select" onchange="restartSession()">
+        <option value="easy">初階（3×3 網格｜起始 2 顆）</option>
+        <option value="medium" selected>進階（4×4 網格｜起始 3 顆）</option>
+        <option value="hard">挑戰（5×5 網格｜起始 4 顆）</option>
+      </select>
+
+      <label style="font-weight:700;">訓練模式：</label>
+      <select id="progressionSelect" class="control-select" onchange="restartSession()">
+        <option value="gradual" selected>漸進式練習（8 題動態升降）</option>
+        <option value="adaptive">Corsi 階梯廣度評估（測最大廣度）</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-secondary" id="replayBtn" onclick="replayCurrentSequence()">🔁 重播一次序列</button>
+      <button class="btn btn-hint" id="hintBtn" onclick="cueNextStar()">💡 提示下一顆</button>
+    </div>
+  </div>
+
+  <!-- 3. 主訓練區 -->
+  <main class="container">
+    <!-- 進度與即時指標 -->
+    <div class="status-strip" id="statusStrip">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="roundProgressText">第 1 / 8 題</span>
+          <span id="modeBadgeText">練習模式</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="stats-badges">
+        <div class="stat-chip">🌟 最高廣度：<span id="liveMaxSpan">-</span> 顆</div>
+        <div class="stat-chip">✅ 全對題數：<span id="livePassed">0</span></div>
+        <div class="stat-chip">⏱️ 時間：<span id="liveTimer">0.0s</span></div>
+      </div>
+    </div>
+
+    <!-- 星空操作舞台 -->
+    <div class="arena-card" id="arenaCard">
+      <div class="phase-banner phase-watch" id="phaseBanner">
+        <div>
+          <div class="phase-title" id="phaseTitle">👀 請仔細觀察星星亮起的順序...</div>
+          <div class="phase-desc" id="phaseDesc">等所有星星閃爍完畢、出現「輪到你了」提示後再點擊喔！</div>
+        </div>
+        <div class="span-indicator">
+          <div class="num"><span id="currentSpanDisplay">3</span> 顆</div>
+          <div class="lbl">本題記憶廣度</div>
+        </div>
+      </div>
+
+      <!-- 序列步驟進度點 -->
+      <div class="sequence-dots" id="sequenceDots"></div>
+
+      <!-- 深空方格盤面 -->
+      <div class="sky-board-wrap">
+        <div class="sky-grid sky-4" id="skyGrid"></div>
+      </div>
+    </div>
+
+    <!-- 結算與臨床評估報告 -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-header">
+        <div style="font-size:38px; margin-bottom:6px;">🏆</div>
+        <h2>視覺空間工作記憶訓練完成！</h2>
+        <p style="color:var(--muted); font-size:14px;">以下為本次記憶廣度與序列回憶表現分析</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="val" id="sumMaxSpan">- 顆</div>
+          <div class="lbl">最高通過記憶廣度</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumPassRate">--%</div>
+          <div class="lbl">完整序列正確率</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumOrderErr">0 次</div>
+          <div class="lbl">順序錯置（記憶順序混淆）</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumSpatialErr">0 次</div>
+          <div class="lbl">空間位置偏差（漏記位置）</div>
+        </div>
+      </div>
+
+      <div class="soap-box" id="soapSummaryText"></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // 五聲音階頻率（讓每顆亮起的星星發出悅耳音高，輔助視聽雙碼記憶）
+  const PENTATONIC_NOTES = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51];
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let timerMode = 'practice';
+  let studentLabel = '';
+
+  let gridSize = 4;
+  let currentSpan = 3;
+  let maxSpanAchieved = 0;
+  let maxFwdSpan = 0;
+  let maxBwdSpan = 0;
+
+  let totalRounds = 8;
+  let currentRound = 1;
+  let passedRounds = 0;
+  let orderErrors = 0;
+  let spatialErrors = 0;
+  let prematureTaps = 0;
+  let replayUsedCount = 0;
+  let cueUsedCount = 0;
+
+  // 適應性階梯追蹤變數
+  let adaptiveSameSpanSuccess = 0;
+  let adaptiveSameSpanFail = 0;
+
+  let gamePhase = 'idle'; // 'watch' | 'recall' | 'transition'
+  let sequenceRunId = 0;
+  let currentDirection = 'forward';
+  let targetSequence = [];
+  let expectedSequence = [];
+  let userProgressIndex = 0;
+  let roundHadMistake = false;
+
+  let sessionStartTime = 0;
+  let timerInterval = null;
+
+  function playNote(freq, duration = 0.25, type = 'sine') {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
+  function playEffect(kind) {
+    if (kind === 'miss') {
+      playNote(195, 0.22, 'triangle');
+    } else if (kind === 'roundWin') {
+      playNote(659.25, 0.14);
+      setTimeout(() => playNote(880, 0.26), 90);
+    } else if (kind === 'complete') {
+      playNote(523.25, 0.14);
+      setTimeout(() => playNote(659.25, 0.14), 100);
+      setTimeout(() => playNote(783.99, 0.14), 200);
+      setTimeout(() => playNote(1046.5, 0.35), 300);
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const diff = params.get('diff');
+    const mode = params.get('mode');
+    const student = params.get('student');
+
+    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
+      document.getElementById('diffSelect').value = diff;
+    }
+    if (mode === 'timed' || mode === 'practice') {
+      timerMode = mode;
+    }
+    if (student) {
+      studentLabel = student;
+      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    }
+    document.getElementById('modeBadgeText').textContent =
+      timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '✨ 練習模式';
+  }
+
+  function getDiffConfig() {
+    const diff = document.getElementById('diffSelect').value;
+    if (diff === 'easy') {
+      return { size: 3, startSpan: 2, maxSpan: 6, litMs: 750, gapMs: 350 };
+    }
+    if (diff === 'hard') {
+      return { size: 5, startSpan: 4, maxSpan: 9, litMs: 480, gapMs: 200 };
+    }
+    return { size: 4, startSpan: 3, maxSpan: 8, litMs: 600, gapMs: 260 };
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    sessionStartTime = Date.now();
+    timerInterval = setInterval(() => {
+      const sec = ((Date.now() - sessionStartTime) / 1000).toFixed(1);
+      document.getElementById('liveTimer').textContent = `${sec}s`;
+    }, 100);
+  }
+
+  function restartSession() {
+    sequenceRunId++;
+    const cfg = getDiffConfig();
+    gridSize = cfg.size;
+    currentSpan = cfg.startSpan;
+    maxSpanAchieved = 0;
+    maxFwdSpan = 0;
+    maxBwdSpan = 0;
+
+    totalRounds = 8;
+    currentRound = 1;
+    passedRounds = 0;
+    orderErrors = 0;
+    spatialErrors = 0;
+    prematureTaps = 0;
+    replayUsedCount = 0;
+    cueUsedCount = 0;
+    adaptiveSameSpanSuccess = 0;
+    adaptiveSameSpanFail = 0;
+
+    document.getElementById('liveMaxSpan').textContent = '-';
+    document.getElementById('livePassed').textContent = '0';
+    document.getElementById('summaryCard').classList.remove('show');
+    document.getElementById('arenaCard').style.display = 'block';
+    document.getElementById('statusStrip').style.display = 'flex';
+    document.getElementById('hintBtn').classList.remove('pulse-hint');
+
+    buildSkyGrid();
+    startTimer();
+    startRound();
+  }
+
+  function buildSkyGrid() {
+    const gridEl = document.getElementById('skyGrid');
+    gridEl.className = `sky-grid sky-${gridSize}`;
+    const totalCells = gridSize * gridSize;
+    let html = '';
+    for (let i = 0; i < totalCells; i++) {
+      html += `
+        <div class="star-node" id="star_${i}" onclick="handleStarTap(${i})">
+          <span class="star-glyph">⭐</span>
+        </div>
+      `;
+    }
+    gridEl.innerHTML = html;
+  }
+
+  function clearAllStarStates() {
+    const totalCells = gridSize * gridSize;
+    for (let i = 0; i < totalCells; i++) {
+      const el = document.getElementById(`star_${i}`);
+      if (el) {
+        el.className = 'star-node';
+        const badge = el.querySelector('.step-badge');
+        if (badge) badge.remove();
+      }
+    }
+  }
+
+  function renderSequenceDots(activeIndex = -1, recalledCount = 0) {
+    const dotsBox = document.getElementById('sequenceDots');
+    dotsBox.innerHTML = targetSequence.map((_, idx) => {
+      let cls = 'seq-dot';
+      if (idx === activeIndex) cls += ' lit';
+      else if (idx < recalledCount) cls += ' recalled';
+      return `<span class="${cls}"></span>`;
+    }).join('');
+  }
+
+  function startRound() {
+    roundHadMistake = false;
+    userProgressIndex = 0;
+    document.getElementById('hintBtn').classList.remove('pulse-hint');
+
+    const progMode = document.getElementById('progressionSelect').value;
+    if (progMode === 'adaptive') {
+      document.getElementById('roundProgressText').textContent = `Corsi 廣度評估（第 ${currentRound} 試次）`;
+      document.getElementById('progressFill').style.width = `${Math.min(100, (currentSpan / 8) * 100)}%`;
+    } else {
+      document.getElementById('roundProgressText').textContent = `第 ${currentRound} / ${totalRounds} 題`;
+      document.getElementById('progressFill').style.width = `${((currentRound - 1) / totalRounds) * 100}%`;
+    }
+    document.getElementById('currentSpanDisplay').textContent = String(currentSpan);
+
+    // 決定本題方向（正向或倒序）
+    const dirSetting = document.getElementById('directionSelect').value;
+    if (dirSetting === 'mixed') {
+      currentDirection = currentRound % 2 === 1 ? 'forward' : 'backward';
+    } else {
+      currentDirection = dirSetting;
+    }
+
+    // 隨機產生不重複的星星位置序列
+    const totalCells = gridSize * gridSize;
+    const pool = Array.from({ length: totalCells }, (_, i) => i);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    targetSequence = pool.slice(0, currentSpan);
+    expectedSequence = currentDirection === 'backward'
+      ? [...targetSequence].reverse()
+      : [...targetSequence];
+
+    playSequenceAnimation();
+  }
+
+  function playSequenceAnimation() {
+    const runId = ++sequenceRunId;
+    gamePhase = 'watch';
+    userProgressIndex = 0;
+    clearAllStarStates();
+    renderSequenceDots(-1, 0);
+
+    document.getElementById('replayBtn').disabled = true;
+    document.getElementById('hintBtn').disabled = true;
+
+    const banner = document.getElementById('phaseBanner');
+    banner.className = 'phase-banner phase-watch';
+    document.getElementById('phaseTitle').textContent = '👀 請仔細觀察星星亮起的順序...';
+    document.getElementById('phaseDesc').textContent =
+      currentDirection === 'backward'
+        ? '本題等一下要【倒序（從最後一顆開始）】點回來喔！'
+        : '請記住每一顆星星亮起的位置與先後順序！';
+
+    const cfg = getDiffConfig();
+    const stepPeriod = cfg.litMs + cfg.gapMs;
+
+    targetSequence.forEach((cellIdx, stepIdx) => {
+      const startDelay = 550 + stepIdx * stepPeriod;
+      setTimeout(() => {
+        if (runId !== sequenceRunId) return;
+        const el = document.getElementById(`star_${cellIdx}`);
+        if (el) el.classList.add('star-lit');
+        renderSequenceDots(stepIdx, 0);
+        playNote(PENTATONIC_NOTES[stepIdx % PENTATONIC_NOTES.length], cfg.litMs / 1000);
+      }, startDelay);
+
+      setTimeout(() => {
+        if (runId !== sequenceRunId) return;
+        const el = document.getElementById(`star_${cellIdx}`);
+        if (el) el.classList.remove('star-lit');
+        renderSequenceDots(-1, 0);
+      }, startDelay + cfg.litMs);
+    });
+
+    const finishDelay = 550 + targetSequence.length * stepPeriod + 180;
+    setTimeout(() => {
+      if (runId !== sequenceRunId) return;
+      enterRecallPhase();
+    }, finishDelay);
+  }
+
+  function enterRecallPhase() {
+    gamePhase = 'recall';
+    document.getElementById('replayBtn').disabled = false;
+    document.getElementById('hintBtn').disabled = false;
+
+    const banner = document.getElementById('phaseBanner');
+    if (currentDirection === 'backward') {
+      banner.className = 'phase-banner phase-recall-bwd';
+      document.getElementById('phaseTitle').textContent = '🔄 輪到你了！請按【逆向倒序】點擊星星';
+      document.getElementById('phaseDesc').textContent = '從「最後一顆」亮起的星星開始，一路倒推點回第一顆！';
+    } else {
+      banner.className = 'phase-banner phase-recall-fwd';
+      document.getElementById('phaseTitle').textContent = '👆 輪到你了！請按【正向順序】點擊星星';
+      document.getElementById('phaseDesc').textContent = '依照剛才星星亮起的先後順序，依序點出！';
+    }
+  }
+
+  function replayCurrentSequence() {
+    if (gamePhase !== 'recall') return;
+    replayUsedCount++;
+    showToast('已重新播放一次星光序列！');
+    playSequenceAnimation();
+  }
+
+  function cueNextStar() {
+    if (gamePhase !== 'recall') return;
+    const nextCellIdx = expectedSequence[userProgressIndex];
+    if (nextCellIdx === undefined) return;
+    cueUsedCount++;
+    document.getElementById('hintBtn').classList.remove('pulse-hint');
+
+    const el = document.getElementById(`star_${nextCellIdx}`);
+    if (el) {
+      el.classList.add('star-cue');
+      setTimeout(() => el.classList.remove('star-cue'), 1400);
+    }
+    showToast('已用藍光提示下一顆星星的位置！');
+  }
+
+  function handleStarTap(cellIdx) {
+    if (gamePhase === 'watch') {
+      prematureTaps++;
+      showToast('星星還在閃爍喔，請等亮完再點擊！');
+      return;
+    }
+    if (gamePhase !== 'recall') return;
+
+    const el = document.getElementById(`star_${cellIdx}`);
+    if (!el || el.classList.contains('star-hit')) return;
+
+    const expectedCell = expectedSequence[userProgressIndex];
+
+    if (cellIdx === expectedCell) {
+      el.classList.remove('star-cue', 'star-miss');
+      el.classList.add('star-hit');
+      const badge = document.createElement('span');
+      badge.className = 'step-badge';
+      badge.textContent = String(userProgressIndex + 1);
+      el.appendChild(badge);
+
+      playNote(PENTATONIC_NOTES[userProgressIndex % PENTATONIC_NOTES.length], 0.22);
+      userProgressIndex++;
+      renderSequenceDots(-1, userProgressIndex);
+
+      if (userProgressIndex >= expectedSequence.length) {
+        handleSequenceCompleted();
+      }
+    } else {
+      roundHadMistake = true;
+      el.classList.remove('star-miss');
+      void el.offsetWidth;
+      el.classList.add('star-miss');
+      playEffect('miss');
+      document.getElementById('hintBtn').classList.add('pulse-hint');
+
+      // 臨床錯誤型態判定：是否點中了序列中其他顆星星（順序錯置）還是未亮過的星星（空間位置偏差）
+      if (targetSequence.includes(cellIdx)) {
+        orderErrors++;
+        showToast(
+          currentDirection === 'backward'
+            ? '這顆有亮過，但順序不對喔！記得要從「最後一顆」倒著點回來！'
+            : '這顆有亮過，但順序前後顛倒了，再想一想！'
+        );
+      } else {
+        spatialErrors++;
+        showToast('這顆星星剛才沒有亮起喔，再回憶一下位置！');
+      }
+    }
+  }
+
+  function handleSequenceCompleted() {
+    gamePhase = 'transition';
+    document.getElementById('replayBtn').disabled = true;
+    document.getElementById('hintBtn').disabled = true;
+    playEffect('roundWin');
+
+    const cfg = getDiffConfig();
+    const progMode = document.getElementById('progressionSelect').value;
+
+    if (!roundHadMistake) {
+      passedRounds++;
+      document.getElementById('livePassed').textContent = String(passedRounds);
+
+      if (currentSpan > maxSpanAchieved) {
+        maxSpanAchieved = currentSpan;
+        document.getElementById('liveMaxSpan').textContent = String(maxSpanAchieved);
+      }
+      if (currentDirection === 'forward' && currentSpan > maxFwdSpan) maxFwdSpan = currentSpan;
+      if (currentDirection === 'backward' && currentSpan > maxBwdSpan) maxBwdSpan = currentSpan;
+    }
+
+    if (progMode === 'adaptive') {
+      // Corsi 階梯廣度規則：同廣度連對 2 次升一級；若該廣度累計失敗 2 次則結束評估
+      if (!roundHadMistake) {
+        adaptiveSameSpanSuccess++;
+        if (adaptiveSameSpanSuccess >= 2) {
+          if (currentSpan >= cfg.maxSpan) {
+            setTimeout(finishSession, 750);
+            return;
+          }
+          currentSpan++;
+          adaptiveSameSpanSuccess = 0;
+          adaptiveSameSpanFail = 0;
+          showToast(`太棒了！記憶廣度升級為 ${currentSpan} 顆星星！`);
+        }
+      } else {
+        adaptiveSameSpanFail++;
+        if (adaptiveSameSpanFail >= 2) {
+          setTimeout(finishSession, 750);
+          return;
+        }
+      }
+
+      currentRound++;
+      setTimeout(startRound, 850);
+    } else {
+      // 漸進式練習（8題）：無誤通過則升一顆，若有錯誤則維持或降一顆
+      if (!roundHadMistake && currentSpan < cfg.maxSpan) {
+        currentSpan++;
+      } else if (roundHadMistake && currentSpan > 2) {
+        currentSpan--;
+      }
+
+      if (currentRound < totalRounds) {
+        currentRound++;
+        setTimeout(startRound, 850);
+      } else {
+        setTimeout(finishSession, 750);
+      }
+    }
+  }
+
+  function finishSession() {
+    clearInterval(timerInterval);
+    gamePhase = 'idle';
+    playEffect('complete');
+    document.getElementById('progressFill').style.width = '100%';
+
+    const totalSec = (Date.now() - sessionStartTime) / 1000;
+    const executedRounds = document.getElementById('progressionSelect').value === 'adaptive'
+      ? currentRound
+      : totalRounds;
+    const passRate = executedRounds > 0 ? Math.round((passedRounds / executedRounds) * 100) : 0;
+    const finalMaxSpan = maxSpanAchieved > 0 ? `${maxSpanAchieved} 顆` : '未達起始廣度';
+
+    document.getElementById('sumMaxSpan').textContent = finalMaxSpan;
+    document.getElementById('sumPassRate').textContent = `${passRate}%`;
+    document.getElementById('sumOrderErr').textContent = `${orderErrors} 次`;
+    document.getElementById('sumSpatialErr').textContent = `${spatialErrors} 次`;
+
+    const dirLabel = document.getElementById('directionSelect').selectedOptions[0].text.split('（')[0];
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const progLabel = document.getElementById('progressionSelect').selectedOptions[0].text.split('（')[0];
+    const today = new Date().toISOString().split('T')[0];
+
+    let spanBreakdown = `最高通過記憶廣度：${finalMaxSpan}`;
+    if (maxFwdSpan > 0 || maxBwdSpan > 0) {
+      const parts = [];
+      if (maxFwdSpan > 0) parts.push(`正向 ${maxFwdSpan} 顆`);
+      if (maxBwdSpan > 0) parts.push(`逆向倒序 ${maxBwdSpan} 顆`);
+      spanBreakdown += `（${parts.join('、')}）`;
+    }
+
+    const clinicalNote = [
+      `【視覺與工作記憶訓練紀錄：星空亮燈序列記憶 (Visual-Spatial Working Memory)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      `訓練設定：${dirLabel}｜${diffLabel}｜${progLabel}（共 ${executedRounds} 試次，耗時 ${totalSec.toFixed(1)} 秒）`,
+      `表現數據：${spanBreakdown}；一次無誤通過率 ${passRate}%（${passedRounds}/${executedRounds} 題）；重播序列 ${replayUsedCount} 次，單步提示 ${cueUsedCount} 次。`,
+      `錯誤與行為分析：序列順序錯置 ${orderErrors} 次；空間位置偏差 ${spatialErrors} 次；觀察期搶按 ${prematureTaps} 次。`,
+      `臨床觀察：${maxSpanAchieved >= 4 && passRate >= 75 ? '個案具備穩定之視覺空間序列編碼與工作記憶保留能力，可逐步加入逆向倒序或擴大網格干擾訓練。' : '個案在序列長度增加時較易出現順序錯置或空間位置遺漏，建議引導個案使用「分組路徑記憶（Chunking）」或口語默念方位策略輔助記憶保留。'}`
+    ].join('\n');
+
+    document.getElementById('soapSummaryText').textContent = clinicalNote;
+    document.getElementById('arenaCard').style.display = 'none';
+    document.getElementById('statusStrip').style.display = 'none';
+    document.getElementById('summaryCard').classList.add('show');
+  }
+
+  function copySoapNote() {
+    const text = document.getElementById('soapSummaryText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已複製工作記憶訓練 SOAP 摘要至剪貼簿！');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initFromUrl();
+    restartSession();
+  });
+</script>
+</body>
+</html>
