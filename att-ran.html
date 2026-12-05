@@ -6,744 +6,521 @@
 <title>極速符號快速命名 (RAN)｜OT 臨床治療介入互動平台</title>
 <style>
   :root {
-    --nav-bg: #0f172a;
-    --primary: #0284c7;
-    --primary-hover: #0369a1;
-    --primary-light: #e0f2fe;
-    --primary-soft: #f0f9ff;
-    --accent: #0d9488;
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --ok: #16a34a;
-    --ok-soft: #dcfce7;
-    --err: #dc2626;
-    --err-soft: #fee2e2;
-    --radius: 16px;
-    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-    --shadow-hover: 0 10px 24px rgba(2, 132, 199, 0.14);
+    --nav-bg:#0f172a; --primary:#0284c7; --primary-hover:#0369a1;
+    --primary-light:#e0f2fe; --primary-soft:#f0f9ff;
+    --indigo:#4f46e5; --indigo-bg:#eef2ff;
+    --success:#059669; --success-bg:#dcfce7;
+    --warning:#d97706; --warning-bg:#fef3c7;
+    --danger:#dc2626; --danger-bg:#fee2e2;
+    --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; --muted:#64748b;
+    --border:#e2e8f0; --radius:16px;
+    --shadow:0 4px 14px rgba(15,23,42,0.07);
   }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 40px;
-    -webkit-tap-highlight-color: transparent;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",
+                "Noto Sans TC","Segoe UI Symbol",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+    min-height:100dvh; display:flex; flex-direction:column; padding-bottom:36px;
   }
 
   /* ============ 導覽列 ============ */
   .navbar {
-    background: var(--nav-bg);
-    color: #ffffff;
-    padding: 0 20px;
-    min-height: 62px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    background:var(--nav-bg); color:#fff; padding:0 20px; min-height:60px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:10px;
+    position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 17px;
-    font-weight: 800;
-    color: #f8fafc;
-    text-decoration: none;
-    letter-spacing: 0.4px;
+  .nav-left { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .back-btn {
+    background:rgba(255,255,255,.12); color:#f8fafc; text-decoration:none;
+    padding:6px 12px; border-radius:8px; font-size:13px; font-weight:700;
+    transition:.15s;
   }
-  .brand-icon {
-    width: 34px; height: 34px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, #0284c7, #0d9488);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
-  }
+  .back-btn:hover { background:rgba(255,255,255,.22); }
+  .module-title { font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .nav-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
   .btn {
-    padding: 8px 14px;
-    border-radius: 9px;
-    border: none;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: 0.15s;
-    text-decoration: none;
-    font-family: inherit;
+    padding:8px 14px; border-radius:9px; border:none; font-size:13px;
+    font-weight:700; cursor:pointer; display:inline-flex; align-items:center;
+    justify-content:center; gap:6px; transition:.15s; text-decoration:none;
+    font-family:inherit;
   }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: var(--primary-hover); }
-  .btn-accent { background: var(--accent); color: #fff; }
-  .btn-accent:hover { background: #0f766e; }
-  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
-  .btn-outline:hover { background: var(--primary-soft); }
-  .btn-secondary { background: #e2e8f0; color: var(--text); }
-  .btn-secondary:hover { background: #cbd5e1; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--primary-hover); }
+  .btn-success { background:var(--success); color:#fff; }
+  .btn-success:hover:not(:disabled) { background:#047857; }
+  .btn-accent { background:#0d9488; color:#fff; }
+  .btn-accent:hover:not(:disabled) { background:#0f766e; }
+  .btn-outline { background:#fff; color:var(--primary-hover); border:1.5px solid var(--primary); }
+  .btn-outline:hover:not(:disabled) { background:var(--primary-soft); }
+  .btn-secondary { background:#e2e8f0; color:var(--text); }
+  .btn-secondary:hover:not(:disabled) { background:#cbd5e1; }
+  .btn-hint {
+    background:var(--warning-bg); color:#b45309; border:1.5px solid #fcd34d;
+  }
+  .btn-hint.active-scaffold {
+    background:#fef08a; border-color:#ca8a04; color:#854d0e;
+  }
   .btn-ghost-light {
-    background: rgba(255,255,255,.1);
-    color: #e2e8f0;
-    border: 1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.1); color:#e2e8f0;
+    border:1px solid rgba(255,255,255,.22);
   }
-  .btn-ghost-light:hover { background: rgba(255,255,255,.2); }
-  .btn-lg { padding: 13px 26px; font-size: 15px; border-radius: 12px; }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-ghost-light:hover { background:rgba(255,255,255,.2); }
+  .btn-lg { padding:13px 26px; font-size:15px; border-radius:12px; }
 
-  /* ============ 主要容器 ============ */
-  .wrap {
-    max-width: 880px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 22px 18px 0 18px;
+  /* ============ 控制列 ============ */
+  .control-bar {
+    background:#fff; border-bottom:1px solid var(--border);
+    padding:10px 20px; display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:10px; font-size:13px;
   }
-  .screen { display: none; }
-  .screen.active { display: block; animation: fadeUp .28s ease; }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+  .control-group { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .control-select {
+    padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1;
+    background:#f8fafc; font-size:13px; font-weight:600; color:var(--text);
+    outline:none; font-family:inherit;
   }
-
-  .panel {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 22px;
-    margin-bottom: 16px;
-  }
-  .panel h2 {
-    font-size: 17px;
-    font-weight: 800;
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .panel .sub {
-    font-size: 13px;
-    color: var(--muted);
-    margin-bottom: 16px;
+  .student-pill {
+    background:var(--primary-light); color:var(--primary-hover);
+    padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px;
   }
 
-  /* ============ 開始畫面 ============ */
-  .hero-box {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0369a1 100%);
-    color: #fff;
-    border-radius: var(--radius);
-    padding: 26px 22px;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
-  }
-  .hero-box h1 { font-size: 22px; margin-bottom: 8px; letter-spacing: .5px; }
-  .hero-box p { font-size: 13.5px; color: #cbd5e1; line-height: 1.65; }
-  .hero-chips {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
-  }
-  .hero-chip {
-    background: rgba(255,255,255,.12);
-    border: 1px solid rgba(255,255,255,.2);
-    padding: 5px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
+  /* ============ 主容器 ============ */
+  .container {
+    max-width:900px; width:100%; margin:18px auto 0 auto; padding:0 16px;
+    display:flex; flex-direction:column; gap:16px;
   }
 
-  .field-block { margin-bottom: 18px; }
-  .field-block:last-child { margin-bottom: 0; }
-  .field-label {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--muted);
-    letter-spacing: .5px;
-    margin-bottom: 9px;
-    display: block;
+  /* ============ 狀態條 ============ */
+  .status-strip {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:12px 18px; box-shadow:var(--shadow);
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
   }
-  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pill {
-    padding: 9px 16px;
-    border-radius: 999px;
-    border: 1.5px solid var(--border);
-    background: #f8fafc;
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: .15s;
-    font-family: inherit;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  .progress-wrap { flex:1; min-width:200px; }
+  .progress-label {
+    display:flex; justify-content:space-between; font-size:13px;
+    font-weight:700; margin-bottom:6px;
   }
-  .pill:hover { border-color: var(--primary); background: var(--primary-soft); }
-  .pill.active {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-    box-shadow: 0 3px 10px rgba(2,132,199,.28);
-  }
-  .pill small { font-size: 11px; opacity: .72; font-weight: 600; }
-
-  .mode-note {
-    background: var(--primary-soft);
-    border-left: 4px solid var(--primary);
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    color: #334155;
-    line-height: 1.6;
-    margin-top: 10px;
-  }
-  .mode-note.warn {
-    background: #fffbeb;
-    border-left-color: #f59e0b;
-    color: #92400e;
-  }
-
-  .student-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--muted);
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
-    border-radius: 10px;
-    padding: 10px 14px;
-  }
-  .student-line strong { color: var(--primary); font-size: 14px; }
-
-  /* ============ 訓練畫面 ============ */
-  .hud {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 12px 16px;
-    box-shadow: var(--shadow);
-    margin-bottom: 14px;
-  }
-  .hud-stats { display: flex; gap: 16px; flex-wrap: wrap; }
-  .hud-item { display: flex; flex-direction: column; line-height: 1.2; }
-  .hud-item .k { font-size: 10.5px; font-weight: 800; color: var(--muted); letter-spacing: .6px; }
-  .hud-item .v { font-size: 19px; font-weight: 900; color: var(--primary); font-variant-numeric: tabular-nums; }
-  .hud-item .v.err { color: var(--err); }
-  .hud-item .v.ok { color: var(--ok); }
-
   .progress-track {
-    height: 6px;
-    background: #e2e8f0;
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 16px;
+    height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;
   }
   .progress-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #0284c7, #0d9488);
-    border-radius: 999px;
-    transition: width .18s ease;
+    height:100%; background:linear-gradient(90deg,#0284c7,#4f46e5);
+    width:0%; transition:width .25s ease;
+  }
+  .stats-badges { display:flex; gap:10px; flex-wrap:wrap; }
+  .stat-chip {
+    background:#f8fafc; border:1px solid var(--border); padding:6px 12px;
+    border-radius:10px; font-size:13px; font-weight:700;
+  }
+  .stat-chip span { color:var(--primary-hover); }
+  .stat-chip.good span { color:var(--success); }
+  .stat-chip.bad span { color:var(--danger); }
+
+  /* ============ 任務舞台 ============ */
+  .arena-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; position:relative;
   }
 
+  .task-banner {
+    border-radius:14px; padding:14px 18px; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+    border:2.5px solid #bae6fd; background:#f0f9ff;
+  }
+  .task-title { font-size:17px; font-weight:900; display:flex; align-items:center; gap:8px; }
+  .task-desc { font-size:13px; color:var(--text); margin-top:2px; }
+  .phase-pill {
+    padding:7px 15px; border-radius:999px; font-size:13px; font-weight:800;
+    background:#fff; border:1.5px solid #94a3b8; color:var(--text);
+    white-space:nowrap;
+  }
+  .phase-pill.phase-watch { background:#fef3c7; border-color:#d97706; color:#92400e; }
+  .phase-pill.phase-input { background:#dcfce7; border-color:#059669; color:#065f46; }
+  .phase-pill.phase-finish { background:#e0e7ff; border-color:#6366f1; color:#3730a3; }
+
+  /* 網格區 */
   .board {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: clamp(12px, 3vw, 24px);
-    position: relative;
-    overflow: hidden;
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:clamp(10px,2.5vw,20px); position:relative; overflow:hidden;
   }
 
   .ran-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: clamp(6px, 1.6vw, 12px);
-    width: 100%;
-    margin: 0 auto;
+    display:grid;
+    grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+    gap:clamp(6px,1.6vw,12px);
+    width:100%;
   }
 
   .ran-cell {
-    aspect-ratio: 1;
-    border-radius: clamp(8px, 2vw, 14px);
-    background: #ffffff;
-    border: 2px solid #e2e8f0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: clamp(18px, 5.2vw, 34px);
-    font-weight: 900;
-    color: var(--text);
-    position: relative;
-    transition: border-color .16s, box-shadow .16s, transform .16s, opacity .3s, background .16s;
-    user-select: none;
-    -webkit-user-select: none;
-    overflow: hidden;
+    aspect-ratio:1;
+    border-radius:clamp(8px,2vw,14px);
+    background:#fff;
+    border:2px solid #e2e8f0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(18px, calc(60vw / var(--cols)), 38px);
+    font-weight:900; color:var(--text);
+    position:relative;
+    transition:border-color .16s, box-shadow .16s, transform .16s, opacity .3s, background .16s;
+    user-select:none; -webkit-user-select:none;
+    overflow:hidden; line-height:1;
   }
-  .ran-cell.done { opacity: .32; }
+  .ran-cell.done { opacity:.32; }
   .ran-cell.active {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 4px rgba(2,132,199,.22), 0 6px 16px rgba(2,132,199,.18);
-    transform: scale(1.045);
-    z-index: 2;
+    border-color:var(--primary);
+    box-shadow:0 0 0 4px rgba(2,132,199,.22), 0 6px 16px rgba(2,132,199,.18);
+    transform:scale(1.045);
+    z-index:2;
   }
   .ran-cell.flash-ok {
-    background: var(--ok-soft);
-    border-color: var(--ok);
-    transform: scale(1.08);
+    background:var(--success-bg);
+    border-color:var(--success);
+    transform:scale(1.08);
   }
   .ran-cell.flash-err {
-    background: var(--err-soft);
-    border-color: var(--err);
-    animation: shakeX .32s ease;
+    background:var(--danger-bg);
+    border-color:var(--danger);
+    animation:shakeX .32s ease;
   }
   @keyframes shakeX {
-    0%,100% { transform: translateX(0); }
-    20% { transform: translateX(-6px); }
-    40% { transform: translateX(6px); }
-    60% { transform: translateX(-4px); }
-    80% { transform: translateX(4px); }
+    0%,100% { transform:translateX(0); }
+    20% { transform:translateX(-6px); }
+    40% { transform:translateX(6px); }
+    60% { transform:translateX(-4px); }
+    80% { transform:translateX(4px); }
   }
 
   .stim-color {
-    display: block;
-    width: 72%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    box-shadow: inset 0 -3px 8px rgba(0,0,0,.18);
+    display:block; width:72%; aspect-ratio:1; border-radius:50%;
+    box-shadow:inset 0 -3px 8px rgba(0,0,0,.18);
   }
-  .stim-digit { font-size: 1em; font-weight: 900; letter-spacing: -.02em; }
-  .stim-shape { display: block; width: 76%; height: 76%; }
-  .stim-shape svg { width: 100%; height: 100%; display: block; }
+  .stim-digit { font-size:1em; font-weight:900; letter-spacing:-.02em; }
+  .stim-shape { display:block; width:76%; height:76%; }
+  .stim-shape svg { width:100%; height:100%; display:block; }
 
   /* 倒數遮罩 */
   .countdown-mask {
-    position: absolute;
-    inset: 0;
-    background: rgba(15,23,42,.72);
-    backdrop-filter: blur(3px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 10px;
-    z-index: 10;
-    border-radius: var(--radius);
+    position:absolute; inset:0; background:rgba(15,23,42,.74);
+    backdrop-filter:blur(3px); display:none;
+    align-items:center; justify-content:center; flex-direction:column;
+    gap:10px; z-index:10; border-radius:var(--radius);
   }
-  .countdown-mask.show { display: flex; }
+  .countdown-mask.show { display:flex; }
   .countdown-num {
-    font-size: 76px;
-    font-weight: 900;
-    color: #fff;
-    line-height: 1;
-    animation: popIn .5s ease;
+    font-size:76px; font-weight:900; color:#fff; line-height:1;
+    animation:popIn .5s ease;
   }
   @keyframes popIn {
-    0% { transform: scale(.4); opacity: 0; }
-    60% { transform: scale(1.12); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
+    0% { transform:scale(.4); opacity:0; }
+    60% { transform:scale(1.12); opacity:1; }
+    100% { transform:scale(1); opacity:1; }
   }
-  .countdown-hint { color: #cbd5e1; font-size: 13px; font-weight: 600; }
+  .countdown-hint { color:#cbd5e1; font-size:13px; font-weight:600; }
+
+  /* 預備遮罩 */
+  .start-overlay {
+    position:absolute; inset:0; background:rgba(15,23,42,.72);
+    backdrop-filter:blur(2px);
+    display:none; align-items:center; justify-content:center;
+    flex-direction:column; gap:14px; z-index:8; border-radius:var(--radius);
+    padding:24px; text-align:center;
+  }
+  .start-overlay.show { display:flex; }
+  .start-overlay h3 { color:#fff; font-size:20px; }
+  .start-overlay p { color:#cbd5e1; font-size:13px; line-height:1.7; max-width:520px; }
 
   /* 回答區 */
   .answer-zone {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px dashed var(--border);
+    margin-top:18px; padding-top:16px;
+    border-top:1px dashed var(--border);
+    display:none;
   }
+  .answer-zone.show { display:block; }
   .answer-title {
-    font-size: 11.5px;
-    font-weight: 800;
-    color: var(--muted);
-    letter-spacing: .6px;
-    margin-bottom: 10px;
-    text-align: center;
+    font-size:11.5px; font-weight:800; color:var(--muted);
+    letter-spacing:.6px; margin-bottom:10px; text-align:center;
   }
   .choice-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
   }
   .choice-btn {
-    width: clamp(64px, 17vw, 96px);
-    aspect-ratio: 1;
-    border-radius: 14px;
-    border: 2px solid var(--border);
-    background: #f8fafc;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: .13s;
-    font-family: inherit;
-    font-size: clamp(18px, 4.6vw, 28px);
-    font-weight: 900;
-    padding: 0;
-    position: relative;
+    width:clamp(64px,17vw,96px); aspect-ratio:1;
+    border-radius:14px; border:2px solid var(--border);
+    background:#f8fafc; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:.13s;
+    font-family:inherit; font-size:clamp(18px,4.6vw,28px);
+    font-weight:900; padding:0; position:relative;
   }
-  .choice-btn:hover { border-color: var(--primary); background: var(--primary-soft); transform: translateY(-2px); }
-  .choice-btn:active { transform: scale(.95); }
+  .choice-btn:hover { border-color:var(--primary); background:var(--primary-soft); transform:translateY(-2px); }
+  .choice-btn:active { transform:scale(.95); }
   .choice-btn .key-hint {
-    position: absolute;
-    top: 4px;
-    left: 6px;
-    font-size: 10px;
-    font-weight: 800;
-    color: #94a3b8;
+    position:absolute; top:4px; left:6px;
+    font-size:10px; font-weight:800; color:#94a3b8;
   }
-  .choice-btn .stim-color { width: 58%; }
+  .choice-btn .stim-color { width:58%; }
 
-  .manual-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .manual-row { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
   .manual-btn {
-    padding: 16px 30px;
-    border-radius: 14px;
-    border: 2px solid;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
-    font-family: inherit;
-    transition: .13s;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    padding:16px 30px; border-radius:14px; border:2px solid;
+    font-size:15px; font-weight:800; cursor:pointer;
+    font-family:inherit; transition:.13s;
+    display:inline-flex; align-items:center; gap:8px;
   }
-  .manual-ok { background: var(--ok-soft); color: #15803d; border-color: #86efac; }
-  .manual-ok:hover { background: #bbf7d0; }
-  .manual-err { background: var(--err-soft); color: #b91c1c; border-color: #fca5a5; }
-  .manual-err:hover { background: #fecaca; }
-  .manual-btn:active { transform: scale(.96); }
+  .manual-ok { background:var(--success-bg); color:#15803d; border-color:#86efac; }
+  .manual-ok:hover { background:#bbf7d0; }
+  .manual-err { background:var(--danger-bg); color:#b91c1c; border-color:#fca5a5; }
+  .manual-err:hover { background:#fecaca; }
+  .manual-btn:active { transform:scale(.96); }
 
   .voice-status {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    padding: 14px;
-    background: #f8fafc;
-    border-radius: 12px;
-    border: 1px dashed #cbd5e1;
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    padding:14px; background:#f8fafc; border-radius:12px;
+    border:1px dashed #cbd5e1;
   }
   .mic-dot {
-    width: 13px; height: 13px;
-    border-radius: 50%;
-    background: #cbd5e1;
-    flex-shrink: 0;
+    width:13px; height:13px; border-radius:50%; background:#cbd5e1; flex-shrink:0;
   }
-  .mic-dot.live { background: #ef4444; animation: pulseMic 1.1s infinite; }
+  .mic-dot.live { background:#ef4444; animation:pulseMic 1.1s infinite; }
   @keyframes pulseMic {
-    0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.55); }
-    50% { box-shadow: 0 0 0 9px rgba(239,68,68,0); }
+    0%,100% { box-shadow:0 0 0 0 rgba(239,68,68,.55); }
+    50% { box-shadow:0 0 0 9px rgba(239,68,68,0); }
   }
-  .voice-text { font-size: 13px; font-weight: 700; color: var(--muted); }
+  .voice-text { font-size:13px; font-weight:700; color:var(--muted); }
   .heard-text {
-    font-size: 12.5px;
-    color: var(--primary);
-    font-weight: 700;
-    min-height: 18px;
-    text-align: center;
-    margin-top: 8px;
+    font-size:12.5px; color:var(--primary); font-weight:700;
+    min-height:18px; text-align:center; margin-top:8px;
   }
 
   .play-actions {
-    display: flex;
-    gap: 8px;
-    justify-content: center;
-    margin-top: 16px;
-    flex-wrap: wrap;
+    display:flex; gap:8px; justify-content:center;
+    margin-top:16px; flex-wrap:wrap;
   }
 
-  /* ============ 報告畫面 ============ */
-  .report-hero {
-    text-align: center;
-    padding: 26px 20px;
-    border-radius: var(--radius);
-    background: linear-gradient(135deg, #0f172a, #0369a1);
-    color: #fff;
-    margin-bottom: 16px;
-    box-shadow: var(--shadow);
+  /* 反饋條 */
+  .feedback-strip {
+    min-height:46px; border-radius:12px; padding:10px 16px;
+    font-size:14px; font-weight:800; display:flex; align-items:center;
+    justify-content:center; text-align:center;
+    background:#f8fafc; border:1px solid var(--border); color:var(--muted);
+    margin-top:16px; transition:.15s;
   }
-  .report-hero .label { font-size: 12px; letter-spacing: 2px; color: #93c5fd; font-weight: 800; }
-  .report-hero .big {
-    font-size: 46px;
-    font-weight: 900;
-    line-height: 1.1;
-    margin: 6px 0 2px 0;
-    font-variant-numeric: tabular-nums;
-  }
-  .report-hero .unit { font-size: 18px; font-weight: 700; color: #cbd5e1; }
-  .report-hero .desc { font-size: 13px; color: #cbd5e1; margin-top: 6px; }
+  .feedback-strip.fb-watch { background:var(--warning-bg); border-color:#fcd34d; color:#92400e; }
+  .feedback-strip.fb-hit { background:var(--success-bg); border-color:var(--success); color:#065f46; }
+  .feedback-strip.fb-miss { background:var(--danger-bg); border-color:var(--danger); color:#991b1b; }
 
-  .stat-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px;
-    margin-bottom: 16px;
+  /* ============ 總結卡片 ============ */
+  .summary-card {
+    display:none; background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:24px;
   }
-  .stat-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 16px;
-    box-shadow: var(--shadow);
+  .summary-card.show { display:block; animation:fadeUp .3s ease; }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
   }
-  .stat-card .k { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: .5px; }
-  .stat-card .v { font-size: 24px; font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; margin-top: 2px; }
-  .stat-card .v.ok { color: var(--ok); }
-  .stat-card .v.err { color: var(--err); }
-  .stat-card .v.blue { color: var(--primary); }
+  .summary-header { text-align:center; margin-bottom:20px; }
+  .summary-header h2 { font-size:22px; margin-bottom:6px; }
 
-  .observe-box {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    font-size: 13px;
-    line-height: 1.72;
-    color: #334155;
+  .metrics-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; margin-bottom:18px;
   }
-  .observe-box ul { margin: 6px 0 0 18px; }
-  .observe-box li { margin-bottom: 4px; }
+  .metric-box {
+    background:#f8fafc; border:1px solid var(--border); border-radius:12px;
+    padding:14px; text-align:center;
+  }
+  .metric-box .val {
+    font-size:24px; font-weight:800; color:var(--primary-hover);
+    font-variant-numeric:tabular-nums;
+  }
+  .metric-box .val.good { color:var(--success); }
+  .metric-box .val.bad { color:var(--danger); }
+  .metric-box .val.warn { color:#b45309; }
+  .metric-box .lbl {
+    font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
+  }
 
+  /* SOAP 區塊 */
+  .soap-box {
+    background:var(--primary-soft); border:1px solid #bae6fd;
+    border-radius:12px; padding:16px 18px;
+    font-size:13px; line-height:1.85; white-space:pre-wrap;
+    margin-bottom:16px;
+    font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+    color:#1e293b;
+  }
+
+  /* 歷次紀錄 */
+  .history-panel {
+    background:#f8fafc; border:1px solid var(--border);
+    border-radius:12px; padding:16px 18px; margin-bottom:16px;
+  }
+  .history-panel h3 {
+    font-size:14px; font-weight:800; color:var(--text);
+    margin-bottom:10px; display:flex; align-items:center; gap:6px;
+  }
+  .history-table-wrap { overflow-x:auto; }
   .history-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-    margin-top: 6px;
+    width:100%; border-collapse:collapse; font-size:12.5px;
   }
   .history-table th, .history-table td {
-    padding: 8px 10px;
-    text-align: left;
-    border-bottom: 1px solid var(--border);
+    padding:8px 10px; text-align:left;
+    border-bottom:1px solid var(--border); white-space:nowrap;
   }
-  .history-table th { color: var(--muted); font-size: 11px; letter-spacing: .5px; font-weight: 800; }
-  .history-table td { font-variant-numeric: tabular-nums; }
+  .history-table th {
+    color:var(--muted); font-size:11px; letter-spacing:.5px;
+    font-weight:800; background:#fff;
+  }
+  .history-table td { font-variant-numeric:tabular-nums; }
+  .history-table tr:last-child td { border-bottom:none; }
+  .history-actions { margin-top:12px; text-align:right; }
 
-  .report-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin: 18px 0 0 0;
+  .summary-actions {
+    display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
   }
 
-  /* ============ Toast ============ */
+  /* Toast */
   .toast {
-    position: fixed;
-    top: 76px;
-    right: 20px;
-    background: var(--nav-bg);
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: 0 8px 20px rgba(0,0,0,.2);
-    transform: translateY(-20px);
-    opacity: 0;
-    pointer-events: none;
-    transition: .25s ease;
-    z-index: 1200;
-    max-width: 78vw;
+    position:fixed; bottom:24px; right:24px;
+    background:var(--nav-bg); color:#fff; padding:10px 18px;
+    border-radius:10px; font-size:13px; font-weight:600;
+    box-shadow:0 8px 20px rgba(0,0,0,.22);
+    transform:translateY(80px); opacity:0; transition:.25s ease;
+    z-index:999; max-width:78vw;
   }
-  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.show { transform:translateY(0); opacity:1; }
 
-  @media (max-width: 520px) {
-    .hud { padding: 10px 12px; }
-    .hud-stats { gap: 12px; }
-    .hud-item .v { font-size: 16px; }
-    .panel { padding: 16px; }
-    .hero-box { padding: 20px 16px; }
-    .hero-box h1 { font-size: 19px; }
+  @media (max-width:520px) {
+    .status-strip { padding:10px 12px; }
+    .arena-card { padding:16px; }
+    .navbar { padding:0 12px; }
+    .control-bar { padding:10px 12px; }
+    .module-title { font-size:15px; }
+    .metric-box .val { font-size:20px; }
+    .summary-card { padding:18px; }
+    .manual-btn { padding:14px 22px; font-size:14px; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  @media (prefers-reduced-motion:reduce) {
+    * { animation-duration:.01ms !important; transition-duration:.01ms !important; }
   }
 </style>
 </head>
 <body>
 
 <header class="navbar">
-  <a href="index.html" class="brand">
-    <span class="brand-icon">⏱️</span>
-    <span>極速符號快速命名 (RAN)</span>
-  </a>
-  <div class="nav-controls" style="display:flex; gap:8px; flex-wrap:wrap;">
-    <button class="btn btn-ghost-light" id="btnQuitTop">← 返回活動中心</button>
+  <div class="nav-left">
+    <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+    <div class="module-title">⏱️ 極速符號快速命名 (RAN)</div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
   </div>
 </header>
 
-<div class="wrap">
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
 
-  <!-- ================= 畫面一：準備 ================= -->
-  <section class="screen active" id="screenIntro">
+    <label style="font-weight:700;">命名類別：</label>
+    <select id="categorySelect" class="control-select">
+      <option value="color" selected>🎨 顏色命名</option>
+      <option value="digit">🔢 數字命名</option>
+      <option value="shape">🔷 形狀命名</option>
+      <option value="mixed">🔀 混合交替</option>
+    </select>
 
-    <div class="hero-box">
-      <h1>極速符號快速命名任務</h1>
-      <p>
-        本活動依據快速自動化命名（Rapid Automatized Naming, RAN）範式設計。
-        學員須依「由左至右、由上至下」的閱讀掃描方向，連續、快速地命名畫面上出現的顏色、數字或形狀；
-        系統記錄總完成時間、平均每格反應時間、正確率與錯誤型態。
-      </p>
-      <div class="hero-chips">
-        <span class="hero-chip">🎯 處理速度</span>
-        <span class="hero-chip">👁️ 視覺掃描策略</span>
-        <span class="hero-chip">🗣️ 視覺–語音提取</span>
-        <span class="hero-chip">📖 閱讀流暢度前備</span>
+    <label style="font-weight:700;">難度：</label>
+    <select id="diffSelect" class="control-select">
+      <option value="easy">初階 4×4（16 格）</option>
+      <option value="medium" selected>進階 5×5（25 格）</option>
+      <option value="hard">挑戰 6×6（36 格）</option>
+    </select>
+
+    <label style="font-weight:700;">判定模式：</label>
+    <select id="modeSelect" class="control-select">
+      <option value="tap" selected>👆 視覺配對</option>
+      <option value="manual">🩺 治療師核對</option>
+      <option value="voice">🎤 語音辨識</option>
+    </select>
+
+    <label style="font-weight:700;">計時：</label>
+    <select id="timerSelect" class="control-select">
+      <option value="practice" selected>🌱 練習模式</option>
+      <option value="timed">⏱️ 計時挑戰</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <button class="btn btn-hint" id="btnSpeak">💡 朗讀當前格</button>
+    <button class="btn btn-hint" id="btnMetronome">🎵 節拍器：關</button>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- 狀態條 -->
+  <div class="status-strip" id="statusStrip">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressText">進度 0 / 0</span>
+        <span id="modeBadgeText">視覺配對</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
       </div>
     </div>
-
-    <div class="panel">
-      <div class="student-line" id="studentLine">
-        <span>👤 個案代號：</span><strong id="studentDisplay">未指定</strong>
-        <span style="color:#cbd5e1;">|</span>
-        <span>可於活動中心主頁設定後自動帶入</span>
-      </div>
-
-      <div class="field-block">
-        <span class="field-label">① 選擇命名類別（STIMULUS TYPE）</span>
-        <div class="pill-row" id="categoryPills">
-          <button class="pill active" data-cat="color">🎨 顏色命名 <small>紅藍綠黃</small></button>
-          <button class="pill" data-cat="digit">🔢 數字命名 <small>1–9</small></button>
-          <button class="pill" data-cat="shape">🔷 形狀命名 <small>圓三角方星</small></button>
-          <button class="pill" data-cat="mixed">🔀 混合交替 <small>進階</small></button>
-        </div>
-        <div class="mode-note" id="categoryNote">
-          顏色命名為 RAN 經典版本，對應閱讀流暢度與抄寫速度的前備能力。
-        </div>
-      </div>
-
-      <div class="field-block">
-        <span class="field-label">② 選擇難度分級（DIFFICULTY）</span>
-        <div class="pill-row" id="diffPills">
-          <button class="pill" data-diff="easy">初階 · 4×4（16 格）</button>
-          <button class="pill active" data-diff="medium">進階 · 5×5（25 格）</button>
-          <button class="pill" data-diff="hard">挑戰 · 6×6（36 格）</button>
-        </div>
-      </div>
-
-      <div class="field-block">
-        <span class="field-label">③ 選擇判定模式（RESPONSE MODE）</span>
-        <div class="pill-row" id="modePills">
-          <button class="pill active" data-mode="tap">👆 視覺配對（自學／家居）</button>
-          <button class="pill" data-mode="manual">🩺 治療師手動核對（推薦）</button>
-          <button class="pill" data-mode="voice">🎤 語音自動辨識（實驗性）</button>
-        </div>
-        <div class="mode-note warn" id="modeNote">
-          視覺配對模式下，學員以點選方式回應，主要反映視覺辨識與視–動反應速度；
-          若需評估真正的「命名提取速度」，建議選用治療師手動核對或語音辨識模式。
-        </div>
-      </div>
-
-      <div class="field-block">
-        <span class="field-label">④ 計時與回饋模式</span>
-        <div class="pill-row" id="timerPills">
-          <button class="pill active" data-timer="practice">🌱 練習模式（無時間壓力）</button>
-          <button class="pill" data-timer="timed">⏱️ 計時挑戰（即時顯示秒數）</button>
-        </div>
-      </div>
-
-      <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-        <button class="btn btn-primary btn-lg" id="startBtn">🚀 開始訓練</button>
-        <button class="btn btn-secondary btn-lg" id="btnResetCfg">重設參數</button>
-      </div>
+    <div class="stats-badges">
+      <div class="stat-chip">⏱️ 時間：<span id="liveTime">—</span></div>
+      <div class="stat-chip good">✓ 正確：<span id="liveCorrect">0</span></div>
+      <div class="stat-chip bad">✗ 錯誤：<span id="liveWrong">0</span></div>
     </div>
+  </div>
 
-    <div class="panel" style="padding:16px 20px;">
-      <h2 style="font-size:14px;">📋 施測提示</h2>
-      <div class="observe-box" style="margin-top:10px; background:#fff; border:none; padding:0;">
-        <ul style="margin-left:16px;">
-          <li>施測前請確認學員理解命名規則，可先示範第一行。</li>
-          <li>提醒學員「讀得對、讀得快」，不要跳格或回頭重讀。</li>
-          <li>錯誤時系統自動記錄並前進，不中斷節奏，以保留處理速度指標。</li>
-          <li>建議同一學員隔日重測一次，以觀察學習曲線與疲勞效應。</li>
-        </ul>
+  <!-- 訓練舞台 -->
+  <div class="arena-card" id="arenaCard">
+    <div class="task-banner" id="taskBanner">
+      <div>
+        <div class="task-title" id="taskTitle">🎯 任務規則：快速、連續地命名每一格</div>
+        <div class="task-desc" id="taskDesc">依「由左至右、由上至下」的掃描方向，依序辨識每一格的內容；保持穩定節奏，正確優先於速度。</div>
       </div>
-    </div>
-
-  </section>
-
-  <!-- ================= 畫面二：訓練中 ================= -->
-  <section class="screen" id="screenPlay">
-
-    <div class="hud">
-      <div class="hud-stats">
-        <div class="hud-item">
-          <span class="k">進度</span>
-          <span class="v" id="hudProgress">0 / 0</span>
-        </div>
-        <div class="hud-item">
-          <span class="k">時間</span>
-          <span class="v" id="hudTime">0.0s</span>
-        </div>
-        <div class="hud-item">
-          <span class="k">正確</span>
-          <span class="v ok" id="hudCorrect">0</span>
-        </div>
-        <div class="hud-item">
-          <span class="k">錯誤</span>
-          <span class="v err" id="hudWrong">0</span>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-secondary" id="btnAbortHud">結束訓練</button>
-      </div>
-    </div>
-
-    <div class="progress-track">
-      <div class="progress-fill" id="progressFill"></div>
+      <div class="phase-pill phase-watch" id="phasePill">👀 準備中…</div>
     </div>
 
     <div class="board" id="board">
       <div class="ran-grid" id="ranGrid" style="--cols:5;"></div>
+      <div class="start-overlay show" id="startOverlay">
+        <h3>準備開始快速命名任務</h3>
+        <p>請治療師先確認個案理解規則。示範結束後依序命名每一格內容，維持穩定節奏。<br>點擊下方按鈕開始倒數。</p>
+        <button class="btn btn-primary btn-lg" id="btnStart">🚀 開始訓練</button>
+      </div>
       <div class="countdown-mask" id="countdownMask">
         <div class="countdown-num" id="countdownNum">3</div>
         <div class="countdown-hint" id="countdownHint">準備好，依序由左至右讀出每一格</div>
       </div>
     </div>
 
-    <div class="answer-zone">
+    <!-- 回答區（依模式切換） -->
+    <div class="answer-zone" id="answerZone">
       <div class="answer-title" id="answerTitle">請點選與目前格子相同的圖案</div>
-
-      <!-- 視覺配對模式 -->
       <div id="tapArea">
         <div class="choice-row" id="choiceRow"></div>
       </div>
-
-      <!-- 治療師手動核對模式 -->
       <div id="manualArea" style="display:none;">
         <div class="manual-row">
           <button class="manual-btn manual-ok" id="btnManualOk">✓ 讀對 (Space)</button>
           <button class="manual-btn manual-err" id="btnManualErr">✗ 讀錯 (X)</button>
         </div>
       </div>
-
-      <!-- 語音模式 -->
       <div id="voiceArea" style="display:none;">
         <div class="voice-status">
           <span class="mic-dot" id="micDot"></span>
@@ -751,75 +528,80 @@
         </div>
         <div class="heard-text" id="heardText"></div>
       </div>
+    </div>
 
-      <div class="play-actions">
-        <button class="btn btn-secondary" id="btnAbortPlay">中止並查看結果</button>
+    <div class="feedback-strip fb-watch" id="feedbackStrip">
+      請依「由左至右、由上至下」的順序命名，保持穩定節奏
+    </div>
+
+    <div class="play-actions">
+      <button class="btn btn-secondary" id="btnFinishHud" disabled>🏁 結束訓練並查看結果</button>
+    </div>
+  </div>
+
+  <!-- 總結卡片 -->
+  <div class="summary-card" id="summaryCard">
+    <div class="summary-header">
+      <div style="font-size:38px;margin-bottom:6px;">🏆</div>
+      <h2>快速自動化命名 (RAN) 訓練完成！</h2>
+      <p style="color:var(--muted);font-size:14px;">以下為命名速度、正確率與節奏穩定性分析</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="val" id="sumTotal">—s</div>
+        <div class="lbl">總完成時間</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumAvg">— ms</div>
+        <div class="lbl">平均每格反應</div>
+      </div>
+      <div class="metric-box">
+        <div class="val good" id="sumAcc">—%</div>
+        <div class="lbl">正確率</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumCount">0 / 0</div>
+        <div class="lbl">正確 / 總格數</div>
+      </div>
+      <div class="metric-box">
+        <div class="val bad" id="sumWrong">0</div>
+        <div class="lbl">錯誤次數</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumFastest">— ms</div>
+        <div class="lbl">最快單格</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumSlowest">— ms</div>
+        <div class="lbl">最慢單格</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumCV">—</div>
+        <div class="lbl">節奏變異係數 CV</div>
       </div>
     </div>
 
-  </section>
+    <div class="soap-box" id="soapSummaryText"></div>
 
-  <!-- ================= 畫面三：結果報告 ================= -->
-  <section class="screen" id="screenReport">
-
-    <div class="report-hero">
-      <div class="label">總完成時間 TOTAL TIME</div>
-      <div class="big" id="repTotal">0.0<span class="unit">秒</span></div>
-      <div class="desc" id="repDesc"></div>
-    </div>
-
-    <div class="stat-grid">
-      <div class="stat-card">
-        <div class="k">平均每格反應時間</div>
-        <div class="v blue" id="repAvg">0 ms</div>
-      </div>
-      <div class="stat-card">
-        <div class="k">正確率</div>
-        <div class="v ok" id="repAcc">0%</div>
-      </div>
-      <div class="stat-card">
-        <div class="k">正確 / 總格數</div>
-        <div class="v" id="repCount">0 / 0</div>
-      </div>
-      <div class="stat-card">
-        <div class="k">錯誤次數</div>
-        <div class="v err" id="repErr">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="k">最快單格</div>
-        <div class="v" id="repFastest">— ms</div>
-      </div>
-      <div class="stat-card">
-        <div class="k">最慢單格</div>
-        <div class="v" id="repSlowest">— ms</div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h2>🩺 臨床觀察提示</h2>
-      <div class="observe-box" id="observeBox"></div>
-    </div>
-
-    <div class="panel" id="historyPanel" style="display:none;">
-      <h2>📈 歷次紀錄（本裝置）</h2>
-      <div style="overflow-x:auto;">
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3>📈 歷次紀錄（本裝置）</h3>
+      <div class="history-table-wrap">
         <table class="history-table" id="historyTable"></table>
       </div>
-      <div style="margin-top:12px; text-align:right;">
+      <div class="history-actions">
         <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
       </div>
     </div>
 
-    <div class="report-actions">
-      <button class="btn btn-primary btn-lg" id="btnRetry">🔄 再挑戰一次</button>
-      <button class="btn btn-outline btn-lg" id="btnCopy">📋 複製報告</button>
-      <button class="btn btn-secondary btn-lg" id="btnBackIntro">⚙️ 調整參數</button>
-      <button class="btn btn-accent btn-lg" id="btnQuitReport">🏠 返回活動中心</button>
+    <div class="summary-actions">
+      <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
+      <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
     </div>
+  </div>
 
-  </section>
-
-</div>
+</main>
 
 <div class="toast" id="toast"></div>
 
@@ -828,7 +610,7 @@
   'use strict';
 
   /* ============================================================
-     1. 刺激材料定義
+     1. 刺激材料
      ============================================================ */
   function shapeSVG(kind, color) {
     const paths = {
@@ -844,31 +626,31 @@
 
   const STIMULI = {
     color: [
-      { id: 'c-red',    kind: 'color', label: '紅色', color: '#dc2626', alts: ['紅', '红色', 'red'] },
-      { id: 'c-blue',   kind: 'color', label: '藍色', color: '#2563eb', alts: ['藍', '蓝色', 'blue'] },
-      { id: 'c-green',  kind: 'color', label: '綠色', color: '#16a34a', alts: ['綠', '绿色', 'green'] },
-      { id: 'c-yellow', kind: 'color', label: '黃色', color: '#eab308', alts: ['黃', '黄色', 'yellow'] },
-      { id: 'c-black',  kind: 'color', label: '黑色', color: '#1e293b', alts: ['黑', '黑色', 'black'] },
-      { id: 'c-purple', kind: 'color', label: '紫色', color: '#7c3aed', alts: ['紫', '紫色', 'purple'] }
+      { id: 'c-red',    kind: 'color', label: '紅色', color: '#dc2626', alts: ['紅','红色','red'] },
+      { id: 'c-blue',   kind: 'color', label: '藍色', color: '#2563eb', alts: ['藍','蓝色','blue'] },
+      { id: 'c-green',  kind: 'color', label: '綠色', color: '#16a34a', alts: ['綠','绿色','green'] },
+      { id: 'c-yellow', kind: 'color', label: '黃色', color: '#eab308', alts: ['黃','黄色','yellow'] },
+      { id: 'c-black',  kind: 'color', label: '黑色', color: '#1e293b', alts: ['黑','黑色','black'] },
+      { id: 'c-purple', kind: 'color', label: '紫色', color: '#7c3aed', alts: ['紫','紫色','purple'] }
     ],
     digit: [
-      { id: 'd-1', kind: 'digit', label: '1', alts: ['1', '一', '壹', 'one'] },
-      { id: 'd-2', kind: 'digit', label: '2', alts: ['2', '二', '兩', '两', '貳', 'two'] },
-      { id: 'd-3', kind: 'digit', label: '3', alts: ['3', '三', '叁', 'three'] },
-      { id: 'd-4', kind: 'digit', label: '4', alts: ['4', '四', 'four'] },
-      { id: 'd-5', kind: 'digit', label: '5', alts: ['5', '五', 'five'] },
-      { id: 'd-6', kind: 'digit', label: '6', alts: ['6', '六', 'six'] },
-      { id: 'd-7', kind: 'digit', label: '7', alts: ['7', '七', 'seven'] },
-      { id: 'd-8', kind: 'digit', label: '8', alts: ['8', '八', 'eight'] },
-      { id: 'd-9', kind: 'digit', label: '9', alts: ['9', '九', 'nine'] }
+      { id: 'd-1', kind: 'digit', label: '1', alts: ['1','一','壹','one'] },
+      { id: 'd-2', kind: 'digit', label: '2', alts: ['2','二','兩','两','貳','two'] },
+      { id: 'd-3', kind: 'digit', label: '3', alts: ['3','三','叁','three'] },
+      { id: 'd-4', kind: 'digit', label: '4', alts: ['4','四','four'] },
+      { id: 'd-5', kind: 'digit', label: '5', alts: ['5','五','five'] },
+      { id: 'd-6', kind: 'digit', label: '6', alts: ['6','六','six'] },
+      { id: 'd-7', kind: 'digit', label: '7', alts: ['7','七','seven'] },
+      { id: 'd-8', kind: 'digit', label: '8', alts: ['8','八','eight'] },
+      { id: 'd-9', kind: 'digit', label: '9', alts: ['9','九','nine'] }
     ],
     shape: [
-      { id: 's-circle',   kind: 'shape', shape: 'circle',   label: '圓形', color: '#0284c7', alts: ['圓', '圆形', '圈', 'circle', '圓形'] },
-      { id: 's-triangle', kind: 'shape', shape: 'triangle', label: '三角形', color: '#dc2626', alts: ['三角', 'triangle'] },
-      { id: 's-square',   kind: 'shape', shape: 'square',   label: '正方形', color: '#0d9488', alts: ['正方', '方', '正方形', 'square'] },
-      { id: 's-star',     kind: 'shape', shape: 'star',     label: '星形', color: '#ca8a04', alts: ['星', '星星', '星形', 'star'] },
-      { id: 's-diamond',  kind: 'shape', shape: 'diamond',  label: '菱形', color: '#7c3aed', alts: ['菱', '菱形', '鑽石', 'diamond'] },
-      { id: 's-heart',    kind: 'shape', shape: 'heart',    label: '心形', color: '#db2777', alts: ['心', '心形', '愛心', 'heart'] }
+      { id: 's-circle',   kind: 'shape', shape: 'circle',   label: '圓形',   color: '#0284c7', alts: ['圓','圆形','圈','circle','圓形'] },
+      { id: 's-triangle', kind: 'shape', shape: 'triangle', label: '三角形', color: '#dc2626', alts: ['三角','triangle'] },
+      { id: 's-square',   kind: 'shape', shape: 'square',   label: '正方形', color: '#0d9488', alts: ['正方','方','正方形','square'] },
+      { id: 's-star',     kind: 'shape', shape: 'star',     label: '星形',   color: '#ca8a04', alts: ['星','星星','星形','star'] },
+      { id: 's-diamond',  kind: 'shape', shape: 'diamond',  label: '菱形',   color: '#7c3aed', alts: ['菱','菱形','鑽石','diamond'] },
+      { id: 's-heart',    kind: 'shape', shape: 'heart',    label: '心形',   color: '#db2777', alts: ['心','心形','愛心','heart'] }
     ]
   };
 
@@ -888,17 +670,15 @@
     mixed: '混合交替命名'
   };
 
-  const CATEGORY_NOTE = {
-    color: '顏色命名為 RAN 經典版本，對應閱讀流暢度與抄寫速度的前備能力。',
-    digit: '數字命名與數學符號辨識、數量概念及抄題速度高度相關。',
-    shape: '形狀命名訓練幾何圖形辨識與空間語彙提取，有助於圖形仿畫與中文字形結構分析。',
-    mixed: '混合交替命名屬進階 RAN 變體，需在類別間快速切換，對認知彈性負荷較高。'
+  const MODE_LABEL = {
+    tap: '視覺配對',
+    manual: '治療師核對',
+    voice: '語音辨識'
   };
 
-  const MODE_NOTE = {
-    tap: '視覺配對模式下，學員以點選方式回應，主要反映視覺辨識與視–動反應速度；若需評估真正的「命名提取速度」，建議選用治療師手動核對或語音辨識模式。',
-    manual: '治療師手動核對模式：學員口頭讀出每一格內容，治療師依實際表現按「讀對 / 讀錯」，最能反映真實命名能力。',
-    voice: '語音自動辨識為實驗性功能，需 Chrome／Edge 瀏覽器並允許麥克風權限。辨識可能受環境噪音影響，建議在安靜環境使用，或改用治療師手動核對。'
+  const TIMER_LABEL = {
+    practice: '練習模式',
+    timed: '計時挑戰'
   };
 
   /* ============================================================
@@ -916,7 +696,7 @@
   let pool = [];
   let choiceOrder = [];
   let cursor = 0;
-  let runState = 'idle';
+  let runState = 'idle';          // idle | countdown | running | finished
   let startTime = 0;
   let cellStart = 0;
   let endTime = 0;
@@ -926,45 +706,56 @@
   let recognition = null;
   let booted = false;
 
-  const HISTORY_KEY = 'ot-ran-history-v1';
+  // 輔助使用計數
+  let speakUsedCount = 0;
+  let metronomeOn = false;
+  let metronomeTimer = null;
+
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  const HISTORY_KEY = 'ot-ran-history-v2';
   const MAX_HISTORY = 12;
 
   /* ============================================================
      4. DOM 快取
      ============================================================ */
-  const $ = function (id) { return document.getElementById(id); };
+  const $ = (id) => document.getElementById(id);
 
   const el = {
-    screens: {
-      intro: $('screenIntro'),
-      play: $('screenPlay'),
-      report: $('screenReport')
-    },
-    studentDisplay: $('studentDisplay'),
-    categoryPills: $('categoryPills'),
-    diffPills: $('diffPills'),
-    modePills: $('modePills'),
-    timerPills: $('timerPills'),
-    categoryNote: $('categoryNote'),
-    modeNote: $('modeNote'),
-    startBtn: $('startBtn'),
-    btnResetCfg: $('btnResetCfg'),
-    btnQuitTop: $('btnQuitTop'),
+    studentBadge: $('studentBadge'),
+    categorySelect: $('categorySelect'),
+    diffSelect: $('diffSelect'),
+    modeSelect: $('modeSelect'),
+    timerSelect: $('timerSelect'),
+    btnSpeak: $('btnSpeak'),
+    btnMetronome: $('btnMetronome'),
+    soundToggleBtn: $('soundToggleBtn'),
+    btnRestartTop: $('btnRestartTop'),
 
-    hudProgress: $('hudProgress'),
-    hudTime: $('hudTime'),
-    hudCorrect: $('hudCorrect'),
-    hudWrong: $('hudWrong'),
+    progressText: $('progressText'),
+    modeBadgeText: $('modeBadgeText'),
     progressFill: $('progressFill'),
-    btnAbortHud: $('btnAbortHud'),
-    btnAbortPlay: $('btnAbortPlay'),
+    liveTime: $('liveTime'),
+    liveCorrect: $('liveCorrect'),
+    liveWrong: $('liveWrong'),
+    statusStrip: $('statusStrip'),
+
+    arenaCard: $('arenaCard'),
+    taskBanner: $('taskBanner'),
+    taskTitle: $('taskTitle'),
+    taskDesc: $('taskDesc'),
+    phasePill: $('phasePill'),
 
     ranGrid: $('ranGrid'),
     board: $('board'),
+    startOverlay: $('startOverlay'),
+    btnStart: $('btnStart'),
     countdownMask: $('countdownMask'),
     countdownNum: $('countdownNum'),
     countdownHint: $('countdownHint'),
 
+    answerZone: $('answerZone'),
     answerTitle: $('answerTitle'),
     tapArea: $('tapArea'),
     manualArea: $('manualArea'),
@@ -976,22 +767,25 @@
     voiceText: $('voiceText'),
     heardText: $('heardText'),
 
-    repTotal: $('repTotal'),
-    repDesc: $('repDesc'),
-    repAvg: $('repAvg'),
-    repAcc: $('repAcc'),
-    repCount: $('repCount'),
-    repErr: $('repErr'),
-    repFastest: $('repFastest'),
-    repSlowest: $('repSlowest'),
-    observeBox: $('observeBox'),
+    feedbackStrip: $('feedbackStrip'),
+    btnFinishHud: $('btnFinishHud'),
+
+    summaryCard: $('summaryCard'),
+    sumTotal: $('sumTotal'),
+    sumAvg: $('sumAvg'),
+    sumAcc: $('sumAcc'),
+    sumCount: $('sumCount'),
+    sumWrong: $('sumWrong'),
+    sumFastest: $('sumFastest'),
+    sumSlowest: $('sumSlowest'),
+    sumCV: $('sumCV'),
+    soapSummaryText: $('soapSummaryText'),
+    btnCopySoap: $('btnCopySoap'),
+    btnRetry: $('btnRetry'),
+
     historyPanel: $('historyPanel'),
     historyTable: $('historyTable'),
     btnClearHistory: $('btnClearHistory'),
-    btnRetry: $('btnRetry'),
-    btnCopy: $('btnCopy'),
-    btnBackIntro: $('btnBackIntro'),
-    btnQuitReport: $('btnQuitReport'),
 
     toast: $('toast')
   };
@@ -1004,30 +798,20 @@
     el.toast.textContent = msg;
     el.toast.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(function () { el.toast.classList.remove('show'); }, 2800);
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2600);
   }
-
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      const t = a[i]; a[i] = a[j]; a[j] = t;
+      [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
   }
-
   function fmtSec(ms) { return (ms / 1000).toFixed(1); }
 
-  function switchScreen(name) {
-    Object.keys(el.screens).forEach(function (k) {
-      el.screens[k].classList.toggle('active', k === name);
-    });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  /* ---- 音效 ---- */
-  let audioCtx = null;
   function beep(freq, dur, type, vol) {
+    if (!soundEnabled) return;
     try {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -1045,82 +829,94 @@
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + dur);
-    } catch (e) { /* 靜默失敗 */ }
+    } catch (e) {}
   }
-  function soundCorrect() { beep(880, 0.09, 'sine', 0.05); }
-  function soundWrong()   { beep(190, 0.16, 'square', 0.045); }
-  function soundTick()    { beep(660, 0.06, 'sine', 0.035); }
+  const soundCorrect = () => beep(880, 0.09, 'sine', 0.05);
+  const soundWrong   = () => beep(190, 0.16, 'square', 0.045);
+  const soundTick    = () => beep(660, 0.06, 'sine', 0.035);
+  function soundComplete() {
+    beep(523.25, 0.12, 'sine', 0.06);
+    setTimeout(() => beep(659.25, 0.12, 'sine', 0.06), 110);
+    setTimeout(() => beep(783.99, 0.2, 'sine', 0.06), 220);
+  }
+  function soundMetronome() {
+    if (!soundEnabled) return;
+    beep(1500, 0.04, 'square', 0.02);
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  /* ---- 節拍器 ---- */
+  function startMetronome() {
+    if (metronomeOn) return;
+    metronomeOn = true;
+    // 依難度調整節拍速度（快難度更快的節拍）
+    const bpm = cfg.diff === 'hard' ? 90 : cfg.diff === 'easy' ? 50 : 70;
+    const intervalMs = 60000 / bpm;
+    metronomeTimer = setInterval(soundMetronome, intervalMs);
+  }
+  function stopMetronome() {
+    metronomeOn = false;
+    if (metronomeTimer) {
+      clearInterval(metronomeTimer);
+      metronomeTimer = null;
+    }
+  }
+
+  /* ---- 語音朗讀當前格 ---- */
+  function speakCurrentTarget() {
+    if (!('speechSynthesis' in window)) {
+      showToast('此瀏覽器不支援語音合成');
+      return;
+    }
+    if (runState !== 'running' && runState !== 'countdown') {
+      showToast('請先開始訓練再使用朗讀提示');
+      return;
+    }
+    if (cfg.mode === 'voice') {
+      showToast('語音辨識模式暫停朗讀，避免麥克風衝突');
+      return;
+    }
+    if (cursor >= grid.length) return;
+    const target = grid[cursor];
+    speakUsedCount++;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(target.label);
+      utter.lang = 'zh-HK';
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+      showToast(`朗讀提示：${target.label}（累計 ${speakUsedCount} 次）`);
+    } catch (e) {
+      showToast('朗讀失敗');
+    }
+  }
 
   /* ============================================================
-     6. 參數選擇介面
+     6. URL 參數解析
      ============================================================ */
-  function bindPillGroup(container, attr, onPick) {
-    if (!container) return;
-    container.addEventListener('click', function (e) {
-      const btn = e.target.closest('.pill');
-      if (!btn || !container.contains(btn)) return;
-      container.querySelectorAll('.pill').forEach(function (p) { p.classList.remove('active'); });
-      btn.classList.add('active');
-      onPick(btn.getAttribute(attr));
-    });
-  }
+  function initFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    const diff = p.get('diff');
+    const mode = p.get('mode');
+    const student = p.get('student');
 
-  function initIntroControls() {
-    bindPillGroup(el.categoryPills, 'data-cat', function (v) {
-      cfg.category = v;
-      el.categoryNote.textContent = CATEGORY_NOTE[v] || '';
-      if (v === 'mixed' && cfg.diff === 'easy') {
-        showToast('混合交替建議搭配「進階」或「挑戰」難度');
-      }
-    });
-    bindPillGroup(el.diffPills, 'data-diff', function (v) { cfg.diff = v; });
-    bindPillGroup(el.modePills, 'data-mode', function (v) {
-      cfg.mode = v;
-      el.modeNote.textContent = MODE_NOTE[v] || '';
-      el.modeNote.classList.toggle('warn', v !== 'manual');
-    });
-    bindPillGroup(el.timerPills, 'data-timer', function (v) { cfg.timer = v; });
-
-    el.startBtn.addEventListener('click', startCountdown);
-    el.btnResetCfg.addEventListener('click', resetConfig);
-    el.btnQuitTop.addEventListener('click', quitToPlatform);
-    el.btnAbortHud.addEventListener('click', abortRun);
-    el.btnAbortPlay.addEventListener('click', abortRun);
-    el.btnManualOk.addEventListener('click', function () { judgeManual(true); });
-    el.btnManualErr.addEventListener('click', function () { judgeManual(false); });
-    el.btnRetry.addEventListener('click', retrySameConfig);
-    el.btnCopy.addEventListener('click', copyReport);
-    el.btnBackIntro.addEventListener('click', backToIntro);
-    el.btnQuitReport.addEventListener('click', quitToPlatform);
-    el.btnClearHistory.addEventListener('click', clearHistory);
+    if (diff && DIFFICULTY[diff]) cfg.diff = diff;
+    if (mode === 'timed' || mode === 'practice') cfg.timer = mode;
+    else if (mode === 'tap' || mode === 'manual' || mode === 'voice') cfg.mode = mode;
+    if (student) cfg.student = decodeURIComponent(student).slice(0, 24);
   }
 
   function applyConfigToUI() {
-    el.categoryPills.querySelectorAll('.pill').forEach(function (p) {
-      p.classList.toggle('active', p.getAttribute('data-cat') === cfg.category);
-    });
-    el.diffPills.querySelectorAll('.pill').forEach(function (p) {
-      p.classList.toggle('active', p.getAttribute('data-diff') === cfg.diff);
-    });
-    el.modePills.querySelectorAll('.pill').forEach(function (p) {
-      p.classList.toggle('active', p.getAttribute('data-mode') === cfg.mode);
-    });
-    el.timerPills.querySelectorAll('.pill').forEach(function (p) {
-      p.classList.toggle('active', p.getAttribute('data-timer') === cfg.timer);
-    });
-    el.categoryNote.textContent = CATEGORY_NOTE[cfg.category] || '';
-    el.modeNote.textContent = MODE_NOTE[cfg.mode] || '';
-    el.modeNote.classList.toggle('warn', cfg.mode !== 'manual');
-    el.studentDisplay.textContent = cfg.student || '未指定';
-  }
-
-  function resetConfig() {
-    cfg.category = 'color';
-    cfg.diff = 'medium';
-    cfg.mode = 'tap';
-    cfg.timer = 'practice';
-    applyConfigToUI();
-    showToast('已重設訓練參數');
+    el.categorySelect.value = cfg.category;
+    el.diffSelect.value = cfg.diff;
+    el.modeSelect.value = cfg.mode;
+    el.timerSelect.value = cfg.timer;
+    el.studentBadge.textContent = '個案：' + (cfg.student || '一般訓練');
+    el.modeBadgeText.textContent = MODE_LABEL[cfg.mode] || '視覺配對';
   }
 
   /* ============================================================
@@ -1161,6 +957,7 @@
     endTime = 0;
     cellStart = 0;
     lastJudgedAt = 0;
+    speakUsedCount = 0;
   }
 
   function stimHTML(s) {
@@ -1196,14 +993,10 @@
     }).join('');
   }
 
-  // 選項以事件委派處理，避免內聯 onclick
-  el.choiceRow.addEventListener('click', function (e) {
-    const btn = e.target.closest('.choice-btn');
-    if (!btn) return;
-    judgeTap(btn.getAttribute('data-sid'));
-  });
-
   function setupAnswerArea() {
+    const isVisible = runState === 'running';
+    el.answerZone.classList.toggle('show', isVisible);
+
     el.tapArea.style.display = cfg.mode === 'tap' ? 'block' : 'none';
     el.manualArea.style.display = cfg.mode === 'manual' ? 'block' : 'none';
     el.voiceArea.style.display = cfg.mode === 'voice' ? 'block' : 'none';
@@ -1222,13 +1015,13 @@
     const correct = responses.filter(function (r) { return r.correct; }).length;
     const wrong = responses.length - correct;
 
-    el.hudProgress.textContent = cursor + ' / ' + total;
-    el.hudCorrect.textContent = correct;
-    el.hudWrong.textContent = wrong;
+    el.progressText.textContent = '進度 ' + cursor + ' / ' + total;
+    el.liveCorrect.textContent = correct;
+    el.liveWrong.textContent = wrong;
     el.progressFill.style.width = (total ? (cursor / total) * 100 : 0) + '%';
 
     if (cfg.timer === 'timed' && runState === 'running' && startTime) {
-      el.hudTime.textContent = fmtSec(performance.now() - startTime) + 's';
+      el.liveTime.textContent = fmtSec(performance.now() - startTime) + 's';
     }
   }
 
@@ -1259,39 +1052,65 @@
   /* ============================================================
      9. 流程控制
      ============================================================ */
-  function startCountdown() {
-    if (runState === 'countdown') return;
+  function prepareIdleState() {
+    runState = 'idle';
+    buildRound();
+    renderGrid();
+    renderChoices();
 
+    el.startOverlay.classList.add('show');
+    el.countdownMask.classList.remove('show');
+    el.answerZone.classList.remove('show');
+    el.btnFinishHud.disabled = true;
+    el.phasePill.className = 'phase-pill phase-watch';
+    el.phasePill.textContent = '👀 準備中…';
+    el.feedbackStrip.className = 'feedback-strip fb-watch';
+    el.feedbackStrip.textContent = '請依「由左至右、由上至下」的順序命名，保持穩定節奏';
+    el.liveTime.textContent = '—';
+    el.liveCorrect.textContent = '0';
+    el.liveWrong.textContent = '0';
+    el.progressFill.style.width = '0%';
+    el.progressText.textContent = '進度 0 / ' + grid.length;
+  }
+
+  function beginCountdown() {
+    // 語音模式預檢查
     if (cfg.mode === 'voice') {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
-        showToast('此瀏覽器不支援語音辨識，已自動改用視覺配對模式');
+        showToast('此瀏覽器不支援語音辨識，已改用視覺配對模式');
         cfg.mode = 'tap';
-        applyConfigToUI();
+        el.modeSelect.value = 'tap';
+        el.modeBadgeText.textContent = MODE_LABEL.tap;
+        setupAnswerArea();
       } else if (!window.isSecureContext) {
         showToast('語音辨識需 HTTPS 或 localhost，已改用視覺配對模式');
         cfg.mode = 'tap';
-        applyConfigToUI();
+        el.modeSelect.value = 'tap';
+        el.modeBadgeText.textContent = MODE_LABEL.tap;
+        setupAnswerArea();
       }
     }
 
     buildRound();
     renderGrid();
     renderChoices();
-    setupAnswerArea();
-    updateHUD();
-    el.hudTime.textContent = '0.0s';
 
-    switchScreen('play');
+    el.startOverlay.classList.remove('show');
+    el.countdownMask.classList.add('show');
+    el.answerZone.classList.remove('show');
+    el.btnFinishHud.disabled = true;
+    el.phasePill.className = 'phase-pill phase-watch';
+    el.phasePill.textContent = '👀 準備中…';
+    el.feedbackStrip.className = 'feedback-strip fb-watch';
+    el.feedbackStrip.textContent = '請依「由左至右、由上至下」的順序命名，保持穩定節奏';
+
     runState = 'countdown';
-
     let n = 3;
     el.countdownNum.textContent = n;
     el.countdownHint.textContent = '準備好，依序由左至右讀出每一格';
-    el.countdownMask.classList.add('show');
     soundTick();
-
-    const iv = setInterval(function () {
+    const iv = setInterval(() => {
       n--;
       if (n > 0) {
         el.countdownNum.textContent = n;
@@ -1315,16 +1134,28 @@
     cellStart = startTime;
     cursor = 0;
 
+    el.btnFinishHud.disabled = false;
+    el.phasePill.className = 'phase-pill phase-input';
+    el.phasePill.textContent = '👆 命名中…';
+    el.feedbackStrip.className = 'feedback-strip';
+    el.feedbackStrip.textContent = cfg.mode === 'tap'
+      ? '請點選與當前格子相同的圖案'
+      : cfg.mode === 'manual'
+        ? '學員讀出當前高亮格內容，治療師依表現核對'
+        : '請讀出當前高亮格內容，系統自動辨識';
+
+    setupAnswerArea();
     setActiveCell();
     updateHUD();
 
+    if (metronomeOn) startMetronome();
     if (cfg.mode === 'voice') startVoice();
 
     if (cfg.timer === 'timed') {
       if (timerHandle) clearInterval(timerHandle);
-      timerHandle = setInterval(function () {
+      timerHandle = setInterval(() => {
         if (runState === 'running') {
-          el.hudTime.textContent = fmtSec(performance.now() - startTime) + 's';
+          el.liveTime.textContent = fmtSec(performance.now() - startTime) + 's';
         }
       }, 100);
     }
@@ -1362,7 +1193,6 @@
     if (runState !== 'running') return;
     if (performance.now() - lastJudgedAt < 120) return;
     lastJudgedAt = performance.now();
-
     const target = grid[cursor];
     const picked = pool.find(function (s) { return s.id === sid; });
     recordResponse(sid === target.id, picked ? picked.label : '');
@@ -1384,9 +1214,7 @@
       el.voiceText.textContent = '此瀏覽器不支援語音辨識，請改用手動核對模式';
       return;
     }
-    if (recognition) {
-      try { recognition.abort(); } catch (e) {}
-    }
+    if (recognition) { try { recognition.abort(); } catch (e) {} }
 
     recognition = new SR();
     recognition.lang = 'zh-HK';
@@ -1403,9 +1231,7 @@
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const result = event.results[i];
         let bestText = '';
-        for (let k = 0; k < result.length; k++) {
-          bestText += ' ' + result[k].transcript;
-        }
+        for (let k = 0; k < result.length; k++) bestText += ' ' + result[k].transcript;
         bestText = bestText.trim();
         if (bestText) {
           el.heardText.textContent = '聽到：' + bestText;
@@ -1428,11 +1254,8 @@
       }
     };
 
-    try {
-      recognition.start();
-    } catch (e) {
-      el.voiceText.textContent = '語音啟動失敗，請改用手動核對模式';
-    }
+    try { recognition.start(); }
+    catch (e) { el.voiceText.textContent = '語音啟動失敗，請改用手動核對模式'; }
   }
 
   function stopVoice() {
@@ -1444,8 +1267,7 @@
   }
 
   function normalizeText(t) {
-    return t.toLowerCase()
-      .replace(/[\s,.!?。，、！？；：""''（）()\-]/g, '');
+    return t.toLowerCase().replace(/[\s,.!?。，、！？；：""''（）()\-]/g, '');
   }
 
   function checkTranscript(text) {
@@ -1457,10 +1279,7 @@
 
     const target = grid[cursor];
     const alts = target.alts || [target.label];
-
-    const hit = alts.some(function (a) {
-      return norm.indexOf(normalizeText(a)) !== -1;
-    });
+    const hit = alts.some(function (a) { return norm.indexOf(normalizeText(a)) !== -1; });
 
     if (hit) {
       lastJudgedAt = performance.now();
@@ -1482,103 +1301,232 @@
   }
 
   /* ============================================================
-     11. 結束與報告
+     11. 結束與計算
      ============================================================ */
   function finishRun() {
+    if (runState !== 'running' && runState !== 'countdown') return;
     runState = 'finished';
     endTime = performance.now();
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
     stopVoice();
-    el.hudTime.textContent = fmtSec(endTime - startTime) + 's';
-    setTimeout(function () { showReport(false); }, 420);
-  }
-
-  function abortRun() {
-    if (runState !== 'running' && runState !== 'countdown') {
-      showReport(true);
-      return;
+    stopMetronome();
+    if (metronomeOn) {
+      // 但保留 metronomeOn 的設定（下次開始仍會啟用）
     }
-    runState = 'finished';
-    endTime = performance.now();
-    if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
-    stopVoice();
-    showReport(true);
+
+    el.phasePill.className = 'phase-pill phase-finish';
+    el.phasePill.textContent = '🏁 已完成';
+    el.btnFinishHud.disabled = true;
+    el.answerZone.classList.remove('show');
+
+    if (cfg.timer === 'timed') {
+      el.liveTime.textContent = fmtSec(endTime - startTime) + 's';
+    }
+
+    soundComplete();
+    setTimeout(showReport, 500);
   }
 
-  function showReport(aborted) {
+  function calcCV(responses) {
+    if (responses.length < 2) return null;
+    const rts = responses.map(function (r) { return r.rt; });
+    const mean = rts.reduce(function (a, b) { return a + b; }, 0) / rts.length;
+    const variance = rts.reduce(function (s, v) { return s + Math.pow(v - mean, 2); }, 0) / rts.length;
+    const sd = Math.sqrt(variance);
+    return { mean, sd, cv: (sd / mean) * 100 };
+  }
+
+  function calcFatigue(responses) {
+    if (responses.length < 6) return null;
+    const third = Math.max(1, Math.floor(responses.length / 3));
+    const early = responses.slice(0, third).map(function (r) { return r.rt; });
+    const late = responses.slice(-third).map(function (r) { return r.rt; });
+    const avg = function (arr) {
+      return arr.length ? arr.reduce(function (a, b) { return a + b; }, 0) / arr.length : 0;
+    };
+    return {
+      earlyAvg: avg(early),
+      lateAvg: avg(late),
+      change: avg(late) - avg(early)
+    };
+  }
+
+  function analyzeErrors(responses) {
+    const errors = responses.filter(function (r) { return !r.correct; });
+    if (errors.length === 0) return null;
+
+    const total = responses.length;
+    const firstThird = Math.floor(total / 3);
+    const lastThird = Math.floor(total * 2 / 3);
+    const early = errors.filter(function (e) { return e.index < firstThird; }).length;
+    const mid = errors.filter(function (e) { return e.index >= firstThird && e.index < lastThird; }).length;
+    const late = errors.filter(function (e) { return e.index >= lastThird; }).length;
+
+    // 連續錯誤
+    let maxConsecutive = 1;
+    let cur = 1;
+    for (let i = 1; i < errors.length; i++) {
+      if (errors[i].index === errors[i - 1].index + 1) {
+        cur++;
+        maxConsecutive = Math.max(maxConsecutive, cur);
+      } else {
+        cur = 1;
+      }
+    }
+
+    const positions = errors.map(function (e) { return e.index + 1; }).join('、');
+    return { count: errors.length, early, mid, late, maxConsecutive, positions };
+  }
+
+  function buildSoapText(ctx) {
+    const {
+      total, done, correct, wrong, avg, fastest, slowest,
+      cv, fatigue, errorAnalysis, d
+    } = ctx;
+
+    const today = new Date().toISOString().split('T')[0];
+    const catLabel = CATEGORY_LABEL[cfg.category];
+    const diffLabel = d.label;
+    const modeLabel = MODE_LABEL[cfg.mode];
+    const timerLabel = TIMER_LABEL[cfg.timer];
+
+    // ---- 第 3 行：訓練設定 ----
+    const setupLine = `訓練設定：${catLabel}｜${diffLabel}｜${modeLabel}｜${timerLabel}｜共 ${grid.length} 格` +
+      `（朗讀提示 ${speakUsedCount} 次｜節拍器${metronomeOn ? '開啟' : '關閉'}）`;
+
+    // ---- 第 4 行：表現數據 ----
+    const perfParts = [];
+    perfParts.push(`總完成時間 ${fmtSec(total)} 秒`);
+    perfParts.push(`平均每格 ${Math.round(avg)} ms`);
+    if (cv) {
+      perfParts.push(`標準差 SD = ${Math.round(cv.sd)} ms`);
+      perfParts.push(`變異係數 CV = ${cv.cv.toFixed(1)}%`);
+    }
+    perfParts.push(`正確率 ${(done > 0 ? Math.round((correct / done) * 100) : 0)}%（正確 ${correct}/${done} 格，錯誤 ${wrong} 次）`);
+    perfParts.push(`最快單格 ${fastest} ms、最慢單格 ${slowest} ms`);
+
+    const perfLine = `表現數據：${perfParts.join('，')}。`;
+
+    // ---- 第 5 行：錯誤與行為分析 ----
+    const errParts = [];
+    if (errorAnalysis) {
+      const parts = [`錯誤 ${errorAnalysis.count} 次（位置：第 ${errorAnalysis.positions} 格）`];
+      if (errorAnalysis.early + errorAnalysis.mid + errorAnalysis.late > 0) {
+        parts.push(`分布：前段 ${errorAnalysis.early}、中段 ${errorAnalysis.mid}、後段 ${errorAnalysis.late}`);
+      }
+      if (errorAnalysis.maxConsecutive >= 2) {
+        parts.push(`連續錯誤最多 ${errorAnalysis.maxConsecutive} 次`);
+      }
+      errParts.push(parts.join('；'));
+    } else {
+      errParts.push('零錯誤');
+    }
+    if (fatigue) {
+      const change = fatigue.change;
+      if (change > 200) {
+        errParts.push(`前段平均 ${Math.round(fatigue.earlyAvg)} ms → 後段 ${Math.round(fatigue.lateAvg)} ms（速度下降 ${Math.round(change)} ms，疑似注意力疲勞）`);
+      } else if (change < -200) {
+        errParts.push(`前段平均 ${Math.round(fatigue.earlyAvg)} ms → 後段 ${Math.round(fatigue.lateAvg)} ms（速度加快 ${Math.round(-change)} ms，可能練習效應或節奏壓縮）`);
+      } else {
+        errParts.push(`前後段反應速度穩定（前 ${Math.round(fatigue.earlyAvg)} ms → 後 ${Math.round(fatigue.lateAvg)} ms）`);
+      }
+    }
+    if (cv) {
+      if (cv.cv <= 25) errParts.push(`節奏變異係數 ${cv.cv.toFixed(1)}%，節奏高度穩定`);
+      else if (cv.cv <= 45) errParts.push(`節奏變異係數 ${cv.cv.toFixed(1)}%，節奏屬中等穩定`);
+      else errParts.push(`節奏變異係數 ${cv.cv.toFixed(1)}%，節奏波動較大`);
+    }
+
+    const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
+
+    // ---- 第 6 行：臨床觀察 ----
+    let clinicalObs = '';
+    const accRate = done > 0 ? (correct / done) * 100 : 0;
+
+    if (accRate === 100 && avg <= 900 && (!cv || cv.cv <= 35)) {
+      clinicalObs = `個案命名提取與視覺掃描流暢，速度與節奏穩定，屬理想表現。建議下次提升至${cfg.diff === 'easy' ? '進階 5×5' : '挑戰 6×6'}，或改用混合交替類別以增加認知彈性負荷。`;
+    } else if (accRate >= 85 && avg <= 1500) {
+      clinicalObs = `個案速度屬中等範圍，正確率良好，可繼續以計時挑戰模式鞏固流暢度。建議觀察後段是否出現速度下降或波動增大，以排除疲勞影響。`;
+    } else if (accRate < 85 && (!cv || cv.cv > 45)) {
+      clinicalObs = `個案速度偏慢或節奏波動大，需排除命名詞彙不熟悉、視覺掃描策略鬆散、注意力維持困難，或急躁搶答（錯誤集中於後段或連續）。建議先以練習模式搭配朗讀提示建立穩定節奏。`;
+    } else if (avg > 2400) {
+      clinicalObs = `個案命名提取速度明顯偏慢，建議確認是否熟悉命名詞彙與字形結構，可先以顏色命名或形狀命名（認知負荷較低）建立自動化，再逐步過渡至混合類別。`;
+    } else {
+      clinicalObs = `個案表現屬可接受範圍，建議持續以計時挑戰練習，並觀察不同刺激類別（顏色 vs 數字 vs 形狀）間的差異，作為選定介入策略之參考。`;
+    }
+
+    if (errorAnalysis && errorAnalysis.maxConsecutive >= 3) {
+      clinicalObs += `本次出現連續 ${errorAnalysis.maxConsecutive} 次錯誤，可能反映注意力滑移或工作記憶暫存失誤，建議下次以短時段（1–2 分鐘）分段訓練並加入中場休息。`;
+    }
+
+    const obsLine = `臨床觀察：${clinicalObs}`;
+
+    // ---- 組合 ----
+    const header = `【OT 臨床訓練紀錄：快速自動化命名 (Rapid Automatized Naming, RAN)】`;
+    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
+
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
+  }
+
+  function showReport() {
+    const d = DIFFICULTY[cfg.diff];
     const total = Math.max(0, endTime - startTime);
-    const n = grid.length;
     const done = responses.length;
     const correct = responses.filter(function (r) { return r.correct; }).length;
     const wrong = done - correct;
     const avg = done > 0 ? total / done : 0;
-    const acc = done > 0 ? Math.round((correct / done) * 100) : 0;
+    const accRate = done > 0 ? Math.round((correct / done) * 100) : 0;
 
     const rts = responses.map(function (r) { return r.rt; });
     const fastest = rts.length ? Math.min.apply(null, rts) : 0;
     const slowest = rts.length ? Math.max.apply(null, rts) : 0;
 
-    el.repTotal.innerHTML = fmtSec(total) + '<span class="unit">秒</span>';
-    el.repDesc.textContent =
-      CATEGORY_LABEL[cfg.category] + ' · ' + DIFFICULTY[cfg.diff].label +
-      ' · ' + (cfg.mode === 'tap' ? '視覺配對' : cfg.mode === 'manual' ? '治療師核對' : '語音辨識') +
-      (aborted ? ' · 提前結束' : '');
+    const cv = calcCV(responses);
+    const fatigue = calcFatigue(responses);
+    const errorAnalysis = analyzeErrors(responses);
 
-    el.repAvg.textContent = Math.round(avg) + ' ms';
-    el.repAcc.textContent = acc + '%';
-    el.repCount.textContent = correct + ' / ' + n;
-    el.repErr.textContent = wrong;
-    el.repFastest.textContent = fastest ? fastest + ' ms' : '— ms';
-    el.repSlowest.textContent = slowest ? slowest + ' ms' : '— ms';
+    // 更新指標卡
+    el.sumTotal.textContent = fmtSec(total) + 's';
+    el.sumAvg.textContent = Math.round(avg) + ' ms';
+    el.sumAcc.textContent = accRate + '%';
+    el.sumAcc.className = 'val ' + (accRate >= 90 ? 'good' : accRate >= 70 ? 'warn' : 'bad');
+    el.sumCount.textContent = correct + ' / ' + done;
+    el.sumWrong.textContent = wrong;
+    el.sumFastest.textContent = fastest ? fastest + ' ms' : '— ms';
+    el.sumSlowest.textContent = slowest ? slowest + ' ms' : '— ms';
+    el.sumCV.textContent = cv ? cv.cv.toFixed(1) + '%' : '—';
 
-    buildObservation(acc, avg, wrong, done, n, aborted);
-    saveHistory(total, avg, acc, wrong, n);
+    // SOAP
+    el.soapSummaryText.textContent = buildSoapText({
+      total, done, correct, wrong, avg, fastest, slowest,
+      cv, fatigue, errorAnalysis, d
+    });
+
+    // 保存歷史
+    saveHistory({
+      ts: Date.now(),
+      student: cfg.student || '',
+      category: cfg.category,
+      diff: cfg.diff,
+      mode: cfg.mode,
+      timer: cfg.timer,
+      total: Math.round(total),
+      avg: Math.round(avg),
+      acc: accRate,
+      correct: correct,
+      done: done,
+      wrong: wrong,
+      cv: cv ? Math.round(cv.cv * 10) / 10 : null,
+      speakUsed: speakUsedCount,
+      metronomeUsed: metronomeOn
+    });
+
     renderHistory();
 
-    switchScreen('report');
-  }
-
-  function buildObservation(acc, avg, wrong, done, n, aborted) {
-    const lines = [];
-    const avgSec = avg / 1000;
-
-    if (done === 0) {
-      lines.push('本次未產生有效反應紀錄。建議先以「視覺配對 + 初階」熟悉規則後再重新施測。');
-    } else {
-      lines.push('<strong>處理速度：</strong>平均每格 ' + Math.round(avg) + ' ms（約 ' + avgSec.toFixed(2) + ' 秒／格）。');
-
-      if (avgSec <= 0.9) {
-        lines.push('命名提取與視覺掃描流暢，速度表現理想。');
-      } else if (avgSec <= 1.6) {
-        lines.push('速度屬中等範圍，可繼續以計時挑戰模式鞏固流暢度。');
-      } else if (avgSec <= 2.4) {
-        lines.push('速度偏慢，建議先確認學員是否熟悉命名詞彙，再逐步縮短反應時間。');
-      } else {
-        lines.push('速度明顯偏慢，需排除命名詞彙不熟悉、視覺掃描策略鬆散或注意力維持困難等因素。');
-      }
-
-      lines.push('<strong>正確率：</strong>' + acc + '%（錯誤 ' + wrong + ' 次）。');
-
-      if (acc === 100) {
-        lines.push('零錯誤，顯示規則理解與視覺辨識穩定。');
-      } else if (acc >= 85) {
-        lines.push('錯誤量在可接受範圍，可留意錯誤是否集中在特定刺激（如相近色、相似字形）。');
-      } else if (acc >= 65) {
-        lines.push('錯誤量偏高，建議先降階至初階，並確認是否為衝動搶答或視覺區辨困難所致。');
-      } else {
-        lines.push('錯誤率明顯偏高，建議暫停計時要求，先以練習模式建立正確的命名與掃描習慣。');
-      }
-
-      if (wrong > 0) {
-        lines.push('<strong>錯誤型態觀察：</strong>請回顧錯誤格是否出現「讀成上一個項目」（工作記憶／慣性）或「讀成視覺相近項目」（視覺區辨）的傾向，以決定後續介入方向。');
-      }
-
-      if (aborted) {
-        lines.push('<strong>注意：</strong>本次為提前中止，數據僅供參考，不宜作為能力評估依據。');
-      }
-    }
-
-    el.observeBox.innerHTML = '<ul><li>' + lines.join('</li><li>') + '</li></ul>';
+    el.arenaCard.style.display = 'none';
+    el.statusStrip.style.display = 'none';
+    el.summaryCard.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /* ============================================================
@@ -1591,25 +1539,12 @@
       return Array.isArray(arr) ? arr : [];
     } catch (e) { return []; }
   }
-
-  function saveHistory(total, avg, acc, wrong, n) {
+  function saveHistory(record) {
     try {
       const arr = loadHistory();
-      arr.unshift({
-        ts: Date.now(),
-        student: cfg.student || '',
-        category: cfg.category,
-        diff: cfg.diff,
-        mode: cfg.mode,
-        total: Math.round(total),
-        avg: Math.round(avg),
-        acc: acc,
-        wrong: wrong,
-        n: n
-      });
-      const trimmed = arr.slice(0, MAX_HISTORY);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
-    } catch (e) { /* 私密模式可能失敗 */ }
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
   }
 
   function renderHistory() {
@@ -1623,20 +1558,27 @@
     const rows = arr.slice(0, 8).map(function (h) {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
-        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        String(d.getHours()).padStart(2, '0') + ':' +
+        String(d.getMinutes()).padStart(2, '0');
+      const catLabel = CATEGORY_LABEL[h.category] || h.category;
+      const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label : h.diff;
+      const modeLabel = MODE_LABEL[h.mode] || h.mode;
       return '<tr>' +
         '<td>' + ds + '</td>' +
-        '<td>' + (CATEGORY_LABEL[h.category] || h.category) + '</td>' +
-        '<td>' + (DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label : h.diff) + '</td>' +
+        '<td>' + catLabel + '</td>' +
+        '<td>' + diffLabel + '</td>' +
+        '<td>' + modeLabel + '</td>' +
         '<td>' + fmtSec(h.total) + 's</td>' +
         '<td>' + h.avg + ' ms</td>' +
         '<td>' + h.acc + '%</td>' +
+        '<td>' + (h.cv == null ? '—' : h.cv.toFixed(1) + '%') + '</td>' +
         '</tr>';
     }).join('');
 
     el.historyTable.innerHTML =
       '<thead><tr>' +
-      '<th>時間</th><th>類別</th><th>難度</th><th>總時間</th><th>平均</th><th>正確率</th>' +
+      '<th>時間</th><th>類別</th><th>難度</th><th>模式</th>' +
+      '<th>總時間</th><th>平均</th><th>正確率</th><th>CV</th>' +
       '</tr></thead><tbody>' + rows + '</tbody>';
   }
 
@@ -1647,60 +1589,19 @@
   }
 
   /* ============================================================
-     13. 報告操作
+     13. 複製 SOAP
      ============================================================ */
-  function retrySameConfig() {
-    startCountdown();
-  }
-
-  function backToIntro() {
-    runState = 'idle';
-    stopVoice();
-    if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
-    applyConfigToUI();
-    switchScreen('intro');
-  }
-
-  function quitToPlatform() {
-    if (runState === 'running' || runState === 'countdown') {
-      const ok = window.confirm('訓練仍在進行中，確定要離開嗎？');
-      if (!ok) return;
-    }
-    stopVoice();
-    if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
-    window.location.href = 'index.html';
-  }
-
-  function copyReport() {
-    const total = el.repTotal.textContent.trim();
-    const lines = [
-      '【RAN 快速命名訓練紀錄】',
-      '個案代號：' + (cfg.student || '未指定'),
-      '類別：' + CATEGORY_LABEL[cfg.category],
-      '難度：' + DIFFICULTY[cfg.diff].label,
-      '判定模式：' + (cfg.mode === 'tap' ? '視覺配對' : cfg.mode === 'manual' ? '治療師手動核對' : '語音辨識'),
-      '總完成時間：' + total,
-      '平均每格：' + el.repAvg.textContent,
-      '正確率：' + el.repAcc.textContent,
-      '正確／總格數：' + el.repCount.textContent,
-      '錯誤次數：' + el.repErr.textContent,
-      '最快單格：' + el.repFastest.textContent,
-      '最慢單格：' + el.repSlowest.textContent,
-      '紀錄時間：' + new Date().toLocaleString('zh-HK')
-    ];
-    const text = lines.join('\n');
-
+  function copySoap() {
+    const text = el.soapSummaryText.textContent;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        showToast('報告已複製到剪貼簿');
-      }).catch(function () {
-        fallbackCopy(text);
-      });
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已複製 SOAP 評估紀錄至剪貼簿'),
+        () => fallbackCopy(text)
+      );
     } else {
       fallbackCopy(text);
     }
   }
-
   function fallbackCopy(text) {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -1708,89 +1609,116 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('報告已複製'); }
+    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
     catch (e) { showToast('複製失敗，請手動選取'); }
     document.body.removeChild(ta);
   }
 
   /* ============================================================
-     14. 鍵盤支援
+     14. 節拍器 UI
      ============================================================ */
-  document.addEventListener('keydown', function (e) {
-    if (runState !== 'running') return;
-
-    if (cfg.mode === 'manual') {
-      if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); judgeManual(true); }
-      else if (e.key === 'x' || e.key === 'X') { e.preventDefault(); judgeManual(false); }
-      return;
-    }
-
-    if (cfg.mode === 'tap') {
-      const num = parseInt(e.key, 10);
-      if (!isNaN(num) && num >= 1 && num <= choiceOrder.length) {
-        e.preventDefault();
-        judgeTap(choiceOrder[num - 1].id);
-      }
-    }
-  });
-
-  /* ============================================================
-     15. 初始化
-     ============================================================ */
-  function initFromURL() {
-    const p = new URLSearchParams(window.location.search);
-    const diff = p.get('diff');
-    const mode = p.get('mode');
-    const student = p.get('student');
-
-    if (diff && DIFFICULTY[diff]) cfg.diff = diff;
-
-    if (mode) {
-      if (mode === 'timed' || mode === 'practice') cfg.timer = mode;
-      else if (mode === 'tap' || mode === 'manual' || mode === 'voice') cfg.mode = mode;
-    }
-
-    if (student) {
-      cfg.student = decodeURIComponent(student).slice(0, 24);
+  function toggleMetronome() {
+    metronomeOn = !metronomeOn;
+    if (metronomeOn) {
+      el.btnMetronome.classList.add('active-scaffold');
+      el.btnMetronome.textContent = '🎵 節拍器：開';
+      if (runState === 'running') startMetronome();
+      showToast('節拍器已啟動，協助維持穩定節奏');
+    } else {
+      el.btnMetronome.classList.remove('active-scaffold');
+      el.btnMetronome.textContent = '🎵 節拍器：關';
+      stopMetronome();
+      showToast('節拍器已關閉');
     }
   }
 
+  /* ============================================================
+     15. 事件綁定
+     ============================================================ */
+  function bindEvents() {
+    el.categorySelect.addEventListener('change', (e) => {
+      cfg.category = e.target.value;
+      prepareIdleState();
+    });
+    el.diffSelect.addEventListener('change', (e) => {
+      cfg.diff = e.target.value;
+      prepareIdleState();
+    });
+    el.modeSelect.addEventListener('change', (e) => {
+      cfg.mode = e.target.value;
+      el.modeBadgeText.textContent = MODE_LABEL[cfg.mode];
+      prepareIdleState();
+    });
+    el.timerSelect.addEventListener('change', (e) => {
+      cfg.timer = e.target.value;
+    });
+
+    el.btnSpeak.addEventListener('click', speakCurrentTarget);
+    el.btnMetronome.addEventListener('click', toggleMetronome);
+    el.soundToggleBtn.addEventListener('click', toggleSound);
+    el.btnRestartTop.addEventListener('click', () => {
+      stopMetronome();
+      prepareIdleState();
+      showToast('已重新開始');
+    });
+    el.btnStart.addEventListener('click', beginCountdown);
+    el.btnFinishHud.addEventListener('click', finishRun);
+    el.btnRetry.addEventListener('click', () => {
+      el.summaryCard.classList.remove('show');
+      el.arenaCard.style.display = 'block';
+      el.statusStrip.style.display = 'flex';
+      prepareIdleState();
+    });
+    el.btnCopySoap.addEventListener('click', copySoap);
+    el.btnClearHistory.addEventListener('click', clearHistory);
+    el.btnManualOk.addEventListener('click', () => judgeManual(true));
+    el.btnManualErr.addEventListener('click', () => judgeManual(false));
+
+    el.choiceRow.addEventListener('click', (e) => {
+      const btn = e.target.closest('.choice-btn');
+      if (!btn) return;
+      judgeTap(btn.getAttribute('data-sid'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (runState !== 'running') return;
+
+      if (cfg.mode === 'manual') {
+        if (e.code === 'Space' || e.key === ' ') { e.preventDefault(); judgeManual(true); }
+        else if (e.key === 'x' || e.key === 'X') { e.preventDefault(); judgeManual(false); }
+        return;
+      }
+
+      if (cfg.mode === 'tap') {
+        const num = parseInt(e.key, 10);
+        if (!isNaN(num) && num >= 1 && num <= choiceOrder.length) {
+          e.preventDefault();
+          judgeTap(choiceOrder[num - 1].id);
+        }
+      }
+    });
+  }
+
+  /* ============================================================
+     16. 初始化
+     ============================================================ */
   function boot() {
     if (booted) return;
     booted = true;
-
     initFromURL();
-    initIntroControls();
     applyConfigToUI();
-    renderHistory();
+    bindEvents();
+    prepareIdleState();
   }
 
-  /* ---- 關鍵修復：暴露給內聯/外部呼叫（保險用） ---- */
-  window.startCountdown = startCountdown;
-  window.resetConfig = resetConfig;
-  window.abortRun = abortRun;
-  window.quitToPlatform = quitToPlatform;
-  window.judgeTap = judgeTap;
-  window.judgeManual = judgeManual;
-  window.retrySameConfig = retrySameConfig;
-  window.backToIntro = backToIntro;
-  window.copyReport = copyReport;
-  window.clearHistory = clearHistory;
-
-  /* ---- 穩健初始化 ---- */
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
   } else {
     boot();
   }
 
-  /* ---- 全域錯誤提示，方便排查 ---- */
-  window.addEventListener('error', function (e) {
+  window.addEventListener('error', (e) => {
     showToast('頁面錯誤：' + (e.message || '未知錯誤'));
-  });
-
-  window.addEventListener('beforeunload', function () {
-    stopVoice();
   });
 
 })();
