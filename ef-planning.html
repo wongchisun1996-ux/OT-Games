@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>任務規劃小達人：計畫與步驟排序｜執行功能訓練模組</title>
+  <style>
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --primary-soft: #f0f9ff;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --teal: #0d9488;
+      --teal-bg: #ccfbf1;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    /* 1. 頂部導覽列 */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .module-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-outline { background: #ffffff; color: var(--primary-hover); border: 1.5px solid var(--primary); }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-hint {
+      background: var(--warning-bg);
+      color: #b45309;
+      border: 1.5px solid #fcd34d;
+    }
+    .btn-hint.active-scaffold {
+      background: #fef08a;
+      border-color: #ca8a04;
+      color: #854d0e;
+    }
+
+    /* 2. 治療師即時參數調整列 */
+    .control-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .student-pill {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* 3. 主訓練容器 */
+    .container {
+      max-width: 1020px;
+      width: 100%;
+      margin: 18px auto 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 進度與狀態指標列 */
+    .status-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #0d9488);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .stats-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stat-chip span { color: var(--primary-hover); }
+
+    /* 4. 任務規劃操作舞台 */
+    .arena-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    /* 任務情境與目標橫幅 */
+    .goal-banner {
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      border: 2.5px solid #bae6fd;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .goal-banner.mode-constraint {
+      border-color: #99f6e4;
+      background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+    }
+    .goal-banner.mode-troubleshoot {
+      border-color: #fde68a;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    }
+    .goal-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .goal-icon {
+      font-size: 32px;
+      line-height: 1;
+    }
+    .goal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--nav-bg);
+    }
+    .goal-condition {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .strategy-badge {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.5px solid #0284c7;
+      color: var(--primary-hover);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* 雙區規劃工作台 */
+    .planner-workspace {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 780px) {
+      .planner-workspace { grid-template-columns: 1fr; }
+    }
+
+    .zone-box {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .zone-box.plan-zone {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+    .zone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .zone-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* 計畫步驟槽位列表 */
+    .plan-slots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .plan-slot-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 2px dashed #94a3b8;
+      background: rgba(255, 255, 255, 0.72);
+      transition: 0.15s;
+    }
+    .plan-slot-row.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+    }
+    .plan-slot-row.slot-correct {
+      border-color: var(--success) !important;
+      background: var(--success-bg) !important;
+    }
+    .plan-slot-row.slot-wrong {
+      border-color: var(--danger) !important;
+      background: var(--danger-bg) !important;
+    }
+    .step-num-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      font-size: 13px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .plan-slot-row.slot-correct .step-num-badge {
+      background: var(--success);
+      color: #ffffff;
+    }
+    .plan-slot-row.slot-wrong .step-num-badge {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .slot-placeholder {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      flex: 1;
+    }
+    .slot-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .slot-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.12s;
+    }
+    .mini-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
+    .mini-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .mini-btn.remove-btn:hover:not(:disabled) {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* 可用行動卡片池 */
+    .cards-pool {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .action-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .action-card:hover:not(.used):not(.locked) {
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.12);
+      transform: translateY(-1px);
+    }
+    .action-card:active:not(.used):not(.locked) {
+      transform: scale(0.98);
+    }
+    .action-card.used {
+      opacity: 0.38;
+      background: #e2e8f0;
+      border-style: dashed;
+      cursor: default;
+    }
+    .action-card.locked {
+      cursor: default;
+    }
+    .action-card.scaffold-first {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+    .action-card.scaffold-distractor {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .card-emoji {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .card-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .tag-add {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+    }
+    .tag-used {
+      background: #cbd5e1;
+      color: #475569;
+    }
+    .tag-scaffold-start {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .tag-scaffold-warn {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* 底部操作列 */
+    .arena-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .btn-submit-plan {
+      padding: 11px 24px;
+      font-size: 15px;
+      border-radius: 11px;
+    }
+
+    /* 即時回饋條 */
+    .feedback-strip {
+      min-height: 48px;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: 0.15s;
+    }
+    .feedback-strip.fb-hit {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065f46;
+    }
+    .feedback-strip.fb-miss {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+    .feedback-strip.fb-tip {
+      background: var(--warning-bg);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    /* 5. 結算與臨床報告卡片 */
+    .summary-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .summary-card.show { display: block; }
+    .summary-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .summary-header h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-hover);
+    }
+    .metric-box .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .soap-box {
+      background: var(--primary-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部導覽列 -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+      <div class="module-title">🗺️ 任務規劃小達人：計畫與步驟排序</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- 2. 治療師即時參數調整列 -->
+  <div class="control-bar">
+    <div class="control-group">
+      <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+      <label style="font-weight:700;">規劃模式：</label>
+      <select id="planModeSelect" class="control-select" onchange="restartSession()">
+        <option value="routine" selected>日常流程排程（依時間與因果順序排列步驟）</option>
+        <option value="constraint">條件限制規劃（考量先決條件、時間與地點順序）</option>
+        <option value="troubleshoot">干擾排除與重組（過濾不合理步驟並完成計畫）</option>
+      </select>
+
+      <label style="font-weight:700;">情境主題：</label>
+      <select id="themeSelect" class="control-select" onchange="restartSession()">
+        <option value="all" selected>綜合生活與校園情境</option>
+        <option value="school">校園學習與實驗任務</option>
+        <option value="daily">居家自理與社區採買</option>
+      </select>
+
+      <label style="font-weight:700;">難度：</label>
+      <select id="diffSelect" class="control-select" onchange="restartSession()">
+        <option value="easy">初階（6 題｜4 步驟任務｜無干擾項）</option>
+        <option value="medium" selected>進階（8 題｜5 步驟任務｜含 1 個干擾步驟）</option>
+        <option value="hard">挑戰（10 題｜6 步驟任務｜含 2 個干擾步驟）</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-hint" id="scaffoldBtn" onclick="toggleScaffold()">💡 提示：標示起點與干擾項</button>
+    </div>
+  </div>
+
+  <!-- 3. 主訓練區 -->
+  <main class="container">
+    <!-- 進度與即時指標 -->
+    <div class="status-strip" id="statusStrip">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="roundProgressText">第 1 / 8 題</span>
+          <span id="modeBadgeText">計畫與組織訓練</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="stats-badges">
+        <div class="stat-chip">🎯 一次全對率：<span id="liveFirstAcc">-</span></div>
+        <div class="stat-chip">🧠 啟動思考時間：<span id="liveAvgLatency">-</span></div>
+        <div class="stat-chip">⚡ 平均總時長：<span id="liveAvgTotal">-</span></div>
+      </div>
+    </div>
+
+    <!-- 任務規劃操作舞台 -->
+    <div class="arena-card" id="arenaCard">
+      <!-- 任務目標與限制橫幅 -->
+      <div class="goal-banner" id="goalBanner">
+        <div>
+          <div class="goal-header">
+            <span class="goal-icon" id="goalIcon">🎒</span>
+            <div class="goal-title" id="goalTitle">任務目標：整理書包準備上學</div>
+          </div>
+          <div class="goal-condition" id="goalCondition">📌 條件提醒：今天有體育課且天氣預報會下雨，請排除不需要的物品！</div>
+        </div>
+        <div class="strategy-badge" id="strategyBadge">CO-OP 策略：停 → 想 → 排 → 檢查</div>
+      </div>
+
+      <!-- 雙區規劃工作台 -->
+      <div class="planner-workspace">
+        <!-- 左側：我的執行計畫清單 -->
+        <div class="zone-box plan-zone">
+          <div class="zone-header">
+            <span>📋 我的執行計畫清單（由上而下執行）</span>
+            <span class="zone-sub" id="planCountHint">已排 0 / 5 步</span>
+          </div>
+          <div class="plan-slots-list" id="planSlotsList"></div>
+        </div>
+
+        <!-- 右側：可用行動卡片池 -->
+        <div class="zone-box">
+          <div class="zone-header">
+            <span>🃏 可用行動卡片池</span>
+            <span class="zone-sub">點擊卡片加入左側步驟</span>
+          </div>
+          <div class="cards-pool" id="cardsPool"></div>
+        </div>
+      </div>
+
+      <!-- 操作與自我檢核列 -->
+      <div class="arena-actions">
+        <button class="btn btn-outline" id="selfCheckBtn" onclick="runSelfCheck()">🔍 自我檢核提示</button>
+        <button class="btn btn-secondary" id="clearPlanBtn" onclick="clearCurrentPlan()">🗑️ 清空重排</button>
+        <button class="btn btn-success btn-submit-plan" id="submitPlanBtn" onclick="submitPlan()" disabled>✅ 提交執行計畫</button>
+      </div>
+
+      <!-- 即時回饋條 -->
+      <div class="feedback-strip" id="feedbackStrip">
+        請先閱讀上方「任務目標與條件」，再依序點選行動卡片建立完整計畫！
+      </div>
+    </div>
+
+    <!-- 結算與臨床評估報告 -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-header">
+        <div style="font-size:38px; margin-bottom:6px;">🏆</div>
+        <h2>計畫與步驟排序 (Planning & Sequencing) 訓練完成！</h2>
+        <p style="color:var(--muted); font-size:14px;">以下為本次任務啟動前規劃時間、一次全對率與組織錯誤型態分析</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="val" id="sumFirstAcc">--%</div>
+          <div class="lbl">一次規劃全對率</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumStepAcc">--%</div>
+          <div class="lbl">步驟位置精準度</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumLatency">--s</div>
+          <div class="lbl">平均啟動前思考時間</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumTotalTime">--s</div>
+          <div class="lbl">平均任務總完成時間</div>
+        </div>
+      </div>
+
+      <div class="soap-box" id="soapSummaryText"></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const SCENARIO_BANK = [
+    {
+      id: 'morning_school',
+      theme: 'school',
+      modeTag: 'routine',
+      icon: '🎒',
+      title: '早上起床準備出門上學',
+      condition: '📌 條件提醒：今天天氣預報下午會下大雨，且早上要準時搭校車，不能帶玩具。',
+      steps: [
+        { emoji: '⏰', text: '關掉鬧鐘並起床折好棉被' },
+        { emoji: '🪥', text: '到浴室刷牙、洗臉並換上校服' },
+        { emoji: '🥣', text: '坐下來吃完營養早餐並喝水' },
+        { emoji: '📚', text: '檢查聯絡簿並把課本與文具放進書包' },
+        { emoji: '☂️', text: '將折疊雨傘與水壺放進書包側袋' },
+        { emoji: '👟', text: '穿好鞋襪向家人道別後出門等校車' }
+      ],
+      distractors: [
+        { emoji: '🎮', text: '把掌上型遊戲機塞進書包帶去學校' },
+        { emoji: '📺', text: '打開客廳電視看 30 分鐘卡通節目' }
+      ]
+    },
+    {
+      id: 'library_borrow',
+      theme: 'school',
+      modeTag: 'constraint',
+      icon: '📖',
+      title: '在圖書館借閱指定故事書',
+      condition: '📌 先決條件：必須先還清舊書且確認書架位置，才能順利辦理借書手續。',
+      steps: [
+        { emoji: '🤫', text: '進入圖書館並將手機調為靜音、保持安靜' },
+        { emoji: '📥', text: '到還書箱或櫃檯先歸還上週借的舊書' },
+        { emoji: '💻', text: '使用館內查詢機搜尋目標書籍的索書號' },
+        { emoji: '🔍', text: '依照索書號走進書架區找到該本故事書' },
+        { emoji: '🪪', text: '攜帶借書證與新書前往借閱櫃檯掃描登記' },
+        { emoji: '🎒', text: '確認還書日期收據後將書本妥善收進書包' }
+      ],
+      distractors: [
+        { emoji: '🍟', text: '在圖書館書架旁打開洋芋片邊走邊吃' },
+        { emoji: '🏃', text: '直接拿著書不刷條碼就跑出圖書館大門' }
+      ]
+    },
+    {
+      id: 'science_plant',
+      theme: 'school',
+      modeTag: 'routine',
+      icon: '🌱',
+      title: '自然課綠豆發芽觀察實驗',
+      condition: '📌 實驗條件：種子需要透氣容器、濕潤棉花與充足陽光，水太多會淹死種子。',
+      steps: [
+        { emoji: '🥤', text: '準備一個乾淨的透明塑膠杯並貼上姓名標籤' },
+        { emoji: '☁️', text: '在杯底平鋪一層乾淨的化妝棉或棉花' },
+        { emoji: '🫘', text: '挑選 5 顆飽滿的綠豆均勻放在棉花上' },
+        { emoji: '💧', text: '用滴管加入適量清水讓棉花剛好濕潤' },
+        { emoji: '☀️', text: '將杯子移到教室窗邊有陽光且通風的地方' },
+        { emoji: '📝', text: '在自然觀察紀錄表畫下第一天的種子樣子' }
+      ],
+      distractors: [
+        { emoji: '🧊', text: '把杯子直接放進冷凍庫零下 18 度保存' },
+        { emoji: '🥤', text: '用含糖可樂代替清水倒滿整個杯子' }
+      ]
+    },
+    {
+      id: 'afternoon_errands',
+      theme: 'daily',
+      modeTag: 'constraint',
+      icon: '🏪',
+      title: '放學後社區採買與寄信任務',
+      condition: '📌 路線與時間限制：郵局 17:00 準時關門必須最先去；冷凍水餃容易融化必須最後買！',
+      steps: [
+        { emoji: '📝', text: '出門前清點購物清單、錢包與要寄的信件' },
+        { emoji: '📮', text: '趁 17:00 關門前先趕到郵局櫃檯寄出掛號信' },
+        { emoji: '✏️', text: '走到隔壁文具店買齊明天美勞課要用的膠水' },
+        { emoji: '🥬', text: '進入超市先拿常溫的新鮮青菜與蘋果' },
+        { emoji: '🥟', text: '最後才從冷凍櫃拿取冷凍水餃並前往結帳' },
+        { emoji: '🏠', text: '提著購物袋直接快步回家把水餃放進冰箱' }
+      ],
+      distractors: [
+        { emoji: '🛝', text: '買完冷凍水餃後先去公園溜滑梯玩 40 分鐘' },
+        { emoji: '🎁', text: '還沒付錢就先在超市裡拆開零食吃掉' }
+      ]
+    },
+    {
+      id: 'handwash_lunch',
+      theme: 'daily',
+      modeTag: 'routine',
+      icon: '🧼',
+      title: '午餐前正確洗手與餐桌準備',
+      condition: '📌 衛生條件：必須使用肥皂搓洗並擦乾雙手後，才能拿取餐具與食物。',
+      steps: [
+        { emoji: '👕', text: '走進洗手台前先把長袖衣袖往上捲好' },
+        { emoji: '💦', text: '打開水龍頭用流動清水把雙手完全淋濕' },
+        { emoji: '🫧', text: '按壓洗手乳仔細搓洗掌心、手背與指縫 20 秒' },
+        { emoji: '🚿', text: '用清水將手上的肥皂泡沫徹底沖洗乾淨' },
+        { emoji: '🧻', text: '抽取擦手紙把雙手擦乾並將紙巾丟進垃圾桶' },
+        { emoji: '🍱', text: '回到座位拿取乾淨湯匙與餐盒開始享用午餐' }
+      ],
+      distractors: [
+        { emoji: '💦', text: '手還濕答答就直接抹在同學的衣服上' },
+        { emoji: '⚽', text: '洗完手後先去操場拍幾下籃球再回來吃飯' }
+      ]
+    },
+    {
+      id: 'making_sandwich',
+      theme: 'daily',
+      modeTag: 'routine',
+      icon: '🥪',
+      title: '自己動手做健康早餐三明治',
+      condition: '📌 製作條件：先清潔桌面與備料，夾好內餡後再對切裝盤，最後收拾桌面。',
+      steps: [
+        { emoji: '🧼', text: '用肥皂洗淨雙手並用乾淨抹布擦拭料理桌面' },
+        { emoji: '🍞', text: '取出兩片全麥吐司平放在乾淨的餐盤上' },
+        { emoji: '🥬', text: '將洗淨瀝乾的生菜葉與小黃瓜片鋪在吐司上' },
+        { emoji: '🧀', text: '放上起司片與煎好的荷包蛋並蓋上另一片吐司' },
+        { emoji: '🔪', text: '使用安全餐刀將三明治對角切半方便拿取' },
+        { emoji: '🧽', text: '把醬料蓋緊放回冰箱並將餐具水槽清洗乾淨' }
+      ],
+      distractors: [
+        { emoji: '🗑️', text: '把還沒吃的整盤三明治直接倒進廚餘桶' },
+        { emoji: '🧂', text: '在吐司上面倒整罐胡椒粉與生米粒' }
+      ]
+    },
+    {
+      id: 'exam_prep',
+      theme: 'school',
+      modeTag: 'constraint',
+      icon: '📝',
+      title: '期中測驗前的書桌整理與複習計畫',
+      condition: '📌 專注條件：先清空桌面干擾物與備齊文具，再依「重點整理 → 練習 → 訂正」進行。',
+      steps: [
+        { emoji: '🧹', text: '把書桌上與考試無關的漫畫書和玩具收進抽屜' },
+        { emoji: '✏️', text: '準備好課本、筆記本、鉛筆盒與計時器放桌上' },
+        { emoji: '📑', text: '翻開老師劃記的單元重點摘要朗讀理解一遍' },
+        { emoji: '✍️', text: '設定 20 分鐘專心完成單元練習題測驗卷' },
+        { emoji: '🔴', text: '對照解答批改並用紅筆把錯誤題目重新訂正' },
+        { emoji: '🎒', text: '將複習完的課本與測驗卷整齊收進明日書包' }
+      ],
+      distractors: [
+        { emoji: '📱', text: '一邊寫練習題一邊打開手機聊天群組回訊息' },
+        { emoji: '😴', text: '剛打開課本第一頁就直接趴在桌上睡覺' }
+      ]
+    },
+    {
+      id: 'bus_trip',
+      theme: 'daily',
+      modeTag: 'constraint',
+      icon: '🚌',
+      title: '搭乘公共巴士前往科學館參觀',
+      condition: '📌 乘車安全條件：先確認路線與備妥澳門通／車資，到站前提前按鈴，下車留意路況。',
+      steps: [
+        { emoji: '💳', text: '出門前確認澳門通／交通卡餘額充足並放好' },
+        { emoji: '🚏', text: '走到正確方向的巴士站牌並排隊等候車輛' },
+        { emoji: '👋', text: '看到目標路線巴士進站時舉手示意並依序上車' },
+        { emoji: '💺', text: '上車拍卡付費後找座位坐好或緊握扶手站穩' },
+        { emoji: '🔔', text: '聽到科學館站廣播提示時提前按下車鈴' },
+        { emoji: '🚶', text: '待巴士完全停妥開門後再下車並走斑馬線過馬路' }
+      ],
+      distractors: [
+        { emoji: '🏃', text: '巴士還在馬路中央行駛時就衝向車門要求開門' },
+        { emoji: '🎧', text: '完全不看站牌隨便跳上一台反方向的巴士' }
+      ]
+    },
+    {
+      id: 'art_cleanup',
+      theme: 'school',
+      modeTag: 'routine',
+      icon: '🎨',
+      title: '美勞課水彩畫作完成與收拾流程',
+      condition: '📌 收拾順序：作品先晾乾，顏料與水彩筆洗淨擦乾後再裝盒，最後清理桌面。',
+      steps: [
+        { emoji: '🖼️', text: '將畫好的水彩畫小心放到教室後方的晾乾架' },
+        { emoji: '🚰', text: '拿著洗筆筒到水槽倒掉髒水並沖洗水彩筆' },
+        { emoji: '🧻', text: '用抹布將洗淨的水彩筆與調色盤水分擦乾' },
+        { emoji: '🧰', text: '把顏料條蓋緊與水彩筆一起整齊放回美勞箱' },
+        { emoji: '🧽', text: '用濕抹布把桌上沾到的顏料水漬擦拭乾淨' },
+        { emoji: '🧼', text: '洗淨雙手回到座位安靜等待老師講評' }
+      ],
+      distractors: [
+        { emoji: '💦', text: '把充滿顏料的髒水直接倒進同學的鉛筆盒裡' },
+        { emoji: '📚', text: '水彩還沒乾就把畫紙對折夾進國語課本中' }
+      ]
+    },
+    {
+      id: 'grocery_recycle',
+      theme: 'daily',
+      modeTag: 'constraint',
+      icon: '♻️',
+      title: '居家資源回收分類與倒垃圾任務',
+      condition: '📌 環保條件：先清空瓶罐殘留液體並壓扁減容，分類裝袋後再帶到社區回收站。',
+      steps: [
+        { emoji: '📦', text: '收集客廳與書房裡的廢紙箱、塑膠瓶與鋁罐' },
+        { emoji: '🚰', text: '把飲料瓶罐裡剩餘的液體倒掉並用清水略沖' },
+        { emoji: '🦶', text: '將空寶特瓶與紙箱拆開壓扁以節省收納空間' },
+        { emoji: '🗂️', text: '依照紙類、塑膠類與金屬類分別放進對應回收袋' },
+        { emoji: '🚶', text: '提著分類好的回收袋走到樓下社區環保回收站' },
+        { emoji: '🧼', text: '投遞進正確顏色的回收桶後回家用肥皂洗手' }
+      ],
+      distractors: [
+        { emoji: '🔋', text: '把廢舊乾電池與廚餘全部混進白紙回收箱' },
+        { emoji: '🪟', text: '直接把整袋垃圾從家裡陽台往樓下馬路丟' }
+      ]
+    }
+  ];
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let studentLabel = '';
+  let sessionRunId = 0;
+
+  let totalTrials = 8;
+  let currentTrialIdx = 0;
+  let sessionScenarios = [];
+  let currentTask = null;
+
+  let requiredStepCount = 5;
+  let availableCards = [];
+  let placedCardIds = [];
+  let attemptCountOnTrial = 0;
+  let trialLocked = false;
+
+  let trialStartTime = 0;
+  let firstActionTime = null;
+  let firstAttemptSuccessCount = 0;
+  let totalStepSlotsEvaluated = 0;
+  let totalStepSlotsCorrect = 0;
+  let latenciesMs = [];
+  let totalTimesMs = [];
+
+  let distractorIntrusionErrors = 0;
+  let startStepErrors = 0;
+  let sequenceOrderErrors = 0;
+
+  let scaffoldActive = false;
+  let selfCheckUsedCount = 0;
+  let scaffoldUsedCount = 0;
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'pick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } else if (type === 'remove') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      } else if (type === 'win') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        osc.frequency.setValueAtTime(1174.66, now + 0.16);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.start(now);
+        osc.stop(now + 0.34);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(135, now + 0.24);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === 'complete') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now);
+        osc.stop(now + 0.42);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const diff = params.get('diff');
+    const mode = params.get('mode');
+    const student = params.get('student');
+
+    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
+      document.getElementById('diffSelect').value = diff;
+    }
+    if (student) {
+      studentLabel = student;
+      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    }
+    document.getElementById('modeBadgeText').textContent =
+      mode === 'timed' ? '⏱️ 限時任務規劃' : '🗺️ 計畫與組織訓練';
+  }
+
+  function getDiffConfig() {
+    const diff = document.getElementById('diffSelect').value;
+    if (diff === 'easy') {
+      return { totalTrials: 6, stepCount: 4, distractorCount: 0 };
+    }
+    if (diff === 'hard') {
+      return { totalTrials: 10, stepCount: 6, distractorCount: 2 };
+    }
+    return { totalTrials: 8, stepCount: 5, distractorCount: 1 };
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function buildSessionScenarios() {
+    const cfg = getDiffConfig();
+    const themeFilter = document.getElementById('themeSelect').value;
+    const planMode = document.getElementById('planModeSelect').value;
+
+    let pool = SCENARIO_BANK.filter(item => themeFilter === 'all' || item.theme === themeFilter);
+    if (planMode === 'constraint') {
+      const preferred = pool.filter(item => item.modeTag === 'constraint');
+      const others = pool.filter(item => item.modeTag !== 'constraint');
+      pool = [...shuffleArray(preferred), ...shuffleArray(others)];
+    } else {
+      pool = shuffleArray(pool);
+    }
+
+    const result = [];
+    while (result.length < cfg.totalTrials) {
+      result.push(...shuffleArray(pool));
+    }
+    return result.slice(0, cfg.totalTrials);
+  }
+
+  function restartSession() {
+    sessionRunId++;
+    const cfg = getDiffConfig();
+    totalTrials = cfg.totalTrials;
+    currentTrialIdx = 0;
+    sessionScenarios = buildSessionScenarios();
+
+    firstAttemptSuccessCount = 0;
+    totalStepSlotsEvaluated = 0;
+    totalStepSlotsCorrect = 0;
+    latenciesMs = [];
+    totalTimesMs = [];
+
+    distractorIntrusionErrors = 0;
+    startStepErrors = 0;
+    sequenceOrderErrors = 0;
+    selfCheckUsedCount = 0;
+
+    document.getElementById('liveFirstAcc').textContent = '-';
+    document.getElementById('liveAvgLatency').textContent = '-';
+    document.getElementById('liveAvgTotal').textContent = '-';
+
+    document.getElementById('summaryCard').classList.remove('show');
+    document.getElementById('arenaCard').style.display = 'block';
+    document.getElementById('statusStrip').style.display = 'flex';
+
+    loadTrial();
+  }
+
+  function loadTrial() {
+    if (currentTrialIdx >= totalTrials) {
+      finishSession();
+      return;
+    }
+
+    const cfg = getDiffConfig();
+    const planMode = document.getElementById('planModeSelect').value;
+    currentTask = sessionScenarios[currentTrialIdx];
+    requiredStepCount = cfg.stepCount;
+    attemptCountOnTrial = 0;
+    trialLocked = false;
+
+    const effectiveDistractors = planMode === 'troubleshoot'
+      ? Math.max(1, cfg.distractorCount)
+      : cfg.distractorCount;
+
+    const validSteps = currentTask.steps.slice(0, requiredStepCount).map((s, idx) => ({
+      id: `step_${idx}`,
+      emoji: s.emoji,
+      text: s.text,
+      isDistractor: false,
+      correctOrder: idx
+    }));
+
+    const distractors = currentTask.distractors.slice(0, effectiveDistractors).map((d, idx) => ({
+      id: `dist_${idx}`,
+      emoji: d.emoji,
+      text: d.text,
+      isDistractor: true,
+      correctOrder: -1
+    }));
+
+    availableCards = shuffleArray([...validSteps, ...distractors]);
+    placedCardIds = Array(requiredStepCount).fill(null);
+
+    document.getElementById('roundProgressText').textContent = `第 ${currentTrialIdx + 1} / ${totalTrials} 題`;
+    document.getElementById('progressFill').style.width = `${(currentTrialIdx / totalTrials) * 100}%`;
+
+    const banner = document.getElementById('goalBanner');
+    banner.className = 'goal-banner';
+    if (planMode === 'constraint') banner.classList.add('mode-constraint');
+    if (planMode === 'troubleshoot') banner.classList.add('mode-troubleshoot');
+
+    document.getElementById('goalIcon').textContent = currentTask.icon;
+    document.getElementById('goalTitle').textContent = `任務目標：${currentTask.title}`;
+    document.getElementById('goalCondition').textContent = effectiveDistractors > 0
+      ? `${currentTask.condition}（注意：卡片池中有 ${effectiveDistractors} 張不合理的干擾步驟！）`
+      : currentTask.condition;
+
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip';
+    fb.textContent = `請先閱讀任務目標與條件，依序將 ${requiredStepCount} 個正確步驟排入「我的執行計畫清單」！`;
+
+    document.getElementById('selfCheckBtn').disabled = false;
+    document.getElementById('clearPlanBtn').disabled = false;
+    document.getElementById('submitPlanBtn').disabled = true;
+
+    renderWorkspace();
+    trialStartTime = Date.now();
+    firstActionTime = null;
+  }
+
+  function recordFirstActionIfNeeded() {
+    if (firstActionTime === null) {
+      firstActionTime = Date.now();
+      const latency = firstActionTime - trialStartTime;
+      latenciesMs.push(latency);
+      const meanLat = latenciesMs.reduce((a, b) => a + b, 0) / latenciesMs.length;
+      document.getElementById('liveAvgLatency').textContent = `${(meanLat / 1000).toFixed(1)}s`;
+    }
+  }
+
+  function renderWorkspace(slotStatuses = null) {
+    const slotsList = document.getElementById('planSlotsList');
+    const cardsPool = document.getElementById('cardsPool');
+    slotsList.innerHTML = '';
+    cardsPool.innerHTML = '';
+
+    const filledCount = placedCardIds.filter(id => id !== null).length;
+    document.getElementById('planCountHint').textContent = `已排 ${filledCount} / ${requiredStepCount} 步`;
+    document.getElementById('submitPlanBtn').disabled = trialLocked || filledCount < requiredStepCount;
+
+    for (let i = 0; i < requiredStepCount; i++) {
+      const cardId = placedCardIds[i];
+      const row = document.createElement('div');
+      row.className = 'plan-slot-row';
+      if (cardId) row.classList.add('filled');
+      if (slotStatuses && slotStatuses[i] === 'correct') row.classList.add('slot-correct');
+      if (slotStatuses && slotStatuses[i] === 'wrong') row.classList.add('slot-wrong');
+
+      const numBadge = `<div class="step-num-badge">${i + 1}</div>`;
+
+      if (!cardId) {
+        row.innerHTML = `${numBadge}<div class="slot-placeholder">第 ${i + 1} 步（請從右側點選行動卡片放入）</div>`;
+      } else {
+        const card = availableCards.find(c => c.id === cardId);
+        const disableControls = trialLocked ? 'disabled' : '';
+        row.innerHTML = `
+          ${numBadge}
+          <div class="slot-content">
+            <span style="font-size:20px;">${card.emoji}</span>
+            <span>${card.text}</span>
+          </div>
+          <div class="slot-controls">
+            <button class="mini-btn" title="往上移一步" onclick="moveSlot(${i}, -1)" ${i === 0 || trialLocked ? 'disabled' : ''}>↑</button>
+            <button class="mini-btn" title="往下移一步" onclick="moveSlot(${i}, 1)" ${i === requiredStepCount - 1 || trialLocked ? 'disabled' : ''}>↓</button>
+            <button class="mini-btn remove-btn" title="移出此步驟" onclick="removeSlot(${i})" ${disableControls}>✕</button>
+          </div>
+        `;
+      }
+      slotsList.appendChild(row);
+    }
+
+    availableCards.forEach(card => {
+      const isUsed = placedCardIds.includes(card.id);
+      const cardEl = document.createElement('div');
+      cardEl.className = 'action-card';
+      if (isUsed) cardEl.classList.add('used');
+      if (trialLocked) cardEl.classList.add('locked');
+
+      let tagHtml = isUsed
+        ? `<span class="card-tag tag-used">已排入</span>`
+        : `<span class="card-tag tag-add">＋ 加入</span>`;
+
+      if (scaffoldActive && !isUsed) {
+        if (!card.isDistractor && card.correctOrder === 0) {
+          cardEl.classList.add('scaffold-first');
+          tagHtml = `<span class="card-tag tag-scaffold-start">🚩 建議第 1 步</span>`;
+        } else if (card.isDistractor) {
+          cardEl.classList.add('scaffold-distractor');
+          tagHtml = `<span class="card-tag tag-scaffold-warn">⚠️ 干擾項</span>`;
+        }
+      }
+
+      cardEl.innerHTML = `
+        <div class="card-left">
+          <span class="card-emoji">${card.emoji}</span>
+          <span>${card.text}</span>
+        </div>
+        ${tagHtml}
+      `;
+
+      if (!isUsed && !trialLocked) {
+        cardEl.onclick = () => pickCardToPlan(card.id);
+      }
+      cardsPool.appendChild(cardEl);
+    });
+  }
+
+  function pickCardToPlan(cardId) {
+    if (trialLocked) return;
+    const emptyIdx = placedCardIds.indexOf(null);
+    if (emptyIdx === -1) {
+      showToast('計畫清單已排滿！可先調整順序或按「提交執行計畫」');
+      return;
+    }
+
+    recordFirstActionIfNeeded();
+    placedCardIds[emptyIdx] = cardId;
+    playTone('pick');
+    renderWorkspace();
+  }
+
+  function removeSlot(slotIdx) {
+    if (trialLocked || placedCardIds[slotIdx] === null) return;
+    recordFirstActionIfNeeded();
+    placedCardIds[slotIdx] = null;
+    playTone('remove');
+    renderWorkspace();
+  }
+
+  function moveSlot(slotIdx, delta) {
+    if (trialLocked) return;
+    const targetIdx = slotIdx + delta;
+    if (targetIdx < 0 || targetIdx >= requiredStepCount) return;
+
+    recordFirstActionIfNeeded();
+    const temp = placedCardIds[slotIdx];
+    placedCardIds[slotIdx] = placedCardIds[targetIdx];
+    placedCardIds[targetIdx] = temp;
+    playTone('pick');
+    renderWorkspace();
+  }
+
+  function clearCurrentPlan() {
+    if (trialLocked) return;
+    placedCardIds = Array(requiredStepCount).fill(null);
+    playTone('remove');
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip';
+    fb.textContent = '已清空目前計畫清單，請重新安排步驟順序！';
+    renderWorkspace();
+  }
+
+  function runSelfCheck() {
+    if (trialLocked) return;
+    selfCheckUsedCount++;
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip fb-tip';
+
+    const placedCards = placedCardIds
+      .filter(id => id !== null)
+      .map(id => availableCards.find(c => c.id === id));
+
+    const hasDistractor = placedCards.some(c => c.isDistractor);
+    if (hasDistractor) {
+      fb.textContent = '🔍 自我檢核提示：目前清單裡混入了「不符合任務條件或安全規則」的干擾步驟喔，請找出來並移除！';
+      return;
+    }
+
+    if (placedCardIds[0] !== null) {
+      const firstCard = availableCards.find(c => c.id === placedCardIds[0]);
+      if (firstCard && firstCard.correctOrder !== 0) {
+        fb.textContent = `🔍 自我檢核提示：再想一想，在「${firstCard.text}」之前，是不是應該先做好準備動作呢？`;
+        return;
+      }
+    }
+
+    for (let i = 0; i < placedCardIds.length; i++) {
+      for (let j = i + 1; j < placedCardIds.length; j++) {
+        if (placedCardIds[i] && placedCardIds[j]) {
+          const cA = availableCards.find(c => c.id === placedCardIds[i]);
+          const cB = availableCards.find(c => c.id === placedCardIds[j]);
+          if (cA.correctOrder > cB.correctOrder) {
+            fb.textContent = `🔍 自我檢核提示：第 ${i + 1} 步與第 ${j + 1} 步的先後因果關係好像顛倒了，試著調整看看！`;
+            return;
+          }
+        }
+      }
+    }
+
+    const remaining = placedCardIds.filter(id => id === null).length;
+    if (remaining > 0) {
+      fb.textContent = `🔍 自我檢核提示：目前排入的步驟方向都很合理！還差 ${remaining} 個步驟就完成囉。`;
+    } else {
+      fb.textContent = '🔍 自我檢核提示：所有步驟都已排入且邏輯通順，可以按「✅ 提交執行計畫」囉！';
+    }
+  }
+
+  function submitPlan() {
+    if (trialLocked) return;
+    if (placedCardIds.includes(null)) return;
+
+    const runId = sessionRunId;
+    attemptCountOnTrial++;
+
+    const statuses = [];
+    let correctSlotsInThisCheck = 0;
+    let hasDistractorInThisCheck = false;
+    let firstStepWrongInThisCheck = false;
+
+    for (let i = 0; i < requiredStepCount; i++) {
+      const card = availableCards.find(c => c.id === placedCardIds[i]);
+      if (!card.isDistractor && card.correctOrder === i) {
+        statuses.push('correct');
+        correctSlotsInThisCheck++;
+      } else {
+        statuses.push('wrong');
+        if (card.isDistractor) hasDistractorInThisCheck = true;
+        if (i === 0) firstStepWrongInThisCheck = true;
+      }
+    }
+
+    if (attemptCountOnTrial === 1) {
+      totalStepSlotsEvaluated += requiredStepCount;
+      totalStepSlotsCorrect += correctSlotsInThisCheck;
+
+      if (correctSlotsInThisCheck === requiredStepCount) {
+        firstAttemptSuccessCount++;
+      } else {
+        if (hasDistractorInThisCheck) distractorIntrusionErrors++;
+        if (firstStepWrongInThisCheck) startStepErrors++;
+        if (!hasDistractorInThisCheck && !firstStepWrongInThisCheck) sequenceOrderErrors++;
+      }
+
+      const firstAccPct = Math.round((firstAttemptSuccessCount / (currentTrialIdx + 1)) * 100);
+      document.getElementById('liveFirstAcc').textContent = `${firstAccPct}%`;
+    }
+
+    if (correctSlotsInThisCheck === requiredStepCount) {
+      trialLocked = true;
+      document.getElementById('selfCheckBtn').disabled = true;
+      document.getElementById('clearPlanBtn').disabled = true;
+      document.getElementById('submitPlanBtn').disabled = true;
+
+      const totalElapsed = Date.now() - trialStartTime;
+      totalTimesMs.push(totalElapsed);
+      const meanTotal = totalTimesMs.reduce((a, b) => a + b, 0) / totalTimesMs.length;
+      document.getElementById('liveAvgTotal').textContent = `${(meanTotal / 1000).toFixed(1)}s`;
+
+      playTone('win');
+      renderWorkspace(statuses);
+
+      const fb = document.getElementById('feedbackStrip');
+      fb.className = 'feedback-strip fb-hit';
+      fb.textContent = attemptCountOnTrial === 1
+        ? `✅ 一次規劃全對！步驟邏輯完全正確（總用時 ${(totalElapsed / 1000).toFixed(1)} 秒）`
+        : `✅ 修正後完成正確計畫！（總用時 ${(totalElapsed / 1000).toFixed(1)} 秒）`;
+
+      setTimeout(() => {
+        if (runId !== sessionRunId) return;
+        currentTrialIdx++;
+        loadTrial();
+      }, 1250);
+    } else {
+      playTone('wrong');
+      renderWorkspace(statuses);
+
+      const fb = document.getElementById('feedbackStrip');
+      fb.className = 'feedback-strip fb-miss';
+      if (hasDistractorInThisCheck) {
+        fb.textContent = `❌ 紅色標記的步驟中有「干擾項」或位置不對喔！請按 ✕ 移除干擾項或用 ↑↓ 調整順序後再提交。`;
+      } else {
+        fb.textContent = `❌ 綠色步驟位置正確，紅色步驟的先後順序還需要調整！請用 ↑↓ 交換位置後再試一次。`;
+      }
+    }
+  }
+
+  function toggleScaffold() {
+    scaffoldActive = !scaffoldActive;
+    const btn = document.getElementById('scaffoldBtn');
+    if (scaffoldActive) {
+      scaffoldUsedCount++;
+      btn.classList.add('active-scaffold');
+      btn.textContent = '👁️ 關閉起點／干擾提示';
+      showToast('已開啟起點與干擾項視覺提示');
+    } else {
+      btn.classList.remove('active-scaffold');
+      btn.textContent = '💡 提示：標示起點與干擾項';
+      showToast('已關閉視覺提示鷹架');
+    }
+    renderWorkspace();
+  }
+
+  function finishSession() {
+    playTone('complete');
+    document.getElementById('progressFill').style.width = '100%';
+
+    const firstAcc = Math.round((firstAttemptSuccessCount / totalTrials) * 100);
+    const stepAcc = totalStepSlotsEvaluated > 0
+      ? Math.round((totalStepSlotsCorrect / totalStepSlotsEvaluated) * 100)
+      : 0;
+    const avgLatencySec = latenciesMs.length > 0
+      ? (latenciesMs.reduce((a, b) => a + b, 0) / latenciesMs.length / 1000).toFixed(1)
+      : '-';
+    const avgTotalSec = totalTimesMs.length > 0
+      ? (totalTimesMs.reduce((a, b) => a + b, 0) / totalTimesMs.length / 1000).toFixed(1)
+      : '-';
+
+    document.getElementById('sumFirstAcc').textContent = `${firstAcc}%`;
+    document.getElementById('sumStepAcc').textContent = `${stepAcc}%`;
+    document.getElementById('sumLatency').textContent = avgLatencySec === '-' ? '-' : `${avgLatencySec}s`;
+    document.getElementById('sumTotalTime').textContent = avgTotalSec === '-' ? '-' : `${avgTotalSec}s`;
+
+    const modeLabel = document.getElementById('planModeSelect').selectedOptions[0].text.split('（')[0];
+    const themeLabel = document.getElementById('themeSelect').selectedOptions[0].text;
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const today = new Date().toISOString().split('T')[0];
+
+    const observations = [];
+    const latNum = parseFloat(avgLatencySec);
+    if (!isNaN(latNum)) {
+      if (latNum < 1.8 && firstAcc < 80) {
+        observations.push(`任務啟動前平均僅思考 ${avgLatencySec} 秒即快速點選卡片，呈現「衝動啟動（Impulsive Initiation）」傾向，建議導入「停—想—排—檢（Stop-Think-Plan-Check）」口語自我指導策略。`);
+      } else if (latNum > 14.0) {
+        observations.push(`任務啟動前平均思考 ${avgLatencySec} 秒，啟動時間偏長，顯示面對多步驟任務時較易猶豫或工作記憶負荷較高，建議先協助個案口頭確認「第 1 步準備動作」以降低啟動門檻。`);
+      } else {
+        observations.push(`任務啟動前平均規劃思考時間為 ${avgLatencySec} 秒，能先閱讀條件限制再進行步驟編排。`);
+      }
+    }
+
+    if (distractorIntrusionErrors > 0) {
+      observations.push(`首次規劃時共有 ${distractorIntrusionErrors} 題誤將「干擾步驟」納入計畫，顯示篩選無關誘惑與條件監控能力仍需加強。`);
+    }
+    if (startStepErrors > 0) {
+      observations.push(`有 ${startStepErrors} 題在「起始準備步驟（第 1 步）」出現遺漏，建議強化任務前的「備料與環境準備」意識。`);
+    }
+    if (sequenceOrderErrors > 0) {
+      observations.push(`有 ${sequenceOrderErrors} 題在中間流程出現先後因果顛倒，建議練習將長流程拆分為「準備 → 執行 → 收拾」三段式結構。`);
+    }
+    if (distractorIntrusionErrors === 0 && startStepErrors === 0 && sequenceOrderErrors === 0) {
+      observations.push('全數任務皆能精準掌握先決條件、排除干擾誘因並完成邏輯排序，具備良好高階執行規劃表現。');
+    }
+
+    const clinicalNote = [
+      `【執行功能訓練紀錄：計畫與步驟排序 (Planning & Sequencing)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      `訓練設定：${modeLabel}｜${themeLabel}｜${diffLabel}｜共 ${totalTrials} 題（自我檢核提示 ${selfCheckUsedCount} 次｜視覺鷹架開啟 ${scaffoldUsedCount} 次）`,
+      `表現數據：一次規劃全對率 ${firstAcc}%（${firstAttemptSuccessCount}/${totalTrials} 題），步驟位置精準度 ${stepAcc}%，平均啟動前思考時間 ${avgLatencySec} 秒，平均任務總完成時間 ${avgTotalSec} 秒。`,
+      `臨床觀察：${observations.join('')}`
+    ].join('\n');
+
+    document.getElementById('soapSummaryText').textContent = clinicalNote;
+    document.getElementById('arenaCard').style.display = 'none';
+    document.getElementById('statusStrip').style.display = 'none';
+    document.getElementById('summaryCard').classList.add('show');
+  }
+
+  function copySoapNote() {
+    const text = document.getElementById('soapSummaryText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已複製計畫與步驟排序訓練 SOAP 摘要至剪貼簿！');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initFromUrl();
+    restartSession();
+  });
+</script>
+</body>
+</html>
