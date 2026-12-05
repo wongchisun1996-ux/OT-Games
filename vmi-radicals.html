@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>漢字部件結構拼砌工坊 (Radical Assembly)｜OT 臨床治療介入互動平台</title>
+<style>
+  :root {
+    --nav-bg:#0f172a; --primary:#0284c7; --primary-hover:#0369a1;
+    --primary-light:#e0f2fe; --primary-soft:#f0f9ff;
+    --indigo:#4f46e5; --indigo-bg:#eef2ff;
+    --success:#059669; --success-bg:#dcfce7;
+    --warning:#d97706; --warning-bg:#fef3c7;
+    --danger:#dc2626; --danger-bg:#fee2e2;
+    --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; --muted:#64748b;
+    --border:#e2e8f0; --radius:16px;
+    --shadow:0 4px 14px rgba(15,23,42,0.07);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",
+                "Noto Sans TC","Segoe UI Symbol",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+    min-height:100dvh; display:flex; flex-direction:column; padding-bottom:36px;
+  }
+
+  /* ============ 導覽列 ============ */
+  .navbar {
+    background:var(--nav-bg); color:#fff; padding:0 20px; min-height:60px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:10px;
+    position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);
+  }
+  .nav-left { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .back-btn {
+    background:rgba(255,255,255,.12); color:#f8fafc; text-decoration:none;
+    padding:6px 12px; border-radius:8px; font-size:13px; font-weight:700;
+    transition:.15s;
+  }
+  .back-btn:hover { background:rgba(255,255,255,.22); }
+  .module-title { font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .nav-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+  .btn {
+    padding:8px 14px; border-radius:9px; border:none; font-size:13px;
+    font-weight:700; cursor:pointer; display:inline-flex; align-items:center;
+    justify-content:center; gap:6px; transition:.15s; text-decoration:none;
+    font-family:inherit;
+  }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--primary-hover); }
+  .btn-success { background:var(--success); color:#fff; }
+  .btn-success:hover:not(:disabled) { background:#047857; }
+  .btn-outline { background:#fff; color:var(--primary-hover); border:1.5px solid var(--primary); }
+  .btn-outline:hover:not(:disabled) { background:var(--primary-soft); }
+  .btn-secondary { background:#e2e8f0; color:var(--text); }
+  .btn-secondary:hover:not(:disabled) { background:#cbd5e1; }
+  .btn-hint { background:var(--warning-bg); color:#b45309; border:1.5px solid #fcd34d; }
+  .btn-hint.active-scaffold { background:#fef08a; border-color:#ca8a04; color:#854d0e; }
+  .btn-ghost-light {
+    background:rgba(255,255,255,.1); color:#e2e8f0;
+    border:1px solid rgba(255,255,255,.22);
+  }
+  .btn-ghost-light:hover { background:rgba(255,255,255,.2); }
+  .btn-lg { padding:13px 26px; font-size:15px; border-radius:12px; }
+
+  /* ============ 控制列 ============ */
+  .control-bar {
+    background:#fff; border-bottom:1px solid var(--border);
+    padding:10px 20px; display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:10px; font-size:13px;
+  }
+  .control-group { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .control-select {
+    padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1;
+    background:#f8fafc; font-size:13px; font-weight:600; color:var(--text);
+    outline:none; font-family:inherit;
+  }
+  .student-pill {
+    background:var(--primary-light); color:var(--primary-hover);
+    padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px;
+  }
+
+  /* ============ 主容器 ============ */
+  .container {
+    max-width:900px; width:100%; margin:18px auto 0 auto; padding:0 16px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+
+  /* ============ 狀態條 ============ */
+  .status-strip {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:12px 18px; box-shadow:var(--shadow);
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+  }
+  .progress-wrap { flex:1; min-width:200px; }
+  .progress-label {
+    display:flex; justify-content:space-between; font-size:13px;
+    font-weight:700; margin-bottom:6px;
+  }
+  .progress-track {
+    height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; background:linear-gradient(90deg,#0284c7,#4f46e5);
+    width:0%; transition:width .25s ease;
+  }
+  .stats-badges { display:flex; gap:10px; flex-wrap:wrap; }
+  .stat-chip {
+    background:#f8fafc; border:1px solid var(--border); padding:6px 12px;
+    border-radius:10px; font-size:13px; font-weight:700;
+  }
+  .stat-chip span { color:var(--primary-hover); }
+  .stat-chip.good span { color:var(--success); }
+  .stat-chip.bad span { color:var(--danger); }
+
+  /* ============ 任務舞台 ============ */
+  .arena-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; position:relative;
+  }
+
+  .task-banner {
+    border-radius:14px; padding:14px 18px; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+    border:2.5px solid #bae6fd; background:#f0f9ff;
+  }
+  .task-title { font-size:17px; font-weight:900; display:flex; align-items:center; gap:8px; }
+  .task-desc { font-size:13px; color:var(--text); margin-top:2px; }
+  .phase-pill {
+    padding:7px 15px; border-radius:999px; font-size:13px; font-weight:800;
+    background:#fff; border:1.5px solid #94a3b8; color:var(--text);
+    white-space:nowrap;
+  }
+  .phase-pill.phase-watch { background:#fef3c7; border-color:#d97706; color:#92400e; }
+  .phase-pill.phase-input { background:#dcfce7; border-color:#059669; color:#065f46; }
+  .phase-pill.phase-finish { background:#e0e7ff; border-color:#6366f1; color:#3730a3; }
+
+  /* 遊戲區佈局 */
+  .workspace {
+    display:flex; flex-direction:column; gap:16px; margin-bottom:16px;
+  }
+
+  .target-preview {
+    text-align:center; padding:14px;
+    background:#f8fafc; border:1px dashed #cbd5e1; border-radius:12px;
+  }
+  .target-preview h2 {
+    font-size:42px; font-weight:900; color:var(--primary-hover); margin-bottom:4px;
+    letter-spacing:4px;
+  }
+  .target-preview p {
+    font-size:13px; font-weight:700; color:var(--muted);
+  }
+
+  /* 拼砌網格區 (九宮格) */
+  .grid-wrap {
+    display:flex; justify-content:center;
+  }
+  .radical-grid {
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:4px;
+    width:100%; max-width:320px;
+    aspect-ratio: 1 / 1;
+    background:#e2e8f0;
+    border: 2px solid #cbd5e1;
+    border-radius:12px;
+    padding:4px;
+    position:relative;
+    overflow:hidden;
+  }
+  .radical-grid::before, .radical-grid::after {
+    content:""; position:absolute; background:#cbd5e1; z-index:1;
+    pointer-events:none;
+  }
+  /* 田字格虛線 */
+  .radical-grid::before {
+    top:0; bottom:0; left:33.33%; width:2px;
+    transform:translateX(-50%);
+    border-left:1px dashed #cbd5e1; background:transparent;
+  }
+  .radical-grid::after {
+    left:0; right:0; top:33.33%; height:2px;
+    transform:translateY(-50%);
+    border-top:1px dashed #cbd5e1; background:transparent;
+  }
+
+  .grid-cell {
+    background:#fff;
+    border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:36px; font-weight:700; color:var(--text);
+    cursor:pointer; user-select:none; -webkit-user-select:none;
+    transition: background .15s, transform .15s, box-shadow .15s;
+    position:relative;
+    z-index:2;
+    border: 2px solid transparent;
+  }
+  .grid-cell:hover { background:#f0f9ff; }
+  .grid-cell.has-part {
+    background:#f0f9ff;
+    border-color:#bae6fd;
+    cursor:pointer;
+  }
+  .grid-cell.has-part:hover {
+    transform:scale(0.95);
+  }
+  .grid-cell.correct {
+    border-color:var(--success);
+    background:var(--success-bg);
+    animation:pulseSuccess .4s ease;
+  }
+  .grid-cell.incorrect {
+    border-color:var(--danger);
+    background:var(--danger-bg);
+    animation:shakeError .4s ease;
+  }
+  @keyframes pulseSuccess {
+    0% { transform:scale(1); }
+    50% { transform:scale(1.05); box-shadow:0 0 10px rgba(5,150,105,.4); }
+    100% { transform:scale(1); }
+  }
+  @keyframes shakeError {
+    0%, 100% { transform:translateX(0); }
+    25% { transform:translateX(-4px); }
+    75% { transform:translateX(4px); }
+  }
+
+  /* 部件池 */
+  .parts-pool {
+    display:flex; justify-content:center; align-items:center;
+    gap:12px; flex-wrap:wrap;
+    min-height:80px; padding:12px;
+    background:#f8fafc; border:1px solid var(--border); border-radius:12px;
+  }
+  .part-btn {
+    width:64px; height:64px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:32px; font-weight:700; color:var(--text);
+    background:#fff; border:2px solid #cbd5e1; border-radius:12px;
+    cursor:pointer; user-select:none; -webkit-user-select:none;
+    transition:.15s; box-shadow:0 2px 6px rgba(0,0,0,.05);
+  }
+  .part-btn:hover {
+    border-color:var(--primary);
+    transform:translateY(-2px);
+    box-shadow:0 4px 12px rgba(2,132,199,.15);
+  }
+  .part-btn.active {
+    border-color:var(--primary);
+    background:var(--primary-soft);
+    box-shadow:0 0 0 4px rgba(2,132,199,.2);
+    transform:scale(1.05);
+  }
+  .part-btn.empty { opacity:0; pointer-events:none; }
+
+  .play-actions {
+    display:flex; gap:8px; justify-content:center;
+    margin-top:16px; flex-wrap:wrap;
+  }
+
+  /* 反饋條 */
+  .feedback-strip {
+    min-height:46px; border-radius:12px; padding:10px 16px;
+    font-size:14px; font-weight:800; display:flex; align-items:center;
+    justify-content:center; text-align:center;
+    background:#f8fafc; border:1px solid var(--border); color:var(--muted);
+    transition:.15s;
+  }
+  .feedback-strip.fb-watch { background:var(--warning-bg); border-color:#fcd34d; color:#92400e; }
+  .feedback-strip.fb-hit { background:var(--success-bg); border-color:var(--success); color:#065f46; }
+  .feedback-strip.fb-miss { background:var(--danger-bg); border-color:var(--danger); color:#991b1b; }
+
+  /* ============ 總結卡片 ============ */
+  .summary-card {
+    display:none; background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:24px;
+  }
+  .summary-card.show { display:block; animation:fadeUp .3s ease; }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .summary-header { text-align:center; margin-bottom:20px; }
+  .summary-header h2 { font-size:22px; margin-bottom:6px; }
+
+  .metrics-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; margin-bottom:18px;
+  }
+  .metric-box {
+    background:#f8fafc; border:1px solid var(--border); border-radius:12px;
+    padding:14px; text-align:center;
+  }
+  .metric-box .val {
+    font-size:24px; font-weight:800; color:var(--primary-hover);
+    font-variant-numeric:tabular-nums;
+  }
+  .metric-box .val.good { color:var(--success); }
+  .metric-box .val.bad { color:var(--danger); }
+  .metric-box .val.warn { color:#b45309; }
+  .metric-box .lbl {
+    font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
+  }
+
+  .soap-box {
+    background:var(--primary-soft); border:1px solid #bae6fd;
+    border-radius:12px; padding:16px 18px;
+    font-size:13px; line-height:1.85; white-space:pre-wrap;
+    margin-bottom:16px;
+    font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+    color:#1e293b;
+  }
+
+  .history-panel {
+    background:#f8fafc; border:1px solid var(--border);
+    border-radius:12px; padding:16px 18px; margin-bottom:16px;
+  }
+  .history-panel h3 {
+    font-size:14px; font-weight:800; color:var(--text);
+    margin-bottom:10px; display:flex; align-items:center; gap:6px;
+  }
+  .history-table-wrap { overflow-x:auto; }
+  .history-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .history-table th, .history-table td {
+    padding:8px 10px; text-align:left;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  .history-table th {
+    color:var(--muted); font-size:11px; letter-spacing:.5px;
+    font-weight:800; background:#fff;
+  }
+  .history-table td { font-variant-numeric:tabular-nums; }
+  .history-table tr:last-child td { border-bottom:none; }
+  .history-actions { margin-top:12px; text-align:right; }
+
+  .summary-actions {
+    display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
+  }
+
+  /* Toast */
+  .toast {
+    position:fixed; bottom:24px; right:24px;
+    background:var(--nav-bg); color:#fff; padding:10px 18px;
+    border-radius:10px; font-size:13px; font-weight:600;
+    box-shadow:0 8px 20px rgba(0,0,0,.22);
+    transform:translateY(80px); opacity:0; transition:.25s ease;
+    z-index:999; max-width:78vw;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @media (max-width:520px) {
+    .status-strip { padding:10px 12px; }
+    .arena-card { padding:16px; }
+    .navbar { padding:0 12px; }
+    .control-bar { padding:10px 12px; }
+    .module-title { font-size:15px; }
+    .metric-box .val { font-size:20px; }
+    .summary-card { padding:18px; }
+    .target-preview h2 { font-size:34px; }
+    .part-btn { width:54px; height:54px; font-size:26px; }
+    .grid-cell { font-size:30px; }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    * { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+    <div class="module-title">🀄 漢字部件結構拼砌</div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+
+    <label style="font-weight:700;">難度：</label>
+    <select id="diffSelect" class="control-select">
+      <option value="easy">初階（左右結構｜3 題）</option>
+      <option value="medium" selected>進階（左右+上下｜4 題）</option>
+      <option value="hard">挑戰（混合結構｜5 題）</option>
+    </select>
+
+    <label style="font-weight:700;">模式：</label>
+    <select id="modeSelect" class="control-select">
+      <option value="training" selected>訓練（可自由嘗試）</option>
+      <option value="assessment">評估（限時作答）</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <button class="btn btn-hint active-scaffold" id="btnGuideLine">📏 結構輔助線：開</button>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- 狀態列 -->
+  <div class="status-strip" id="statusStrip">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressText">第 1 / 4 題</span>
+        <span id="modeBadgeText">訓練模式</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="stats-badges">
+      <div class="stat-chip">⏱️ 用時：<span id="liveTime">—</span></div>
+      <div class="stat-chip bad">⚠️ 嘗試次數：<span id="liveAttempts">0</span></div>
+    </div>
+  </div>
+
+  <!-- 任務區 -->
+  <div class="arena-card" id="arenaCard">
+    <div class="task-banner" id="taskBanner">
+      <div>
+        <div class="task-title" id="taskTitle">🎯 任務規則：將部件放入正確的格子中</div>
+        <div class="task-desc" id="taskDesc">先點選下方部件，再點選上方九宮格放置。全部放好後點擊「確認拼砌」。</div>
+      </div>
+      <div class="phase-pill phase-watch" id="phasePill">👀 準備中…</div>
+    </div>
+
+    <div class="workspace">
+      <!-- 目標字 -->
+      <div class="target-preview">
+        <h2 id="targetChar">明</h2>
+        <p id="targetStructure">左右結構</p>
+      </div>
+
+      <!-- 九宮格 -->
+      <div class="grid-wrap">
+        <div class="radical-grid" id="radicalGrid">
+          <!-- JS 將生成 9 個 .grid-cell -->
+        </div>
+      </div>
+
+      <!-- 部件池 -->
+      <div class="parts-pool" id="partsPool">
+        <!-- JS 將生成部件按鈕 -->
+      </div>
+    </div>
+
+    <div class="feedback-strip fb-watch" id="feedbackStrip">
+      請點選下方部件，然後點擊上方正確位置
+    </div>
+
+    <div class="play-actions">
+      <button class="btn btn-primary" id="btnCheck" disabled>✅ 確認拼砌</button>
+      <button class="btn btn-secondary" id="btnFinishHud" disabled>🏁 結束並查看結果</button>
+    </div>
+  </div>
+
+  <!-- 總結報告 -->
+  <div class="summary-card" id="summaryCard">
+    <div class="summary-header">
+      <div style="font-size:38px;margin-bottom:6px;">🏆</div>
+      <h2>漢字部件拼砌訓練完成！</h2>
+      <p style="color:var(--muted);font-size:14px;">以下為空間佈局、部首辨識與操作效率分析</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="val" id="sumTotal">—s</div>
+        <div class="lbl">總完成時間</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumAvgTime">—s</div>
+        <div class="lbl">平均每題時間</div>
+      </div>
+      <div class="metric-box">
+        <div class="val good" id="sumAcc">—%</div>
+        <div class="lbl">正確率</div>
+      </div>
+      <div class="metric-box">
+        <div class="val bad" id="sumErrors">0</div>
+        <div class="lbl">拼砌錯誤次數</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumAttempts">0</div>
+        <div class="lbl">總操作次數</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumFirstDelay">—s</div>
+        <div class="lbl">首次放置延遲</div>
+      </div>
+    </div>
+
+    <div class="soap-box" id="soapSummaryText"></div>
+
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3>📈 歷次紀錄（本裝置）</h3>
+      <div class="history-table-wrap">
+        <table class="history-table" id="historyTable"></table>
+      </div>
+      <div class="history-actions">
+        <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+      </div>
+    </div>
+
+    <div class="summary-actions">
+      <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
+      <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 題庫設定
+     ============================================================ */
+  // 結構定義：
+  // left-right (左右): 0->(3), 1->(5)
+  // top-bottom (上下): 0->(1), 1->(7)
+  // enclosure (包圍): 0->(4) 外, 1->(4) 內 (因 3x3 無法完美表示，用 CSS 縮放呈現，但這題我們簡化為「內外框」)
+  // triangle (品字): 0->(0), 1->(2), 2->(7)
+
+  const ALL_WORDS = [
+    // 左右
+    { char: '明', structure: '左右結構', type: 'lr', parts: ['日', '月'], slots: { 0: 3, 1: 5 } },
+    { char: '晴', structure: '左右結構', type: 'lr', parts: ['日', '青'], slots: { 0: 3, 1: 5 } },
+    { char: '江', structure: '左右結構', type: 'lr', parts: ['氵', '工'], slots: { 0: 3, 1: 5 } },
+    { char: '好', structure: '左右結構', type: 'lr', parts: ['女', '子'], slots: { 0: 3, 1: 5 } },
+    { char: '村', structure: '左右結構', type: 'lr', parts: ['木', '寸'], slots: { 0: 3, 1: 5 } },
+    // 上下
+    { char: '花', structure: '上下結構', type: 'tb', parts: ['艹', '化'], slots: { 0: 1, 1: 7 } },
+    { char: '草', structure: '上下結構', type: 'tb', parts: ['艹', '早'], slots: { 0: 1, 1: 7 } },
+    { char: '星', structure: '上下結構', type: 'tb', parts: ['日', '生'], slots: { 0: 1, 1: 7 } },
+    { char: '想', structure: '上下結構', type: 'tb', parts: ['相', '心'], slots: { 0: 1, 1: 7 } },
+    // 品字
+    { char: '品', structure: '品字結構', type: 'tri', parts: ['口', '口', '口'], slots: { 0: 0, 1: 2, 2: 7 } },
+    { char: '森', structure: '品字結構', type: 'tri', parts: ['木', '木', '木'], slots: { 0: 0, 1: 2, 2: 7 } }
+  ];
+
+  const DIFFICULTY = {
+    easy:   { label: '初階（左右結構）', count: 3, pool: ALL_WORDS.filter(w => w.type === 'lr') },
+    medium: { label: '進階（左右+上下）', count: 4, pool: ALL_WORDS.filter(w => w.type === 'lr' || w.type === 'tb') },
+    hard:   { label: '挑戰（混合結構）', count: 5, pool: ALL_WORDS }
+  };
+
+  const MODE_LABEL = {
+    training: '訓練模式',
+    assessment: '評估模式'
+  };
+
+  /* ============================================================
+     2. 狀態
+     ============================================================ */
+  const cfg = {
+    diff: 'medium',
+    mode: 'training',
+    student: ''
+  };
+
+  let runState = 'idle'; // idle | playing | finished
+  let soundEnabled = true;
+  let showGuideLine = true;
+  let audioCtx = null;
+  let booted = false;
+
+  // 題目進度與統計
+  let wordPool = [];
+  let currentWordIdx = 0;
+  let currentWord = null;
+  let totalTrials = 0;
+  let correctTrials = 0;
+
+  // 操作追蹤
+  let startTime = 0;
+  let endTime = 0;
+  let trialStartTime = 0;
+  let firstActionTime = 0;
+  let totalAttempts = 0;
+  let totalErrors = 0;
+  let trialErrors = 0;
+  let totalTrialTimes = [];
+
+  // 當前題目的互動狀態
+  let selectedPartIdx = -1; // 部件在 parts 數組中的索引
+  let gridState = Array(9).fill(null); // 記錄每格放入的 partIdx，null 表示空
+  let partPoolState = []; // 記錄每個 partIdx 是否還在池中 (true=在池, false=已在格子)
+  let isCheckMode = false; // 是否已提交檢查
+
+  const HISTORY_KEY = 'ot-radicals-history-v1';
+  const MAX_HISTORY = 12;
+
+  /* ============================================================
+     3. DOM 快取
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+
+  const el = {
+    studentBadge: $('studentBadge'),
+    diffSelect: $('diffSelect'),
+    modeSelect: $('modeSelect'),
+    btnGuideLine: $('btnGuideLine'),
+    soundToggleBtn: $('soundToggleBtn'),
+    btnRestartTop: $('btnRestartTop'),
+
+    progressText: $('progressText'),
+    modeBadgeText: $('modeBadgeText'),
+    progressFill: $('progressFill'),
+    liveTime: $('liveTime'),
+    liveAttempts: $('liveAttempts'),
+    statusStrip: $('statusStrip'),
+
+    arenaCard: $('arenaCard'),
+    taskBanner: $('taskBanner'),
+    taskTitle: $('taskTitle'),
+    taskDesc: $('taskDesc'),
+    phasePill: $('phasePill'),
+
+    targetChar: $('targetChar'),
+    targetStructure: $('targetStructure'),
+    radicalGrid: $('radicalGrid'),
+    partsPool: $('partsPool'),
+    feedbackStrip: $('feedbackStrip'),
+
+    btnCheck: $('btnCheck'),
+    btnFinishHud: $('btnFinishHud'),
+
+    summaryCard: $('summaryCard'),
+    sumTotal: $('sumTotal'),
+    sumAvgTime: $('sumAvgTime'),
+    sumAcc: $('sumAcc'),
+    sumErrors: $('sumErrors'),
+    sumAttempts: $('sumAttempts'),
+    sumFirstDelay: $('sumFirstDelay'),
+    soapSummaryText: $('soapSummaryText'),
+    btnCopySoap: $('btnCopySoap'),
+    btnRetry: $('btnRetry'),
+
+    historyPanel: $('historyPanel'),
+    historyTable: $('historyTable'),
+    btnClearHistory: $('btnClearHistory'),
+
+    toast: $('toast')
+  };
+
+  /* ============================================================
+     4. 工具函式
+     ============================================================ */
+  function showToast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2600);
+  }
+  function fmtSec(ms) {
+    if (!isFinite(ms) || ms < 0) return '0.0';
+    return (ms / 1000).toFixed(1);
+  }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function beep(freq, dur, type, vol) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol || 0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  const soundPick     = () => beep(600, 0.08, 'sine', 0.04);
+  const soundPlace    = () => beep(800, 0.08, 'sine', 0.04);
+  const soundError    = () => beep(200, 0.15, 'square', 0.05);
+  const soundComplete = () => {
+    beep(523.25, 0.12, 'sine', 0.06);
+    setTimeout(() => beep(659.25, 0.12, 'sine', 0.06), 110);
+    setTimeout(() => beep(783.99, 0.2, 'sine', 0.06), 220);
+  };
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  /* ============================================================
+     5. 初始化與參數
+     ============================================================ */
+  function initFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    const diff = p.get('diff');
+    const mode = p.get('mode');
+    const student = p.get('student');
+
+    if (diff && DIFFICULTY[diff]) cfg.diff = diff;
+    if (mode) {
+      if (mode === 'training' || mode === 'assessment') cfg.mode = mode;
+      if (mode === 'practice') cfg.mode = 'training';
+      if (mode === 'timed') cfg.mode = 'assessment';
+    }
+    if (student) cfg.student = decodeURIComponent(student).slice(0, 24);
+  }
+
+  function applyConfigToUI() {
+    el.diffSelect.value = cfg.diff;
+    el.modeSelect.value = cfg.mode;
+    el.studentBadge.textContent = '個案：' + (cfg.student || '一般訓練');
+    el.modeBadgeText.textContent = MODE_LABEL[cfg.mode];
+  }
+
+  /* ============================================================
+     6. 回合流程
+     ============================================================ */
+  function startSession() {
+    wordPool = shuffle(DIFFICULTY[cfg.diff].pool).slice(0, DIFFICULTY[cfg.diff].count);
+    totalTrials = wordPool.length;
+    currentWordIdx = 0;
+    correctTrials = 0;
+    totalAttempts = 0;
+    totalErrors = 0;
+    totalTrialTimes = [];
+    firstActionTime = 0;
+
+    startTime = performance.now();
+
+    el.summaryCard.classList.remove('show');
+    el.arenaCard.style.display = 'block';
+    el.statusStrip.style.display = 'flex';
+
+    el.btnFinishHud.disabled = false;
+    el.feedbackStrip.className = 'feedback-strip fb-watch';
+    el.feedbackStrip.textContent = '請點選下方部件，然後點擊上方正確位置';
+
+    startTrial();
+  }
+
+  function startTrial() {
+    if (currentWordIdx >= totalTrials) {
+      finishSession();
+      return;
+    }
+
+    currentWord = wordPool[currentWordIdx];
+    trialStartTime = performance.now();
+    trialErrors = 0;
+    isCheckMode = false;
+    selectedPartIdx = -1;
+    gridState = Array(9).fill(null);
+    partPoolState = currentWord.parts.map(() => true);
+
+    // 更新 UI
+    el.progressText.textContent = `第 ${currentWordIdx + 1} / ${totalTrials} 題`;
+    el.progressFill.style.width = `${(currentWordIdx / totalTrials) * 100}%`;
+    el.targetChar.textContent = currentWord.char;
+    el.targetStructure.textContent = currentWord.structure;
+
+    el.phasePill.className = 'phase-pill phase-input';
+    el.phasePill.textContent = '👆 拼砌中…';
+
+    el.btnCheck.disabled = true; // 放完才啟用
+    el.liveAttempts.textContent = totalAttempts;
+
+    renderGrid();
+    renderPool();
+    updateTimer();
+  }
+
+  function renderGrid() {
+    el.radicalGrid.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      cell.dataset.index = i;
+
+      // 如果有部件在此格
+      if (gridState[i] !== null) {
+        const pIdx = gridState[i];
+        cell.textContent = currentWord.parts[pIdx];
+        cell.classList.add('has-part');
+
+        if (isCheckMode) {
+          // 檢查模式：顯示對錯
+          const isCorrect = currentWord.slots[pIdx] === i;
+          if (isCorrect) {
+            cell.classList.add('correct');
+          } else {
+            cell.classList.add('incorrect');
+          }
+        }
+      }
+
+      // 隱藏輔助線
+      if (!showGuideLine && i % 2 === 1) {
+        cell.style.borderColor = 'transparent';
+      }
+
+      cell.addEventListener('click', () => handleCellClick(i));
+      el.radicalGrid.appendChild(cell);
+    }
+  }
+
+  function renderPool() {
+    el.partsPool.innerHTML = '';
+    currentWord.parts.forEach((part, idx) => {
+      const btn = document.createElement('div');
+      btn.className = 'part-btn';
+      btn.textContent = part;
+      btn.dataset.index = idx;
+
+      if (!partPoolState[idx]) {
+        btn.classList.add('empty');
+      } else if (selectedPartIdx === idx) {
+        btn.classList.add('active');
+      }
+
+      btn.addEventListener('click', () => handlePartClick(idx));
+      el.partsPool.appendChild(btn);
+    });
+  }
+
+  function updateTimer() {
+    if (runState === 'playing' || isCheckMode) {
+      const elapsed = performance.now() - startTime;
+      el.liveTime.textContent = fmtSec(elapsed) + 's';
+    }
+  }
+
+  // 每秒更新計時器
+  setInterval(() => {
+    if (runState === 'playing' && !isCheckMode) {
+      const elapsed = performance.now() - startTime;
+      el.liveTime.textContent = fmtSec(elapsed) + 's';
+    }
+  }, 1000);
+
+  /* ============================================================
+     7. 互動邏輯
+     ============================================================ */
+  function handlePartClick(idx) {
+    if (isCheckMode || !partPoolState[idx]) return;
+
+    if (selectedPartIdx === idx) {
+      selectedPartIdx = -1; // 取消選取
+    } else {
+      selectedPartIdx = idx;
+      soundPick();
+    }
+    renderPool();
+  }
+
+  function handleCellClick(cellIdx) {
+    if (isCheckMode) return;
+
+    // 如果點擊已有部件的格子 -> 退回部件池
+    if (gridState[cellIdx] !== null) {
+      const pIdx = gridState[cellIdx];
+      gridState[cellIdx] = null;
+      partPoolState[pIdx] = true;
+      totalAttempts++;
+      el.liveAttempts.textContent = totalAttempts;
+      soundPick();
+      renderGrid();
+      renderPool();
+      checkAllPlaced();
+      return;
+    }
+
+    // 如果格子是空的，且已有選取的部件 -> 放入
+    if (selectedPartIdx !== -1) {
+      if (firstActionTime === 0) {
+        firstActionTime = performance.now() - startTime;
+      }
+
+      gridState[cellIdx] = selectedPartIdx;
+      partPoolState[selectedPartIdx] = false;
+      selectedPartIdx = -1;
+      totalAttempts++;
+      el.liveAttempts.textContent = totalAttempts;
+
+      soundPlace();
+      renderGrid();
+      renderPool();
+      checkAllPlaced();
+    } else {
+      el.feedbackStrip.className = 'feedback-strip fb-watch';
+      el.feedbackStrip.textContent = '請先點選下方部件，再點選格子';
+    }
+  }
+
+  function checkAllPlaced() {
+    const allPlaced = partPoolState.every(state => !state);
+    el.btnCheck.disabled = !allPlaced;
+    if (allPlaced) {
+      el.feedbackStrip.className = 'feedback-strip';
+      el.feedbackStrip.textContent = '✅ 所有部件已放置，請點擊「確認拼砌」';
+    } else {
+      el.feedbackStrip.className = 'feedback-strip fb-watch';
+      el.feedbackStrip.textContent = '請點選下方部件，然後點擊上方正確位置';
+    }
+  }
+
+  /* ============================================================
+     8. 驗證
+     ============================================================ */
+  function checkAnswer() {
+    if (el.btnCheck.disabled || isCheckMode) return;
+
+    isCheckMode = true;
+    let isAllCorrect = true;
+    let errorsThisRound = 0;
+
+    // 比對 slots
+    Object.keys(currentWord.slots).forEach(pIdxStr => {
+      const pIdx = parseInt(pIdxStr);
+      const targetSlot = currentWord.slots[pIdx];
+      const actualSlot = gridState.indexOf(pIdx);
+
+      if (actualSlot !== targetSlot) {
+        isAllCorrect = false;
+        errorsThisRound++;
+      }
+    });
+
+    totalErrors += errorsThisRound;
+    totalTrialTimes.push(performance.now() - trialStartTime);
+
+    renderGrid(); // 觸發紅綠框
+    el.btnCheck.disabled = true;
+
+    if (isAllCorrect) {
+      correctTrials++;
+      soundComplete();
+      el.phasePill.className = 'phase-pill phase-finish';
+      el.phasePill.textContent = '🏁 正確！';
+      el.feedbackStrip.className = 'feedback-strip fb-hit';
+      el.feedbackStrip.textContent = '✅ 完全正確！空間佈局掌握得很好。';
+
+      setTimeout(() => {
+        currentWordIdx++;
+        startTrial();
+      }, 1500);
+    } else {
+      soundError();
+      el.phasePill.className = 'phase-pill phase-watch';
+      el.phasePill.textContent = '⚠️ 有錯誤';
+      el.feedbackStrip.className = 'feedback-strip fb-miss';
+      el.feedbackStrip.textContent = `❌ 有 ${errorsThisRound} 個部件位置不對，請紅框處的部件退回並重新放置。`;
+
+      // 延遲後允許修正
+      setTimeout(() => {
+        isCheckMode = false;
+        el.btnCheck.disabled = false;
+        // 清空錯誤格，退回池中
+        for (let i = 0; i < 9; i++) {
+          const pIdx = gridState[i];
+          if (pIdx !== null && currentWord.slots[pIdx] !== i) {
+            gridState[i] = null;
+            partPoolState[pIdx] = true;
+          }
+        }
+        renderGrid();
+        renderPool();
+        el.feedbackStrip.className = 'feedback-strip fb-watch';
+        el.feedbackStrip.textContent = '請將退出的部件重新放置到正確位置。';
+      }, 2000);
+    }
+  }
+
+  /* ============================================================
+     9. 結束與報告
+     ============================================================ */
+  function finishSession() {
+    if (runState === 'finished') return;
+    runState = 'finished';
+    endTime = performance.now();
+    const total = Math.max(1, endTime - startTime);
+    const acc = Math.round((correctTrials / totalTrials) * 100);
+    const avgTime = (total / totalTrials / 1000).toFixed(1);
+    const firstDelay = (firstActionTime / 1000).toFixed(1);
+
+    el.liveTime.textContent = fmtSec(total) + 's';
+    el.progressFill.style.width = '100%';
+
+    el.sumTotal.textContent = fmtSec(total) + 's';
+    el.sumAvgTime.textContent = avgTime + 's';
+    el.sumAcc.textContent = acc + '%';
+    el.sumAcc.className = 'val ' + (acc === 100 ? 'good' : acc >= 75 ? 'warn' : 'bad');
+    el.sumErrors.textContent = totalErrors;
+    el.sumAttempts.textContent = totalAttempts;
+    el.sumFirstDelay.textContent = firstDelay + 's';
+
+    // 生成 SOAP
+    el.soapSummaryText.textContent = buildSoapText({
+      total, acc, avgTime, firstDelay, correctTrials, totalTrials
+    });
+
+    saveHistory({
+      ts: Date.now(),
+      student: cfg.student || '',
+      diff: cfg.diff,
+      mode: cfg.mode,
+      total: Math.round(total),
+      acc: acc,
+      errors: totalErrors,
+      attempts: totalAttempts,
+      firstDelay: Math.round(firstActionTime)
+    });
+
+    renderHistory();
+
+    el.arenaCard.style.display = 'none';
+    el.statusStrip.style.display = 'none';
+    el.summaryCard.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildSoapText(ctx) {
+    const { total, acc, avgTime, firstDelay, correctTrials, totalTrials } = ctx;
+    const today = new Date().toISOString().split('T')[0];
+    const diffLabel = DIFFICULTY[cfg.diff].label;
+    const modeLabel = MODE_LABEL[cfg.mode];
+
+    // S
+    const setupLine = `訓練設定：${diffLabel}｜${modeLabel}｜共 ${totalTrials} 題漢字拼砌（結構輔助線${showGuideLine ? '開啟' : '關閉'}）`;
+
+    // O
+    const perfParts = [
+      `總完成時間 ${fmtSec(total)} 秒`,
+      `平均每題 ${avgTime} 秒`,
+      `拼砌準確率 ${acc}%（一次過關 ${correctTrials}/${totalTrials} 題）`,
+      `總操作次數 ${totalAttempts} 次（錯誤放置 ${totalErrors} 次）`,
+      `首次放置延遲 ${firstDelay} 秒`
+    ];
+    const perfLine = `表現數據：${perfParts.join('，')}。`;
+
+    // A
+    const errParts = [];
+    if (totalErrors === 0) {
+      errParts.push('零錯誤，部件位置與空間比例判斷完全正確');
+    } else {
+      errParts.push(`錯誤放置 ${totalErrors} 次，出現空間佈局錯位（如左右顛倒或上下錯置）`);
+      if (totalAttempts > totalTrials * 3) {
+        errParts.push('操作次數偏多，過程中包含較多嘗試與退回，顯示空間定位信心度較低');
+      }
+    }
+    if (parseFloat(firstDelay) > 3) {
+      errParts.push(`首次放置延遲 ${firstDelay} 秒偏長，可能涉及視覺掃描或結構分析時間較長`);
+    }
+    const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
+
+    // P
+    let obs = '';
+    if (acc === 100 && totalErrors === 0) {
+      obs = `個案對中文字形結構（左右/上下比例）具備良好的空間分析能力，且部件辨識精準。建議可進階至更複雜的包圍結構或結合實際書寫練習。`;
+    } else if (acc >= 75) {
+      obs = `個案能完成大部分拼砌，僅在特定結構（如上下或品字）出現錯位，反映空間佈局策略尚在發展中。建議在紙上練習時加入田字格輔助線，並要求先指認結構再下筆。`;
+    } else {
+      obs = `個案拼砌準確率偏低，且操作次數較多，顯示對部件空間關係的掌握較弱。建議先以實體積木或大字卡進行一對一示範，先建立「左窄右寬」等基本概念，再過渡到書寫。`;
+    }
+    const obsLine = `臨床觀察：${obs}`;
+
+    const header = `【OT 臨床訓練紀錄：漢字部件結構拼砌 (Chinese Radical Assembly)】`;
+    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
+
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
+  }
+
+  /* ============================================================
+     10. 歷史紀錄
+     ============================================================ */
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    if (!arr.length) {
+      el.historyPanel.style.display = 'none';
+      return;
+    }
+    el.historyPanel.style.display = 'block';
+
+    const rows = arr.slice(0, 8).map(function (h) {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' +
+        String(d.getMinutes()).padStart(2, '0');
+      const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label.split('（')[0] : h.diff;
+      return '<tr>' +
+        '<td>' + ds + '</td>' +
+        '<td>' + diffLabel + '</td>' +
+        '<td>' + fmtSec(h.total) + 's</td>' +
+        '<td>' + h.acc + '%</td>' +
+        '<td>' + h.errors + '</td>' +
+        '<td>' + h.attempts + '</td>' +
+        '</tr>';
+    }).join('');
+
+    el.historyTable.innerHTML =
+      '<thead><tr>' +
+      '<th>時間</th><th>難度</th><th>總時間</th><th>準確率</th><th>錯誤</th><th>操作數</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除本裝置的歷史紀錄');
+  }
+
+  /* ============================================================
+     11. 複製與重置
+     ============================================================ */
+  function copySoap() {
+    const text = el.soapSummaryText.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已複製 SOAP 評估紀錄至剪貼簿'),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
+  }
+
+  function prepareIdleState() {
+    runState = 'idle';
+    el.summaryCard.classList.remove('show');
+    el.arenaCard.style.display = 'block';
+    el.statusStrip.style.display = 'flex';
+    el.btnFinishHud.disabled = true;
+    el.btnCheck.disabled = true;
+    el.liveTime.textContent = '—';
+    el.liveAttempts.textContent = '0';
+    el.progressText.textContent = `第 1 / ${DIFFICULTY[cfg.diff].count} 題`;
+    el.progressFill.style.width = '0%';
+
+    el.targetChar.textContent = '？';
+    el.targetStructure.textContent = '準備開始';
+
+    el.radicalGrid.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'grid-cell';
+      el.radicalGrid.appendChild(cell);
+    }
+    el.partsPool.innerHTML = '';
+
+    el.phasePill.className = 'phase-pill phase-watch';
+    el.phasePill.textContent = '👀 準備中…';
+    el.feedbackStrip.className = 'feedback-strip fb-watch';
+    el.feedbackStrip.textContent = '請點選下方部件，然後點擊上方正確位置';
+  }
+
+  /* ============================================================
+     12. 事件綁定
+     ============================================================ */
+  function bindEvents() {
+    el.diffSelect.addEventListener('change', (e) => {
+      cfg.diff = e.target.value;
+      prepareIdleState();
+      startSession();
+    });
+    el.modeSelect.addEventListener('change', (e) => {
+      cfg.mode = e.target.value;
+      el.modeBadgeText.textContent = MODE_LABEL[cfg.mode];
+    });
+    el.btnGuideLine.addEventListener('click', () => {
+      showGuideLine = !showGuideLine;
+      if (showGuideLine) {
+        el.btnGuideLine.classList.add('active-scaffold');
+        el.btnGuideLine.textContent = '📏 結構輔助線：開';
+      } else {
+        el.btnGuideLine.classList.remove('active-scaffold');
+        el.btnGuideLine.textContent = '📏 結構輔助線：關';
+      }
+    });
+    el.soundToggleBtn.addEventListener('click', toggleSound);
+    el.btnRestartTop.addEventListener('click', () => {
+      prepareIdleState();
+      startSession();
+      showToast('已重新開始');
+    });
+    el.btnCheck.addEventListener('click', checkAnswer);
+    el.btnFinishHud.addEventListener('click', () => {
+      if (runState !== 'playing') return;
+      finishSession();
+    });
+    el.btnRetry.addEventListener('click', () => {
+      prepareIdleState();
+      startSession();
+    });
+    el.btnCopySoap.addEventListener('click', copySoap);
+    el.btnClearHistory.addEventListener('click', clearHistory);
+  }
+
+  /* ============================================================
+     13. 初始化
+     ============================================================ */
+  function boot() {
+    if (booted) return;
+    booted = true;
+
+    initFromURL();
+    applyConfigToUI();
+    bindEvents();
+    runState = 'playing';
+    startSession();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  /* ============================================================
+     14. 精準錯誤監聽
+     ============================================================ */
+  window.addEventListener('error', (e) => {
+    if (e.error instanceof Error) {
+      console.error('[Radicals JS Error]', e.error);
+      showToast('JS 錯誤：' + e.message);
+    }
+  });
+
+  window.addEventListener('unhandledrejection', (e) => {
+    if (e.reason instanceof Error) {
+      console.error('[Radicals Promise Error]', e.reason);
+      showToast('Promise 錯誤：' + e.reason.message);
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
