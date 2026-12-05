@@ -97,11 +97,14 @@
       justify-content: center;
       gap: 6px;
       transition: 0.15s;
+      text-decoration: none;
+      font-family: inherit;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
     .btn-outline { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
     .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
@@ -151,6 +154,7 @@
       font-weight: 600;
       color: var(--text);
       outline: none;
+      font-family: inherit;
     }
     .student-pill {
       background: var(--primary-light);
@@ -222,6 +226,7 @@
       font-weight: 700;
     }
     .stat-chip span { color: var(--primary); }
+    .stat-chip.timed-warn span { color: var(--danger); }
 
     /* 主作答卡片 */
     .arena-card {
@@ -337,6 +342,9 @@
     .fg-shape.faded-distractor {
       opacity: 0.12 !important;
     }
+    .fg-shape.found-target {
+      pointer-events: none;
+    }
     .bg-clutter-layer {
       transition: opacity 0.25s ease;
       pointer-events: none;
@@ -354,7 +362,11 @@
       box-shadow: var(--shadow);
       padding: 24px;
     }
-    .summary-card.show { display: block; }
+    .summary-card.show { display: block; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .summary-header {
       text-align: center;
       margin-bottom: 20px;
@@ -365,7 +377,7 @@
     }
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -380,6 +392,7 @@
       font-size: 24px;
       font-weight: 800;
       color: var(--primary);
+      font-variant-numeric: tabular-nums;
     }
     .metric-box .lbl {
       font-size: 12px;
@@ -393,10 +406,41 @@
       border-radius: 12px;
       padding: 14px 16px;
       font-size: 13px;
-      line-height: 1.65;
+      line-height: 1.75;
       white-space: pre-wrap;
       margin-bottom: 16px;
     }
+
+    /* 歷史紀錄面板 */
+    .history-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .history-panel h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px;
+    }
+    .history-table th, .history-table td {
+      padding: 8px 10px; text-align: left;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted); font-size: 11px; letter-spacing: 0.5px;
+      font-weight: 800; background: #fff;
+    }
+    .history-table td { font-variant-numeric: tabular-nums; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-actions { margin-top: 12px; text-align: right; }
+
     .summary-actions {
       display: flex;
       justify-content: center;
@@ -432,12 +476,12 @@
       <div class="module-title">🔎 重疊圖形尋寶大挑戰</div>
     </div>
     <div class="nav-right">
-      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
-      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+      <button type="button" class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button type="button" class="btn btn-outline" id="btnRestartTop" onclick="restartSession()">🔄 重新開始</button>
     </div>
   </header>
 
-  <!-- 2. 治療師即時參數調整列 -->
+  <!-- 2. 治療師參數控制列 -->
   <div class="control-bar">
     <div class="control-group">
       <span class="student-pill" id="studentBadge">個案：一般訓練</span>
@@ -461,10 +505,16 @@
         <option value="8" selected>8 題</option>
         <option value="10">10 題</option>
       </select>
+
+      <label style="font-weight:700;">模式：</label>
+      <select id="modeSelect" class="control-select" onchange="onModeSelectChange()">
+        <option value="practice" selected>練習模式</option>
+        <option value="timed">計時挑戰</option>
+      </select>
     </div>
 
     <div class="control-group">
-      <button class="btn btn-hint" id="hintBtn" onclick="toggleFadeHint()">💡 提示：淡化干擾背景</button>
+      <button type="button" class="btn btn-hint" id="hintBtn" onclick="toggleFadeHint()">💡 提示：淡化干擾背景</button>
     </div>
   </div>
 
@@ -484,7 +534,7 @@
       <div class="stats-badges">
         <div class="stat-chip">✅ 找到：<span id="liveHits">0</span></div>
         <div class="stat-chip">❌ 誤點：<span id="liveErrors">0</span></div>
-        <div class="stat-chip">⏱️ 時間：<span id="liveTimer">0.0s</span></div>
+        <div class="stat-chip" id="timerChip">⏱️ <span id="timerLabel">時間</span>：<span id="liveTimer">0.0s</span></div>
       </div>
     </div>
 
@@ -493,7 +543,7 @@
       <div class="targets-header">
         <div class="targets-title-group">
           <h2>請在下方重疊線條中，找出並點擊這 <span id="targetCountText" style="color:var(--primary);">3</span> 個圖案：</h2>
-          <p>提示：先用眼睛沿著目標圖案的邊緣線條追蹤，再直接點擊圖案內部！</p>
+          <p>提示：先用眼睛沿著目標圖案的邊緣線條追蹤，再直接點擊圖案輪廓或內部！</p>
         </div>
         <div class="target-cards-row" id="targetCueRow"></div>
       </div>
@@ -508,7 +558,7 @@
       <div class="summary-header">
         <div style="font-size:38px; margin-bottom:6px;">🏆</div>
         <h2>主題背景（Figure-Ground）訓練完成！</h2>
-        <p style="color:var(--muted); font-size:14px;">以下為本次視覺篩選與輪廓分離表現分析</p>
+        <p style="color:var(--muted); font-size:14px;" id="summarySubtitle">以下為本次視覺篩選與輪廓分離表現分析</p>
       </div>
 
       <div class="metrics-grid">
@@ -528,13 +578,28 @@
           <div class="val" id="sumBgErr">0 次</div>
           <div class="lbl">背景雜訊誤點（定位偏差）</div>
         </div>
+        <div class="metric-box">
+          <div class="val" id="sumHintsUsed">0 次</div>
+          <div class="lbl">淡化提示使用次數</div>
+        </div>
       </div>
 
       <div class="soap-box" id="soapSummaryText"></div>
 
+      <!-- 歷次紀錄 -->
+      <div class="history-panel" id="historyPanel" style="display:none;">
+        <h3>📈 歷次紀錄（本裝置）</h3>
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable"></table>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn btn-secondary" onclick="clearHistory()">清除本裝置紀錄</button>
+        </div>
+      </div>
+
       <div class="summary-actions">
-        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
-        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <button type="button" class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button type="button" class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
     </div>
@@ -543,6 +608,9 @@
   <div class="toast" id="toast"></div>
 
 <script>
+(function() {
+  'use strict';
+
   // 1. 經典日常物件輪廓庫（統一正規化於 0..100 座標框內，確保線條封閉且特徵鮮明）
   const OBJECT_ITEMS = [
     {
@@ -683,14 +751,19 @@
   ];
 
   const CLUTTER_COLORS = ['#0284c7', '#7c3aed', '#d97706', '#db2777', '#0d9488', '#4f46e5', '#b45309'];
+  const TIMED_SEC_PER_ROUND = { easy: 14, medium: 18, hard: 22 };
+  const HISTORY_KEY = 'ot-fg-history-v1';
+  const MAX_HISTORY = 12;
 
   let soundEnabled = true;
   let audioCtx = null;
   let timerMode = 'practice';
   let studentLabel = '';
+  let sessionActive = false;
 
   let totalRounds = 8;
   let currentRound = 1;
+  let completedRoundsCount = 0;
   let totalHits = 0;
   let distractorErrors = 0;
   let bgErrors = 0;
@@ -701,14 +774,23 @@
   let roundTargets = [];
   let roundFoundIds = new Set();
   let roundLocked = false;
+  let nextRoundTimer = null;
 
   let sessionStartTime = 0;
+  let totalElapsedMs = 0;
   let timerInterval = null;
+
+  const $ = (id) => document.getElementById(id);
 
   function playTone(type) {
     if (!soundEnabled) return;
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
@@ -746,14 +828,33 @@
 
   function toggleSound() {
     soundEnabled = !soundEnabled;
-    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+    $('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
   }
 
   function showToast(msg) {
-    const t = document.getElementById('toast');
+    const t = $('toast');
+    if (!t) return;
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2500);
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function getTimedBudgetMs() {
+    const diff = $('diffSelect').value;
+    const rounds = Number($('roundsSelect').value) || 8;
+    return (TIMED_SEC_PER_ROUND[diff] || 18) * rounds * 1000;
+  }
+
+  function syncModeUI() {
+    const isTimed = timerMode === 'timed';
+    $('modeBadgeText').textContent = isTimed ? '⏱️ 計時挑戰模式' : '🔎 練習模式';
+    $('timerLabel').textContent = isTimed ? '剩餘' : '時間';
+  }
+
+  function onModeSelectChange() {
+    timerMode = $('modeSelect').value;
+    restartSession();
   }
 
   function initFromUrl() {
@@ -763,21 +864,21 @@
     const student = params.get('student');
 
     if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
-      document.getElementById('diffSelect').value = diff;
+      $('diffSelect').value = diff;
     }
     if (mode === 'timed' || mode === 'practice') {
       timerMode = mode;
+      $('modeSelect').value = mode;
     }
     if (student) {
-      studentLabel = student;
-      document.getElementById('studentBadge').textContent = `個案：${student}`;
+      studentLabel = decodeURIComponent(student).slice(0, 24);
+      $('studentBadge').textContent = `個案：${studentLabel}`;
     }
-    document.getElementById('modeBadgeText').textContent =
-      timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '🔎 練習模式';
+    syncModeUI();
   }
 
   function getDiffConfig() {
-    const diff = document.getElementById('diffSelect').value;
+    const diff = $('diffSelect').value;
     if (diff === 'easy') {
       return {
         targetCount: 2,
@@ -817,18 +918,40 @@
     return copy;
   }
 
+  function updateTimerDisplay() {
+    if (!sessionActive || sessionStartTime === 0) return;
+    const elapsedMs = Date.now() - sessionStartTime;
+    if (timerMode === 'timed') {
+      const budgetMs = getTimedBudgetMs();
+      const remainSec = Math.max(0, (budgetMs - elapsedMs) / 1000);
+      $('liveTimer').textContent = `${remainSec.toFixed(1)}s`;
+      $('timerChip').classList.toggle('timed-warn', remainSec <= 15);
+      if (remainSec <= 0) {
+        finishSession(true);
+      }
+    } else {
+      $('timerChip').classList.remove('timed-warn');
+      $('liveTimer').textContent = `${(elapsedMs / 1000).toFixed(1)}s`;
+    }
+  }
+
   function startTimer() {
     clearInterval(timerInterval);
     sessionStartTime = Date.now();
-    timerInterval = setInterval(() => {
-      const sec = ((Date.now() - sessionStartTime) / 1000).toFixed(1);
-      document.getElementById('liveTimer').textContent = `${sec}s`;
-    }, 100);
+    $('liveTimer').textContent = timerMode === 'timed'
+      ? `${(getTimedBudgetMs() / 1000).toFixed(1)}s`
+      : '0.0s';
+    timerInterval = setInterval(updateTimerDisplay, 100);
   }
 
   function restartSession() {
-    totalRounds = Number(document.getElementById('roundsSelect').value) || 8;
+    if (nextRoundTimer) { clearTimeout(nextRoundTimer); nextRoundTimer = null; }
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+    sessionActive = true;
+    totalRounds = Number($('roundsSelect').value) || 8;
     currentRound = 1;
+    completedRoundsCount = 0;
     totalHits = 0;
     distractorErrors = 0;
     bgErrors = 0;
@@ -836,11 +959,12 @@
     hintsUsedCount = 0;
     fadeHintActive = false;
 
-    document.getElementById('liveHits').textContent = '0';
-    document.getElementById('liveErrors').textContent = '0';
-    document.getElementById('summaryCard').classList.remove('show');
-    document.getElementById('arenaCard').style.display = 'block';
-    document.getElementById('statusStrip').style.display = 'flex';
+    syncModeUI();
+    $('liveHits').textContent = '0';
+    $('liveErrors').textContent = '0';
+    $('summaryCard').classList.remove('show');
+    $('arenaCard').style.display = 'block';
+    $('statusStrip').style.display = 'flex';
     resetHintButtonUI();
 
     startTimer();
@@ -849,14 +973,15 @@
 
   function resetHintButtonUI() {
     fadeHintActive = false;
-    const btn = document.getElementById('hintBtn');
+    const btn = $('hintBtn');
     btn.classList.remove('pulse-hint', 'active-fade');
     btn.textContent = '💡 提示：淡化干擾背景';
   }
 
   function toggleFadeHint() {
+    if (!sessionActive) return;
     fadeHintActive = !fadeHintActive;
-    const btn = document.getElementById('hintBtn');
+    const btn = $('hintBtn');
     btn.classList.remove('pulse-hint');
 
     if (fadeHintActive) {
@@ -869,14 +994,13 @@
       btn.textContent = '💡 提示：淡化干擾背景';
     }
 
-    document.querySelectorAll('.fg-shape.is-distractor').forEach(el => {
-      el.classList.toggle('faded-distractor', fadeHintActive);
+    document.querySelectorAll('.fg-shape.is-distractor').forEach(node => {
+      node.classList.toggle('faded-distractor', fadeHintActive);
     });
-    const bgLayer = document.getElementById('bgClutterLayer');
+    const bgLayer = $('bgClutterLayer');
     if (bgLayer) bgLayer.classList.toggle('faded-clutter', fadeHintActive);
   }
 
-  // 生成重疊但彼此不完全遮蔽的座標點（集中於畫布中央 300, 210 附近）
   function generateOverlappingPlacements(count) {
     const placements = [];
     const centerX = 300;
@@ -885,7 +1009,6 @@
     for (let i = 0; i < count; i++) {
       let bestPos = null;
       for (let attempt = 0; attempt < 40; attempt++) {
-        // 讓物件集中分布於半徑 35..135 的中央交疊區，確保線條彼此交叉重疊
         const angle = (i * (360 / count) + (Math.random() * 44 - 22)) * (Math.PI / 180);
         const radius = i === 0 ? (15 + Math.random() * 25) : (48 + Math.random() * 88);
         const x = Math.round(centerX + Math.cos(angle) * radius * 1.25);
@@ -912,7 +1035,6 @@
   function buildBackgroundClutterSvg(clutterLevel, isColorful) {
     let lines = '';
     if (clutterLevel === 'low') {
-      // 淡雅背景輔助點陣
       for (let x = 40; x <= 560; x += 40) {
         for (let y = 40; y <= 380; y += 40) {
           lines += `<circle cx="${x}" cy="${y}" r="1.5" fill="#cbd5e1" />`;
@@ -943,25 +1065,25 @@
   }
 
   function generateRound() {
+    if (!sessionActive) return;
     roundLocked = false;
     roundFoundIds = new Set();
     resetHintButtonUI();
 
-    const bankType = document.getElementById('bankSelect').value;
+    const bankType = $('bankSelect').value;
     const cfg = getDiffConfig();
     const pool = bankType === 'geometric' ? GEOMETRIC_ITEMS : OBJECT_ITEMS;
     const isColorful = bankType === 'clutter';
 
-    document.getElementById('roundProgressText').textContent = `第 ${currentRound} / ${totalRounds} 題`;
-    document.getElementById('progressFill').style.width = `${((currentRound - 1) / totalRounds) * 100}%`;
-    document.getElementById('targetCountText').textContent = String(cfg.targetCount);
+    $('roundProgressText').textContent = `第 ${currentRound} / ${totalRounds} 題`;
+    $('progressFill').style.width = `${((currentRound - 1) / totalRounds) * 100}%`;
+    $('targetCountText').textContent = String(cfg.targetCount);
 
     const shuffledPool = shuffleArray(pool);
     roundTargets = shuffledPool.slice(0, cfg.targetCount);
     const distractors = shuffledPool.slice(cfg.targetCount, cfg.targetCount + cfg.distractorCount);
 
-    // 渲染頂部待尋找目標提示卡
-    const cueRow = document.getElementById('targetCueRow');
+    const cueRow = $('targetCueRow');
     cueRow.innerHTML = roundTargets.map((item, idx) => {
       const strokeColor = isColorful ? CLUTTER_COLORS[idx % CLUTTER_COLORS.length] : '#0f172a';
       return `
@@ -976,7 +1098,6 @@
       `;
     }).join('');
 
-    // 組合所有重疊項目並分配座標
     const allItems = [
       ...roundTargets.map((item, idx) => ({ ...item, isTarget: true, colorIdx: idx })),
       ...distractors.map((item, idx) => ({ ...item, isTarget: false, colorIdx: idx + cfg.targetCount }))
@@ -993,12 +1114,25 @@
       return `
         <g class="fg-shape ${item.isTarget ? 'is-target' : 'is-distractor'}"
            id="shape_${item.id}"
-           transform="translate(${pos.x}, ${pos.y}) rotate(${rot}) scale(${scale}) translate(-50, -50)"
-           onclick="handleShapeClick(event, '${item.id}', ${item.isTarget})">
-          <!-- 透明加寬感應區，確保平板觸控容易點中輪廓線與內部 -->
-          <rect x="8" y="8" width="84" height="84" rx="18" fill="rgba(255,255,255,0.01)" />
+           data-item-id="${item.id}"
+           data-is-target="${item.isTarget ? '1' : '0'}"
+           transform="translate(${pos.x}, ${pos.y}) rotate(${rot}) scale(${scale}) translate(-50, -50)">
+          <!-- 輪廓線感應層（stroke 透明加寬，避免外接方框互相遮擋） -->
+          <g fill="none"
+             stroke="rgba(255,255,255,0.001)"
+             stroke-width="18"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            ${item.svg}
+          </g>
+          <!-- 內部半透明點擊感應層 -->
+          <g fill="rgba(255,255,255,0.001)" stroke="none">
+            ${item.svg}
+          </g>
+          <!-- 可見輪廓層 -->
           <g class="visual-stroke"
-             fill="rgba(255,255,255,0.01)"
+             pointer-events="none"
+             fill="none"
              stroke="${strokeColor}"
              stroke-width="${cfg.strokeWidth}"
              stroke-linecap="round"
@@ -1009,7 +1143,7 @@
       `;
     }).join('');
 
-    const canvas = document.getElementById('fgSvgCanvas');
+    const canvas = $('fgSvgCanvas');
     canvas.innerHTML = `
       <g id="bgClutterLayer" class="bg-clutter-layer">
         ${buildBackgroundClutterSvg(cfg.clutterLevel, isColorful)}
@@ -1020,7 +1154,7 @@
   }
 
   function spawnTapFeedback(svgX, svgY, isSuccess) {
-    const fbLayer = document.getElementById('feedbackLayer');
+    const fbLayer = $('feedbackLayer');
     if (!fbLayer) return;
     const color = isSuccess ? '#059669' : '#dc2626';
     const marker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -1034,7 +1168,7 @@
   }
 
   function getSvgCoords(evt) {
-    const svg = document.getElementById('fgSvgCanvas');
+    const svg = $('fgSvgCanvas');
     const pt = svg.createSVGPoint();
     pt.x = evt.clientX;
     pt.y = evt.clientY;
@@ -1044,33 +1178,72 @@
     return { x: Math.round(transformed.x), y: Math.round(transformed.y) };
   }
 
-  function handleShapeClick(evt, itemId, isTarget) {
-    evt.stopPropagation();
-    if (roundLocked) return;
+  // 以幾何命中為優先：若點擊位置落在任一尚未找到的目標圖形上，優先判定為目標命中
+  function findHitShapeAtPoint(clientX, clientY) {
+    const svg = $('fgSvgCanvas');
+    if (!svg || typeof svg.getIntersectionList !== 'function') return null;
+    try {
+      const rect = svg.createSVGRect();
+      rect.x = clientX;
+      rect.y = clientY;
+      rect.width = 1;
+      rect.height = 1;
+      const hits = Array.from(svg.getIntersectionList(rect, $('shapesLayer')));
+      const shapeGroups = hits
+        .map(elNode => elNode.closest('.fg-shape'))
+        .filter((g, idx, arr) => g && arr.indexOf(g) === idx && !g.classList.contains('found-target'));
 
+      // 優先檢查目標物（由上層往下層）
+      for (let i = shapeGroups.length - 1; i >= 0; i--) {
+        if (shapeGroups[i].dataset.isTarget === '1') {
+          return shapeGroups[i];
+        }
+      }
+      if (shapeGroups.length > 0) {
+        return shapeGroups[shapeGroups.length - 1];
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function handleCanvasBgClick(evt) {
+    if (!sessionActive || roundLocked) return;
     const coords = getSvgCoords(evt);
+
+    const directGroup = evt.target && evt.target.closest ? evt.target.closest('.fg-shape') : null;
+    const hitGroup = (directGroup && directGroup.dataset.isTarget === '1')
+      ? directGroup
+      : (findHitShapeAtPoint(evt.clientX, evt.clientY) || directGroup);
+
+    if (!hitGroup) {
+      bgErrors++;
+      registerErrorFeedback(coords);
+      return;
+    }
+
+    const itemId = hitGroup.dataset.itemId;
+    const isTarget = hitGroup.dataset.isTarget === '1';
 
     if (isTarget) {
       if (roundFoundIds.has(itemId)) return;
       roundFoundIds.add(itemId);
       totalHits++;
       consecutiveErrors = 0;
-      document.getElementById('hintBtn').classList.remove('pulse-hint');
-      document.getElementById('liveHits').textContent = String(totalHits);
+      $('hintBtn').classList.remove('pulse-hint');
+      $('liveHits').textContent = String(totalHits);
 
-      // 高亮已找到的目標物輪廓並置頂
-      const shapeGroup = document.getElementById(`shape_${itemId}`);
-      if (shapeGroup) {
-        const strokeGroup = shapeGroup.querySelector('.visual-stroke');
-        if (strokeGroup) {
-          strokeGroup.setAttribute('stroke', '#059669');
-          strokeGroup.setAttribute('stroke-width', '5.5');
-          strokeGroup.setAttribute('fill', 'rgba(16, 185, 129, 0.22)');
-        }
-        shapeGroup.parentNode.appendChild(shapeGroup);
+      hitGroup.classList.add('found-target');
+      const strokeGroup = hitGroup.querySelector('.visual-stroke');
+      if (strokeGroup) {
+        strokeGroup.setAttribute('stroke', '#059669');
+        strokeGroup.setAttribute('stroke-width', '5.5');
+        strokeGroup.setAttribute('fill', 'rgba(16, 185, 129, 0.22)');
+      }
+      if (hitGroup.parentNode) {
+        hitGroup.parentNode.appendChild(hitGroup);
       }
 
-      const cueCard = document.getElementById(`cue_${itemId}`);
+      const cueCard = $(`cue_${itemId}`);
       if (cueCard) cueCard.classList.add('found');
 
       spawnTapFeedback(coords.x, coords.y, true);
@@ -1078,14 +1251,13 @@
 
       if (roundFoundIds.size >= roundTargets.length) {
         roundLocked = true;
-        setTimeout(() => {
-          if (currentRound < totalRounds) {
-            currentRound++;
-            generateRound();
-          } else {
-            finishSession();
-          }
-        }, 720);
+        completedRoundsCount++;
+        if (currentRound < totalRounds) {
+          currentRound++;
+          nextRoundTimer = setTimeout(generateRound, 720);
+        } else {
+          nextRoundTimer = setTimeout(() => finishSession(false), 720);
+        }
       }
     } else {
       distractorErrors++;
@@ -1093,19 +1265,12 @@
     }
   }
 
-  function handleCanvasBgClick(evt) {
-    if (roundLocked) return;
-    const coords = getSvgCoords(evt);
-    bgErrors++;
-    registerErrorFeedback(coords);
-  }
-
   function registerErrorFeedback(coords) {
     consecutiveErrors++;
     const totalErr = distractorErrors + bgErrors;
-    document.getElementById('liveErrors').textContent = String(totalErr);
+    $('liveErrors').textContent = String(totalErr);
 
-    const wrapper = document.getElementById('canvasWrapper');
+    const wrapper = $('canvasWrapper');
     wrapper.classList.remove('shake-canvas');
     void wrapper.offsetWidth;
     wrapper.classList.add('shake-canvas');
@@ -1114,56 +1279,189 @@
     playTone('miss');
 
     if (consecutiveErrors >= 2 && !fadeHintActive) {
-      document.getElementById('hintBtn').classList.add('pulse-hint');
+      $('hintBtn').classList.add('pulse-hint');
     }
   }
 
-  function finishSession() {
-    clearInterval(timerInterval);
-    playTone('complete');
-    document.getElementById('progressFill').style.width = '100%';
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
 
-    const totalSec = (Date.now() - sessionStartTime) / 1000;
-    const avgSec = (totalSec / totalRounds).toFixed(1);
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    if (!arr.length) {
+      $('historyPanel').style.display = 'none';
+      return;
+    }
+    $('historyPanel').style.display = 'block';
+
+    const rows = arr.slice(0, 8).map(h => {
+      const d = new Date(h.ts);
+      const ds = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      return `<tr>
+        <td>${ds}</td>
+        <td>${h.bankShort}</td>
+        <td>${h.diffShort}</td>
+        <td>${h.accuracy}%</td>
+        <td>${h.avgSec.toFixed(1)}s</td>
+        <td>${h.distractorErr}</td>
+        <td>${h.hintsUsed || 0}</td>
+      </tr>`;
+    }).join('');
+
+    $('historyTable').innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>題庫</th><th>難度</th><th>正確率</th><th>平均時間</th><th>干擾誤選</th><th>提示</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除歷史紀錄');
+  }
+
+  function finishSession(isTimeout = false) {
+    if (!sessionActive) return;
+    sessionActive = false;
+    if (nextRoundTimer) { clearTimeout(nextRoundTimer); nextRoundTimer = null; }
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+    const rawElapsedMs = Date.now() - sessionStartTime;
+    totalElapsedMs = timerMode === 'timed'
+      ? Math.min(getTimedBudgetMs(), rawElapsedMs)
+      : rawElapsedMs;
+
+    playTone('complete');
+    const denominatorRounds = isTimeout ? Math.max(1, completedRoundsCount) : totalRounds;
+    $('progressFill').style.width = isTimeout
+      ? `${Math.min(100, Math.round((completedRoundsCount / totalRounds) * 100))}%`
+      : '100%';
+
+    const totalSec = totalElapsedMs / 1000;
+    const avgSec = (totalSec / denominatorRounds).toFixed(1);
     const totalErrors = distractorErrors + bgErrors;
     const totalClicks = totalHits + totalErrors;
     const accuracy = totalClicks > 0 ? Math.round((totalHits / totalClicks) * 100) : 100;
 
-    document.getElementById('sumAccuracy').textContent = `${accuracy}%`;
-    document.getElementById('sumAvgTime').textContent = `${avgSec}s`;
-    document.getElementById('sumDistractorErr').textContent = `${distractorErrors} 次`;
-    document.getElementById('sumBgErr').textContent = `${bgErrors} 次`;
+    $('summarySubtitle').textContent = isTimeout
+      ? `計時時間到（完成 ${completedRoundsCount}/${totalRounds} 題），以下為本次視覺篩選分析`
+      : '以下為本次視覺篩選與輪廓分離表現分析';
+    $('sumAccuracy').textContent = `${accuracy}%`;
+    $('sumAvgTime').textContent = `${avgSec}s`;
+    $('sumDistractorErr').textContent = `${distractorErrors} 次`;
+    $('sumBgErr').textContent = `${bgErrors} 次`;
+    $('sumHintsUsed').textContent = `${hintsUsedCount} 次`;
 
-    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
-    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const bankFullText = $('bankSelect').selectedOptions[0].text;
+    const bankLabel = bankFullText.split('（')[0];
+    const bankShort = bankFullText.slice(0, 4);
+    const diffFullText = $('diffSelect').selectedOptions[0].text;
+    const diffLabel = diffFullText.split('（')[0];
+    const diffShort = diffLabel.slice(0, 2);
+    const modeLabel = timerMode === 'timed' ? '計時挑戰模式' : '練習模式';
     const today = new Date().toISOString().split('T')[0];
+
+    const history = loadHistory();
+    const prevRecord = history.length > 0 ? history[0] : null;
+    let progressNote = '這是本裝置的首次主題背景訓練紀錄。';
+    if (prevRecord) {
+      const accDiff = accuracy - prevRecord.accuracy;
+      const timeDiff = (parseFloat(avgSec) - prevRecord.avgSec).toFixed(1);
+      progressNote = `與上次相比，點擊正確率${accDiff >= 0 ? `提升 ${accDiff}%` : `下降 ${Math.abs(accDiff)}%`}（上次 ${prevRecord.accuracy}%），平均每題時間${parseFloat(timeDiff) <= 0 ? `縮短 ${Math.abs(timeDiff)} 秒` : `增加 ${timeDiff} 秒`}。`;
+    }
+
+    const obsText = accuracy >= 85 && hintsUsedCount === 0
+      ? '個案能在線條交錯與視覺干擾中穩定追蹤目標輪廓並完成分離，視覺篩選能力佳。'
+      : '個案在多條線段交會處較易出現輪廓追蹤中斷或誤選相鄰干擾物，建議練習時以手指沿邊緣描摹輪廓線再作答。';
 
     const clinicalNote = [
       `【視覺知覺訓練紀錄：主題背景分離 (Figure-Ground Perception)】`,
       `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
-      `訓練設定：${bankLabel}｜難度「${diffLabel}」｜共 ${totalRounds} 題（使用淡化提示 ${hintsUsedCount} 次）`,
+      `訓練設定：${bankLabel}｜${modeLabel}｜難度「${diffLabel}」｜完成 ${completedRoundsCount}/${totalRounds} 題${isTimeout ? '（逾時結算）' : ''}｜使用淡化提示 ${hintsUsedCount} 次`,
       `表現數據：點擊正確率 ${accuracy}%（成功分離目標 ${totalHits} 個，誤點 ${totalErrors} 次），總耗時 ${totalSec.toFixed(1)} 秒（平均 ${avgSec} 秒/題）。`,
       `錯誤型態分析：干擾物輪廓誤選 ${distractorErrors} 次；背景雜訊定位誤點 ${bgErrors} 次。`,
-      `臨床觀察：${accuracy >= 85 && hintsUsedCount === 0 ? '個案能在線條交錯與視覺干擾中穩定追蹤目標輪廓並完成分離，視覺篩選能力佳。' : '個案在多條線段交會處較易出現輪廓追蹤中斷或誤選相鄰干擾物，建議練習時以手指沿邊緣描摹輪廓線再作答。'}`
+      `臨床觀察：${obsText} ${progressNote}`
     ].join('\n');
 
-    document.getElementById('soapSummaryText').textContent = clinicalNote;
-    document.getElementById('arenaCard').style.display = 'none';
-    document.getElementById('statusStrip').style.display = 'none';
-    document.getElementById('summaryCard').classList.add('show');
+    $('soapSummaryText').textContent = clinicalNote;
+
+    saveHistory({
+      ts: Date.now(),
+      student: studentLabel,
+      bankShort,
+      diffShort,
+      accuracy,
+      avgSec: parseFloat(avgSec),
+      distractorErr: distractorErrors,
+      hintsUsed: hintsUsedCount
+    });
+    renderHistory();
+
+    $('arenaCard').style.display = 'none';
+    $('statusStrip').style.display = 'none';
+    $('summaryCard').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function copySoapNote() {
-    const text = document.getElementById('soapSummaryText').textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      showToast('已複製主題背景訓練 SOAP 摘要至剪貼簿！');
-    });
+    const text = $('soapSummaryText').textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已複製主題背景訓練 SOAP 摘要至剪貼簿！'),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
   }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已複製主題背景訓練 SOAP 摘要！'); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
+  }
+
+  window.toggleSound = toggleSound;
+  window.restartSession = restartSession;
+  window.toggleFadeHint = toggleFadeHint;
+  window.handleCanvasBgClick = handleCanvasBgClick;
+  window.onModeSelectChange = onModeSelectChange;
+  window.clearHistory = clearHistory;
+  window.copySoapNote = copySoapNote;
 
   window.addEventListener('DOMContentLoaded', () => {
     initFromUrl();
     restartSession();
   });
+
+  window.addEventListener('error', (e) => {
+    if (e.error instanceof Error) {
+      console.error('[FigureGround JS Error]', e.error);
+      showToast('JS 錯誤：' + e.message);
+    }
+  });
+})();
 </script>
 </body>
 </html>
