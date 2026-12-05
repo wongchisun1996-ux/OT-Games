@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>雙重條件邏輯分類機｜OT 臨床治療介入互動平台</title>
+  <style>
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --primary-soft: #f0f9ff;
+      --accent: #0d9488;
+      --ef-color: #b45309;
+      --ef-bg: #fef3c7;
+      --ef-border: #fcd34d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 44px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 1. 頂部主導覽列（與 index.html 一致） */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 24px;
+      min-height: 62px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 2. 治療師課堂狀態列 */
+    .toolbar-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .session-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .meta-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .meta-pill.ef-pill {
+      background: var(--ef-bg);
+      border-color: var(--ef-border);
+      color: var(--ef-color);
+    }
+
+    /* 按鈕元件 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #ffffff; }
+    .btn-accent:hover { background: #0f766e; }
+    .btn-outline { background: #ffffff; color: var(--primary); border: 1px solid var(--primary); }
+    .btn-outline:hover { background: var(--primary-soft); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-student-toggle {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+    .btn-student-toggle:hover { background: #fde68a; }
+
+    /* 學生模式 */
+    body.student-mode .clinician-only {
+      display: none !important;
+    }
+
+    /* 3. 主視覺橫幅 */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0369a1 100%);
+      color: #ffffff;
+      padding: 26px 20px 44px 20px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(254, 243, 199, 0.16);
+      border: 1px solid rgba(252, 211, 77, 0.45);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      font-size: 25px;
+      margin-bottom: 6px;
+      letter-spacing: 0.6px;
+    }
+    .hero p {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* 4. 主內容容器 */
+    .container {
+      max-width: 1080px;
+      width: 100%;
+      margin: -26px auto 0 auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 參數設定面板 */
+    .config-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .field-group select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      font-family: inherit;
+    }
+    .field-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .config-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* 即時指標列 */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* 邏輯分類機主舞台 */
+    .machine-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 頂部雙重條件規則看板 */
+    .rule-board {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-bottom: 3px solid var(--primary);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .rule-board.rule-shifted {
+      border-bottom-color: #f59e0b;
+      background: linear-gradient(135deg, #0f172a 0%, #291d08 100%);
+    }
+    .rule-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .rule-phase-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .rule-board.rule-shifted .rule-phase-badge {
+      background: #d97706;
+      color: #ffffff;
+    }
+    .rule-formula {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cond-chip {
+      padding: 5px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .logic-op {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .rule-plain-hint {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    /* 分類運作區 */
+    .sorting-arena {
+      padding: 24px 20px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* 待分類零件卡 */
+    .item-stage {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .item-card {
+      width: 100%;
+      min-height: 176px;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      user-select: none;
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .item-card.dragging {
+      cursor: grabbing;
+      transform: scale(1.04) rotate(1.5deg);
+      box-shadow: 0 16px 32px rgba(2, 132, 199, 0.22);
+      border-color: var(--primary);
+      z-index: 30;
+    }
+    .item-card.empty-card {
+      border-style: dashed;
+      background: #f1f5f9;
+      cursor: default;
+      box-shadow: none;
+    }
+    .item-visual {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .item-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--text);
+    }
+    .item-attrs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .attr-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    /* 練習模式逐步檢核引導條 */
+    .step-guide {
+      width: 100%;
+      max-width: 720px;
+      background: var(--primary-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-hover);
+      text-align: center;
+    }
+    .step-guide.hidden { display: none; }
+
+    /* 雙分流滑槽／按鈕區 */
+    .bins-grid {
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .sort-bin {
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 20px 18px;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+      text-align: center;
+    }
+    .sort-bin:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+    .sort-bin:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .sort-bin:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .sort-bin.bin-pass {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+    .sort-bin.bin-pass:hover:not(:disabled),
+    .sort-bin.bin-pass.drag-over {
+      border-color: #16a34a;
+      background: #dcfce7;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+    .sort-bin.bin-reject {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+    .sort-bin.bin-reject:hover:not(:disabled),
+    .sort-bin.bin-reject.drag-over {
+      border-color: #dc2626;
+      background: #fee2e2;
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+    }
+    .bin-icon { font-size: 32px; line-height: 1; }
+    .bin-title { font-size: 18px; font-weight: 900; color: var(--text); }
+    .bin-pass .bin-title { color: var(--success); }
+    .bin-reject .bin-title { color: var(--danger); }
+    .bin-sub { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .bin-count {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.07);
+      color: var(--text);
+    }
+
+    /* 回饋狀態條 */
+    .feedback-strip {
+      padding: 13px 20px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 50px;
+    }
+    .feedback-strip.fb-ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border-top-color: #86efac;
+    }
+    .feedback-strip.fb-err {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-top-color: #fca5a5;
+    }
+    .feedback-strip.fb-warn {
+      background: var(--ef-bg);
+      color: var(--ef-color);
+      border-top-color: var(--ef-border);
+    }
+
+    /* 5. 結算與臨床分析報告 */
+    .report-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .report-panel.visible { display: flex; }
+
+    .report-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .report-head h2 { font-size: 19px; font-weight: 800; }
+    .report-sub { font-size: 13px; color: var(--muted); }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .summary-box .s-title { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .summary-box .s-num { font-size: 22px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .summary-box .s-note { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .clinical-box {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+
+    .soap-textarea {
+      width: 100%;
+      min-height: 155px;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    .report-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      right: 24px;
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transform: translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.25s ease;
+      z-index: 1200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 720px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .bins-grid { grid-template-columns: 1fr; }
+      .navbar { padding: 0 16px; }
+      .toolbar-bar { padding: 10px 16px; }
+      .container { padding: 0 14px; }
+      .rule-formula { font-size: 15.5px; }
+      .cond-chip { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部主導覽列 -->
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <span class="brand-icon">🧩</span>
+      <span>OT 臨床治療介入互動平台</span>
+    </a>
+    <div class="nav-controls">
+      <button class="btn btn-student-toggle" id="modeToggleBtn" onclick="toggleStudentMode()">
+        🧒 切換為學生互動模式（隱藏專業標籤）
+      </button>
+      <a href="index.html" class="btn btn-secondary">← 返回活動工作台</a>
+    </div>
+  </header>
+
+  <!-- 2. 治療師課堂狀態列 -->
+  <div class="toolbar-bar clinician-only">
+    <div class="session-meta">
+      <span class="meta-pill ef-pill">⚡ 執行功能與邏輯推理</span>
+      <span class="meta-pill">🎯 核心目標：布林邏輯 (AND / OR / NOT)／認知彈性轉換</span>
+      <span class="meta-pill">👤 個案：<strong id="studentLabel">預設個案</strong></span>
+    </div>
+    <div style="color: var(--muted);">
+      模組檔案：<code style="font-family:monospace; color:var(--primary-hover);">ef-logic.html</code>
+    </div>
+  </div>
+
+  <!-- 3. 主視覺橫幅 -->
+  <section class="hero">
+    <div class="hero-badge">⚙️ 執行功能訓練模組 • 雙重條件與規則轉換</div>
+    <h1>雙重條件邏輯分類機</h1>
+    <p id="heroDesc">依據畫面頂端的雙重條件規則，將零件卡片分流至「符合條件」或「不符合條件」，並適應中途規則突變！</p>
+  </section>
+
+  <!-- 4. 主容器 -->
+  <main class="container">
+    <!-- 參數設定卡片 -->
+    <section class="config-card">
+      <div class="config-grid">
+        <div class="field-group">
+          <label for="diffSelect">訓練難度分級（銜接首頁參數）</label>
+          <select id="diffSelect">
+            <option value="easy">初階：雙重「且 (AND)」正向條件</option>
+            <option value="medium" selected>進階：含「非 (NOT)」否定條件＋規則突變</option>
+            <option value="hard">挑戰：「或 (OR)／且 (AND)」混合＋多次規則轉換</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="timerModeSelect">計時與回饋模式</label>
+          <select id="timerModeSelect">
+            <option value="practice">練習模式（無時間壓力＋逐步條件檢核）</option>
+            <option value="timed">計時挑戰模式（記錄作答速度與準確率）</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="trialCountSelect">本回合題數</label>
+          <select id="trialCountSelect">
+            <option value="12">12 題（快速暖身）</option>
+            <option value="18" selected>18 題（標準臨床回合）</option>
+            <option value="24">24 題（高強度規則轉換）</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="soundSelect">聽覺回饋音效</label>
+          <select id="soundSelect">
+            <option value="on" selected>開啟提示音效</option>
+            <option value="off">靜音模式</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="config-actions">
+        <div class="clinician-only" style="font-size:12.5px; color:var(--muted);">
+          💡 臨床機轉：強化高階概念分類、多條件並行判斷與規則切換（Set-Shifting）的認知彈性。
+        </div>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button class="btn btn-secondary" id="stopBtn" onclick="finishSession()" disabled>⏹ 結束並看成績</button>
+          <button class="btn btn-primary" id="startBtn" onclick="startSession()">🚀 啟動分類機</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 即時數據監控列 -->
+    <section class="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">分類進度</div>
+        <div class="kpi-val" id="kpiProgress">0 / 18</div>
+        <div class="kpi-sub" id="kpiStatus">等待啟動</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">整體分類正確率</div>
+        <div class="kpi-val" id="kpiAcc">--%</div>
+        <div class="kpi-sub" id="kpiAccSub">正確 0 / 0 題</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">規則轉換後正確率</div>
+        <div class="kpi-val" id="kpiShiftAcc">--%</div>
+        <div class="kpi-sub" id="kpiShiftSub">規則突變題表現</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">平均決策時間</div>
+        <div class="kpi-val" id="kpiRT">-- s</div>
+        <div class="kpi-sub" id="kpiRTSub">包含雙條件比對時間</div>
+      </div>
+    </section>
+
+    <!-- 邏輯分類機主舞台 -->
+    <section class="machine-card">
+      <div class="rule-board" id="ruleBoard">
+        <div class="rule-top-row">
+          <span class="rule-phase-badge" id="rulePhaseBadge">第 1 階段規則</span>
+          <span style="font-size:12px; color:#cbd5e1;" id="ruleStageCounter">規則階段 1</span>
+        </div>
+        <div class="rule-formula" id="ruleFormula">
+          <span>分類標準：</span>
+          <span class="cond-chip">顏色是「藍色」</span>
+          <span class="logic-op">且 (AND)</span>
+          <span class="cond-chip">形狀是「圓形」</span>
+        </div>
+        <div class="rule-plain-hint" id="rulePlainHint">
+          兩項條件「同時符合」才送入左側「符合條件槽」，缺一不可！
+        </div>
+      </div>
+
+      <div class="sorting-arena">
+        <div class="step-guide" id="stepGuide">
+          🧩 檢核步驟：① 看「顏色」是否符合第一條件 → ② 看「形狀／點數」是否符合第二條件 → ③ 依「且／或」決定放入哪一槽！
+        </div>
+
+        <div class="item-stage">
+          <div class="item-card empty-card" id="itemCard">
+            <div class="item-visual" id="itemVisual"><span style="font-size:44px;">⚙️</span></div>
+            <div class="item-title" id="itemTitle">分類機待命中</div>
+            <div class="item-attrs" id="itemAttrs">
+              <span class="attr-pill">點擊「啟動分類機」開始</span>
+            </div>
+          </div>
+          <span class="clinician-only" style="font-size:11.5px; color:var(--muted);">
+            可拖曳卡片至下方分流槽，或直接點選分流槽（鍵盤 ← / → 亦可操作）
+          </span>
+        </div>
+
+        <div class="bins-grid">
+          <button class="sort-bin bin-pass" id="binPass" onclick="decide('PASS')" disabled>
+            <span class="bin-icon">✅</span>
+            <span class="bin-title">符合條件槽 (TRUE)</span>
+            <span class="bin-sub" id="passSub">滿足上方雙重邏輯規則</span>
+            <span class="bin-count" id="passCount">已放入：0</span>
+          </button>
+
+          <button class="sort-bin bin-reject" id="binReject" onclick="decide('REJECT')" disabled>
+            <span class="bin-icon">🚫</span>
+            <span class="bin-title">不符合條件槽 (FALSE)</span>
+            <span class="bin-sub" id="rejectSub">未滿足上方雙重邏輯規則</span>
+            <span class="bin-count" id="rejectCount">已放入：0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="feedback-strip" id="feedbackStrip">
+        <span id="feedbackText">提示：遇到「規則突變」時，請先重新閱讀頂部規則看板再分流。</span>
+        <span id="streakText" style="font-size:12px; color:var(--muted);">連續正確：0 題</span>
+      </div>
+    </section>
+
+    <!-- 結算報告與病歷紀錄 -->
+    <section class="report-panel" id="reportPanel">
+      <div class="report-head">
+        <div>
+          <h2>📊 邏輯分類與認知彈性結算報告</h2>
+          <p class="report-sub" id="reportMeta">個案：預設個案｜難度：進階｜模式：練習模式</p>
+        </div>
+        <span class="meta-pill ef-pill">執行功能：邏輯推理與認知轉換</span>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="s-title">整體分類正確率</div>
+          <div class="s-num" id="repAcc">--%</div>
+          <div class="s-note" id="repAccNote">正確 0 / 0 題</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-title">規則突變後正確率</div>
+          <div class="s-num" id="repShift">--%</div>
+          <div class="s-note" id="repShiftNote">轉換後 0 / 0 題</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-title">含「非 (NOT)」否定條件率</div>
+          <div class="s-num" id="repNot">--%</div>
+          <div class="s-note" id="repNotNote">否定邏輯題 0 / 0 題</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-title">平均決策時間</div>
+          <div class="s-num" id="repRT">-- s</div>
+          <div class="s-note" id="repRTNote">每題平均作答耗時</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-title">最長連續正確</div>
+          <div class="s-num" id="repStreak">0 題</div>
+          <div class="s-note">規則穩定維持長度</div>
+        </div>
+        <div class="summary-box">
+          <div class="s-title">誤判型態分佈</div>
+          <div class="s-num" id="repErrSplit" style="font-size:17px;">漏收 0 / 誤收 0</div>
+          <div class="s-note">符合卻拒收 vs 不符卻放入</div>
+        </div>
+      </div>
+
+      <div class="clinical-box clinician-only" id="clinicalInsight"></div>
+
+      <div class="clinician-only" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong style="font-size:13.5px;">📄 職業治療臨床訓練紀錄摘要（可直接複製貼入病歷／IEP 進度表）</strong>
+          <button class="btn btn-outline" onclick="copySoapRecord()">📋 複製訓練紀錄</button>
+        </div>
+        <textarea class="soap-textarea" id="soapText" readonly></textarea>
+      </div>
+
+      <div class="report-actions">
+        <a href="index.html" class="btn btn-secondary">← 返回活動工作台</a>
+        <button class="btn btn-outline" id="nextDiffBtn" onclick="upgradeAndRestart()">⬆️ 挑戰下一難度</button>
+        <button class="btn btn-primary" onclick="startSession()">🔄 再玩一回合</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // 1. 解析首頁傳入的 URL 參數 (?diff=easy|medium|hard&mode=practice|timed&student=...)
+  const urlParams = new URLSearchParams(window.location.search);
+  const paramDiff = ['easy', 'medium', 'hard'].includes(urlParams.get('diff')) ? urlParams.get('diff') : 'medium';
+  const paramMode = ['practice', 'timed'].includes(urlParams.get('mode')) ? urlParams.get('mode') : 'practice';
+  const studentName = (urlParams.get('student') || '預設個案').trim() || '預設個案';
+
+  document.getElementById('studentLabel').textContent = studentName;
+  document.getElementById('diffSelect').value = paramDiff;
+  document.getElementById('timerModeSelect').value = paramMode;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    const btn = document.getElementById('modeToggleBtn');
+    const desc = document.getElementById('heroDesc');
+    if (isStudent) {
+      btn.textContent = '🩺 切回治療師專業模式';
+      desc.textContent = '看清楚上面兩個條件，把符合的零件放進綠色槽，不符合的放進紅色槽！';
+      showToast('已切換為學生互動模式');
+    } else {
+      btn.textContent = '🧒 切換為學生互動模式（隱藏專業標籤）';
+      desc.textContent = '依據畫面頂端的雙重條件規則，將零件卡片分流至「符合條件」或「不符合條件」，並適應中途規則突變！';
+    }
+  }
+
+  // 音效回饋
+  let audioCtx = null;
+  function playTone(ok) {
+    if (document.getElementById('soundSelect').value !== 'on') return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    if (ok) {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.11);
+      gain.gain.setValueAtTime(0.13, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    } else {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(155, now + 0.2);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.start(now);
+      osc.stop(now + 0.23);
+    }
+  }
+
+  // 零件屬性定義
+  const COLORS = [
+    { id: 'red', label: '紅色', hex: '#ef4444' },
+    { id: 'blue', label: '藍色', hex: '#2563eb' },
+    { id: 'yellow', label: '黃色', hex: '#eab308' }
+  ];
+  const SHAPES = [
+    { id: 'circle', label: '圓形' },
+    { id: 'square', label: '方形' },
+    { id: 'triangle', label: '三角形' }
+  ];
+  const DOTS = [1, 2, 3];
+
+  const DIFF_LABELS = {
+    easy: '初階（雙重「且」正向條件）',
+    medium: '進階（含「非」否定條件＋規則突變）',
+    hard: '挑戰（「或／且」混合＋多次規則轉換）'
+  };
+
+  // 條件產生器（每個條件物件包含：id, text, hasNot, eval(item)）
+  function buildConditionPool(diff) {
+    const colorConds = COLORS.map(c => ({
+      id: `color_${c.id}`,
+      text: `顏色是「${c.label}」`,
+      hasNot: false,
+      test: item => item.color === c.id
+    }));
+    const notColorConds = COLORS.map(c => ({
+      id: `not_color_${c.id}`,
+      text: `顏色「不是${c.label}」`,
+      hasNot: true,
+      test: item => item.color !== c.id
+    }));
+    const shapeConds = SHAPES.map(s => ({
+      id: `shape_${s.id}`,
+      text: `形狀是「${s.label}」`,
+      hasNot: false,
+      test: item => item.shape === s.id
+    }));
+    const notShapeConds = SHAPES.map(s => ({
+      id: `not_shape_${s.id}`,
+      text: `形狀「不是${s.label}」`,
+      hasNot: true,
+      test: item => item.shape !== s.id
+    }));
+    const dotConds = DOTS.map(d => ({
+      id: `dot_${d}`,
+      text: `有「${d} 個圓點」`,
+      hasNot: false,
+      test: item => item.dots === d
+    }));
+
+    if (diff === 'easy') {
+      return {
+        firstPool: colorConds,
+        secondPool: shapeConds,
+        ops: ['AND']
+      };
+    }
+    if (diff === 'medium') {
+      return {
+        firstPool: [...colorConds, ...notColorConds],
+        secondPool: [...shapeConds, ...notShapeConds],
+        ops: ['AND']
+      };
+    }
+    return {
+      firstPool: [...colorConds, ...notColorConds],
+      secondPool: [...shapeConds, ...notShapeConds, ...dotConds],
+      ops: ['AND', 'OR']
+    };
+  }
+
+  function createRule(diff, prevRule = null) {
+    const pool = buildConditionPool(diff);
+    let rule = null;
+    for (let i = 0; i < 25; i++) {
+      const c1 = pool.firstPool[Math.floor(Math.random() * pool.firstPool.length)];
+      const c2 = pool.secondPool[Math.floor(Math.random() * pool.secondPool.length)];
+      const op = pool.ops[Math.floor(Math.random() * pool.ops.length)];
+      const signature = `${c1.id}|${op}|${c2.id}`;
+      if (!prevRule || prevRule.signature !== signature) {
+        rule = {
+          c1, c2, op, signature,
+          hasNot: c1.hasNot || c2.hasNot,
+          evalItem(item) {
+            const r1 = c1.test(item);
+            const r2 = c2.test(item);
+            return op === 'AND' ? (r1 && r2) : (r1 || r2);
+          }
+        };
+        break;
+      }
+    }
+    return rule;
+  }
+
+  function createRandomItem() {
+    const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+    const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+    const d = DOTS[Math.floor(Math.random() * DOTS.length)];
+    return {
+      color: c.id,
+      colorLabel: c.label,
+      hex: c.hex,
+      shape: s.id,
+      shapeLabel: s.label,
+      dots: d,
+      name: `${c.label}${s.label}（${d}點）`
+    };
+  }
+
+  function renderShapeSVG(item) {
+    const fill = item.hex;
+    let shapeEl = '';
+    if (item.shape === 'circle') {
+      shapeEl = `<circle cx="38" cy="38" r="27" fill="${fill}" stroke="#0f172a" stroke-width="2.5"/>`;
+    } else if (item.shape === 'square') {
+      shapeEl = `<rect x="13" y="13" width="50" height="50" rx="8" fill="${fill}" stroke="#0f172a" stroke-width="2.5"/>`;
+    } else {
+      shapeEl = `<polygon points="38,11 66,60 10,60" fill="${fill}" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round"/>`;
+    }
+
+    const dotPositions = {
+      1: [[38, item.shape === 'triangle' ? 44 : 38]],
+      2: [[28, item.shape === 'triangle' ? 45 : 38], [48, item.shape === 'triangle' ? 45 : 38]],
+      3: [[38, item.shape === 'triangle' ? 35 : 28], [27, item.shape === 'triangle' ? 49 : 46], [49, item.shape === 'triangle' ? 49 : 46]]
+    }[item.dots];
+
+    const dotsEl = dotPositions.map(([cx, cy]) =>
+      `<circle cx="${cx}" cy="${cy}" r="5.2" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>`
+    ).join('');
+
+    return `<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true">${shapeEl}${dotsEl}</svg>`;
+  }
+
+  const state = {
+    running: false,
+    total: 18,
+    idx: 0,
+    phaseNum: 1,
+    currentRule: null,
+    currentItem: null,
+    itemStartTime: 0,
+    passCount: 0,
+    rejectCount: 0,
+    streak: 0,
+    maxStreak: 0,
+    records: []
+  };
+
+  function getSwitchIndices(diff, total) {
+    if (diff === 'easy') return [];
+    if (diff === 'medium') {
+      return [Math.max(3, Math.floor(total / 2))];
+    }
+    // hard: 兩次規則轉換
+    const s1 = Math.max(3, Math.floor(total / 3));
+    const s2 = Math.max(s1 + 3, Math.floor((total * 2) / 3));
+    return [s1, s2].filter(x => x < total);
+  }
+
+  let switchSet = new Set();
+
+  function applyRuleUI(rule, phaseNum, shifted = false) {
+    const board = document.getElementById('ruleBoard');
+    board.classList.toggle('rule-shifted', shifted);
+    document.getElementById('rulePhaseBadge').textContent = shifted
+      ? `🔄 規則突變！第 ${phaseNum} 階段規則`
+      : `第 ${phaseNum} 階段分類規則`;
+    document.getElementById('ruleStageCounter').textContent = `目前規則階段 ${phaseNum}`;
+
+    const opText = rule.op === 'AND' ? '且 (AND)' : '或 (OR)';
+    document.getElementById('ruleFormula').innerHTML = `
+      <span>放入「符合條件槽」需：</span>
+      <span class="cond-chip">${rule.c1.text}</span>
+      <span class="logic-op">${opText}</span>
+      <span class="cond-chip">${rule.c2.text}</span>
+    `;
+
+    document.getElementById('rulePlainHint').textContent = rule.op === 'AND'
+      ? '兩項條件「同時符合」才算符合（TRUE）；只要有一項不符合就放入「不符合條件槽」。'
+      : '兩項條件只要「至少一項符合」就算符合（TRUE）；兩項都不符合才放入「不符合條件槽」。';
+  }
+
+  function syncModeUI() {
+    const isPractice = document.getElementById('timerModeSelect').value === 'practice';
+    document.getElementById('stepGuide').classList.toggle('hidden', !isPractice);
+  }
+
+  function setFeedback(text, tone = '') {
+    const strip = document.getElementById('feedbackStrip');
+    strip.className = 'feedback-strip' + (tone ? ' ' + tone : '');
+    document.getElementById('feedbackText').textContent = text;
+  }
+
+  function updateKPIs() {
+    document.getElementById('kpiProgress').textContent = `${state.records.length} / ${state.total}`;
+    document.getElementById('passCount').textContent = `已放入：${state.passCount}`;
+    document.getElementById('rejectCount').textContent = `已放入：${state.rejectCount}`;
+    document.getElementById('streakText').textContent = `連續正確：${state.streak} 題`;
+
+    const totalDone = state.records.length;
+    const okDone = state.records.filter(r => r.ok).length;
+    document.getElementById('kpiAcc').textContent = totalDone ? `${Math.round((okDone / totalDone) * 100)}%` : '--%';
+    document.getElementById('kpiAccSub').textContent = `正確 ${okDone} / ${totalDone} 題`;
+
+    const shiftedRecs = state.records.filter(r => r.afterShift);
+    if (shiftedRecs.length) {
+      const sOk = shiftedRecs.filter(r => r.ok).length;
+      document.getElementById('kpiShiftAcc').textContent = `${Math.round((sOk / shiftedRecs.length) * 100)}%`;
+      document.getElementById('kpiShiftSub').textContent = `轉換後 ${sOk} / ${shiftedRecs.length} 題`;
+    } else {
+      document.getElementById('kpiShiftAcc').textContent = '--%';
+      document.getElementById('kpiShiftSub').textContent = '尚無規則突變題';
+    }
+
+    if (totalDone) {
+      const avgSec = (state.records.reduce((s, r) => s + r.rtMs, 0) / totalDone / 1000).toFixed(2);
+      document.getElementById('kpiRT').textContent = `${avgSec} s`;
+      document.getElementById('kpiRTSub').textContent = '包含雙條件比對時間';
+    } else {
+      document.getElementById('kpiRT').textContent = '-- s';
+      document.getElementById('kpiRTSub').textContent = '包含雙條件比對時間';
+    }
+  }
+
+  function startSession() {
+    const diff = document.getElementById('diffSelect').value;
+    const total = parseInt(document.getElementById('trialCountSelect').value, 10) || 18;
+
+    state.running = true;
+    state.total = total;
+    state.idx = 0;
+    state.phaseNum = 1;
+    state.currentRule = createRule(diff, null);
+    state.passCount = 0;
+    state.rejectCount = 0;
+    state.streak = 0;
+    state.maxStreak = 0;
+    state.records = [];
+    switchSet = new Set(getSwitchIndices(diff, total));
+
+    document.getElementById('reportPanel').classList.remove('visible');
+    document.getElementById('startBtn').textContent = '🔄 重新開始';
+    document.getElementById('stopBtn').disabled = false;
+    document.getElementById('binPass').disabled = false;
+    document.getElementById('binReject').disabled = false;
+    document.getElementById('kpiStatus').textContent = '分類進行中';
+
+    syncModeUI();
+    applyRuleUI(state.currentRule, state.phaseNum, false);
+    updateKPIs();
+    setFeedback('請比對頂部雙重條件，將零件卡片分流至對應槽位！', '');
+    loadNextItem();
+  }
+
+  function loadNextItem() {
+    if (!state.running) return;
+    if (state.idx >= state.total) {
+      finishSession();
+      return;
+    }
+
+    const diff = document.getElementById('diffSelect').value;
+    let shiftedNow = false;
+    if (switchSet.has(state.idx)) {
+      state.phaseNum += 1;
+      state.currentRule = createRule(diff, state.currentRule);
+      applyRuleUI(state.currentRule, state.phaseNum, true);
+      shiftedNow = true;
+      setFeedback(`🔄 規則已突變為第 ${state.phaseNum} 階段！請依最新條件重新判斷！`, 'fb-warn');
+    }
+
+    // 約 50% 題目為符合 (TRUE)，50% 為不符合 (FALSE)，避免極端偏斜
+    const wantTrue = Math.random() < 0.5;
+    let item = createRandomItem();
+    for (let attempt = 0; attempt < 40; attempt++) {
+      if (state.currentRule.evalItem(item) === wantTrue) break;
+      item = createRandomItem();
+    }
+
+    state.currentItem = item;
+    state.itemStartTime = performance.now();
+
+    const card = document.getElementById('itemCard');
+    card.className = 'item-card';
+    document.getElementById('itemVisual').innerHTML = renderShapeSVG(item);
+    document.getElementById('itemTitle').textContent = item.name;
+    document.getElementById('itemAttrs').innerHTML = `
+      <span class="attr-pill">顏色：${item.colorLabel}</span>
+      <span class="attr-pill">形狀：${item.shapeLabel}</span>
+      <span class="attr-pill">圓點：${item.dots} 個</span>
+    `;
+
+    if (!shiftedNow && document.getElementById('timerModeSelect').value === 'practice') {
+      const r1 = state.currentRule.c1.test(item) ? '符合' : '不符';
+      const r2 = state.currentRule.c2.test(item) ? '符合' : '不符';
+      document.getElementById('stepGuide').textContent =
+        `💡 檢核提示：條件一（${state.currentRule.c1.text}）→ ${r1}；條件二（${state.currentRule.c2.text}）→ ${r2}（邏輯：${state.currentRule.op === 'AND' ? '兩者皆需符合' : '任一符合即可'}）`;
+    }
+  }
+
+  function decide(choice) {
+    if (!state.running || !state.currentItem) return;
+
+    const rtMs = Math.max(120, Math.round(performance.now() - state.itemStartTime));
+    const expected = state.currentRule.evalItem(state.currentItem) ? 'PASS' : 'REJECT';
+    const ok = choice === expected;
+
+    if (choice === 'PASS') state.passCount += 1;
+    else state.rejectCount += 1;
+
+    if (ok) {
+      state.streak += 1;
+      if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+      playTone(true);
+    } else {
+      state.streak = 0;
+      playTone(false);
+    }
+
+    state.records.push({
+      item: state.currentItem,
+      rule: state.currentRule,
+      choice,
+      expected,
+      ok,
+      rtMs,
+      afterShift: state.phaseNum > 1
+    });
+
+    const isPractice = document.getElementById('timerModeSelect').value === 'practice';
+    if (ok) {
+      setFeedback(
+        isPractice
+          ? `✅ 分流正確（${(rtMs / 1000).toFixed(2)} 秒）：「${state.currentItem.name}」${expected === 'PASS' ? '符合' : '不符合'}雙重條件。`
+          : `✅ 正確（${(rtMs / 1000).toFixed(2)} 秒）`,
+        'fb-ok'
+      );
+    } else {
+      const reason = expected === 'PASS'
+        ? `此零件其實「符合」條件，應放入「符合條件槽」。`
+        : `此零件並未完全「符合」條件，應放入「不符合條件槽」。`;
+      setFeedback(
+        isPractice
+          ? `❌ 分流有誤：${reason}（${state.currentRule.c1.text} ${state.currentRule.op === 'AND' ? '且' : '或'} ${state.currentRule.c2.text}）`
+          : `❌ 分流錯誤`,
+        'fb-err'
+      );
+    }
+
+    state.idx += 1;
+    updateKPIs();
+    loadNextItem();
+  }
+
+  function finishSession() {
+    state.running = false;
+    state.currentItem = null;
+    document.getElementById('binPass').disabled = true;
+    document.getElementById('binReject').disabled = true;
+    document.getElementById('stopBtn').disabled = true;
+    document.getElementById('kpiStatus').textContent = '回合已完成';
+
+    const card = document.getElementById('itemCard');
+    card.className = 'item-card empty-card';
+    document.getElementById('itemVisual').innerHTML = '<span style="font-size:44px;">🏁</span>';
+    document.getElementById('itemTitle').textContent = '分類回合完成！';
+    document.getElementById('itemAttrs').innerHTML = '<span class="attr-pill">請檢視下方臨床分析報告</span>';
+
+    buildReport();
+  }
+
+  function buildReport() {
+    const recs = state.records;
+    if (!recs.length) return;
+
+    const diff = document.getElementById('diffSelect').value;
+    const mode = document.getElementById('timerModeSelect').value;
+    const modeText = mode === 'practice' ? '練習模式' : '計時挑戰模式';
+
+    const total = recs.length;
+    const okCount = recs.filter(r => r.ok).length;
+    const accPct = Math.round((okCount / total) * 100);
+
+    const shiftRecs = recs.filter(r => r.afterShift);
+    const shiftOk = shiftRecs.filter(r => r.ok).length;
+    const shiftPct = shiftRecs.length ? Math.round((shiftOk / shiftRecs.length) * 100) : null;
+
+    const notRecs = recs.filter(r => r.rule.hasNot);
+    const notOk = notRecs.filter(r => r.ok).length;
+    const notPct = notRecs.length ? Math.round((notOk / notRecs.length) * 100) : null;
+
+    const avgSec = (recs.reduce((s, r) => s + r.rtMs, 0) / total / 1000).toFixed(2);
+
+    // 漏收：expected PASS 但選 REJECT；誤收：expected REJECT 但選 PASS
+    const missPass = recs.filter(r => !r.ok && r.expected === 'PASS').length;
+    const falsePass = recs.filter(r => !r.ok && r.expected === 'REJECT').length;
+
+    document.getElementById('reportMeta').textContent =
+      `個案：${studentName}｜難度：${DIFF_LABELS[diff]}｜模式：${modeText}（完成 ${total} 題）`;
+
+    document.getElementById('repAcc').textContent = `${accPct}%`;
+    document.getElementById('repAcc').style.color = accPct >= 80 ? 'var(--success)' : (accPct >= 65 ? 'var(--ef-color)' : 'var(--danger)');
+    document.getElementById('repAccNote').textContent = `正確 ${okCount} / ${total} 題`;
+
+    document.getElementById('repShift').textContent = shiftPct !== null ? `${shiftPct}%` : '無轉換題';
+    document.getElementById('repShiftNote').textContent = shiftRecs.length ? `轉換後 ${shiftOk} / ${shiftRecs.length} 題` : '初階無中途規則突變';
+
+    document.getElementById('repNot').textContent = notPct !== null ? `${notPct}%` : '無否定題';
+    document.getElementById('repNotNote').textContent = notRecs.length ? `否定條件題 ${notOk} / ${notRecs.length} 題` : '初階為純正向條件';
+
+    document.getElementById('repRT').textContent = `${avgSec} s`;
+    document.getElementById('repRTNote').textContent = '每題平均決策耗時';
+
+    document.getElementById('repStreak').textContent = `${state.maxStreak} 題`;
+    document.getElementById('repErrSplit').textContent = `漏收 ${missPass} / 誤收 ${falsePass}`;
+
+    let analysis = '';
+    let plan = '';
+    if (shiftPct !== null && shiftPct < accPct - 20) {
+      analysis = '【規則轉換卡關 (Perseveration 傾向)】規則突變後的正確率明顯低於整體表現，顯示個案在舊規則建立後較難即時切換至新規則。';
+      plan = '建議在規則突變時保留「練習模式」的逐步檢核引導，並於每次切換前口頭提醒「現在換新規定囉」，逐步提升認知彈性。';
+    } else if (notPct !== null && notPct < 65) {
+      analysis = '【否定邏輯「非 (NOT)」理解較吃力】遇到「不是⋯」條件時較易受表面屬性吸引而誤判，顯示否定句／排除條件的邏輯轉譯仍需練習。';
+      plan = '建議先用「練習模式」逐一核對「條件一」與「條件二」是否成立，再套用「且／或」邏輯，降低雙重工作記憶負荷。';
+    } else if (accPct >= 80) {
+      analysis = '【邏輯分類穩定】個案能掌握雙重條件規則並進行正確分流，具備良好的概念分類與規則監控能力。';
+      plan = diff === 'hard'
+        ? '已達最高難度，建議切換至「計時挑戰模式」提升決策流暢度與抗干擾穩定度。'
+        : `表現已達進階門檻（正確率 ≥ 80%），可考慮挑戰「${diff === 'easy' ? '進階：含非否定條件＋規則突變' : '挑戰：或／且混合＋多次轉換'}」。`;
+    } else {
+      analysis = '【雙條件並行負荷較高】在同時比對顏色、形狀／點數與邏輯連接詞時偶有漏收或誤收。';
+      plan = '建議維持「練習模式」與 12–18 題回合，引導個案手指依序指著條件一與條件二逐項比對。';
+    }
+
+    document.getElementById('clinicalInsight').innerHTML =
+      `<strong>🩺 臨床觀察與介入建議：</strong>${analysis} ${plan}`;
+
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('soapText').value = [
+      `【OT 臨床數位訓練紀錄｜雙重條件邏輯分類機 (ef-logic)】`,
+      `日期：${today}　｜　個案：${studentName}`,
+      `訓練設定：${DIFF_LABELS[diff]}／${modeText}（完成 ${total} 題）`,
+      `• 整體分類正確率：${accPct}%（正確 ${okCount}/${total} 題；漏收 ${missPass}／誤收 ${falsePass}）`,
+      `• 規則突變後正確率：${shiftPct !== null ? shiftPct + '% (' + shiftOk + '/' + shiftRecs.length + ')' : 'N/A'}｜「非 (NOT)」條件正確率：${notPct !== null ? notPct + '% (' + notOk + '/' + notRecs.length + ')' : 'N/A'}`,
+      `• 平均決策時間：${avgSec} s｜最長連續正確：${state.maxStreak} 題`,
+      `• 臨床分析與建議：${analysis} ${plan}`
+    ].join('\n');
+
+    document.getElementById('nextDiffBtn').disabled = (diff === 'hard');
+    document.getElementById('reportPanel').classList.add('visible');
+    document.getElementById('reportPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function upgradeAndRestart() {
+    const sel = document.getElementById('diffSelect');
+    if (sel.value === 'easy') sel.value = 'medium';
+    else if (sel.value === 'medium') sel.value = 'hard';
+    startSession();
+  }
+
+  async function copySoapRecord() {
+    const ta = document.getElementById('soapText');
+    try {
+      await navigator.clipboard.writeText(ta.value);
+    } catch (e) {
+      ta.select();
+      document.execCommand('copy');
+    }
+    showToast('已複製臨床訓練紀錄至剪貼簿');
+  }
+
+  // 滑鼠／觸控拖曳支援
+  const itemCardEl = document.getElementById('itemCard');
+  const binPassEl = document.getElementById('binPass');
+  const binRejectEl = document.getElementById('binReject');
+  let pointerDragging = false;
+
+  function clearDragHover() {
+    binPassEl.classList.remove('drag-over');
+    binRejectEl.classList.remove('drag-over');
+  }
+
+  function hitBinAt(x, y) {
+    const rPass = binPassEl.getBoundingClientRect();
+    const rRej = binRejectEl.getBoundingClientRect();
+    if (x >= rPass.left && x <= rPass.right && y >= rPass.top && y <= rPass.bottom) return 'PASS';
+    if (x >= rRej.left && x <= rRej.right && y >= rRej.top && y <= rRej.bottom) return 'REJECT';
+    return null;
+  }
+
+  itemCardEl.addEventListener('pointerdown', (e) => {
+    if (!state.running || !state.currentItem) return;
+    pointerDragging = true;
+    itemCardEl.setPointerCapture(e.pointerId);
+    itemCardEl.classList.add('dragging');
+  });
+
+  itemCardEl.addEventListener('pointermove', (e) => {
+    if (!pointerDragging) return;
+    clearDragHover();
+    const target = hitBinAt(e.clientX, e.clientY);
+    if (target === 'PASS') binPassEl.classList.add('drag-over');
+    else if (target === 'REJECT') binRejectEl.classList.add('drag-over');
+  });
+
+  itemCardEl.addEventListener('pointerup', (e) => {
+    if (!pointerDragging) return;
+    pointerDragging = false;
+    itemCardEl.classList.remove('dragging');
+    const target = hitBinAt(e.clientX, e.clientY);
+    clearDragHover();
+    if (target) decide(target);
+  });
+
+  itemCardEl.addEventListener('pointercancel', () => {
+    pointerDragging = false;
+    itemCardEl.classList.remove('dragging');
+    clearDragHover();
+  });
+
+  // 鍵盤左右方向鍵捷徑
+  document.addEventListener('keydown', (e) => {
+    if (!state.running) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); decide('PASS'); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); decide('REJECT'); }
+  });
+
+  document.getElementById('timerModeSelect').addEventListener('change', syncModeUI);
+  syncModeUI();
+</script>
+</body>
+</html>
