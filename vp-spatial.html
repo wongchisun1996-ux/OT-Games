@@ -103,6 +103,14 @@
       font-family: inherit;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-ghost-light:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #ffffff; }
@@ -224,6 +232,7 @@
       font-weight: 700;
     }
     .stat-chip span { color: var(--primary); }
+    .stat-chip.timed-warn span { color: var(--danger); }
 
     /* 4. 主空間比對舞台 */
     .arena-card {
@@ -291,6 +300,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      min-width: 0;
     }
     .board-panel.workspace-panel {
       background: #ffffff;
@@ -370,17 +380,17 @@
       border-radius: 12px;
       user-select: none;
     }
-    .grid-3 { 
-      grid-template-columns: repeat(3, 1fr); 
-      grid-template-rows: repeat(3, 1fr); 
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
     }
-    .grid-4 { 
-      grid-template-columns: repeat(4, 1fr); 
-      grid-template-rows: repeat(4, 1fr); 
+    .grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
     }
-    .grid-5 { 
-      grid-template-columns: repeat(5, 1fr); 
-      grid-template-rows: repeat(5, 1fr); 
+    .grid-5 {
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(5, 1fr);
     }
 
     .grid-cell {
@@ -392,7 +402,7 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.1s ease, box-shadow 0.15s ease;
-      min-height: 0; /* 避免內容撐開 */
+      min-height: 0;
     }
     .workspace-panel .grid-cell {
       cursor: pointer;
@@ -483,7 +493,7 @@
     }
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -582,6 +592,11 @@
       .summary-card { padding: 18px; }
       .boards-arena { grid-template-columns: 1fr auto 1fr; gap: 4px; }
       .board-panel { padding: 8px; }
+      .board-label { font-size: 12px; }
+      .spatial-grid { gap: 3px; padding: 4px; max-width: 100%; }
+      .axis-icon { width: 32px; height: 32px; font-size: 15px; }
+      .axis-line { height: 70px; }
+      .axis-text { font-size: 10px; max-width: 46px; }
       .rule-title { font-size: 16px; }
       .rule-desc { font-size: 12px; }
     }
@@ -596,12 +611,12 @@
       <div class="module-title">🧊 方格積木空間鏡像</div>
     </div>
     <div class="nav-right">
-      <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
-      <button class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
+      <button type="button" class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
+      <button type="button" class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
     </div>
   </header>
 
-  <!-- 2. 治療師即時參數調整列 -->
+  <!-- 2. 治療師參數控制列 -->
   <div class="control-bar">
     <div class="control-group">
       <span class="student-pill" id="studentBadge">個案：一般訓練</span>
@@ -626,10 +641,16 @@
         <option value="medium" selected>進階（4×4）</option>
         <option value="hard">挑戰（5×5）</option>
       </select>
+
+      <label style="font-weight:700;">模式：</label>
+      <select id="modeSelect" class="control-select">
+        <option value="practice" selected>練習模式</option>
+        <option value="timed">計時挑戰</option>
+      </select>
     </div>
 
     <div class="control-group">
-      <button class="btn btn-hint" id="hintBtn">💡 提示：顯示座標與核對差異</button>
+      <button type="button" class="btn btn-hint" id="hintBtn">💡 提示：顯示座標與核對差異</button>
     </div>
   </div>
 
@@ -649,7 +670,7 @@
       <div class="stats-badges">
         <div class="stat-chip">✅ 一次通過：<span id="liveFirstPass">0</span> 題</div>
         <div class="stat-chip">❌ 錯誤提交：<span id="liveErrors">0</span> 次</div>
-        <div class="stat-chip">⏱️ 時間：<span id="liveTimer">0.0s</span></div>
+        <div class="stat-chip" id="timerChip">⏱️ <span id="timerLabel">時間</span>：<span id="liveTimer">0.0s</span></div>
       </div>
     </div>
 
@@ -686,8 +707,8 @@
       </div>
 
       <div class="arena-actions">
-        <button class="btn btn-secondary" id="btnClear">🧹 清空右側重拼</button>
-        <button class="btn btn-success" style="padding:10px 24px; font-size:15px;" id="btnCheck">✅ 提交檢查答案</button>
+        <button type="button" class="btn btn-secondary" id="btnClear">🧹 清空右側重拼</button>
+        <button type="button" class="btn btn-success" style="padding:10px 24px; font-size:15px;" id="btnCheck">✅ 提交檢查答案</button>
       </div>
     </div>
 
@@ -696,7 +717,7 @@
       <div class="summary-header">
         <div style="font-size:38px; margin-bottom:6px;">🏆</div>
         <h2>空間關係與心理旋轉訓練完成！</h2>
-        <p style="color:var(--muted); font-size:14px;">以下為本次空間建構準確度與錯誤型態分析</p>
+        <p style="color:var(--muted); font-size:14px;" id="summarySubtitle">以下為本次空間建構準確度與錯誤型態分析</p>
       </div>
 
       <div class="metrics-grid">
@@ -716,6 +737,10 @@
           <div class="val" id="sumPosColorErr">0 次</div>
           <div class="lbl">局部位置/方位偏差</div>
         </div>
+        <div class="metric-box">
+          <div class="val" id="sumHintsUsed">0 次</div>
+          <div class="lbl">提示使用次數</div>
+        </div>
       </div>
 
       <div class="soap-box" id="soapSummaryText"></div>
@@ -727,13 +752,13 @@
           <table class="history-table" id="historyTable"></table>
         </div>
         <div class="history-actions">
-          <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+          <button type="button" class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
         </div>
       </div>
 
       <div class="summary-actions">
-        <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
-        <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
+        <button type="button" class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+        <button type="button" class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
     </div>
@@ -745,9 +770,6 @@
 (function() {
   'use strict';
 
-  /* ============================================================
-     1. 積木定義與狀態
-     ============================================================ */
   const BLOCK_CATALOG = {
     0: { name: '橡皮擦', svg: '' },
     1: { name: '藍色塊', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="#0284c7"/></svg>` },
@@ -758,25 +780,24 @@
     6: { name: '左下斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,0 100,100 0,100" fill="#0284c7"/><polygon points="0,0 100,0 100,100" fill="#f59e0b"/></svg>` }
   };
 
-  const cfg = {
-    transform: 'mirror-h',
-    blockType: 'dual',
-    diff: 'medium',
-    student: ''
-  };
+  const TIMED_BUDGET_SEC = { easy: 120, medium: 180, hard: 240 };
+
+  const cfg = { transform: 'mirror-h', blockType: 'dual', diff: 'medium', student: '' };
 
   let soundEnabled = true;
   let audioCtx = null;
   let timerMode = 'practice';
+  let sessionActive = false;
 
   const TOTAL_ROUNDS = 8;
   let currentRound = 1;
   let firstPassRounds = 0;
   let totalErrorSubmits = 0;
-  let transformConfusionErrors = 0; 
+  let transformConfusionErrors = 0;
   let positionOrientationErrors = 0;
   let roundHadError = false;
   let hintsUsedCount = 0;
+  let nextRoundTimer = null;
 
   let gridSize = 4;
   let currentTransform = 'mirror-h';
@@ -793,61 +814,54 @@
   const HISTORY_KEY = 'ot-spatial-history-v1';
   const MAX_HISTORY = 12;
 
-  /* ============================================================
-     2. DOM 快取
-     ============================================================ */
   const $ = (id) => document.getElementById(id);
   const el = {
     studentBadge: $('studentBadge'),
     transformSelect: $('transformSelect'),
     blockTypeSelect: $('blockTypeSelect'),
     diffSelect: $('diffSelect'),
+    modeSelect: $('modeSelect'),
     hintBtn: $('hintBtn'),
     soundToggleBtn: $('soundToggleBtn'),
     btnRestartTop: $('btnRestartTop'),
-
     roundProgressText: $('roundProgressText'),
     modeBadgeText: $('modeBadgeText'),
     progressFill: $('progressFill'),
     liveFirstPass: $('liveFirstPass'),
     liveErrors: $('liveErrors'),
+    timerChip: $('timerChip'),
+    timerLabel: $('timerLabel'),
     liveTimer: $('liveTimer'),
     statusStrip: $('statusStrip'),
-
     arenaCard: $('arenaCard'),
     ruleBanner: $('ruleBanner'),
     ruleTitle: $('ruleTitle'),
     ruleDesc: $('ruleDesc'),
     gridSizeLabel: $('gridSizeLabel'),
-    
     paletteBar: $('paletteBar'),
     modelGrid: $('modelGrid'),
     userGrid: $('userGrid'),
     axisIcon: $('axisIcon'),
     axisLine: $('axisLine'),
     axisLabel: $('axisLabel'),
-    
     btnClear: $('btnClear'),
     btnCheck: $('btnCheck'),
-
     summaryCard: $('summaryCard'),
+    summarySubtitle: $('summarySubtitle'),
     sumFirstPassRate: $('sumFirstPassRate'),
     sumAvgTime: $('sumAvgTime'),
     sumTransformErr: $('sumTransformErr'),
     sumPosColorErr: $('sumPosColorErr'),
+    sumHintsUsed: $('sumHintsUsed'),
     soapSummaryText: $('soapSummaryText'),
     btnCopySoap: $('btnCopySoap'),
     btnRetry: $('btnRetry'),
-
     historyPanel: $('historyPanel'),
     historyTable: $('historyTable'),
     btnClearHistory: $('btnClearHistory'),
     toast: $('toast')
   };
 
-  /* ============================================================
-     3. 音效與工具
-     ============================================================ */
   function showToast(msg) {
     if (!el.toast) return;
     el.toast.textContent = msg;
@@ -869,35 +883,22 @@
       const gain = audioCtx.createGain();
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-
       const now = audioCtx.currentTime;
       if (type === 'tap') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(520, now);
+        gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
         osc.start(now); osc.stop(now + 0.08);
       } else if (type === 'hit') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, now);
-        osc.frequency.setValueAtTime(880, now + 0.09);
-        gain.gain.setValueAtTime(0.15, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(587.33, now); osc.frequency.setValueAtTime(880, now + 0.09);
+        gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
         osc.start(now); osc.stop(now + 0.28);
       } else if (type === 'miss') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(210, now);
-        osc.frequency.linearRampToValueAtTime(155, now + 0.2);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.type = 'triangle'; osc.frequency.setValueAtTime(210, now); osc.frequency.linearRampToValueAtTime(155, now + 0.2);
+        gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         osc.start(now); osc.stop(now + 0.22);
       } else if (type === 'complete') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(523.25, now);
-        osc.frequency.setValueAtTime(659.25, now + 0.1);
-        osc.frequency.setValueAtTime(783.99, now + 0.2);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.type = 'sine'; osc.frequency.setValueAtTime(523.25, now); osc.frequency.setValueAtTime(659.25, now + 0.1); osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
         osc.start(now); osc.stop(now + 0.42);
       }
     } catch (e) {}
@@ -908,15 +909,27 @@
     el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
   }
 
-  function updateTimerUI() {
-    if (sessionStartTime === 0) return;
-    const elapsed = Date.now() - sessionStartTime;
-    el.liveTimer.textContent = (elapsed / 1000).toFixed(1) + 's';
+  function syncModeUI() {
+    const isTimed = timerMode === 'timed';
+    el.modeBadgeText.textContent = isTimed ? '⏱️ 計時挑戰' : '🧊 空間建構';
+    el.timerLabel.textContent = isTimed ? '剩餘' : '時間';
   }
 
-  /* ============================================================
-     4. 核心邏輯
-     ============================================================ */
+  function updateTimerUI() {
+    if (!sessionActive || sessionStartTime === 0) return;
+    const elapsedMs = Date.now() - sessionStartTime;
+    if (timerMode === 'timed') {
+      const budgetMs = (TIMED_BUDGET_SEC[cfg.diff] || 180) * 1000;
+      const remainSec = Math.max(0, (budgetMs - elapsedMs) / 1000);
+      el.liveTimer.textContent = remainSec.toFixed(1) + 's';
+      el.timerChip.classList.toggle('timed-warn', remainSec <= 20);
+      if (remainSec <= 0) finishSession(true);
+    } else {
+      el.timerChip.classList.remove('timed-warn');
+      el.liveTimer.textContent = (elapsedMs / 1000).toFixed(1) + 's';
+    }
+  }
+
   function initFromURL() {
     const p = new URLSearchParams(window.location.search);
     if (p.get('diff') && ['easy', 'medium', 'hard'].includes(p.get('diff'))) {
@@ -925,12 +938,13 @@
     }
     if (p.get('mode') === 'timed' || p.get('mode') === 'practice') {
       timerMode = p.get('mode');
+      el.modeSelect.value = timerMode;
     }
     if (p.get('student')) {
       cfg.student = decodeURIComponent(p.get('student')).slice(0, 24);
       el.studentBadge.textContent = `個案：${cfg.student}`;
     }
-    el.modeBadgeText.textContent = timerMode === 'timed' ? '⏱️ 計時挑戰' : '🧊 空間建構';
+    syncModeUI();
   }
 
   function getGridConfig() {
@@ -948,24 +962,17 @@
   function renderPalette() {
     const available = getAvailableBlockIds();
     activeBrush = available[0];
-    
-    // 單色模式
     if (available.length === 1) {
       el.paletteBar.innerHTML = `<span class="palette-label">💡 操作方式：直接點擊右側格子即可放置或取消積木</span>`;
       return;
     }
-
     const items = [...available, 0];
     el.paletteBar.innerHTML = `<span class="palette-label">選擇積木：</span>` + items.map(id => {
       const info = BLOCK_CATALOG[id];
       const preview = id === 0
         ? `<span style="display:inline-block;width:18px;height:18px;border:1px dashed #94a3b8;border-radius:4px;"></span>`
         : `<span style="display:inline-block;width:18px;height:18px;border-radius:4px;overflow:hidden;border:1px solid #cbd5e1;">${info.svg}</span>`;
-      return `
-        <button type="button" class="swatch-btn ${activeBrush === id ? 'active' : ''}" id="swatch_${id}" onclick="selectBrush(${id})">
-          ${preview} ${info.name}
-        </button>
-      `;
+      return `<button type="button" class="swatch-btn ${activeBrush === id ? 'active' : ''}" id="swatch_${id}" onclick="selectBrush(${id})">${preview} ${info.name}</button>`;
     }).join('');
   }
 
@@ -992,13 +999,9 @@
     for (let r = 0; r < N; r++) {
       for (let c = 0; c < N; c++) {
         const val = src[r][c];
-        if (mode === 'copy') {
-          out[r][c] = val;
-        } else if (mode === 'mirror-h') {
-          out[r][N - 1 - c] = transformTileMirrorH(val);
-        } else if (mode === 'rotate-90') {
-          out[c][N - 1 - r] = transformTileRotate90(val);
-        }
+        if (mode === 'copy') out[r][c] = val;
+        else if (mode === 'mirror-h') out[r][N - 1 - c] = transformTileMirrorH(val);
+        else if (mode === 'rotate-90') out[c][N - 1 - r] = transformTileRotate90(val);
       }
     }
     return out;
@@ -1007,7 +1010,6 @@
   function updateRuleBannerUI(mode) {
     el.ruleBanner.className = 'rule-banner';
     el.axisLine.className = 'axis-line';
-
     if (mode === 'copy') {
       el.ruleTitle.textContent = '📋 任務規則：直接空間複製';
       el.ruleDesc.textContent = '請觀察左邊範本的每一格位置與顏色，在右邊格子拼出完全一模一樣的圖案！';
@@ -1030,28 +1032,27 @@
   }
 
   function generateRound() {
+    if (!sessionActive) return;
     roundHadError = false;
     errorCells = new Set();
     el.hintBtn.classList.remove('pulse-hint');
+    el.btnCheck.disabled = false;
+    el.btnClear.disabled = false;
 
     const gridCfg = getGridConfig();
     gridSize = gridCfg.size;
     const availableBlocks = getAvailableBlockIds();
     const transformSetting = el.transformSelect.value;
 
-    if (transformSetting === 'mixed') {
-      const modes = ['copy', 'mirror-h', 'rotate-90'];
-      currentTransform = modes[(currentRound - 1) % modes.length];
-    } else {
-      currentTransform = transformSetting;
-    }
+    currentTransform = transformSetting === 'mixed'
+      ? ['copy', 'mirror-h', 'rotate-90'][(currentRound - 1) % 3]
+      : transformSetting;
 
     el.roundProgressText.textContent = `第 ${currentRound} / ${TOTAL_ROUNDS} 題`;
     el.progressFill.style.width = `${((currentRound - 1) / TOTAL_ROUNDS) * 100}%`;
     el.gridSizeLabel.textContent = `網格：${gridSize} × ${gridSize}`;
     updateRuleBannerUI(currentTransform);
 
-    // 生成左側圖案
     sourceGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
     const targetFilled = gridCfg.minFilled + Math.floor(Math.random() * (gridCfg.maxFilled - gridCfg.minFilled + 1));
 
@@ -1076,9 +1077,7 @@
       );
       const pickPool = (neighbors.length > 0 && Math.random() < 0.8) ? neighbors : coords;
       const [pr, pc] = pickPool[Math.floor(Math.random() * pickPool.length)];
-      
       sourceGrid[pr][pc] = availableBlocks[Math.floor(Math.random() * availableBlocks.length)];
-      
       const idx = coords.findIndex(([cr, cc]) => cr === pr && cc === pc);
       if (idx >= 0) coords.splice(idx, 1);
       filledCount++;
@@ -1086,33 +1085,30 @@
 
     expectedGrid = computeExpectedGrid(sourceGrid, currentTransform);
     userGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
-
     renderGrids();
   }
 
   function renderGrids() {
-    // 渲染左側
     el.modelGrid.className = `spatial-grid grid-${gridSize}`;
     el.modelGrid.innerHTML = '';
     for (let r = 0; r < gridSize; r++) {
       for (let c = 0; c < gridSize; c++) {
         const cell = document.createElement('div');
         cell.className = 'grid-cell';
+        cell.title = `(${r + 1}, ${c + 1})`;
         cell.innerHTML = BLOCK_CATALOG[sourceGrid[r][c]].svg;
         el.modelGrid.appendChild(cell);
       }
     }
 
-    // 渲染右側
     el.userGrid.className = `spatial-grid grid-${gridSize}`;
     el.userGrid.innerHTML = '';
     for (let r = 0; r < gridSize; r++) {
       for (let c = 0; c < gridSize; c++) {
         const cell = document.createElement('div');
         cell.className = 'grid-cell';
-        if (errorCells.has(`${r}-${c}`)) {
-          cell.classList.add('cell-error');
-        }
+        cell.title = `(${r + 1}, ${c + 1})`;
+        if (errorCells.has(`${r}-${c}`)) cell.classList.add('cell-error');
         cell.innerHTML = BLOCK_CATALOG[userGrid[r][c]].svg;
         cell.addEventListener('click', () => handleGridClick(r, c));
         el.userGrid.appendChild(cell);
@@ -1121,20 +1117,15 @@
   }
 
   function handleGridClick(r, c) {
-    if (cfg.blockType === 'single') {
-      userGrid[r][c] = userGrid[r][c] === 0 ? 1 : 0;
-    } else {
-      userGrid[r][c] = activeBrush;
-    }
-    
-    // 清除該格的錯誤標記
+    if (!sessionActive) return;
+    userGrid[r][c] = cfg.blockType === 'single' ? (userGrid[r][c] === 0 ? 1 : 0) : activeBrush;
     errorCells.delete(`${r}-${c}`);
-    
     playTone('tap');
     renderGrids();
   }
 
   function checkAnswer() {
+    if (!sessionActive) return;
     let allCorrect = true;
     let diffCount = 0;
     errorCells.clear();
@@ -1152,14 +1143,15 @@
     if (allCorrect) {
       playTone('hit');
       if (!roundHadError) firstPassRounds++;
-      
       el.liveFirstPass.textContent = firstPassRounds;
-      
+      el.btnCheck.disabled = true;
+      el.btnClear.disabled = true;
+
       if (currentRound >= TOTAL_ROUNDS) {
-        finishSession();
+        finishSession(false);
       } else {
         currentRound++;
-        setTimeout(generateRound, 800);
+        nextRoundTimer = setTimeout(generateRound, 800);
       }
     } else {
       playTone('miss');
@@ -1167,7 +1159,7 @@
       totalErrorSubmits++;
       el.liveErrors.textContent = totalErrorSubmits;
 
-      if (gridsEqual(userGrid, sourceGrid)) {
+      if (gridsEqual(userGrid, sourceGrid) && currentTransform !== 'copy') {
         transformConfusionErrors++;
       } else {
         positionOrientationErrors++;
@@ -1189,12 +1181,17 @@
   }
 
   function clearUserGrid() {
+    if (!sessionActive) return;
     userGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
     errorCells.clear();
     renderGrids();
   }
 
   function startSession() {
+    if (nextRoundTimer) { clearTimeout(nextRoundTimer); nextRoundTimer = null; }
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+    sessionActive = true;
     currentRound = 1;
     firstPassRounds = 0;
     totalErrorSubmits = 0;
@@ -1202,51 +1199,70 @@
     positionOrientationErrors = 0;
     hintsUsedCount = 0;
 
+    syncModeUI();
     el.summaryCard.classList.remove('show');
     el.arenaCard.style.display = 'block';
     el.statusStrip.style.display = 'flex';
     el.liveFirstPass.textContent = '0';
     el.liveErrors.textContent = '0';
-    el.liveTimer.textContent = '0.0s';
 
     sessionStartTime = Date.now();
-    if (timerInterval) clearInterval(timerInterval);
+    el.liveTimer.textContent = timerMode === 'timed'
+      ? (TIMED_BUDGET_SEC[cfg.diff] || 180).toFixed(1) + 's'
+      : '0.0s';
     timerInterval = setInterval(updateTimerUI, 100);
 
     renderPalette();
     generateRound();
   }
 
-  function finishSession() {
-    if (timerInterval) clearInterval(timerInterval);
-    totalTimeMs = Date.now() - sessionStartTime;
-    el.progressFill.style.width = '100%';
+  function finishSession(isTimeout = false) {
+    if (!sessionActive) return;
+    sessionActive = false;
+    if (nextRoundTimer) { clearTimeout(nextRoundTimer); nextRoundTimer = null; }
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+    const elapsedMs = Date.now() - sessionStartTime;
+    if (timerMode === 'timed') {
+      const budgetMs = (TIMED_BUDGET_SEC[cfg.diff] || 180) * 1000;
+      totalTimeMs = Math.min(budgetMs, elapsedMs);
+    } else {
+      totalTimeMs = elapsedMs;
+    }
+
+    const completedRounds = isTimeout ? Math.max(1, currentRound - 1) : TOTAL_ROUNDS;
+    el.progressFill.style.width = isTimeout ? `${(completedRounds / TOTAL_ROUNDS) * 100}%` : '100%';
     playTone('complete');
 
-    const avgTime = (totalTimeMs / TOTAL_ROUNDS / 1000).toFixed(1);
+    const avgTime = (totalTimeMs / completedRounds / 1000).toFixed(1);
     const firstPassRate = Math.round((firstPassRounds / TOTAL_ROUNDS) * 100);
 
+    el.summarySubtitle.textContent = isTimeout
+      ? `計時時間到（完成 ${completedRounds}/${TOTAL_ROUNDS} 題），以下為本次表現分析`
+      : '以下為本次空間建構準確度與錯誤型態分析';
     el.sumFirstPassRate.textContent = firstPassRate + '%';
     el.sumAvgTime.textContent = avgTime + 's';
     el.sumTransformErr.textContent = transformConfusionErrors + ' 次';
     el.sumPosColorErr.textContent = positionOrientationErrors + ' 次';
+    el.sumHintsUsed.textContent = hintsUsedCount + ' 次';
 
     const history = loadHistory();
     const prevRecord = history.length > 0 ? history[0] : null;
 
     el.soapSummaryText.textContent = buildSoapText({
-      totalTimeMs, avgTime, firstPassRate, prevRecord
+      totalTimeMs, avgTime, firstPassRate, completedRounds, isTimeout, prevRecord
     });
 
     saveHistory({
       ts: Date.now(),
       student: cfg.student,
       transform: el.transformSelect.value,
+      mode: timerMode,
       diff: cfg.diff,
       firstPassRate,
       avgTime: parseFloat(avgTime),
       transformErr: transformConfusionErrors,
-      posErr: positionOrientationErrors
+      hintsUsed: hintsUsedCount
     });
 
     renderHistory();
@@ -1258,7 +1274,7 @@
   }
 
   function buildSoapText(ctx) {
-    const { totalTimeMs, avgTime, firstPassRate, prevRecord } = ctx;
+    const { totalTimeMs, avgTime, firstPassRate, completedRounds, isTimeout, prevRecord } = ctx;
     const today = new Date().toISOString().split('T')[0];
     const modeLabel = {
       'copy': '直接空間複製',
@@ -1266,30 +1282,26 @@
       'rotate-90': '順時針 90° 旋轉',
       'mixed': '混合變換挑戰'
     }[el.transformSelect.value] || '空間變換';
+    const playModeLabel = timerMode === 'timed' ? '計時挑戰模式' : '練習模式';
 
-    const setupLine = `訓練設定：${modeLabel}｜難度 ${cfg.diff}｜共 ${TOTAL_ROUNDS} 題｜積木：${el.blockTypeSelect.selectedOptions[0].text}`;
-
-    const perfLine = `表現數據：總完成時間 ${(totalTimeMs/1000).toFixed(1)} 秒，平均單題 ${avgTime} 秒。一次通過率 ${firstPassRate}%，總錯誤提交 ${totalErrorSubmits} 次（未變換照抄 ${transformConfusionErrors} 次，局部位置偏差 ${positionOrientationErrors} 次）。`;
+    const setupLine = `訓練設定：${modeLabel}｜${playModeLabel}｜難度 ${cfg.diff}｜完成 ${completedRounds}/${TOTAL_ROUNDS} 題${isTimeout ? '（逾時結算）' : ''}｜積木：${el.blockTypeSelect.selectedOptions[0].text}`;
+    const perfLine = `表現數據：總耗時 ${(totalTimeMs/1000).toFixed(1)} 秒，平均每完成題 ${avgTime} 秒。首次一次通過率 ${firstPassRate}%（${firstPassRounds}/${TOTAL_ROUNDS} 題），總錯誤提交 ${totalErrorSubmits} 次（未變換照抄 ${transformConfusionErrors} 次，局部位置偏差 ${positionOrientationErrors} 次），使用提示 ${hintsUsedCount} 次。`;
 
     let historyNote = '這是本裝置的首次訓練紀錄。';
     if (prevRecord) {
-      const prevRate = prevRecord.firstPassRate;
-      const prevTime = prevRecord.avgTime;
-      const rateDiff = firstPassRate - prevRate;
-      const timeDiff = (parseFloat(avgTime) - prevTime).toFixed(1);
-
+      const rateDiff = firstPassRate - prevRecord.firstPassRate;
+      const timeDiff = (parseFloat(avgTime) - prevRecord.avgTime).toFixed(1);
       if (rateDiff > 0) {
-        historyNote = `與上次相比，一次通過率提升 ${rateDiff}%（上次 ${prevRate}%），且平均每題時間${timeDiff < 0 ? '縮短' : '增加'}了 ${Math.abs(timeDiff)} 秒。顯示空間變換的準確度與流暢度皆有進步。`;
+        historyNote = `與上次相比，一次通過率提升 ${rateDiff}%（上次 ${prevRecord.firstPassRate}%），且平均每題時間${timeDiff < 0 ? '縮短' : '增加'}了 ${Math.abs(timeDiff)} 秒。顯示空間變換的準確度與流暢度皆有進步。`;
       } else if (rateDiff < 0) {
-        historyNote = `與上次相比，一次通過率下降 ${Math.abs(rateDiff)}%（上次 ${prevRate}%），可能受到難度提升或注意力狀態影響，建議觀察是否為疲勞或對特定變換規則仍有混淆。`;
+        historyNote = `與上次相比，一次通過率下降 ${Math.abs(rateDiff)}%（上次 ${prevRecord.firstPassRate}%），可能受到難度提升、計時壓力或注意力狀態影響，建議觀察是否為疲勞或對特定變換規則仍有混淆。`;
       } else {
         historyNote = `與上次相比，一次通過率持平（${firstPassRate}%），但平均每題時間${timeDiff < 0 ? '縮短' : '增加'}了 ${Math.abs(timeDiff)} 秒。`;
       }
     }
 
-    const errLine = `錯誤與行為分析：${transformConfusionErrors > 0 ? `出現 ${transformConfusionErrors} 次「未變換照抄」，顯示在處理「${modeLabel}」時，容易受視覺慣性影響而忽略空間轉換規則。` : '無照抄現象。'}${positionOrientationErrors > 0 ? `另有 ${positionOrientationErrors} 次局部方位放錯，可能與精細空間定位或斜角方向判斷有關。` : ''}`;
-
-    const obsLine = `臨床觀察：${historyNote} 建議後續訓練時，若正確率穩定維持 85% 以上，可逐步增加網格大小或加入「混合變換」以提升認知彈性；若照抄次數仍多，可搭配實體積木操作，先建立立體空間翻轉的具體概念。`;
+    const errLine = `錯誤與行為分析：${transformConfusionErrors > 0 ? `出現 ${transformConfusionErrors} 次「未變換照抄」，顯示在處理「${modeLabel}」時，容易受視覺慣性影響而忽略空間轉換規則。` : '無照抄現象。'}${positionOrientationErrors > 0 ? `另有 ${positionOrientationErrors} 次局部方位放錯，可能與精細空間定位或斜角方向判斷有關。` : ''}${hintsUsedCount > 0 ? `操作期間主動使用 ${hintsUsedCount} 次錯誤格標示提示。` : ''}`;
+    const obsLine = `臨床觀察：${historyNote} 建議後續訓練時，若正確率穩定維持 85% 以上且提示依賴度低，可逐步增加網格大小、加入「混合變換」或切換至「計時挑戰模式」以提升認知彈性；若照抄次數仍多，可搭配實體積木操作，先建立立體空間翻轉的具體概念。`;
 
     return [
       `【OT 臨床訓練紀錄：空間關係與心理旋轉 (Spatial Relations & Mental Rotation)】`,
@@ -1329,19 +1341,19 @@
       const d = new Date(h.ts);
       const ds = (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       const tLabel = {'copy': '複製', 'mirror-h': '鏡像', 'rotate-90': '旋轉', 'mixed': '混合'}[h.transform] || h.transform;
-      
       return `<tr>
         <td>${ds}</td>
         <td>${tLabel}</td>
         <td>${h.firstPassRate}%</td>
         <td>${h.avgTime.toFixed(1)}s</td>
         <td>${h.transformErr}</td>
+        <td>${h.hintsUsed || 0}</td>
       </tr>`;
     }).join('');
 
     el.historyTable.innerHTML = `
       <thead><tr>
-        <th>時間</th><th>規則</th><th>通過率</th><th>平均時間</th><th>照抄次數</th>
+        <th>時間</th><th>規則</th><th>通過率</th><th>平均時間</th><th>照抄次數</th><th>提示</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     `;
@@ -1395,16 +1407,19 @@
       });
     });
 
+    el.modeSelect.addEventListener('change', () => {
+      timerMode = el.modeSelect.value;
+      startSession();
+    });
+
     el.hintBtn.addEventListener('click', () => {
+      if (!sessionActive) return;
       hintsUsedCount++;
       el.hintBtn.classList.remove('pulse-hint');
-      showToast('已標示出錯誤的格子（紅框）');
-      
+      showToast(`已標示出錯誤的格子（紅框，累計提示 ${hintsUsedCount} 次）`);
       for (let r = 0; r < gridSize; r++) {
         for (let c = 0; c < gridSize; c++) {
-          if (userGrid[r][c] !== expectedGrid[r][c]) {
-            errorCells.add(`${r}-${c}`);
-          }
+          if (userGrid[r][c] !== expectedGrid[r][c]) errorCells.add(`${r}-${c}`);
         }
       }
       renderGrids();
@@ -1416,7 +1431,7 @@
     cfg.transform = el.transformSelect.value;
     cfg.blockType = el.blockTypeSelect.value;
     cfg.diff = el.diffSelect.value;
-    
+    timerMode = el.modeSelect.value;
     bindEvents();
     startSession();
   }
@@ -1438,7 +1453,6 @@
       showToast('JS 錯誤：' + e.message);
     }
   });
-
 })();
 </script>
 </body>
