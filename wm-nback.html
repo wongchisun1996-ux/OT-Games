@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>列車車廂記憶追蹤 (N-Back)｜視覺與工作記憶訓練模組</title>
+  <style>
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-light: #ede9fe;
+      --primary-soft: #f5f3ff;
+      --sky-blue: #0284c7;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    /* 1. 頂部導覽列 */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .module-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-outline { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-hint {
+      background: var(--warning-bg);
+      color: #b45309;
+      border: 1.5px solid #fcd34d;
+    }
+    .btn-hint.pulse-hint {
+      animation: hintPulse 1.2s infinite;
+      border-color: #d97706;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* 2. 治療師即時參數調整列 */
+    .control-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .student-pill {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* 3. 主訓練容器 */
+    .container {
+      max-width: 980px;
+      width: 100%;
+      margin: 18px auto 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 進度與狀態指標列 */
+    .status-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c3aed, #0284c7);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .stats-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stat-chip span { color: var(--primary); }
+
+    /* 4. 列車操作舞台 */
+    .arena-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .rule-banner {
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 2px solid #c4b5fd;
+      background: var(--primary-soft);
+    }
+    .rule-banner.warmup-banner {
+      border-color: #fbbf24;
+      background: #fffbeb;
+    }
+    .rule-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-desc {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .n-badge {
+      background: #ffffff;
+      border: 1.5px solid #ddd6fe;
+      padding: 8px 14px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 115px;
+    }
+    .n-badge .big {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .n-badge .lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* 鐵軌與車廂視覺化區 */
+    .railway-stage {
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 75%, #e2e8f0 100%);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 22px 16px 18px 16px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carriages-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 14px;
+      flex-wrap: nowrap;
+      margin-bottom: 10px;
+    }
+
+    .carriage-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .carriage-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      white-space: nowrap;
+    }
+    .tag-target-past {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+    }
+    .tag-other-past {
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+    .tag-current {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .carriage-box {
+      width: 116px;
+      height: 116px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 3px solid #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    }
+    @media (max-width: 600px) {
+      .carriage-box { width: 92px; height: 92px; }
+      .carriages-row { gap: 8px; }
+    }
+
+    .carriage-unit.is-past-target .carriage-box {
+      border-color: var(--primary);
+      border-style: dashed;
+      background: #f5f3ff;
+    }
+    .carriage-unit.is-past-other .carriage-box {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      opacity: 0.72;
+    }
+    .carriage-unit.is-current .carriage-box {
+      width: 146px;
+      height: 146px;
+      border-width: 4px;
+      border-color: #0284c7;
+      background: #ffffff;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.22);
+      animation: carriageEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (max-width: 600px) {
+      .carriage-unit.is-current .carriage-box { width: 118px; height: 118px; }
+    }
+
+    @keyframes carriageEnter {
+      0% { transform: translateX(36px) scale(0.95); opacity: 0.4; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+
+    /* 車輪裝飾 */
+    .wheels-row {
+      display: flex;
+      justify-content: space-around;
+      width: 76%;
+      margin-top: 4px;
+    }
+    .wheel {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #334155;
+      border: 3px solid #94a3b8;
+    }
+
+    .railway-track {
+      height: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #475569 0px,
+        #475569 24px,
+        #94a3b8 24px,
+        #94a3b8 32px
+      );
+      border-radius: 4px;
+      width: 100%;
+    }
+
+    /* 遮罩問號樣式 */
+    .curtain-cover {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .curtain-cover .q-mark {
+      font-size: 32px;
+      line-height: 1.1;
+    }
+    .curtain-cover .q-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .item-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .digit-stimulus {
+      font-size: 54px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    /* 限時倒數條 */
+    .trial-timer-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+      display: none;
+    }
+    .trial-timer-bar.visible { display: block; }
+    .trial-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #0284c7, #f59e0b);
+      transform-origin: left;
+    }
+
+    /* 回饋橫幅 */
+    .feedback-strip {
+      min-height: 44px;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: 0.15s;
+    }
+    .feedback-strip.fb-hit {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065f46;
+    }
+    .feedback-strip.fb-miss {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    /* 大型觸控作答按鈕區 */
+    .response-pad {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    .resp-btn {
+      padding: 18px 16px;
+      border-radius: 16px;
+      border: 3px solid transparent;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      user-select: none;
+    }
+    .resp-btn:active:not(:disabled) { transform: scale(0.96); }
+    .resp-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .btn-match {
+      background: var(--success);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+    }
+    .btn-match:hover:not(:disabled) { background: #047857; }
+
+    .btn-nonmatch {
+      background: #334155;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(51, 65, 85, 0.22);
+    }
+    .btn-nonmatch:hover:not(:disabled) { background: #1e293b; }
+
+    .resp-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    .warmup-action-wrap {
+      display: none;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    .warmup-action-wrap.visible { display: flex; }
+
+    /* 5. 結算與臨床報告卡片 */
+    .summary-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .summary-card.show { display: block; }
+    .summary-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .summary-header h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .metric-box .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .soap-box {
+      background: var(--primary-soft);
+      border: 1px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部導覽列 -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+      <div class="module-title">🚆 列車車廂記憶追蹤 (N-Back)</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- 2. 治療師即時參數調整列 -->
+  <div class="control-bar">
+    <div class="control-group">
+      <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+      <label style="font-weight:700;">記憶跨度：</label>
+      <select id="nLevelSelect" class="control-select" onchange="restartSession()">
+        <option value="1">1-Back（與「前 1 節」車廂比較）</option>
+        <option value="2" selected>2-Back（與「前 2 節」車廂比較）</option>
+        <option value="3">3-Back（與「前 3 節」車廂比較）</option>
+      </select>
+
+      <label style="font-weight:700;">刺激題庫：</label>
+      <select id="bankSelect" class="control-select" onchange="restartSession()">
+        <option value="cargo" selected>列車貨物圖示（具象物件）</option>
+        <option value="shapes">幾何雙屬性圖卡（純形狀色彩）</option>
+        <option value="numbers">數碼序列（1–8 數字更新）</option>
+      </select>
+
+      <label style="font-weight:700;">難度：</label>
+      <select id="diffSelect" class="control-select" onchange="restartSession()">
+        <option value="easy">初階（15 判斷題｜低干擾｜節奏較慢）</option>
+        <option value="medium" selected>進階（20 判斷題｜含鄰近誘餌干擾）</option>
+        <option value="hard">挑戰（25 判斷題｜高誘餌干擾｜快速節奏）</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-hint" id="hintBtn" onclick="peekPastCarriages()">💡 提示：偷看前車 2.5 秒</button>
+    </div>
+  </div>
+
+  <!-- 3. 主訓練區 -->
+  <main class="container">
+    <!-- 進度與即時指標 -->
+    <div class="status-strip" id="statusStrip">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="roundProgressText">準備開始</span>
+          <span id="modeBadgeText">練習模式</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="stats-badges">
+        <div class="stat-chip">🎯 正確：<span id="liveCorrect">0</span></div>
+        <div class="stat-chip">❌ 錯誤：<span id="liveErrors">0</span></div>
+        <div class="stat-chip">⚡ 平均反應：<span id="liveAvgRt">-</span></div>
+      </div>
+    </div>
+
+    <!-- 列車操作舞台 -->
+    <div class="arena-card" id="arenaCard">
+      <div class="rule-banner" id="ruleBanner">
+        <div>
+          <div class="rule-title" id="ruleTitle">🧠 任務規則：比較「當前車廂」與「前 2 節車廂」</div>
+          <div class="rule-desc" id="ruleDesc">如果現在車廂裡的貨物跟「前 2 節」一模一樣，請按綠色【相同】；不一樣請按【不同】！</div>
+        </div>
+        <div class="n-badge">
+          <div class="big" id="nLevelBadgeText">2-Back</div>
+          <div class="lbl">工作記憶更新</div>
+        </div>
+      </div>
+
+      <!-- 鐵軌與列車車廂列 -->
+      <div class="railway-stage">
+        <div class="carriages-row" id="carriagesRow"></div>
+        <div class="railway-track"></div>
+        <div class="trial-timer-bar" id="trialTimerBar">
+          <div class="trial-timer-fill" id="trialTimerFill"></div>
+        </div>
+      </div>
+
+      <!-- 即時作答回饋條 -->
+      <div class="feedback-strip" id="feedbackStrip">
+        請觀察第 1 節暖身車廂並記住它的內容
+      </div>
+
+      <!-- 暖身車廂前進按鈕 -->
+      <div class="warmup-action-wrap" id="warmupActionWrap">
+        <button class="btn btn-primary" style="padding:12px 26px; font-size:15px;" onclick="advanceWarmupStep()">
+          ✅ 我記住了，開出下一節車廂 ➔
+        </button>
+      </div>
+
+      <!-- 雙鍵作答區 -->
+      <div class="response-pad" id="responsePad">
+        <button class="resp-btn btn-match" id="btnMatch" onclick="submitJudgment(true)">
+          <span>✅ 相同！(Match)</span>
+          <span class="resp-sub" id="matchSubLabel">與前 2 節一樣</span>
+        </button>
+        <button class="resp-btn btn-nonmatch" id="btnNonMatch" onclick="submitJudgment(false)">
+          <span>❌ 不同 (No Match)</span>
+          <span class="resp-sub" id="nonMatchSubLabel">與前 2 節不一樣</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 結算與臨床評估報告 -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-header">
+        <div style="font-size:38px; margin-bottom:6px;">🏆</div>
+        <h2>工作記憶更新 (N-Back) 訓練完成！</h2>
+        <p style="color:var(--muted); font-size:14px;">以下為本次動態記憶更新與干擾抑制表現分析</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="val" id="sumOverallAcc">--%</div>
+          <div class="lbl">總體判斷正確率</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumHitRate">--%</div>
+          <div class="lbl">目標相同命中率 (Hit)</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumLureErr">0 次</div>
+          <div class="lbl">鄰近誘餌誤報（時序干擾）</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumMeanRt">--s</div>
+          <div class="lbl">平均判斷反應時間</div>
+        </div>
+      </div>
+
+      <div class="soap-box" id="soapSummaryText"></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  const CARGO_BANK = [
+    {
+      id: 'apple',
+      name: '紅蘋果',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64">
+              <path d="M50,32 C36,22 20,30 20,52 C20,73 35,86 50,82 C65,86 80,73 80,52 C80,30 64,22 50,32 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+              <path d="M50,32 C50,20 57,14 63,14" fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+              <path d="M50,25 C42,17 32,17 30,23 C36,27 44,27 50,25 Z" fill="#16a34a"/>
+            </svg>`
+    },
+    {
+      id: 'gem',
+      name: '藍寶石',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64">
+              <polygon points="30,22 70,22 86,44 50,84 14,44" fill="#0284c7" stroke="#075985" stroke-width="3" stroke-linejoin="round"/>
+              <polygon points="30,22 70,22 62,44 38,44" fill="#7dd3fc"/>
+              <polygon points="38,44 62,44 50,84" fill="#38bdf8"/>
+            </svg>`
+    },
+    {
+      id: 'rocket',
+      name: '太空火箭',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64">
+              <path d="M50,14 C66,30 68,54 64,70 H36 C32,54 34,30 50,14 Z" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+              <path d="M50,14 C58,22 62,30 63,36 H37 C38,30 42,22 50,14 Z" fill="#dc2626"/>
+              <polygon points="36,56 20,72 36,70" fill="#dc2626" stroke="#334155" stroke-width="2.5"/>
+              <polygon points="64,56 80,72 64,70" fill="#dc2626" stroke="#334155" stroke-width="2.5"/>
+              <circle cx="50" cy="48" r="8" fill="#38bdf8" stroke="#334155" stroke-width="2.5"/>
+              <polygon points="42,70 58,70 50,88" fill="#f59e0b"/>
+            </svg>`
+    },
+    {
+      id: 'crown',
+      name: '金皇冠',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64">
+              <polygon points="18,74 18,32 36,52 50,24 64,52 82,32 82,74" fill="#facc15" stroke="#a16207" stroke-width="3" stroke-linejoin="round"/>
+              <circle cx="18" cy="28" r="5" fill="#ef4444"/>
+              <circle cx="50" cy="20" r="5" fill="#0284c7"/>
+              <circle cx="82" cy="28" r="5" fill="#16a34a"/>
+            </svg>`
+    },
+    {
+      id: 'bolt',
+      name: '閃電能量',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64">
+              <polygon points="56,14 24,54 48,54 42,86 76,44 52,44" fill="#f59e0b" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+            </svg>`
+    },
+    {
+      id: 'anchor',
+      name: '船錨',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64">
+              <circle cx="50" cy="24" r="8" fill="none" stroke="#1e3a8a" stroke-width="5"/>
+              <line x1="50" y1="32" x2="50" y2="80" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>
+              <line x1="32" y1="44" x2="68" y2="44" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>
+              <path d="M24,62 C24,82 76,82 76,62" fill="none" stroke="#1e3a8a" stroke-width="6" stroke-linecap="round"/>
+            </svg>`
+    },
+    {
+      id: 'clover',
+      name: '四葉草',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64">
+              <circle cx="38" cy="36" r="14" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+              <circle cx="62" cy="36" r="14" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+              <circle cx="38" cy="60" r="14" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+              <circle cx="62" cy="60" r="14" fill="#10b981" stroke="#065f46" stroke-width="2.5"/>
+              <path d="M50,64 Q54,80 64,86" fill="none" stroke="#065f46" stroke-width="4" stroke-linecap="round"/>
+            </svg>`
+    }
+  ];
+
+  const SHAPES_BANK = [
+    {
+      id: 'blue_circle',
+      name: '藍色圓形',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64"><circle cx="50" cy="50" r="32" fill="#0284c7" stroke="#0f172a" stroke-width="3"/></svg>`
+    },
+    {
+      id: 'amber_triangle',
+      name: '琥珀三角',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64"><polygon points="50,16 84,80 16,80" fill="#f59e0b" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/></svg>`
+    },
+    {
+      id: 'green_square',
+      name: '翡翠正方',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64"><rect x="20" y="20" width="60" height="60" rx="8" fill="#059669" stroke="#0f172a" stroke-width="3"/></svg>`
+    },
+    {
+      id: 'purple_diamond',
+      name: '紫晶菱形',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64"><polygon points="50,14 84,50 50,86 16,50" fill="#7c3aed" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/></svg>`
+    },
+    {
+      id: 'rose_star',
+      name: '玫瑰五角星',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64"><polygon points="50,14 61,38 86,40 67,58 73,84 50,70 27,84 33,58 14,40 39,38" fill="#e11d48" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/></svg>`
+    },
+    {
+      id: 'teal_hex',
+      name: '青色六邊形',
+      svg: `<svg viewBox="0 0 100 100" width="64" height="64"><polygon points="50,14 82,32 82,68 50,86 18,68 18,32" fill="#0d9488" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/></svg>`
+    }
+  ];
+
+  const NUMBERS_BANK = ['1', '2', '3', '4', '5', '6', '7', '8'].map(d => ({
+    id: `num_${d}`,
+    name: `數字 ${d}`,
+    svg: `<div class="digit-stimulus">${d}</div>`
+  }));
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let timerMode = 'practice';
+  let studentLabel = '';
+
+  let nLevel = 2;
+  let totalJudgments = 20;
+  let sequenceStream = [];
+  let currentStep = 0;
+  let stepStartTime = 0;
+  let stepTimerId = null;
+  let stepAnswered = false;
+  let peekActive = false;
+  let peekTimerId = null;
+
+  let correctCount = 0;
+  let errorCount = 0;
+  let targetMatchTrials = 0;
+  let targetMatchHits = 0;
+  let nonMatchTrials = 0;
+  let correctRejections = 0;
+  let lureFalseAlarms = 0;
+  let generalFalseAlarms = 0;
+  let missTimeouts = 0;
+  let consecutiveErrors = 0;
+  let hintsUsedCount = 0;
+  let reactionTimesMs = [];
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'step') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === 'hit') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } else if (type === 'miss') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(205, now);
+        osc.frequency.linearRampToValueAtTime(155, now + 0.18);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === 'complete') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const diff = params.get('diff');
+    const mode = params.get('mode');
+    const student = params.get('student');
+
+    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
+      document.getElementById('diffSelect').value = diff;
+      if (diff === 'easy') document.getElementById('nLevelSelect').value = '1';
+    }
+    if (mode === 'timed' || mode === 'practice') {
+      timerMode = mode;
+    }
+    if (student) {
+      studentLabel = student;
+      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    }
+    document.getElementById('modeBadgeText').textContent =
+      timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '🚆 練習模式';
+  }
+
+  function getDiffConfig() {
+    const diff = document.getElementById('diffSelect').value;
+    if (diff === 'easy') {
+      return { judgments: 15, lureProb: 0.15, stepMs: 3400, warmupMs: 2600 };
+    }
+    if (diff === 'hard') {
+      return { judgments: 25, lureProb: 0.42, stepMs: 1800, warmupMs: 1600 };
+    }
+    return { judgments: 20, lureProb: 0.30, stepMs: 2500, warmupMs: 2100 };
+  }
+
+  function getActiveBank() {
+    const bankKey = document.getElementById('bankSelect').value;
+    if (bankKey === 'shapes') return SHAPES_BANK;
+    if (bankKey === 'numbers') return NUMBERS_BANK;
+    return CARGO_BANK;
+  }
+
+  function generateStream(bank, n, count, lureProb) {
+    const stream = [];
+    const shuffledInit = [...bank].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < n; i++) {
+      stream.push(shuffledInit[i % shuffledInit.length]);
+    }
+
+    const matchFlags = Array.from({ length: count }, (_, idx) => idx < Math.round(count * 0.35));
+    for (let i = matchFlags.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [matchFlags[i], matchFlags[j]] = [matchFlags[j], matchFlags[i]];
+    }
+
+    for (let j = 0; j < count; j++) {
+      const pos = n + j;
+      const targetItem = stream[pos - n];
+
+      if (matchFlags[j]) {
+        stream.push(targetItem);
+      } else {
+        const lureCandidates = [];
+        if (pos - 1 >= 0 && stream[pos - 1].id !== targetItem.id) {
+          lureCandidates.push(stream[pos - 1]);
+        }
+        if (pos - (n + 1) >= 0 && stream[pos - (n + 1)].id !== targetItem.id) {
+          lureCandidates.push(stream[pos - (n + 1)]);
+        }
+
+        if (lureCandidates.length > 0 && Math.random() < lureProb) {
+          const lure = lureCandidates[Math.floor(Math.random() * lureCandidates.length)];
+          stream.push(lure);
+        } else {
+          const nonMatches = bank.filter(item => item.id !== targetItem.id);
+          const pick = nonMatches[Math.floor(Math.random() * nonMatches.length)];
+          stream.push(pick);
+        }
+      }
+    }
+    return stream;
+  }
+
+  function restartSession() {
+    clearTimeout(stepTimerId);
+    clearTimeout(peekTimerId);
+
+    nLevel = Number(document.getElementById('nLevelSelect').value) || 2;
+    const cfg = getDiffConfig();
+    totalJudgments = cfg.judgments;
+    const bank = getActiveBank();
+
+    sequenceStream = generateStream(bank, nLevel, totalJudgments, cfg.lureProb);
+    currentStep = 0;
+    peekActive = false;
+
+    correctCount = 0;
+    errorCount = 0;
+    targetMatchTrials = 0;
+    targetMatchHits = 0;
+    nonMatchTrials = 0;
+    correctRejections = 0;
+    lureFalseAlarms = 0;
+    generalFalseAlarms = 0;
+    missTimeouts = 0;
+    consecutiveErrors = 0;
+    hintsUsedCount = 0;
+    reactionTimesMs = [];
+
+    document.getElementById('liveCorrect').textContent = '0';
+    document.getElementById('liveErrors').textContent = '0';
+    document.getElementById('liveAvgRt').textContent = '-';
+    document.getElementById('nLevelBadgeText').textContent = `${nLevel}-Back`;
+    document.getElementById('matchSubLabel').textContent = `與前 ${nLevel} 節一樣`;
+    document.getElementById('nonMatchSubLabel').textContent = `與前 ${nLevel} 節不一樣`;
+    document.getElementById('hintBtn').classList.remove('pulse-hint');
+
+    document.getElementById('summaryCard').classList.remove('show');
+    document.getElementById('arenaCard').style.display = 'block';
+    document.getElementById('statusStrip').style.display = 'flex';
+
+    renderStep();
+  }
+
+  function renderCarriages() {
+    const row = document.getElementById('carriagesRow');
+    const units = [];
+
+    for (let offset = nLevel; offset >= 1; offset--) {
+      const pastIdx = currentStep - offset;
+      const isTargetPast = offset === nLevel;
+      const tagText = isTargetPast ? `🎯 前 ${offset} 節（比較目標）` : `前 ${offset} 節`;
+      const tagClass = isTargetPast ? 'tag-target-past' : 'tag-other-past';
+      const unitClass = isTargetPast ? 'is-past-target' : 'is-past-other';
+
+      if (pastIdx < 0) {
+        units.push(`
+          <div class="carriage-unit ${unitClass}" style="opacity:0.35;">
+            <span class="carriage-tag ${tagClass}">${tagText}</span>
+            <div class="carriage-box">
+              <div class="curtain-cover"><span class="q-sub">尚未發車</span></div>
+            </div>
+            <div class="wheels-row"><span class="wheel"></span><span class="wheel"></span></div>
+          </div>
+        `);
+      } else {
+        const pastItem = sequenceStream[pastIdx];
+        const inner = peekActive
+          ? `${pastItem.svg}<div class="item-label">${pastItem.name}</div>`
+          : `<div class="curtain-cover">
+               <span class="q-mark">?</span>
+               <span class="q-sub">${isTargetPast ? '請回憶此車廂' : '已駛過'}</span>
+             </div>`;
+        units.push(`
+          <div class="carriage-unit ${unitClass}">
+            <span class="carriage-tag ${tagClass}">${tagText}</span>
+            <div class="carriage-box">${inner}</div>
+            <div class="wheels-row"><span class="wheel"></span><span class="wheel"></span></div>
+          </div>
+        `);
+      }
+    }
+
+    const curItem = sequenceStream[currentStep];
+    units.push(`
+      <div class="carriage-unit is-current">
+        <span class="carriage-tag tag-current">🚆 第 ${currentStep + 1} 節（當前車廂）</span>
+        <div class="carriage-box">
+          ${curItem.svg}
+          <div class="item-label">${curItem.name}</div>
+        </div>
+        <div class="wheels-row"><span class="wheel"></span><span class="wheel"></span></div>
+      </div>
+    `);
+
+    row.innerHTML = units.join('');
+  }
+
+  function startStepCountdown(durationMs) {
+    const bar = document.getElementById('trialTimerBar');
+    const fill = document.getElementById('trialTimerFill');
+    if (timerMode !== 'timed') {
+      bar.classList.remove('visible');
+      return;
+    }
+    bar.classList.add('visible');
+    fill.style.transition = 'none';
+    fill.style.transform = 'scaleX(1)';
+    void fill.offsetWidth;
+    fill.style.transition = `transform ${durationMs}ms linear`;
+    fill.style.transform = 'scaleX(0)';
+  }
+
+  function renderStep() {
+    clearTimeout(stepTimerId);
+    stepAnswered = false;
+    stepStartTime = Date.now();
+    playTone('step');
+
+    const isWarmup = currentStep < nLevel;
+    const judgmentNum = Math.max(0, currentStep - nLevel + 1);
+
+    if (isWarmup) {
+      document.getElementById('roundProgressText').textContent = `暖身記憶階段（第 ${currentStep + 1} / ${nLevel} 節）`;
+      document.getElementById('progressFill').style.width = '0%';
+    } else {
+      document.getElementById('roundProgressText').textContent = `記憶追蹤判斷：第 ${judgmentNum} / ${totalJudgments} 題`;
+      document.getElementById('progressFill').style.width = `${((judgmentNum - 1) / totalJudgments) * 100}%`;
+    }
+
+    const banner = document.getElementById('ruleBanner');
+    const fb = document.getElementById('feedbackStrip');
+    const warmupWrap = document.getElementById('warmupActionWrap');
+    const respPad = document.getElementById('responsePad');
+
+    fb.className = 'feedback-strip';
+
+    if (isWarmup) {
+      banner.className = 'rule-banner warmup-banner';
+      document.getElementById('ruleTitle').textContent = `👀 暖身記憶車廂（第 ${currentStep + 1} / ${nLevel} 節）：先記住就好！`;
+      document.getElementById('ruleDesc').textContent = `列車剛開出，還沒有「前 ${nLevel} 節」可以比較，請先牢牢記住這節車廂的物品！`;
+      fb.textContent = `請大聲唸出「${sequenceStream[currentStep].name}」幫助記憶！`;
+
+      document.getElementById('btnMatch').disabled = true;
+      document.getElementById('btnNonMatch').disabled = true;
+
+      const cfg = getDiffConfig();
+      if (timerMode === 'timed') {
+        warmupWrap.classList.remove('visible');
+        startStepCountdown(cfg.warmupMs);
+        stepTimerId = setTimeout(() => {
+          currentStep++;
+          renderStep();
+        }, cfg.warmupMs);
+      } else {
+        warmupWrap.classList.add('visible');
+      }
+    } else {
+      banner.className = 'rule-banner';
+      document.getElementById('ruleTitle').textContent = `🧠 比較「當前車廂」與「前 ${nLevel} 節車廂」是否相同？`;
+      document.getElementById('ruleDesc').textContent = `想一想前 ${nLevel} 節車廂是什麼：一樣按綠色【相同】，不一樣按【不同】！`;
+      fb.textContent = '請選擇【相同】或【不同】';
+
+      warmupWrap.classList.remove('visible');
+      respPad.style.display = 'grid';
+      document.getElementById('btnMatch').disabled = false;
+      document.getElementById('btnNonMatch').disabled = false;
+
+      const cfg = getDiffConfig();
+      if (timerMode === 'timed') {
+        startStepCountdown(cfg.stepMs);
+        stepTimerId = setTimeout(() => {
+          if (!stepAnswered) handleTimeoutMiss();
+        }, cfg.stepMs);
+      }
+    }
+
+    renderCarriages();
+  }
+
+  function advanceWarmupStep() {
+    if (currentStep >= nLevel) return;
+    currentStep++;
+    renderStep();
+  }
+
+  function isLureTrial(stepIdx) {
+    const curId = sequenceStream[stepIdx].id;
+    const prev1Match = stepIdx - 1 >= 0 && sequenceStream[stepIdx - 1].id === curId;
+    const prevPlus1Match = stepIdx - (nLevel + 1) >= 0 && sequenceStream[stepIdx - (nLevel + 1)].id === curId;
+    return prev1Match || prevPlus1Match;
+  }
+
+  function handleTimeoutMiss() {
+    stepAnswered = true;
+    clearTimeout(stepTimerId);
+    document.getElementById('btnMatch').disabled = true;
+    document.getElementById('btnNonMatch').disabled = true;
+
+    const actualMatch = sequenceStream[currentStep].id === sequenceStream[currentStep - nLevel].id;
+    if (actualMatch) targetMatchTrials++;
+    else nonMatchTrials++;
+
+    errorCount++;
+    missTimeouts++;
+    consecutiveErrors++;
+    document.getElementById('liveErrors').textContent = String(errorCount);
+    if (consecutiveErrors >= 2) document.getElementById('hintBtn').classList.add('pulse-hint');
+
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip fb-miss';
+    fb.textContent = `⏰ 時間到未作答！前 ${nLevel} 節是「${sequenceStream[currentStep - nLevel].name}」（本題應選${actualMatch ? '相同' : '不同'}）`;
+    playTone('miss');
+
+    setTimeout(goNextStepOrFinish, 1050);
+  }
+
+  function submitJudgment(userSaysMatch) {
+    if (currentStep < nLevel || stepAnswered) return;
+    stepAnswered = true;
+    clearTimeout(stepTimerId);
+
+    document.getElementById('btnMatch').disabled = true;
+    document.getElementById('btnNonMatch').disabled = true;
+
+    const rt = Date.now() - stepStartTime;
+    reactionTimesMs.push(rt);
+    updateLiveAvgRt();
+
+    const curItem = sequenceStream[currentStep];
+    const targetItem = sequenceStream[currentStep - nLevel];
+    const actualMatch = curItem.id === targetItem.id;
+
+    if (actualMatch) targetMatchTrials++;
+    else nonMatchTrials++;
+
+    const fb = document.getElementById('feedbackStrip');
+
+    if (userSaysMatch === actualMatch) {
+      correctCount++;
+      consecutiveErrors = 0;
+      document.getElementById('hintBtn').classList.remove('pulse-hint');
+      if (actualMatch) targetMatchHits++;
+      else correctRejections++;
+
+      document.getElementById('liveCorrect').textContent = String(correctCount);
+      fb.className = 'feedback-strip fb-hit';
+      fb.textContent = actualMatch
+        ? `✅ 答對了！前 ${nLevel} 節確實也是「${targetItem.name}」！`
+        : `✅ 答對了！前 ${nLevel} 節是「${targetItem.name}」，與現在不同！`;
+      playTone('hit');
+    } else {
+      errorCount++;
+      consecutiveErrors++;
+      document.getElementById('liveErrors').textContent = String(errorCount);
+      if (consecutiveErrors >= 2) document.getElementById('hintBtn').classList.add('pulse-hint');
+
+      if (!actualMatch && userSaysMatch) {
+        if (isLureTrial(currentStep)) {
+          lureFalseAlarms++;
+          fb.className = 'feedback-strip fb-miss';
+          fb.textContent = `❌ 差一點！那是剛剛隔壁車廂的，前 ${nLevel} 節其實是「${targetItem.name}」喔！`;
+        } else {
+          generalFalseAlarms++;
+          fb.className = 'feedback-strip fb-miss';
+          fb.textContent = `❌ 不一樣喔！前 ${nLevel} 節是「${targetItem.name}」`;
+        }
+      } else {
+        missTimeouts++;
+        fb.className = 'feedback-strip fb-miss';
+        fb.textContent = `❌ 漏掉了！前 ${nLevel} 節也是「${targetItem.name}」（應該按相同）`;
+      }
+      playTone('miss');
+    }
+
+    const delayAfter = timerMode === 'timed' ? 750 : 950;
+    setTimeout(goNextStepOrFinish, delayAfter);
+  }
+
+  function goNextStepOrFinish() {
+    if (currentStep + 1 < sequenceStream.length) {
+      currentStep++;
+      renderStep();
+    } else {
+      finishSession();
+    }
+  }
+
+  function updateLiveAvgRt() {
+    if (reactionTimesMs.length === 0) return;
+    const sum = reactionTimesMs.reduce((a, b) => a + b, 0);
+    const avgSec = (sum / reactionTimesMs.length / 1000).toFixed(2);
+    document.getElementById('liveAvgRt').textContent = `${avgSec}s`;
+  }
+
+  function peekPastCarriages() {
+    if (currentStep === 0) {
+      showToast('目前是第 1 節車廂，前面還沒有車廂喔！');
+      return;
+    }
+    hintsUsedCount++;
+    peekActive = true;
+    document.getElementById('hintBtn').classList.remove('pulse-hint');
+    renderCarriages();
+    showToast('已掀開前車遮罩 2.5 秒，請觀察記憶視窗！');
+
+    clearTimeout(peekTimerId);
+    peekTimerId = setTimeout(() => {
+      peekActive = false;
+      renderCarriages();
+    }, 2500);
+  }
+
+  function finishSession() {
+    clearTimeout(stepTimerId);
+    clearTimeout(peekTimerId);
+    playTone('complete');
+    document.getElementById('progressFill').style.width = '100%';
+
+    const overallAcc = totalJudgments > 0 ? Math.round((correctCount / totalJudgments) * 100) : 0;
+    const hitRate = targetMatchTrials > 0 ? Math.round((targetMatchHits / targetMatchTrials) * 100) : 0;
+    const meanRtSec = reactionTimesMs.length > 0
+      ? (reactionTimesMs.reduce((a, b) => a + b, 0) / reactionTimesMs.length / 1000).toFixed(2)
+      : '0.00';
+
+    document.getElementById('sumOverallAcc').textContent = `${overallAcc}%`;
+    document.getElementById('sumHitRate').textContent = `${hitRate}%`;
+    document.getElementById('sumLureErr').textContent = `${lureFalseAlarms} 次`;
+    document.getElementById('sumMeanRt').textContent = `${meanRtSec}s`;
+
+    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const modeLabel = timerMode === 'timed' ? '計時挑戰模式' : '練習模式';
+    const today = new Date().toISOString().split('T')[0];
+
+    const clinicalNote = [
+      `【視覺與工作記憶訓練紀錄：列車車廂記憶追蹤 (${nLevel}-Back Updating)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      `訓練設定：${nLevel}-Back｜${bankLabel}｜${diffLabel}（${modeLabel}）｜共 ${totalJudgments} 題判斷（偷看前車提示 ${hintsUsedCount} 次）`,
+      `表現數據：總體正確率 ${overallAcc}%（${correctCount}/${totalJudgments} 題），目標相同命中率 ${hitRate}%（${targetMatchHits}/${targetMatchTrials} 題），平均反應時間 ${meanRtSec} 秒。`,
+      `錯誤型態分析：鄰近誘餌誤報（時序干擾） ${lureFalseAlarms} 次；一般誤報 ${generalFalseAlarms} 次；漏報／逾時未反應 ${missTimeouts} 次。`,
+      `臨床觀察：${overallAcc >= 80 && lureFalseAlarms <= 1 ? `個案在 ${nLevel}-Back 任務中能穩定進行動態資訊更新並抑制鄰近項目干擾，工作記憶更新功能表現良好。` : `個案在持續更新記憶視窗時易受鄰近項目干擾（誘餌誤報）或出現漏報，建議引導個案採用「低聲複誦更新口訣（丟掉最舊、唸出最新兩個）」策略輔助資訊維持。`}`
+    ].join('\n');
+
+    document.getElementById('soapSummaryText').textContent = clinicalNote;
+    document.getElementById('arenaCard').style.display = 'none';
+    document.getElementById('statusStrip').style.display = 'none';
+    document.getElementById('summaryCard').classList.add('show');
+  }
+
+  function copySoapNote() {
+    const text = document.getElementById('soapSummaryText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已複製 N-Back 工作記憶訓練 SOAP 摘要至剪貼簿！');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initFromUrl();
+    restartSession();
+  });
+</script>
+</body>
+</html>
