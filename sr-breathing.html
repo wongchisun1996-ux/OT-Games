@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>潮汐泡泡節律呼吸 (Breathing)｜OT 臨床治療介入互動平台</title>
+<style>
+  :root {
+    --nav-bg:#0f172a; --primary:#0284c7; --primary-hover:#0369a1;
+    --primary-light:#e0f2fe; --primary-soft:#f0f9ff;
+    --indigo:#4f46e5; --indigo-bg:#eef2ff;
+    --success:#059669; --success-bg:#dcfce7;
+    --warning:#d97706; --warning-bg:#fef3c7;
+    --danger:#dc2626; --danger-bg:#fee2e2;
+    --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; --muted:#64748b;
+    --border:#e2e8f0; --radius:16px;
+    --shadow:0 4px 14px rgba(15,23,42,0.07);
+    
+    /* 呼吸專用色 */
+    --breath-inhale: #38bdf8;
+    --breath-hold: #818cf8;
+    --breath-exhale: #34d399;
+    --breath-rest: #cbd5e1;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",
+                "Noto Sans TC","Segoe UI Symbol",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+    min-height:100dvh; display:flex; flex-direction:column; padding-bottom:36px;
+    overflow-x:hidden;
+  }
+
+  /* ============ 導覽列 ============ */
+  .navbar {
+    background:var(--nav-bg); color:#fff; padding:0 20px; min-height:60px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:10px;
+    position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);
+  }
+  .nav-left { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .back-btn {
+    background:rgba(255,255,255,.12); color:#f8fafc; text-decoration:none;
+    padding:6px 12px; border-radius:8px; font-size:13px; font-weight:700;
+    transition:.15s;
+  }
+  .back-btn:hover { background:rgba(255,255,255,.22); }
+  .module-title { font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .nav-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+  .btn {
+    padding:8px 14px; border-radius:9px; border:none; font-size:13px;
+    font-weight:700; cursor:pointer; display:inline-flex; align-items:center;
+    justify-content:center; gap:6px; transition:.15s; text-decoration:none;
+    font-family:inherit;
+  }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--primary-hover); }
+  .btn-success { background:var(--success); color:#fff; }
+  .btn-success:hover:not(:disabled) { background:#047857; }
+  .btn-outline { background:#fff; color:var(--primary-hover); border:1.5px solid var(--primary); }
+  .btn-outline:hover:not(:disabled) { background:var(--primary-soft); }
+  .btn-secondary { background:#e2e8f0; color:var(--text); }
+  .btn-secondary:hover:not(:disabled) { background:#cbd5e1; }
+  .btn-ghost-light {
+    background:rgba(255,255,255,.1); color:#e2e8f0;
+    border:1px solid rgba(255,255,255,.22);
+  }
+  .btn-ghost-light:hover { background:rgba(255,255,255,.2); }
+  .btn-lg { padding:13px 26px; font-size:15px; border-radius:12px; }
+
+  /* ============ 控制列 ============ */
+  .control-bar {
+    background:#fff; border-bottom:1px solid var(--border);
+    padding:10px 20px; display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:10px; font-size:13px;
+  }
+  .control-group { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .control-select {
+    padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1;
+    background:#f8fafc; font-size:13px; font-weight:600; color:var(--text);
+    outline:none; font-family:inherit;
+  }
+  .student-pill {
+    background:var(--primary-light); color:var(--primary-hover);
+    padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px;
+  }
+
+  /* ============ 主容器 ============ */
+  .container {
+    max-width:900px; width:100%; margin:18px auto 0 auto; padding:0 16px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+
+  /* ============ 狀態條 ============ */
+  .status-strip {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:12px 18px; box-shadow:var(--shadow);
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+  }
+  .progress-wrap { flex:1; min-width:200px; }
+  .progress-label {
+    display:flex; justify-content:space-between; font-size:13px;
+    font-weight:700; margin-bottom:6px;
+  }
+  .progress-track {
+    height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; background:linear-gradient(90deg,#38bdf8,#818cf8);
+    width:0%; transition:width .25s ease;
+  }
+  .stats-badges { display:flex; gap:10px; flex-wrap:wrap; }
+  .stat-chip {
+    background:#f8fafc; border:1px solid var(--border); padding:6px 12px;
+    border-radius:10px; font-size:13px; font-weight:700;
+  }
+  .stat-chip span { color:var(--primary-hover); }
+  .stat-chip.good span { color:var(--success); }
+
+  /* ============ 訓練舞台 ============ */
+  .arena-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; position:relative;
+    display:flex; flex-direction:column; align-items:center;
+  }
+
+  .task-banner {
+    width:100%;
+    border-radius:14px; padding:14px 18px; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+    border:2.5px solid #bae6fd; background:#f0f9ff;
+  }
+  .task-title { font-size:17px; font-weight:900; display:flex; align-items:center; gap:8px; }
+  .task-desc { font-size:13px; color:var(--text); margin-top:2px; }
+  .phase-pill {
+    padding:7px 15px; border-radius:999px; font-size:13px; font-weight:800;
+    background:#fff; border:1.5px solid #94a3b8; color:var(--text);
+    white-space:nowrap;
+  }
+  .phase-pill.phase-watch { background:#fef3c7; border-color:#d97706; color:#92400e; }
+  .phase-pill.phase-input { background:#dcfce7; border-color:#059669; color:#065f46; }
+  .phase-pill.phase-finish { background:#e0e7ff; border-color:#6366f1; color:#3730a3; }
+
+  /* 呼吸視覺區 */
+  .breathing-stage {
+    position:relative;
+    width:100%;
+    max-width:400px;
+    height: 400px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:20px;
+  }
+
+  .breath-circle-wrap {
+    position:relative;
+    width:240px;
+    height:240px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* 時間進度環 */
+  .progress-ring {
+    position:absolute; inset:0;
+    transform:rotate(-90deg);
+    pointer-events:none;
+  }
+  .ring-track {
+    fill:none; stroke:#e2e8f0; stroke-width:6;
+  }
+  .ring-fill {
+    fill:none; stroke:var(--breath-inhale); stroke-width:6;
+    stroke-linecap:round; stroke-dasharray:628; stroke-dashoffset:0;
+    transition:stroke .4s ease;
+  }
+
+  /* 呼吸泡泡本體 */
+  .breath-bubble {
+    width:100px; height:100px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #fff, var(--breath-inhale));
+    box-shadow:0 0 30px rgba(56,189,248,.4);
+    transition:transform .1s linear, background .4s ease, box-shadow .4s ease;
+    position:absolute;
+    z-index:2;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:900; font-size:20px;
+    text-shadow:0 2px 4px rgba(0,0,0,.2);
+  }
+  .breath-bubble.hold {
+    background:radial-gradient(circle at 30% 30%, #fff, var(--breath-hold));
+    box-shadow:0 0 40px rgba(129,140,248,.5);
+  }
+  .breath-bubble.exhale {
+    background:radial-gradient(circle at 30% 30%, #fff, var(--breath-exhale));
+    box-shadow:0 0 20px rgba(52,211,153,.3);
+  }
+  .breath-bubble.rest {
+    background:radial-gradient(circle at 30% 30%, #fff, var(--breath-rest));
+    box-shadow:0 0 10px rgba(203,213,225,.2);
+    color: #94a3b8;
+  }
+
+  .breath-instruction {
+    font-size:24px;
+    font-weight:900;
+    margin-top:20px;
+    color:var(--primary-hover);
+    letter-spacing:2px;
+    min-height:36px;
+    text-align:center;
+  }
+  .breath-timer-text {
+    font-size:16px;
+    font-weight:700;
+    color:var(--muted);
+    margin-top:4px;
+  }
+
+  /* 遮罩 */
+  .overlay {
+    position:absolute; inset:0;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(4px);
+    border-radius:var(--radius);
+    display:none; flex-direction:column;
+    align-items:center; justify-content:center;
+    z-index:10; text-align:center; padding:24px;
+  }
+  .overlay.show { display:flex; }
+  .overlay h3 { font-size:22px; margin-bottom:8px; color:var(--text); }
+  .overlay p { font-size:14px; color:var(--muted); line-height:1.6; max-width:400px; margin-bottom:20px; }
+
+  /* 情緒自評表 */
+  .sam-scale {
+    display:flex; gap:10px; margin-bottom:20px;
+  }
+  .sam-btn {
+    width:44px; height:44px;
+    border-radius:50%;
+    border:2px solid #cbd5e1;
+    background:#fff;
+    font-size:20px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; transition:.15s;
+  }
+  .sam-btn:hover { border-color:var(--primary); transform:scale(1.1); }
+  .sam-btn.active { border-color:var(--primary); background:var(--primary-soft); transform:scale(1.15); box-shadow:0 0 10px rgba(2,132,199,.2); }
+
+  .feedback-strip {
+    width:100%;
+    min-height:46px; border-radius:12px; padding:10px 16px;
+    font-size:14px; font-weight:800; display:flex; align-items:center;
+    justify-content:center; text-align:center;
+    background:#f8fafc; border:1px solid var(--border); color:var(--muted);
+    transition:.15s;
+  }
+  .feedback-strip.fb-watch { background:var(--warning-bg); border-color:#fcd34d; color:#92400e; }
+
+  .play-actions {
+    display:flex; gap:8px; justify-content:center;
+    margin-top:16px; flex-wrap:wrap;
+  }
+
+  /* ============ 總結卡片 ============ */
+  .summary-card {
+    display:none; background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:24px;
+  }
+  .summary-card.show { display:block; animation:fadeUp .3s ease; }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .summary-header { text-align:center; margin-bottom:20px; }
+  .summary-header h2 { font-size:22px; margin-bottom:6px; }
+
+  .metrics-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; margin-bottom:18px;
+  }
+  .metric-box {
+    background:#f8fafc; border:1px solid var(--border); border-radius:12px;
+    padding:14px; text-align:center;
+  }
+  .metric-box .val {
+    font-size:24px; font-weight:800; color:var(--primary-hover);
+    font-variant-numeric:tabular-nums;
+  }
+  .metric-box .val.good { color:var(--success); }
+  .metric-box .val.warn { color:#b45309; }
+  .metric-box .lbl {
+    font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
+  }
+
+  .soap-box {
+    background:var(--primary-soft); border:1px solid #bae6fd;
+    border-radius:12px; padding:16px 18px;
+    font-size:13px; line-height:1.85; white-space:pre-wrap;
+    margin-bottom:16px;
+    font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+    color:#1e293b;
+  }
+
+  .history-panel {
+    background:#f8fafc; border:1px solid var(--border);
+    border-radius:12px; padding:16px 18px; margin-bottom:16px;
+  }
+  .history-panel h3 {
+    font-size:14px; font-weight:800; color:var(--text);
+    margin-bottom:10px; display:flex; align-items:center; gap:6px;
+  }
+  .history-table-wrap { overflow-x:auto; }
+  .history-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .history-table th, .history-table td {
+    padding:8px 10px; text-align:left;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  .history-table th {
+    color:var(--muted); font-size:11px; letter-spacing:.5px;
+    font-weight:800; background:#fff;
+  }
+  .history-table td { font-variant-numeric:tabular-nums; }
+  .history-table tr:last-child td { border-bottom:none; }
+  .history-actions { margin-top:12px; text-align:right; }
+
+  .summary-actions {
+    display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
+  }
+
+  .toast {
+    position:fixed; bottom:24px; right:24px;
+    background:var(--nav-bg); color:#fff; padding:10px 18px;
+    border-radius:10px; font-size:13px; font-weight:600;
+    box-shadow:0 8px 20px rgba(0,0,0,.22);
+    transform:translateY(80px); opacity:0; transition:.25s ease;
+    z-index:999; max-width:78vw;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @media (max-width:520px) {
+    .status-strip { padding:10px 12px; }
+    .arena-card { padding:16px; }
+    .navbar { padding:0 12px; }
+    .control-bar { padding:10px 12px; }
+    .module-title { font-size:15px; }
+    .metric-box .val { font-size:20px; }
+    .summary-card { padding:18px; }
+    .breathing-stage { height: 340px; }
+    .breath-circle-wrap { width: 200px; height: 200px; }
+    .breath-bubble { width: 80px; height: 80px; }
+    .breath-instruction { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+    <div class="module-title">🫧 潮汐泡泡節律呼吸</div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+
+    <label style="font-weight:700;">呼吸模式：</label>
+    <select id="patternSelect" class="control-select">
+      <option value="box" selected>方形呼吸 (4-4-4-4)</option>
+      <option value="478">放鬆呼吸 (4-7-8)</option>
+      <option value="deep">深層呼吸 (5-2-6)</option>
+    </select>
+
+    <label style="font-weight:700;">難度：</label>
+    <select id="diffSelect" class="control-select">
+      <option value="easy">初階（3 循環）</option>
+      <option value="medium" selected>進階（5 循環）</option>
+      <option value="hard">挑戰（8 循環）</option>
+    </select>
+  </div>
+</div>
+
+<main class="container">
+
+  <div class="status-strip" id="statusStrip">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressText">第 1 / 5 循環</span>
+        <span id="modeBadgeText">節律引導</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="stats-badges">
+      <div class="stat-chip">⏱️ 總用時：<span id="liveTime">—</span></div>
+    </div>
+  </div>
+
+  <div class="arena-card" id="arenaCard">
+    <div class="task-banner" id="taskBanner">
+      <div>
+        <div class="task-title" id="taskTitle">🎯 任務規則：放鬆身體，跟隨泡泡的節奏呼吸</div>
+        <div class="task-desc" id="taskDesc">請將注意力集中在畫面的泡泡上，吸氣時想像把空氣吸入腹部，呼氣時緩慢吐出。</div>
+      </div>
+      <div class="phase-pill phase-watch" id="phasePill">👀 準備中…</div>
+    </div>
+
+    <div class="breathing-stage">
+      <div class="breath-circle-wrap">
+        <!-- SVG 進度環 -->
+        <svg class="progress-ring" width="240" height="240" viewBox="0 0 240 240">
+          <circle class="ring-track" cx="120" cy="120" r="110"></circle>
+          <circle class="ring-fill" id="ringFill" cx="120" cy="120" r="110"></circle>
+        </svg>
+        <!-- 呼吸泡泡 -->
+        <div class="breath-bubble" id="breathBubble">吸</div>
+      </div>
+      
+      <div class="breath-instruction" id="breathInstruction">準備好跟隨節奏</div>
+      <div class="breath-timer-text" id="breathTimerText">3</div>
+    </div>
+
+    <!-- 狀態遮罩 -->
+    <div class="overlay show" id="startOverlay">
+      <h3>開始前：請自評目前的情緒狀態</h3>
+      <p>1 分代表非常焦慮/緊張，5 分代表非常平靜/放鬆。這有助於我們比較訓練前後的效果。</p>
+      <div class="sam-scale" id="preSamScale">
+        <div class="sam-btn" data-val="1">😫</div>
+        <div class="sam-btn" data-val="2">😟</div>
+        <div class="sam-btn" data-val="3">😐</div>
+        <div class="sam-btn" data-val="4">🙂</div>
+        <div class="sam-btn" data-val="5">😌</div>
+      </div>
+      <button class="btn btn-primary btn-lg" id="btnStart" disabled>🚀 開始引導</button>
+    </div>
+
+    <div class="overlay" id="endOverlay">
+      <h3>訓練完成！請再次自評目前的情緒狀態</h3>
+      <p>感受一下現在的身體與剛才相比，是否有變得比較放鬆？</p>
+      <div class="sam-scale" id="postSamScale">
+        <div class="sam-btn" data-val="1">😫</div>
+        <div class="sam-btn" data-val="2">😟</div>
+        <div class="sam-btn" data-val="3">😐</div>
+        <div class="sam-btn" data-val="4">🙂</div>
+        <div class="sam-btn" data-val="5">😌</div>
+      </div>
+      <button class="btn btn-success btn-lg" id="btnFinish" disabled>✅ 查看結果</button>
+    </div>
+
+    <div class="feedback-strip fb-watch" id="feedbackStrip">
+      請先選擇情緒分數，然後點擊開始
+    </div>
+
+    <div class="play-actions">
+      <button class="btn btn-secondary" id="btnAbort" disabled>🏁 提早結束</button>
+    </div>
+  </div>
+
+  <!-- 總結報告 -->
+  <div class="summary-card" id="summaryCard">
+    <div class="summary-header">
+      <div style="font-size:38px;margin-bottom:6px;">🌿</div>
+      <h2>節律呼吸訓練完成！</h2>
+      <p style="color:var(--muted);font-size:14px;">以下為呼吸順從性與情緒調節分析</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="val" id="sumTotal">—s</div>
+        <div class="lbl">總完成時間</div>
+      </div>
+      <div class="metric-box">
+        <div class="val good" id="sumCycles">0 / 0</div>
+        <div class="lbl">完成循環數</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumPattern">—</div>
+        <div class="lbl">呼吸模式</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumPreSam">—</div>
+        <div class="lbl">訓練前情緒 (1-5)</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumPostSam">—</div>
+        <div class="lbl">訓練後情緒 (1-5)</div>
+      </div>
+      <div class="metric-box">
+        <div class="val good" id="sumDelta">—</div>
+        <div class="lbl">情緒變化</div>
+      </div>
+    </div>
+
+    <div class="soap-box" id="soapSummaryText"></div>
+
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3>📈 歷次紀錄（本裝置）</h3>
+      <div class="history-table-wrap">
+        <table class="history-table" id="historyTable"></table>
+      </div>
+      <div class="history-actions">
+        <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+      </div>
+    </div>
+
+    <div class="summary-actions">
+      <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
+      <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 參數與常數
+     ============================================================ */
+  const PATTERNS = {
+    box: { label: '方形呼吸 (4-4-4-4)', inhale: 4, hold: 4, exhale: 4, rest: 4 },
+    '478': { label: '放鬆呼吸 (4-7-8)', inhale: 4, hold: 7, exhale: 8, rest: 0 },
+    deep: { label: '深層呼吸 (5-2-6)', inhale: 5, hold: 2, exhale: 6, rest: 0 }
+  };
+
+  const DIFFICULTY = {
+    easy:   { label: '初階', cycles: 3 },
+    medium: { label: '進階', cycles: 5 },
+    hard:   { label: '挑戰', cycles: 8 }
+  };
+
+  const cfg = {
+    pattern: 'box',
+    diff: 'medium',
+    student: ''
+  };
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let booted = false;
+
+  // 狀態
+  let runState = 'idle'; // idle | playing | finished
+  let currentCycle = 0;
+  let totalCycles = 5;
+  let phases = []; // 當前模式的階段陣列 [{type, duration}]
+  
+  let startTime = 0;
+  let endTime = 0;
+  let preSam = 3;
+  let postSam = 3;
+
+  // 動畫與計時
+  let reqAnimId = null;
+  let phaseStartTime = 0;
+  let currentPhaseIdx = 0;
+  let isPlaying = false;
+  let phaseTimeout = null;
+
+  const HISTORY_KEY = 'ot-breathing-history-v1';
+  const MAX_HISTORY = 12;
+
+  /* ============================================================
+     2. DOM 快取
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+
+  const el = {
+    studentBadge: $('studentBadge'),
+    patternSelect: $('patternSelect'),
+    diffSelect: $('diffSelect'),
+    soundToggleBtn: $('soundToggleBtn'),
+    btnRestartTop: $('btnRestartTop'),
+
+    progressText: $('progressText'),
+    modeBadgeText: $('modeBadgeText'),
+    progressFill: $('progressFill'),
+    liveTime: $('liveTime'),
+    statusStrip: $('statusStrip'),
+
+    arenaCard: $('arenaCard'),
+    taskBanner: $('taskBanner'),
+    taskTitle: $('taskTitle'),
+    taskDesc: $('taskDesc'),
+    phasePill: $('phasePill'),
+
+    breathBubble: $('breathBubble'),
+    breathInstruction: $('breathInstruction'),
+    breathTimerText: $('breathTimerText'),
+    ringFill: $('ringFill'),
+
+    startOverlay: $('startOverlay'),
+    endOverlay: $('endOverlay'),
+    preSamScale: $('preSamScale'),
+    postSamScale: $('postSamScale'),
+    btnStart: $('btnStart'),
+    btnFinish: $('btnFinish'),
+    
+    feedbackStrip: $('feedbackStrip'),
+    btnAbort: $('btnAbort'),
+
+    summaryCard: $('summaryCard'),
+    sumTotal: $('sumTotal'),
+    sumCycles: $('sumCycles'),
+    sumPattern: $('sumPattern'),
+    sumPreSam: $('sumPreSam'),
+    sumPostSam: $('sumPostSam'),
+    sumDelta: $('sumDelta'),
+    soapSummaryText: $('soapSummaryText'),
+    btnCopySoap: $('btnCopySoap'),
+    btnRetry: $('btnRetry'),
+
+    historyPanel: $('historyPanel'),
+    historyTable: $('historyTable'),
+    btnClearHistory: $('btnClearHistory'),
+
+    toast: $('toast')
+  };
+
+  /* ============================================================
+     3. 工具函式
+     ============================================================ */
+  function showToast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2600);
+  }
+  function fmtSec(ms) {
+    if (!isFinite(ms) || ms < 0) return '0.0';
+    return (ms / 1000).toFixed(1);
+  }
+
+  function beep(freq, dur, type, vol) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol || 0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  // 吸氣：升頻；呼氣：降頻；屏息：平穩單音
+  const soundInhale = () => beep(440, 0.8, 'sine', 0.04);
+  const soundExhale = () => beep(330, 1.2, 'sine', 0.04);
+  const soundHold   = () => beep(550, 0.3, 'triangle', 0.02);
+  const soundComplete = () => {
+    beep(523.25, 0.2, 'sine', 0.06);
+    setTimeout(() => beep(659.25, 0.2, 'sine', 0.06), 200);
+    setTimeout(() => beep(783.99, 0.4, 'sine', 0.06), 400);
+  };
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  /* ============================================================
+     4. 初始化與參數
+     ============================================================ */
+  function initFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    const diff = p.get('diff');
+    const student = p.get('student');
+
+    if (diff && DIFFICULTY[diff]) cfg.diff = diff;
+    if (student) cfg.student = decodeURIComponent(student).slice(0, 24);
+  }
+
+  function applyConfigToUI() {
+    el.diffSelect.value = cfg.diff;
+    el.studentBadge.textContent = '個案：' + (cfg.student || '一般訓練');
+    updatePatternSelect();
+  }
+
+  function updatePatternSelect() {
+    const p = PATTERNS[cfg.pattern];
+    let seq = [];
+    if (p.inhale > 0) seq.push({ type: 'inhale', dur: p.inhale });
+    if (p.hold > 0) seq.push({ type: 'hold', dur: p.hold });
+    if (p.exhale > 0) seq.push({ type: 'exhale', dur: p.exhale });
+    if (p.rest > 0) seq.push({ type: 'rest', dur: p.rest });
+    phases = seq;
+  }
+
+  /* ============================================================
+     5. 情緒自評表控制
+     ============================================================ */
+  function bindSamScale(container, isPre) {
+    container.innerHTML = '';
+    const emojis = ['😫', '😟', '😐', '🙂', '😌'];
+    for (let i = 0; i < 5; i++) {
+      const val = i + 1;
+      const btn = document.createElement('div');
+      btn.className = 'sam-btn' + (val === 3 ? ' active' : '');
+      btn.textContent = emojis[i];
+      btn.dataset.val = val;
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.sam-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (isPre) {
+          preSam = val;
+          el.btnStart.disabled = false;
+          el.feedbackStrip.textContent = '情緒已記錄，請點擊「開始引導」';
+          el.feedbackStrip.className = 'feedback-strip';
+        } else {
+          postSam = val;
+          el.btnFinish.disabled = false;
+          el.feedbackStrip.textContent = '情緒已記錄，請點擊「查看結果」';
+          el.feedbackStrip.className = 'feedback-strip';
+        }
+      });
+      container.appendChild(btn);
+    }
+  }
+
+  /* ============================================================
+     6. 核心流程：呼吸節律引導
+     ============================================================ */
+  function startSession() {
+    if (runState === 'playing') return;
+    
+    totalCycles = DIFFICULTY[cfg.diff].cycles;
+    currentCycle = 0;
+    currentPhaseIdx = 0;
+    startTime = performance.now();
+    isPlaying = true;
+    runState = 'playing';
+
+    el.startOverlay.classList.remove('show');
+    el.endOverlay.classList.remove('show');
+    el.btnAbort.disabled = false;
+    el.phasePill.className = 'phase-pill phase-input';
+    el.phasePill.textContent = '🌊 引導中…';
+
+    updateProgressUI();
+    runNextPhase();
+  }
+
+  function runNextPhase() {
+    if (!isPlaying) return;
+    
+    // 如果所有循環結束
+    if (currentCycle >= totalCycles) {
+      finishSession();
+      return;
+    }
+
+    const phase = phases[currentPhaseIdx];
+    phaseStartTime = performance.now();
+    
+    // 更新 UI 文字與顏色
+    let text = '';
+    let pillText = '';
+    let bubbleClass = '';
+    let ringColor = '';
+    
+    if (phase.type === 'inhale') {
+      text = '吸氣... 肚子慢慢鼓起';
+      pillText = '🌬️ 吸氣';
+      bubbleClass = '';
+      ringColor = 'var(--breath-inhale)';
+      if (soundEnabled) soundInhale();
+    } else if (phase.type === 'hold') {
+      text = '屏息... 保持放鬆';
+      pillText = '⏸️ 屏息';
+      bubbleClass = 'hold';
+      ringColor = 'var(--breath-hold)';
+      if (soundEnabled) soundHold();
+    } else if (phase.type === 'exhale') {
+      text = '呼氣... 慢慢吐出';
+      pillText = '💨 呼氣';
+      bubbleClass = 'exhale';
+      ringColor = 'var(--breath-exhale)';
+      if (soundEnabled) soundExhale();
+    } else if (phase.type === 'rest') {
+      text = '休息... 感受身體';
+      pillText = '🌿 休息';
+      bubbleClass = 'rest';
+      ringColor = 'var(--breath-rest)';
+    }
+
+    el.breathInstruction.textContent = text;
+    el.phasePill.textContent = pillText;
+    el.breathBubble.className = 'breath-bubble ' + bubbleClass;
+    el.ringFill.style.stroke = ringColor;
+
+    // 啟動動畫循環
+    if (reqAnimId) cancelAnimationFrame(reqAnimId);
+    reqAnimId = requestAnimationFrame(animLoop);
+
+    // 設定該階段結束的 Timer
+    if (phaseTimeout) clearTimeout(phaseTimeout);
+    phaseTimeout = setTimeout(() => {
+      if (!isPlaying) return;
+      currentPhaseIdx++;
+      if (currentPhaseIdx >= phases.length) {
+        currentPhaseIdx = 0;
+        currentCycle++;
+        updateProgressUI();
+      }
+      runNextPhase();
+    }, phase.dur * 1000);
+  }
+
+  // 呼吸動畫循環
+  function animLoop() {
+    if (!isPlaying) {
+      reqAnimId = null;
+      return;
+    }
+
+    const now = performance.now();
+    const phase = phases[currentPhaseIdx];
+    const elapsed = now - phaseStartTime;
+    const progress = Math.min(1, elapsed / (phase.dur * 1000));
+    
+    // 計算泡泡大小 (100px ~ 220px)
+    let size = 100;
+    if (phase.type === 'inhale') {
+      size = 100 + (220 - 100) * easeInOutSine(progress);
+    } else if (phase.type === 'hold') {
+      size = 220;
+    } else if (phase.type === 'exhale') {
+      size = 220 - (220 - 100) * easeInOutSine(progress);
+    } else if (phase.type === 'rest') {
+      size = 100;
+    }
+
+    el.breathBubble.style.width = size + 'px';
+    el.breathBubble.style.height = size + 'px';
+    
+    // 泡泡內文字（縮放時字體保持固定）
+    const fontSize = Math.max(16, 30 - (size - 100) * 0.05);
+    el.breathBubble.style.fontSize = fontSize + 'px';
+
+    // 倒數計時文字
+    const timeLeft = Math.max(0, phase.dur - Math.floor(elapsed / 1000));
+    el.breathTimerText.textContent = timeLeft;
+
+    // 更新進度環 (0 到 628)
+    el.ringFill.style.strokeDashoffset = 628 - (628 * progress);
+
+    // 總時間更新
+    el.liveTime.textContent = fmtSec(now - startTime) + 's';
+
+    reqAnimId = requestAnimationFrame(animLoop);
+  }
+
+  function easeInOutSine(x) {
+    return -(Math.cos(Math.PI * x) - 1) / 2;
+  }
+
+  function updateProgressUI() {
+    if (currentCycle >= totalCycles) {
+      el.progressText.textContent = `完成`;
+      el.progressFill.style.width = '100%';
+    } else {
+      el.progressText.textContent = `第 ${currentCycle + 1} / ${totalCycles} 循環`;
+      el.progressFill.style.width = `${(currentCycle / totalCycles) * 100}%`;
+    }
+  }
+
+  /* ============================================================
+     7. 結束與評估
+     ============================================================ */
+  function finishSession(aborted = false) {
+    isPlaying = false;
+    runState = 'finished';
+    endTime = performance.now();
+    
+    if (reqAnimId) cancelAnimationFrame(reqAnimId);
+    if (phaseTimeout) clearTimeout(phaseTimeout);
+    
+    el.btnAbort.disabled = true;
+    el.phasePill.className = 'phase-pill phase-finish';
+    el.phasePill.textContent = aborted ? '🏁 提早結束' : '🏁 完成';
+    el.breathInstruction.textContent = '訓練已結束';
+    el.breathTimerText.textContent = '';
+    
+    soundComplete();
+    el.endOverlay.classList.add('show');
+    el.feedbackStrip.textContent = '請為目前的情緒狀態評分';
+    el.feedbackStrip.className = 'feedback-strip fb-watch';
+  }
+
+  function showReport() {
+    const total = Math.max(1, endTime - startTime);
+    const delta = postSam - preSam;
+    
+    el.sumTotal.textContent = fmtSec(total) + 's';
+    el.sumCycles.textContent = `${currentCycle} / ${totalCycles}`;
+    el.sumPattern.textContent = PATTERNS[cfg.pattern].label;
+    el.sumPreSam.textContent = preSam;
+    el.sumPostSam.textContent = postSam;
+    
+    let deltaText = '無變化';
+    let deltaClass = '';
+    if (delta > 0) {
+      deltaText = `↑ ${delta} 分`;
+      deltaClass = 'good';
+    } else if (delta < 0) {
+      deltaText = `↓ ${Math.abs(delta)} 分`;
+      deltaClass = 'bad';
+    }
+    el.sumDelta.textContent = deltaText;
+    el.sumDelta.className = 'val ' + deltaClass;
+
+    el.soapSummaryText.textContent = buildSoapText({
+      total, delta, aborted: currentCycle < totalCycles
+    });
+
+    saveHistory({
+      ts: Date.now(),
+      student: cfg.student || '',
+      pattern: cfg.pattern,
+      diff: cfg.diff,
+      cycles: currentCycle,
+      totalCycles: totalCycles,
+      total: Math.round(total),
+      preSam, postSam, delta
+    });
+    
+    renderHistory();
+
+    el.summaryCard.classList.add('show');
+    el.arenaCard.style.display = 'none';
+    el.statusStrip.style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildSoapText(ctx) {
+    const { total, delta, aborted } = ctx;
+    const today = new Date().toISOString().split('T')[0];
+    const patternLabel = PATTERNS[cfg.pattern].label;
+    const diffLabel = DIFFICULTY[cfg.diff].label;
+
+    const setupLine = `訓練設定：${patternLabel}｜${diffLabel}｜預設 ${totalCycles} 循環`;
+
+    let cycleStr = `實際完成 ${currentCycle} 循環（完成度 ${Math.round((currentCycle/totalCycles)*100)}%）`;
+    if (aborted) cycleStr += '，為提早結束';
+
+    const perfLine = `表現數據：總引導時間 ${fmtSec(total)} 秒，${cycleStr}。`;
+
+    const errLine = `錯誤與行為分析：${aborted ? '未完成完整循環，可能受注意力或身體不適中斷。' : '過程平順，無中斷紀錄。'} 主觀情緒自評由 ${preSam} 分變化至 ${postSam} 分。`;
+
+    let obs = '';
+    if (delta > 0 && currentCycle >= totalCycles) {
+      obs = `個案能完整跟隨節律，且主觀焦慮/緊張感下降（提升 ${delta} 分），顯示此呼吸節律對其具有實質的自我調節（Self-Regulation）效果。建議可作為日常課前或情緒激動時的降溫工具。`;
+    } else if (delta === 0 && currentCycle >= totalCycles) {
+      obs = `個案能完整跟隨節律，但主觀情緒未見明顯變化。可能因訓練時間過短，或個案對深呼吸技巧尚未熟練。建議延長練習時間，或引導個案將注意力更集中於腹部起伏。`;
+    } else if (delta < 0) {
+      obs = `個案情緒自評分數下降，可能與強迫深呼吸導致的過度換氣不適，或對引導節奏感到抗拒有關。建議先縮短訓練時間，或改採更自然的「4-4-4」模式，並確認個案是否有呼吸道相關不適。`;
+    } else {
+      obs = `訓練未完整完成（完成 ${currentCycle} 循環）。建議下次先以初階（3循環）建立成功經驗，或確認環境是否過於吵雜影響專注。`;
+    }
+
+    const obsLine = `臨床觀察：${obs}`;
+    const header = `【OT 臨床訓練紀錄：感覺調節與節律呼吸 (Breathing Regulation)】`;
+    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
+
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
+  }
+
+  /* ============================================================
+     8. 歷史紀錄
+     ============================================================ */
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    if (!arr.length) {
+      el.historyPanel.style.display = 'none';
+      return;
+    }
+    el.historyPanel.style.display = 'block';
+
+    const rows = arr.slice(0, 8).map(function (h) {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' +
+        String(d.getMinutes()).padStart(2, '0');
+      const pLabel = PATTERNS[h.pattern] ? PATTERNS[h.pattern].label.split(' (')[0] : h.pattern;
+      const deltaStr = h.delta > 0 ? `+${h.delta}` : h.delta;
+      
+      return '<tr>' +
+        '<td>' + ds + '</td>' +
+        '<td>' + pLabel + '</td>' +
+        '<td>' + fmtSec(h.total) + 's</td>' +
+        '<td>' + h.cycles + ' / ' + h.totalCycles + '</td>' +
+        '<td>' + h.preSam + ' 分</td>' +
+        '<td>' + h.postSam + ' 分</td>' +
+        '<td>' + deltaStr + '</td>' +
+        '</tr>';
+    }).join('');
+
+    el.historyTable.innerHTML =
+      '<thead><tr>' +
+      '<th>時間</th><th>模式</th><th>時間</th><th>完成數</th>' +
+      '<th>前情緒</th><th>後情緒</th><th>變化</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除本裝置的歷史紀錄');
+  }
+
+  /* ============================================================
+     9. 複製與重置
+     ============================================================ */
+  function copySoap() {
+    const text = el.soapSummaryText.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已複製 SOAP 評估紀錄至剪貼簿'),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
+  }
+
+  function prepareIdleState() {
+    isPlaying = false;
+    if (reqAnimId) cancelAnimationFrame(reqAnimId);
+    if (phaseTimeout) clearTimeout(phaseTimeout);
+    runState = 'idle';
+    
+    el.summaryCard.classList.remove('show');
+    el.arenaCard.style.display = 'flex';
+    el.statusStrip.style.display = 'flex';
+    
+    el.startOverlay.classList.add('show');
+    el.endOverlay.classList.remove('show');
+    el.btnStart.disabled = true;
+    el.btnFinish.disabled = true;
+    el.btnAbort.disabled = true;
+    
+    el.phasePill.className = 'phase-pill phase-watch';
+    el.phasePill.textContent = '👀 準備中…';
+    el.feedbackStrip.className = 'feedback-strip fb-watch';
+    el.feedbackStrip.textContent = '請先選擇情緒分數，然後點擊開始';
+    
+    el.breathBubble.style.width = '100px';
+    el.breathBubble.style.height = '100px';
+    el.breathBubble.className = 'breath-bubble';
+    el.breathBubble.textContent = '吸';
+    el.breathInstruction.textContent = '準備好跟隨節奏';
+    el.breathTimerText.textContent = '3';
+    el.ringFill.style.strokeDashoffset = 628;
+    
+    el.liveTime.textContent = '—';
+    el.progressFill.style.width = '0%';
+    el.progressText.textContent = `第 1 / ${DIFFICULTY[cfg.diff].cycles} 循環`;
+
+    preSam = 3;
+    postSam = 3;
+    bindSamScale(el.preSamScale, true);
+    bindSamScale(el.postSamScale, false);
+    
+    updatePatternSelect();
+  }
+
+  /* ============================================================
+     10. 事件綁定
+     ============================================================ */
+  function bindEvents() {
+    el.patternSelect.addEventListener('change', (e) => {
+      cfg.pattern = e.target.value;
+      prepareIdleState();
+    });
+    el.diffSelect.addEventListener('change', (e) => {
+      cfg.diff = e.target.value;
+      prepareIdleState();
+    });
+    el.soundToggleBtn.addEventListener('click', toggleSound);
+    el.btnRestartTop.addEventListener('click', () => {
+      prepareIdleState();
+      showToast('已重新開始');
+    });
+    el.btnStart.addEventListener('click', startSession);
+    el.btnFinish.addEventListener('click', showReport);
+    el.btnAbort.addEventListener('click', () => finishSession(true));
+    
+    el.btnRetry.addEventListener('click', prepareIdleState);
+    el.btnCopySoap.addEventListener('click', copySoap);
+    el.btnClearHistory.addEventListener('click', clearHistory);
+  }
+
+  /* ============================================================
+     11. 初始化
+     ============================================================ */
+  function boot() {
+    if (booted) return;
+    booted = true;
+
+    initFromURL();
+    applyConfigToUI();
+    bindEvents();
+    prepareIdleState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  /* ============================================================
+     12. 精準錯誤監聽
+     ============================================================ */
+  window.addEventListener('error', (e) => {
+    if (e.error instanceof Error) {
+      console.error('[Breathing JS Error]', e.error);
+      showToast('JS 錯誤：' + e.message);
+    }
+  });
+
+  window.addEventListener('unhandledrejection', (e) => {
+    if (e.reason instanceof Error) {
+      console.error('[Breathing Promise Error]', e.reason);
+      showToast('Promise 錯誤：' + e.reason.message);
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
