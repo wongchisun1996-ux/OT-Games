@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>記憶密碼保險箱：工作記憶與序列操作｜執行功能訓練模組</title>
+  <style>
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --primary-soft: #f0f9ff;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    /* 1. 頂部導覽列 */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .module-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-outline { background: #ffffff; color: var(--primary-hover); border: 1.5px solid var(--primary); }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-hint {
+      background: var(--warning-bg);
+      color: #b45309;
+      border: 1.5px solid #fcd34d;
+    }
+    .btn-hint.pulse-hint {
+      animation: hintPulse 1.2s infinite;
+      border-color: #d97706;
+    }
+    .btn-hint.active-scaffold {
+      background: #fef08a;
+      border-color: #ca8a04;
+      color: #854d0e;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* 2. 治療師即時參數調整列 */
+    .control-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .student-pill {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* 3. 主訓練容器 */
+    .container {
+      max-width: 980px;
+      width: 100%;
+      margin: 18px auto 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 進度與狀態指標列 */
+    .status-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #4f46e5);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .stats-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stat-chip span { color: var(--primary-hover); }
+
+    /* 4. 工作記憶操作舞台 */
+    .arena-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    /* 任務規則與狀態橫幅 */
+    .task-banner {
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 2.5px solid #bae6fd;
+      background: #f0f9ff;
+      transition: all 0.25s ease;
+    }
+    .task-banner.mode-backward {
+      border-color: #c7d2fe;
+      background: #eef2ff;
+    }
+    .task-banner.mode-sorting {
+      border-color: #fde68a;
+      background: #fffbeb;
+    }
+    .task-title {
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .task-desc {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .phase-pill {
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      color: var(--text);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .phase-pill.phase-watch {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .phase-pill.phase-input {
+      background: #dcfce7;
+      border-color: #059669;
+      color: #065f46;
+    }
+
+    /* 序列進度指示槽 */
+    .sequence-slots {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      min-height: 38px;
+    }
+    .seq-slot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      transition: 0.15s;
+    }
+    .seq-slot.slot-active {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      transform: scale(1.08);
+    }
+    .seq-slot.slot-done {
+      border-style: solid;
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #065f46;
+    }
+    .seq-slot.slot-error {
+      border-style: solid;
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #991b1b;
+    }
+
+    /* 記憶矩陣舞台 */
+    .matrix-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      transition: background 0.25s ease;
+    }
+    .matrix-wrapper.theme-vault {
+      background: linear-gradient(145deg, #0f172a, #1e293b);
+      border: 3px solid #334155;
+    }
+    .matrix-wrapper.theme-lilypad {
+      background: linear-gradient(145deg, #065f46, #047857);
+      border: 3px solid #10b981;
+    }
+    .matrix-wrapper.theme-music {
+      background: linear-gradient(145deg, #312e81, #4338ca);
+      border: 3px solid #818cf8;
+    }
+
+    .wm-grid {
+      display: grid;
+      gap: 14px;
+      width: 100%;
+      max-width: 480px;
+    }
+    .wm-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .wm-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .wm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 18px;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      position: relative;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .wm-cell.locked {
+      cursor: default;
+    }
+    .wm-cell:not(.locked):hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .wm-cell:not(.locked):active {
+      transform: scale(0.94);
+    }
+
+    .theme-lilypad .wm-cell {
+      border-radius: 50%;
+      background: rgba(167, 243, 208, 0.16);
+      border-color: rgba(167, 243, 208, 0.4);
+    }
+    .theme-music .wm-cell {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(199, 210, 254, 0.35);
+    }
+
+    /* 亮起刺激動畫（示範階段） */
+    .wm-cell.lit-demo {
+      background: #facc15 !important;
+      border-color: #ffffff !important;
+      color: #0f172a !important;
+      transform: scale(1.06);
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.85);
+      z-index: 2;
+    }
+    .theme-lilypad .wm-cell.lit-demo {
+      background: #bef264 !important;
+      box-shadow: 0 0 26px rgba(190, 242, 100, 0.9);
+    }
+    .theme-music .wm-cell.lit-demo {
+      background: #38bdf8 !important;
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.9);
+    }
+
+    /* 個案點擊回饋狀態 */
+    .wm-cell.user-hit {
+      background: #10b981 !important;
+      border-color: #a7f3d0 !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.65);
+    }
+    .wm-cell.user-miss {
+      background: #ef4444 !important;
+      border-color: #fecaca !important;
+      color: #ffffff !important;
+      animation: cellShake 0.32s ease;
+    }
+    .wm-cell.reveal-expected {
+      border: 3.5px dashed #facc15 !important;
+      background: rgba(250, 204, 21, 0.26) !important;
+    }
+    @keyframes cellShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .cell-sub {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* 操作輔助列 */
+    .arena-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    /* 即時回饋條 */
+    .feedback-strip {
+      min-height: 46px;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: 0.15s;
+    }
+    .feedback-strip.fb-watch {
+      background: var(--warning-bg);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .feedback-strip.fb-hit {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065f46;
+    }
+    .feedback-strip.fb-miss {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+
+    /* 5. 結算與臨床報告卡片 */
+    .summary-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .summary-card.show { display: block; }
+    .summary-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .summary-header h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-hover);
+    }
+    .metric-box .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .soap-box {
+      background: var(--primary-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部導覽列 -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+      <div class="module-title">🧠 記憶密碼保險箱：工作記憶與序列操作</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- 2. 治療師即時參數調整列 -->
+  <div class="control-bar">
+    <div class="control-group">
+      <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+      <label style="font-weight:700;">記憶模式：</label>
+      <select id="wmModeSelect" class="control-select" onchange="restartSession()">
+        <option value="forward" selected>順向記憶廣度（依相同順序重現路徑）</option>
+        <option value="backward">逆向序列操作（從最後一格倒序點擊）</option>
+        <option value="sorting">規則更新排序（記住數字並由小到大點擊）</option>
+      </select>
+
+      <label style="font-weight:700;">情境主題：</label>
+      <select id="themeSelect" class="control-select" onchange="applyThemeAndRender()">
+        <option value="vault" selected>星際密碼保險箱</option>
+        <option value="lilypad">青蛙跳荷葉池塘</option>
+        <option value="music">彩虹節奏琴鍵盤</option>
+      </select>
+
+      <label style="font-weight:700;">難度：</label>
+      <select id="diffSelect" class="control-select" onchange="restartSession()">
+        <option value="easy">初階（8 題｜3×3 矩陣｜起始 3 格｜慢速展示）</option>
+        <option value="medium" selected>進階（10 題｜4×3 矩陣｜起始 3 格｜標準展示）</option>
+        <option value="hard">挑戰（12 題｜4×4 矩陣｜起始 4 格｜快速展示）</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-hint" id="scaffoldBtn" onclick="toggleOrderScaffold()">💡 提示：顯示序號鷹架</button>
+    </div>
+  </div>
+
+  <!-- 3. 主訓練區 -->
+  <main class="container">
+    <!-- 進度與即時指標 -->
+    <div class="status-strip" id="statusStrip">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="roundProgressText">第 1 / 10 題</span>
+          <span id="modeBadgeText">工作記憶訓練</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="stats-badges">
+        <div class="stat-chip">📏 目前廣度：<span id="liveSpan">3 格</span></div>
+        <div class="stat-chip">🏆 最高廣度：<span id="liveMaxSpan">-</span></div>
+        <div class="stat-chip">⚡ 平均完成：<span id="liveAvgRt">-</span></div>
+      </div>
+    </div>
+
+    <!-- 工作記憶操作舞台 -->
+    <div class="arena-card" id="arenaCard">
+      <!-- 任務規則與狀態橫幅 -->
+      <div class="task-banner" id="taskBanner">
+        <div>
+          <div class="task-title" id="taskTitle">🔐 任務規則：順向重現密碼順序</div>
+          <div class="task-desc" id="taskDesc">請專心觀察格子亮起的先後順序，等示範結束後依「相同順序」點擊！</div>
+        </div>
+        <div class="phase-pill phase-watch" id="phasePill">👀 觀察示範中...</div>
+      </div>
+
+      <!-- 序列作答進度槽 -->
+      <div class="sequence-slots" id="sequenceSlots"></div>
+
+      <!-- 記憶矩陣盤面 -->
+      <div class="matrix-wrapper theme-vault" id="matrixWrapper">
+        <div class="wm-grid cols-4" id="wmGrid"></div>
+      </div>
+
+      <!-- 輔助按鈕列 -->
+      <div class="arena-actions">
+        <button class="btn btn-outline" id="replayBtn" onclick="replayCurrentSequence()" disabled>🔁 慢速重播一次序列</button>
+      </div>
+
+      <!-- 即時回饋條 -->
+      <div class="feedback-strip fb-watch" id="feedbackStrip">
+        請注意看亮起的格子順序！
+      </div>
+    </div>
+
+    <!-- 結算與臨床評估報告 -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-header">
+        <div style="font-size:38px; margin-bottom:6px;">🏆</div>
+        <h2>工作記憶與序列操作 (Working Memory) 訓練完成！</h2>
+        <p style="color:var(--muted); font-size:14px;">以下為本次記憶廣度極限、位置精準度與序列錯誤型態分析</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="val" id="sumMaxSpan">3 格</div>
+          <div class="lbl">最高通過記憶廣度（Max Span）</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumSeqAcc">--%</div>
+          <div class="lbl">整串序列全對率</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumItemAcc">--%</div>
+          <div class="lbl">單步位置精準度</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumAvgRt">--s</div>
+          <div class="lbl">平均序列完成時間</div>
+        </div>
+      </div>
+
+      <div class="soap-box" id="soapSummaryText"></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // 五聲音階頻率（支援聽覺＋視覺雙通道編碼）
+  const PENTATONIC_FREQS = [
+    523.25, 587.33, 659.25, 783.99,
+    880.00, 1046.50, 1174.66, 1318.51,
+    554.37, 622.25, 739.99, 830.61,
+    932.33, 1108.73, 1244.51, 1396.91
+  ];
+  const NOTE_NAMES = ['Do', 'Re', 'Mi', 'Sol', 'La', 'Do+', 'Re+', 'Mi+', 'Do#', 'Re#', 'Fa#', 'Sol#', 'La#', 'Do#+', 'Re#+', 'Fa#+'];
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let studentLabel = '';
+  let sessionRunId = 0;
+
+  let totalTrials = 10;
+  let currentTrialIdx = 0;
+  let currentSpan = 3;
+  let minSpan = 3;
+  let maxAllowedSpan = 6;
+  let maxAchievedSpan = 0;
+  let consecutiveWins = 0;
+  let consecutiveLosses = 0;
+
+  let presentedSequence = [];   // [{ cellIdx, sortVal }]
+  let targetSequence = [];      // 依模式轉換後的正確點擊順序 [cellIdx, ...]
+  let userStepIdx = 0;
+  let phase = 'demo';           // 'demo' | 'input' | 'feedback'
+  let inputStartTime = 0;
+  let demoTimers = [];
+
+  // 臨床表現統計
+  let totalSequencesCorrect = 0;
+  let totalItemsAttempted = 0;
+  let totalItemsCorrect = 0;
+  let completedRts = [];
+
+  // 序列位置錯誤統計（首因 / 中段 / 近因）
+  let primacyErrors = 0;
+  let middleErrors = 0;
+  let recencyErrors = 0;
+
+  let orderScaffoldActive = false;
+  let replayUsedCount = 0;
+  let scaffoldUsedCount = 0;
+
+  function playCellTone(cellIdx, duration = 0.22) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      const freq = PENTATONIC_FREQS[cellIdx % PENTATONIC_FREQS.length];
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (e) {}
+  }
+
+  function playFeedbackTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'win') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        osc.frequency.setValueAtTime(1174.66, now + 0.16);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(185, now);
+        osc.frequency.linearRampToValueAtTime(130, now + 0.25);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === 'complete') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now);
+        osc.stop(now + 0.42);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const diff = params.get('diff');
+    const mode = params.get('mode');
+    const student = params.get('student');
+
+    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
+      document.getElementById('diffSelect').value = diff;
+    }
+    if (student) {
+      studentLabel = student;
+      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    }
+    document.getElementById('modeBadgeText').textContent =
+      mode === 'timed' ? '⏱️ 高速記憶挑戰' : '🧠 工作記憶訓練';
+  }
+
+  function getDiffConfig() {
+    const diff = document.getElementById('diffSelect').value;
+    if (diff === 'easy') {
+      return {
+        totalTrials: 8,
+        cols: 3,
+        cellCount: 9,
+        startSpan: 3,
+        minSpan: 2,
+        maxSpan: 5,
+        stepOnMs: 650,
+        stepGapMs: 320
+      };
+    }
+    if (diff === 'hard') {
+      return {
+        totalTrials: 12,
+        cols: 4,
+        cellCount: 16,
+        startSpan: 4,
+        minSpan: 3,
+        maxSpan: 7,
+        stepOnMs: 420,
+        stepGapMs: 180
+      };
+    }
+    return {
+      totalTrials: 10,
+      cols: 4,
+      cellCount: 12,
+      startSpan: 3,
+      minSpan: 3,
+      maxSpan: 6,
+      stepOnMs: 520,
+      stepGapMs: 240
+    };
+  }
+
+  function clearDemoTimers() {
+    demoTimers.forEach(id => clearTimeout(id));
+    demoTimers = [];
+  }
+
+  function applyThemeAndRender() {
+    const theme = document.getElementById('themeSelect').value;
+    const wrapper = document.getElementById('matrixWrapper');
+    wrapper.className = `matrix-wrapper theme-${theme}`;
+    renderGridCells();
+  }
+
+  function renderGridCells() {
+    const cfg = getDiffConfig();
+    const theme = document.getElementById('themeSelect').value;
+    const grid = document.getElementById('wmGrid');
+    grid.className = `wm-grid cols-${cfg.cols}`;
+    grid.innerHTML = '';
+
+    for (let i = 0; i < cfg.cellCount; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'wm-cell locked';
+      cell.id = `wmCell_${i}`;
+      cell.onclick = () => handleCellClick(i);
+
+      if (theme === 'lilypad') {
+        cell.innerHTML = `<span>🪷</span><span class="cell-sub">${i + 1}</span>`;
+      } else if (theme === 'music') {
+        cell.innerHTML = `<span>🎹</span><span class="cell-sub">${NOTE_NAMES[i % NOTE_NAMES.length]}</span>`;
+      } else {
+        cell.innerHTML = `<span>💠</span><span class="cell-sub">#${i + 1}</span>`;
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  function updateTaskBanner() {
+    const wmMode = document.getElementById('wmModeSelect').value;
+    const banner = document.getElementById('taskBanner');
+    const titleEl = document.getElementById('taskTitle');
+    const descEl = document.getElementById('taskDesc');
+
+    banner.className = 'task-banner';
+    if (wmMode === 'forward') {
+      titleEl.textContent = '🔐 任務規則：順向記憶廣度（依相同順序點擊）';
+      descEl.textContent = '專心記住格子亮起的先後順序，示範結束後依「原本的順序」點出來！';
+    } else if (wmMode === 'backward') {
+      banner.classList.add('mode-backward');
+      titleEl.textContent = '⏪ 任務規則：逆向序列操作（從最後一格倒序點擊）';
+      descEl.textContent = '記住亮起路徑後，在腦中倒轉順序，從「最後亮起的那格」往回點到第一格！';
+    } else {
+      banner.classList.add('mode-sorting');
+      titleEl.textContent = '🔢 任務規則：數字更新重排（依數字由小到大點擊）';
+      descEl.textContent = '亮起時會顯示不同數字，請記住它們的位置並依照「數字由小到大」依序點擊！';
+    }
+  }
+
+  function renderSequenceSlots() {
+    const slotsWrap = document.getElementById('sequenceSlots');
+    slotsWrap.innerHTML = '';
+    for (let i = 0; i < targetSequence.length; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'seq-slot';
+      slot.id = `seqSlot_${i}`;
+      if (i < userStepIdx) {
+        slot.classList.add('slot-done');
+        slot.textContent = '✓';
+      } else if (i === userStepIdx && phase === 'input') {
+        slot.classList.add('slot-active');
+        slot.textContent = `${i + 1}`;
+      } else {
+        slot.textContent = `${i + 1}`;
+      }
+      slotsWrap.appendChild(slot);
+    }
+  }
+
+  function restartSession() {
+    clearDemoTimers();
+    sessionRunId++;
+
+    const cfg = getDiffConfig();
+    totalTrials = cfg.totalTrials;
+    currentTrialIdx = 0;
+    currentSpan = cfg.startSpan;
+    minSpan = cfg.minSpan;
+    maxAllowedSpan = cfg.maxSpan;
+    maxAchievedSpan = 0;
+    consecutiveWins = 0;
+    consecutiveLosses = 0;
+
+    totalSequencesCorrect = 0;
+    totalItemsAttempted = 0;
+    totalItemsCorrect = 0;
+    completedRts = [];
+    primacyErrors = 0;
+    middleErrors = 0;
+    recencyErrors = 0;
+    replayUsedCount = 0;
+
+    document.getElementById('liveSpan').textContent = `${currentSpan} 格`;
+    document.getElementById('liveMaxSpan').textContent = '-';
+    document.getElementById('liveAvgRt').textContent = '-';
+    document.getElementById('replayBtn').classList.remove('pulse-hint');
+
+    document.getElementById('summaryCard').classList.remove('show');
+    document.getElementById('arenaCard').style.display = 'block';
+    document.getElementById('statusStrip').style.display = 'flex';
+
+    updateTaskBanner();
+    applyThemeAndRender();
+    startTrial();
+  }
+
+  function generateTrialSequence(span, cellCount) {
+    const pool = Array.from({ length: cellCount }, (_, idx) => idx);
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const chosenCells = pool.slice(0, span);
+
+    // 產生不重複的 1~9 數字供「規則更新排序」模式使用
+    const numPool = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    for (let i = numPool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [numPool[i], numPool[j]] = [numPool[j], numPool[i]];
+    }
+
+    return chosenCells.map((cellIdx, stepIdx) => ({
+      cellIdx,
+      sortVal: numPool[stepIdx]
+    }));
+  }
+
+  function computeTargetSequence(seq, wmMode) {
+    if (wmMode === 'forward') {
+      return seq.map(item => item.cellIdx);
+    }
+    if (wmMode === 'backward') {
+      return [...seq].reverse().map(item => item.cellIdx);
+    }
+    return [...seq].sort((a, b) => a.sortVal - b.sortVal).map(item => item.cellIdx);
+  }
+
+  function startTrial() {
+    if (currentTrialIdx >= totalTrials) {
+      finishSession();
+      return;
+    }
+
+    clearDemoTimers();
+    const cfg = getDiffConfig();
+    const wmMode = document.getElementById('wmModeSelect').value;
+
+    document.getElementById('roundProgressText').textContent = `第 ${currentTrialIdx + 1} / ${totalTrials} 題`;
+    document.getElementById('progressFill').style.width = `${(currentTrialIdx / totalTrials) * 100}%`;
+    document.getElementById('liveSpan').textContent = `${currentSpan} 格`;
+
+    presentedSequence = generateTrialSequence(currentSpan, cfg.cellCount);
+    targetSequence = computeTargetSequence(presentedSequence, wmMode);
+    userStepIdx = 0;
+
+    playDemoSequence(false);
+  }
+
+  function playDemoSequence(isSlowReplay) {
+    clearDemoTimers();
+    const runId = sessionRunId;
+    phase = 'demo';
+    userStepIdx = 0;
+
+    const cfg = getDiffConfig();
+    const wmMode = document.getElementById('wmModeSelect').value;
+    const onMs = isSlowReplay ? Math.round(cfg.stepOnMs * 1.45) : cfg.stepOnMs;
+    const gapMs = isSlowReplay ? Math.round(cfg.stepGapMs * 1.4) : cfg.stepGapMs;
+
+    document.getElementById('replayBtn').disabled = true;
+    const pill = document.getElementById('phasePill');
+    pill.className = 'phase-pill phase-watch';
+    pill.textContent = isSlowReplay ? '🐢 慢速重播示範中...' : '👀 請專心觀察亮燈順序...';
+
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip fb-watch';
+    fb.textContent = `👀 示範階段（共 ${presentedSequence.length} 格）：請用眼睛與默唸記住位置！`;
+
+    renderGridCells();
+    renderSequenceSlots();
+
+    let elapsed = 420;
+    presentedSequence.forEach((item, stepIdx) => {
+      const tOn = setTimeout(() => {
+        if (runId !== sessionRunId) return;
+        const cell = document.getElementById(`wmCell_${item.cellIdx}`);
+        if (!cell) return;
+        cell.classList.add('lit-demo');
+
+        if (wmMode === 'sorting') {
+          cell.innerHTML = `<span style="font-size:32px;">${item.sortVal}</span><span class="cell-sub">數字 ${item.sortVal}</span>`;
+        } else if (orderScaffoldActive) {
+          cell.innerHTML = `<span style="font-size:30px;">第 ${stepIdx + 1}</span><span class="cell-sub">步驟 ${stepIdx + 1}</span>`;
+        } else {
+          cell.innerHTML = `<span style="font-size:32px;">✨</span><span class="cell-sub">亮起</span>`;
+        }
+
+        playCellTone(item.cellIdx, onMs / 1000);
+      }, elapsed);
+
+      const tOff = setTimeout(() => {
+        if (runId !== sessionRunId) return;
+        renderGridCells();
+      }, elapsed + onMs);
+
+      demoTimers.push(tOn, tOff);
+      elapsed += onMs + gapMs;
+    });
+
+    const tReady = setTimeout(() => {
+      if (runId !== sessionRunId) return;
+      enterInputPhase();
+    }, elapsed + 120);
+    demoTimers.push(tReady);
+  }
+
+  function enterInputPhase() {
+    phase = 'input';
+    userStepIdx = 0;
+
+    // 解除格子鎖定
+    const cfg = getDiffConfig();
+    for (let i = 0; i < cfg.cellCount; i++) {
+      const cell = document.getElementById(`wmCell_${i}`);
+      if (cell) cell.classList.remove('locked');
+    }
+
+    document.getElementById('replayBtn').disabled = false;
+    const pill = document.getElementById('phasePill');
+    pill.className = 'phase-pill phase-input';
+    pill.textContent = '👆 輪到你作答了！';
+
+    const wmMode = document.getElementById('wmModeSelect').value;
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip';
+    if (wmMode === 'forward') {
+      fb.textContent = `👆 請依照【相同順序】點擊剛才亮起的 ${targetSequence.length} 個格子！`;
+    } else if (wmMode === 'backward') {
+      fb.textContent = `⏪ 請從【最後一格倒序】點回第一格（共 ${targetSequence.length} 格）！`;
+    } else {
+      fb.textContent = `🔢 請依照【數字由小到大】的順序點擊對應的 ${targetSequence.length} 個格子！`;
+    }
+
+    renderSequenceSlots();
+    inputStartTime = Date.now();
+  }
+
+  function handleCellClick(cellIdx) {
+    if (phase !== 'input') return;
+    const runId = sessionRunId;
+
+    const expectedCell = targetSequence[userStepIdx];
+    const clickedEl = document.getElementById(`wmCell_${cellIdx}`);
+    totalItemsAttempted++;
+
+    if (cellIdx === expectedCell) {
+      totalItemsCorrect++;
+      playCellTone(cellIdx, 0.2);
+
+      clickedEl.classList.add('user-hit');
+      clickedEl.innerHTML = `<span>${userStepIdx + 1}</span><span class="cell-sub">✓ 正確</span>`;
+      setTimeout(() => {
+        if (phase === 'input' && runId === sessionRunId) {
+          clickedEl.classList.remove('user-hit');
+        }
+      }, 260);
+
+      userStepIdx++;
+      renderSequenceSlots();
+
+      if (userStepIdx >= targetSequence.length) {
+        // 整串序列完全正確！
+        phase = 'feedback';
+        document.getElementById('replayBtn').disabled = true;
+        const rt = Date.now() - inputStartTime;
+        completedRts.push(rt);
+        updateLiveAvgRt();
+
+        totalSequencesCorrect++;
+        consecutiveWins++;
+        consecutiveLosses = 0;
+        document.getElementById('replayBtn').classList.remove('pulse-hint');
+
+        if (currentSpan > maxAchievedSpan) {
+          maxAchievedSpan = currentSpan;
+          document.getElementById('liveMaxSpan').textContent = `${maxAchievedSpan} 格`;
+        }
+
+        playFeedbackTone('win');
+        const fb = document.getElementById('feedbackStrip');
+        fb.className = 'feedback-strip fb-hit';
+
+        // 動態階梯調整：連對 2 題廣度 +1
+        let spanMsg = '';
+        if (consecutiveWins >= 2 && currentSpan < maxAllowedSpan) {
+          currentSpan++;
+          consecutiveWins = 0;
+          spanMsg = `（連續答對，記憶廣度晉級至 ${currentSpan} 格！）`;
+        }
+        fb.textContent = `✅ 太棒了！完整解鎖 ${targetSequence.length} 格序列${spanMsg}（用時 ${(rt / 1000).toFixed(2)} 秒）`;
+
+        const tNext = setTimeout(() => {
+          if (runId !== sessionRunId) return;
+          currentTrialIdx++;
+          startTrial();
+        }, 950);
+        demoTimers.push(tNext);
+      }
+    } else {
+      // 點擊錯誤：記錄首因／中段／近因錯誤位置，並高亮正確位置
+      phase = 'feedback';
+      document.getElementById('replayBtn').disabled = true;
+      consecutiveLosses++;
+      consecutiveWins = 0;
+
+      const totalSteps = targetSequence.length;
+      if (userStepIdx === 0) primacyErrors++;
+      else if (userStepIdx === totalSteps - 1) recencyErrors++;
+      else middleErrors++;
+
+      if (consecutiveLosses >= 2) {
+        document.getElementById('replayBtn').classList.add('pulse-hint');
+      }
+
+      playFeedbackTone('wrong');
+      clickedEl.classList.add('user-miss');
+      const expectedEl = document.getElementById(`wmCell_${expectedCell}`);
+      if (expectedEl) {
+        expectedEl.classList.add('reveal-expected');
+        expectedEl.innerHTML = `<span>🎯</span><span class="cell-sub">第 ${userStepIdx + 1} 步</span>`;
+      }
+      const slotEl = document.getElementById(`seqSlot_${userStepIdx}`);
+      if (slotEl) slotEl.classList.add('slot-error');
+
+      const fb = document.getElementById('feedbackStrip');
+      fb.className = 'feedback-strip fb-miss';
+
+      let spanDropMsg = '';
+      if (consecutiveLosses >= 2 && currentSpan > minSpan) {
+        currentSpan--;
+        consecutiveLosses = 0;
+        spanDropMsg = `（系統自動調整廣度為 ${currentSpan} 格以穩定信心）`;
+      }
+      fb.textContent = `❌ 第 ${userStepIdx + 1} 步位置不對喔！黃框才是正確位置${spanDropMsg}`;
+
+      const tNext = setTimeout(() => {
+        if (runId !== sessionRunId) return;
+        currentTrialIdx++;
+        startTrial();
+      }, 1350);
+      demoTimers.push(tNext);
+    }
+  }
+
+  function updateLiveAvgRt() {
+    if (completedRts.length === 0) return;
+    const mean = completedRts.reduce((a, b) => a + b, 0) / completedRts.length;
+    document.getElementById('liveAvgRt').textContent = `${(mean / 1000).toFixed(2)}s`;
+  }
+
+  function replayCurrentSequence() {
+    if (phase !== 'input') return;
+    replayUsedCount++;
+    document.getElementById('replayBtn').classList.remove('pulse-hint');
+    showToast('已啟動慢速重播提示');
+    playDemoSequence(true);
+  }
+
+  function toggleOrderScaffold() {
+    orderScaffoldActive = !orderScaffoldActive;
+    const btn = document.getElementById('scaffoldBtn');
+    if (orderScaffoldActive) {
+      scaffoldUsedCount++;
+      btn.classList.add('active-scaffold');
+      btn.textContent = '👁️ 關閉序號鷹架';
+      showToast('已開啟示範階段步驟序號提示（下一題或重播時顯示）');
+    } else {
+      btn.classList.remove('active-scaffold');
+      btn.textContent = '💡 提示：顯示序號鷹架';
+      showToast('已關閉步驟序號鷹架');
+    }
+  }
+
+  function finishSession() {
+    clearDemoTimers();
+    playFeedbackTone('complete');
+    document.getElementById('progressFill').style.width = '100%';
+
+    const seqAcc = Math.round((totalSequencesCorrect / totalTrials) * 100);
+    const itemAcc = totalItemsAttempted > 0
+      ? Math.round((totalItemsCorrect / totalItemsAttempted) * 100)
+      : 0;
+    const avgSec = completedRts.length > 0
+      ? (completedRts.reduce((a, b) => a + b, 0) / completedRts.length / 1000).toFixed(2)
+      : '-';
+
+    const finalMaxSpan = maxAchievedSpan > 0 ? maxAchievedSpan : minSpan;
+
+    document.getElementById('sumMaxSpan').textContent = `${finalMaxSpan} 格`;
+    document.getElementById('sumSeqAcc').textContent = `${seqAcc}%`;
+    document.getElementById('sumItemAcc').textContent = `${itemAcc}%`;
+    document.getElementById('sumAvgRt').textContent = avgSec === '-' ? '-' : `${avgSec}s`;
+
+    const wmModeLabel = document.getElementById('wmModeSelect').selectedOptions[0].text.split('（')[0];
+    const themeLabel = document.getElementById('themeSelect').selectedOptions[0].text;
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const today = new Date().toISOString().split('T')[0];
+
+    let errorPatternNote = '序列維持與操作穩定，首因與近因位置記憶均佳。';
+    if (primacyErrors + middleErrors + recencyErrors > 0) {
+      if (middleErrors >= primacyErrors && middleErrors >= recencyErrors) {
+        errorPatternNote = `錯誤多集中於序列中段（中段錯誤 ${middleErrors} 次 vs. 開頭 ${primacyErrors} 次、結尾 ${recencyErrors} 次），建議指導個案運用「2–3 格組塊分群（Chunking）」與低聲複誦策略。`;
+      } else if (primacyErrors > recencyErrors) {
+        errorPatternNote = `序列開頭位置較易遺忘（首因錯誤 ${primacyErrors} 次），可能與示範初期注意力啟動較慢或逆向操作時工作記憶負荷飽和有關，建議作答前先口語確認目標起點。`;
+      } else {
+        errorPatternNote = `序列末端位置較易遺漏（近因錯誤 ${recencyErrors} 次），顯示多步驟記憶負荷上限約在 ${finalMaxSpan} 格左右，建議將課堂指令拆分為每次不超過 ${finalMaxSpan} 個步驟。`;
+      }
+    }
+
+    const clinicalNote = [
+      `【執行功能訓練紀錄：工作記憶與序列操作 (Working Memory & Sequence Manipulation)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      `訓練設定：${wmModeLabel}｜${themeLabel}｜${diffLabel}｜共 ${totalTrials} 題（慢速重播 ${replayUsedCount} 次｜序號鷹架開啟 ${scaffoldUsedCount} 次）`,
+      `表現數據：最高通過記憶廣度（Max Span） ${finalMaxSpan} 格，整串序列全對率 ${seqAcc}%（${totalSequencesCorrect}/${totalTrials} 題），單步位置精準度 ${itemAcc}%，平均完成時間 ${avgSec === '-' ? '無完整序列' : avgSec + ' 秒'}。`,
+      `臨床觀察：${errorPatternNote}`
+    ].join('\n');
+
+    document.getElementById('soapSummaryText').textContent = clinicalNote;
+    document.getElementById('arenaCard').style.display = 'none';
+    document.getElementById('statusStrip').style.display = 'none';
+    document.getElementById('summaryCard').classList.add('show');
+  }
+
+  function copySoapNote() {
+    const text = document.getElementById('soapSummaryText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已複製工作記憶執行功能訓練 SOAP 摘要至剪貼簿！');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initFromUrl();
+    restartSession();
+  });
+</script>
+</body>
+</html>
