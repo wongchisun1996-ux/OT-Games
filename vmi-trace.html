@@ -495,21 +495,20 @@
     student: ''
   };
 
-  let runState = 'idle'; // idle | countdown | running | finished
+  let runState = 'idle';
   let showCenterLine = true;
   let soundEnabled = true;
   let audioCtx = null;
   let booted = false;
+  let reportTimer = null;
 
-  // 路徑與追蹤
-  let pathPoints = [];  // 歸一化 0-1
-  let pathPx = [];      // 像素座標
+  let pathPoints = [];
+  let pathPx = [];
   let idealLengthPx = 0;
   let pathWidthPx = 0;
 
   let canvasSize = { w: 0, h: 0, dpr: 1 };
 
-  // 追蹤狀態
   let tracing = false;
   let pausedByUp = false;
   let samples = [];
@@ -603,7 +602,10 @@
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2600);
   }
-  function fmtSec(ms) { return (ms / 1000).toFixed(1); }
+  function fmtSec(ms) {
+    if (!isFinite(ms) || ms < 0) return '0.0';
+    return (ms / 1000).toFixed(1);
+  }
 
   function beep(freq, dur, type, vol) {
     if (!soundEnabled) return;
@@ -639,6 +641,19 @@
     el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
   }
 
+  function clearReportTimer() {
+    if (reportTimer) {
+      clearTimeout(reportTimer);
+      reportTimer = null;
+    }
+  }
+  function clearPausedTimer() {
+    if (pausedTimer) {
+      clearTimeout(pausedTimer);
+      pausedTimer = null;
+    }
+  }
+
   /* ============================================================
      5. URL 參數
      ============================================================ */
@@ -652,7 +667,6 @@
 
     if (mode) {
       if (mode === 'training' || mode === 'assessment') cfg.mode = mode;
-      // 兼容主平台：timed→計時(不影響本模組)，practice→訓練
       if (mode === 'practice') cfg.mode = 'training';
       if (mode === 'timed') cfg.mode = 'assessment';
     }
@@ -725,6 +739,7 @@
 
   function computePathPx() {
     const W = canvasSize.w, H = canvasSize.h;
+    if (W <= 0 || H <= 0) return;
     pathPx = pathPoints.map(p => ({ x: p.x * W, y: p.y * H }));
     idealLengthPx = 0;
     for (let i = 1; i < pathPx.length; i++) {
@@ -758,20 +773,18 @@
 
     computePathPx();
     drawBackground();
-    drawUserTrace();
+    drawCtx.clearRect(0, 0, W, H);
   }
 
   function drawBackground() {
     const W = canvasSize.w, H = canvasSize.h;
     bgCtx.clearRect(0, 0, W, H);
 
-    // 背景
     bgCtx.fillStyle = '#fafbfc';
     bgCtx.fillRect(0, 0, W, H);
 
     if (pathPx.length < 2) return;
 
-    // 外帶（灰色）
     bgCtx.beginPath();
     pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
     bgCtx.lineWidth = pathWidthPx * 2;
@@ -780,14 +793,12 @@
     bgCtx.strokeStyle = '#e2e8f0';
     bgCtx.stroke();
 
-    // 內帶（半透明藍）
     bgCtx.beginPath();
     pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
     bgCtx.lineWidth = Math.max(4, pathWidthPx * 2 - 4);
     bgCtx.strokeStyle = 'rgba(2,132,199,0.10)';
     bgCtx.stroke();
 
-    // 中線引導
     if (showCenterLine) {
       bgCtx.setLineDash([8, 8]);
       bgCtx.beginPath();
@@ -798,7 +809,6 @@
       bgCtx.setLineDash([]);
     }
 
-    // 起點
     const start = pathPx[0];
     bgCtx.beginPath();
     bgCtx.arc(start.x, start.y, pathWidthPx + 8, 0, 2 * Math.PI);
@@ -814,7 +824,6 @@
     bgCtx.textBaseline = 'middle';
     bgCtx.fillText('起', start.x, start.y);
 
-    // 終點
     const end = pathPx[pathPx.length - 1];
     bgCtx.beginPath();
     bgCtx.arc(end.x, end.y, pathWidthPx + 8, 0, 2 * Math.PI);
@@ -833,13 +842,10 @@
     drawCtx.clearRect(0, 0, W, H);
 
     if (samples.length < 2) {
-      // 只畫當前位置
       if (currentPos) drawCursor(currentPos.x, currentPos.y, currentInBounds);
       return;
     }
 
-    // 用戶軌跡（分段繪製，出界段用紅色）
-    let prevIn = true;
     for (let i = 1; i < samples.length; i++) {
       const s0 = samples[i - 1];
       const s1 = samples[i];
@@ -888,9 +894,10 @@
   }
 
   function computeCurrentCompletion() {
-    if (samples.length === 0) return 0;
+    if (samples.length === 0 || pathPx.length < 2) return 0;
     const last = samples[samples.length - 1];
-    return Math.min(100, Math.round((last.nearestIdx / (pathPx.length - 1)) * 100));
+    const ratio = last.nearestIdx / (pathPx.length - 1);
+    return Math.min(100, Math.max(0, Math.round(ratio * 100)));
   }
 
   function updateTracing(x, y) {
@@ -904,20 +911,18 @@
     const nearestIdx = near.idx;
     const isInBounds = minDist <= pathWidthPx;
 
-    // 出界轉換
     if (wasInBounds && !isInBounds) {
       outEvents++;
       outStartTime = t;
       soundOut();
     } else if (!wasInBounds && isInBounds) {
       if (outStartTime > 0) {
-        outDuration += t - outStartTime;
+        outDuration += Math.max(0, t - outStartTime);
         outStartTime = 0;
       }
     }
     wasInBounds = isInBounds;
 
-    // 採樣（間隔限制）
     if (t - lastSampleT >= SAMPLING_INTERVAL_MS || samples.length === 0) {
       const prev = samples[samples.length - 1];
       if (prev) {
@@ -938,30 +943,26 @@
       lastSampleT = t;
     }
 
-    // 完成偵測
     const endP = pathPx[pathPx.length - 1];
     const dxE = x - endP.x;
     const dyE = y - endP.y;
     if (Math.sqrt(dxE * dxE + dyE * dyE) <= pathWidthPx * 1.6) {
-      // 完成
       tracing = false;
-      if (outStartTime > 0) { outDuration += t - outStartTime; outStartTime = 0; }
+      if (outStartTime > 0) { outDuration += Math.max(0, t - outStartTime); outStartTime = 0; }
       drawUserTrace({ x, y }, isInBounds);
       finishRun(true);
       return;
     }
 
-    // 評估模式：出界達上限即中止
     if (cfg.mode === 'assessment' && outEvents >= OUT_LIMIT_ASSESSMENT) {
       tracing = false;
-      if (outStartTime > 0) { outDuration += t - outStartTime; outStartTime = 0; }
+      if (outStartTime > 0) { outDuration += Math.max(0, t - outStartTime); outStartTime = 0; }
       drawUserTrace({ x, y }, isInBounds);
       showToast('評估模式：出界已達 ' + OUT_LIMIT_ASSESSMENT + ' 次，訓練中止');
       finishRun(false);
       return;
     }
 
-    // 更新 UI
     drawUserTrace({ x, y }, isInBounds);
     updateHUD(minDist, isInBounds);
 
@@ -989,7 +990,6 @@
      9. 指標計算
      ============================================================ */
   function calcSpeedStats() {
-    // 使用相鄰採樣的速度
     if (samples.length < 2) return { avg: 0, cv: 0 };
     const speeds = [];
     for (let i = 1; i < samples.length; i++) {
@@ -1021,7 +1021,8 @@
         const dy = (arr[i].ny - arr[i - 1].ny) * canvasSize.h;
         dist += Math.sqrt(dx * dx + dy * dy);
       }
-      return dist / ((arr[arr.length - 1].t - arr[0].t) / 1000);
+      const dt = (arr[arr.length - 1].t - arr[0].t) / 1000;
+      return dt > 0 ? dist / dt : 0;
     };
     const earlyAvg = avgSpeed(early);
     const lateAvg = avgSpeed(late);
@@ -1029,9 +1030,9 @@
   }
 
   function calcOutDistribution() {
-    // 依路徑位置分前/中/後段
     const pathLen = pathPx.length;
     const seg = { early: 0, mid: 0, late: 0 };
+    if (pathLen < 2) return seg;
     samples.forEach(s => {
       if (!s.inBounds) {
         const ratio = s.nearestIdx / (pathLen - 1);
@@ -1048,7 +1049,8 @@
      ============================================================ */
   function prepareIdleState() {
     stopTracing();
-    if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
+    clearPausedTimer();
+    clearReportTimer();
     runState = 'idle';
 
     samples = [];
@@ -1063,14 +1065,13 @@
     endTime = 0;
     lastSampleT = 0;
     lastPointerPos = null;
+    pausedByUp = false;
 
-    // 重新生成路徑
     pathPoints = generatePath(cfg.path, 200);
     computePathPx();
     drawBackground();
     drawCtx.clearRect(0, 0, canvasSize.w, canvasSize.h);
 
-    // UI
     el.startOverlay.classList.add('show');
     el.countdownMask.classList.remove('show');
     el.btnFinishHud.disabled = true;
@@ -1086,7 +1087,10 @@
   }
 
   function beginCountdown() {
-    // 重置追蹤數據
+    clearPausedTimer();
+    clearReportTimer();
+    if (runState === 'countdown') return;
+
     samples = [];
     outEvents = 0;
     outDuration = 0;
@@ -1101,7 +1105,6 @@
     lastPointerPos = null;
     tracing = false;
     pausedByUp = false;
-    if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
 
     drawCtx.clearRect(0, 0, canvasSize.w, canvasSize.h);
     el.startOverlay.classList.remove('show');
@@ -1140,6 +1143,7 @@
   }
 
   function beginRun() {
+    if (runState !== 'countdown') return;
     el.countdownMask.classList.remove('show');
     runState = 'running';
     startTime = performance.now();
@@ -1153,23 +1157,29 @@
   }
 
   function finishRun(reachedEnd) {
-    if (runState !== 'running') return;
+    if (runState !== 'running' && runState !== 'countdown') return;
     runState = 'finished';
-    endTime = performance.now();
+    if (startTime > 0) {
+      endTime = performance.now();
+    } else {
+      endTime = startTime + 1;
+    }
     stopTracing();
-    if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
+    clearPausedTimer();
 
     el.phasePill.className = 'phase-pill phase-finish';
     el.phasePill.textContent = reachedEnd ? '🏁 已完成' : '🏁 已中止';
     el.btnFinishHud.disabled = true;
 
-    el.feedbackStrip.className = reachedEnd ? 'feedback-strip fb-hit' : 'feedback-strip fb-warn';
+    el.feedbackStrip.className = reachedEnd ? 'feedback-strip fb-hit' : 'feedback-strip fb-miss';
     el.feedbackStrip.textContent = reachedEnd
       ? '✅ 到達終點！請查看訓練結果'
       : '⚠️ 訓練已結束，請查看結果';
 
     soundComplete();
-    setTimeout(showReport, 500);
+
+    clearReportTimer();
+    reportTimer = setTimeout(showReport, 500);
   }
 
   function stopTracing() {
@@ -1181,18 +1191,20 @@
   }
 
   function abortRun() {
-    if (runState !== 'running' && runState !== 'countdown') {
+    if (runState === 'countdown') {
+      runState = 'idle';
+      clearPausedTimer();
       prepareIdleState();
       return;
     }
-    if (runState === 'countdown') {
-      runState = 'idle';
-      if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
-      prepareIdleState();
+    if (runState !== 'running') {
       return;
     }
     tracing = false;
-    if (outStartTime > 0) { outDuration += performance.now() - startTime - outStartTime; outStartTime = 0; }
+    if (outStartTime > 0 && startTime > 0) {
+      outDuration += Math.max(0, performance.now() - startTime - outStartTime);
+      outStartTime = 0;
+    }
     finishRun(false);
   }
 
@@ -1210,10 +1222,10 @@
   function onPointerDown(e) {
     if (runState !== 'running') return;
     if (tracing) return;
+    if (pathPx.length < 2) return;
 
     const { x, y } = getPointerPos(e);
 
-    // 首次開始：必須從起點附近按下
     if (samples.length === 0) {
       const start = pathPx[0];
       const dx = x - start.x;
@@ -1226,12 +1238,12 @@
       }
     }
 
-    if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
+    clearPausedTimer();
 
     tracing = true;
     pausedByUp = false;
     lastPointerPos = { x, y };
-    el.drawCanvas.setPointerCapture(e.pointerId);
+    try { el.drawCanvas.setPointerCapture(e.pointerId); } catch (_) {}
     updateTracing(x, y);
     startTraceLoop();
   }
@@ -1249,14 +1261,15 @@
     if (!tracing) return;
     tracing = false;
     pausedByUp = true;
-    if (traceRafId) { cancelAnimationFrame(traceRafId); traceRafId = null; }
+    if (traceRafId) {
+      cancelAnimationFrame(traceRafId);
+      traceRafId = null;
+    }
     try { el.drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
 
-    // 2 秒內未按下則結束
-    if (pausedTimer) clearTimeout(pausedTimer);
+    clearPausedTimer();
     pausedTimer = setTimeout(() => {
       if (runState === 'running' && !tracing) {
-        // 未達終點，結束
         finishRun(false);
       }
     }, 2000);
@@ -1278,7 +1291,7 @@
   function buildSoapText(ctx) {
     const {
       total, completion, avgDist, maxDist,
-      outEvents, outDuration, speedAvg, speedCv, fatigue, outDist, smoothness, reachedEnd
+      outEvents, outDuration, speedAvg, speedCv, fatigue, outDist, smoothness, reachedEnd, distSD
     } = ctx;
 
     const today = new Date().toISOString().split('T')[0];
@@ -1286,14 +1299,12 @@
     const diffLabel = DIFFICULTY[cfg.diff].label;
     const modeLabel = MODE_LABEL[cfg.mode];
 
-    // 訓練設定
     const setupLine = `訓練設定：${pathLabel}｜${diffLabel}｜${modeLabel}｜` +
       `軌跡寬度 ${Math.round(pathWidthPx * 2)} px（中線引導${showCenterLine ? '開啟' : '關閉'}）`;
 
-    // 表現數據
     const perfParts = [];
     perfParts.push(`總完成時間 ${fmtSec(total)} 秒（完成度 ${completion}%${reachedEnd ? '，已達終點' : '，未達終點'}）`);
-    perfParts.push(`平均偏離 ${avgDist.toFixed(1)} px（SD = ${ctx.distSD.toFixed(1)} px）`);
+    perfParts.push(`平均偏離 ${avgDist.toFixed(1)} px（SD = ${distSD.toFixed(1)} px）`);
     perfParts.push(`最大偏離 ${maxDist.toFixed(1)} px`);
     perfParts.push(`出界 ${outEvents} 次（累計 ${(outDuration / 1000).toFixed(2)} 秒）`);
     perfParts.push(`平均速度 ${Math.round(speedAvg)} px/s（CV = ${speedCv.toFixed(1)}%）`);
@@ -1301,7 +1312,6 @@
 
     const perfLine = `表現數據：${perfParts.join('，')}。`;
 
-    // 錯誤與行為分析
     const errParts = [];
     if (outEvents === 0) {
       errParts.push('零出界，筆尖全程維持於軌跡範圍內');
@@ -1339,7 +1349,6 @@
 
     const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
 
-    // 臨床觀察
     let obs = '';
     if (completion >= 95 && outEvents === 0 && smoothness >= 85) {
       obs = `個案運筆控制精準穩定，全程維持於軌跡內且路徑平滑，屬理想表現。建議進階至${cfg.diff === 'hard' ? '其他軌跡類型' : '挑戰窄軌或更複雜路徑'}以維持挑戰性。`;
@@ -1355,13 +1364,14 @@
 
     const obsLine = `臨床觀察：${obs}`;
 
-    // 組合
     const header = `【OT 臨床訓練紀錄：視動整合與運筆控制 (Visual-Motor Integration / Tracing)】`;
     const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
     return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
   }
 
   function showReport() {
+    clearReportTimer();
+
     const total = Math.max(1, endTime - startTime);
     const reachedEnd = samples.length > 0 && (() => {
       const endP = pathPx[pathPx.length - 1];
@@ -1374,7 +1384,6 @@
     const n = samples.length;
 
     const avgDist = n > 0 ? sumDistPx / n : 0;
-    // 偏離 SD
     let distSD = 0;
     if (n > 1) {
       let varSum = 0;
@@ -1386,20 +1395,17 @@
     const fatigue = calcFatigue();
     const outDist = calcOutDistribution();
 
-    // 平滑度（路徑效率）
     let smoothness = 100;
     if (userPathLenPx > 0 && idealLengthPx > 0) {
       const ratio = userPathLenPx / idealLengthPx;
       if (ratio >= 1) {
         smoothness = Math.max(0, Math.min(100, 100 - (ratio - 1) * 60));
       } else {
-        // 走了捷徑
         smoothness = Math.max(0, Math.min(100, ratio * 100));
       }
       smoothness = Math.round(smoothness);
     }
 
-    // 更新指標卡
     el.sumTotal.textContent = fmtSec(total) + 's';
     el.sumCompletion.textContent = completion + '%';
     el.sumCompletion.className = 'val ' + (completion >= 90 ? 'good' : completion >= 70 ? 'warn' : 'bad');
@@ -1411,14 +1417,12 @@
     el.sumSmooth.textContent = smoothness + '%';
     el.sumSmooth.className = 'val ' + (smoothness >= 85 ? 'good' : smoothness >= 65 ? 'warn' : 'bad');
 
-    // SOAP
     el.soapSummaryText.textContent = buildSoapText({
       total, completion, avgDist, maxDist, outEvents, outDuration,
       speedAvg: speedStats.avg, speedCv: speedStats.cv,
       fatigue, outDist, smoothness, reachedEnd, distSD
     });
 
-    // 保存歷史
     saveHistory({
       ts: Date.now(),
       student: cfg.student || '',
@@ -1573,23 +1577,19 @@
     el.btnCopySoap.addEventListener('click', copySoap);
     el.btnClearHistory.addEventListener('click', clearHistory);
 
-    // Canvas 事件
     el.drawCanvas.addEventListener('pointerdown', onPointerDown);
     el.drawCanvas.addEventListener('pointermove', onPointerMove);
     el.drawCanvas.addEventListener('pointerup', onPointerUp);
     el.drawCanvas.addEventListener('pointercancel', onPointerUp);
-    el.drawCanvas.addEventListener('pointerleave', (e) => {
-      // 已捕獲指標時 pointerleave 不觸發；未捕獲時作為出界處理
+    el.drawCanvas.addEventListener('pointerleave', () => {
       if (tracing && lastPointerPos) {
         updateTracing(lastPointerPos.x, lastPointerPos.y);
       }
     });
 
-    // 防止觸控滾動
     el.drawCanvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     el.drawCanvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
-    // Resize
     let resizeTimer = null;
     const onResize = () => {
       if (resizeTimer) clearTimeout(resizeTimer);
@@ -1605,7 +1605,6 @@
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
 
-    // 鍵盤：Enter 結束
     document.addEventListener('keydown', (e) => {
       if (runState === 'running' && e.key === 'Enter') {
         e.preventDefault();
@@ -1624,8 +1623,6 @@
     initFromURL();
     applyConfigToUI();
 
-    // 首次需先設定 canvas 尺寸，才能生成路徑點
-    // 使用 requestAnimationFrame 等待 layout 完成
     requestAnimationFrame(() => {
       resizeCanvas();
       bindEvents();
@@ -1639,8 +1636,23 @@
     boot();
   }
 
+  /* ============================================================
+     17. 精準錯誤監聽（只捕捉真正的 JS 異常）
+     ============================================================ */
   window.addEventListener('error', (e) => {
-    showToast('頁面錯誤：' + (e.message || '未知錯誤'));
+    // 資源載入失敗（如字體、圖片）的 e.error 為 null，直接忽略，不彈 toast
+    if (e.error instanceof Error) {
+      console.error('[VMI-Trace JS Error]', e.error);
+      showToast('JS 錯誤：' + e.message + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno);
+    }
+  });
+
+  window.addEventListener('unhandledrejection', (e) => {
+    // 只在 Promise 明確拒絕時提示
+    if (e.reason instanceof Error) {
+      console.error('[VMI-Trace Promise Error]', e.reason);
+      showToast('Promise 錯誤：' + e.reason.message);
+    }
   });
 
 })();
