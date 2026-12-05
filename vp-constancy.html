@@ -97,11 +97,13 @@
       justify-content: center;
       gap: 6px;
       transition: 0.15s;
+      font-family: inherit;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
     .btn-outline { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
     .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
@@ -147,6 +149,7 @@
       font-weight: 600;
       color: var(--text);
       outline: none;
+      font-family: inherit;
     }
     .student-pill {
       background: var(--primary-light);
@@ -383,7 +386,11 @@
       box-shadow: var(--shadow);
       padding: 24px;
     }
-    .summary-card.show { display: block; }
+    .summary-card.show { display: block; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .summary-header {
       text-align: center;
       margin-bottom: 20px;
@@ -422,10 +429,46 @@
       border-radius: 12px;
       padding: 14px 16px;
       font-size: 13px;
-      line-height: 1.65;
+      line-height: 1.85;
       white-space: pre-wrap;
       margin-bottom: 16px;
+      font-family: -apple-system, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      color: #1e293b;
     }
+
+    /* 歷史紀錄面板 */
+    .history-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .history-panel h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px;
+    }
+    .history-table th, .history-table td {
+      padding: 8px 10px; text-align: left;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted); font-size: 11px; letter-spacing: 0.5px;
+      font-weight: 800; background: #fff;
+    }
+    .history-table td { font-variant-numeric: tabular-nums; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-actions { margin-top: 12px; text-align: right; }
+
     .summary-actions {
       display: flex;
       justify-content: center;
@@ -450,6 +493,15 @@
       z-index: 999;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 520px) {
+      .metric-box .val { font-size: 20px; }
+      .summary-card { padding: 18px; }
+      .target-banner { padding: 10px 14px; }
+      .target-box { width: 80px; height: 80px; }
+      .target-instruction h2 { font-size: 16px; }
+      .choice-tile { min-height: 100px; }
+    }
   </style>
 </head>
 <body>
@@ -461,31 +513,31 @@
       <div class="module-title">🔷 形狀恆常偵探社</div>
     </div>
     <div class="nav-right">
-      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
-      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+      <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
+      <button class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
     </div>
   </header>
 
-  <!-- 2. 治療師即時參數調整列 -->
+  <!-- 2. 治療師參數控制列 -->
   <div class="control-bar">
     <div class="control-group">
       <span class="student-pill" id="studentBadge">個案：一般訓練</span>
       <label style="font-weight:700;">題庫類型：</label>
-      <select id="bankSelect" class="control-select" onchange="restartSession()">
-        <option value="geometric">幾何複合圖形（基礎形狀恆常）</option>
-        <option value="symbol">抽象符號與箭頭（方向與細節辨識）</option>
-        <option value="chinese">漢字形近部件（閱讀與書寫字形）</option>
+      <select id="bankSelect" class="control-select">
+        <option value="geometric">幾何複合圖形</option>
+        <option value="symbol">抽象符號與箭頭</option>
+        <option value="chinese">漢字形近部件</option>
       </select>
 
       <label style="font-weight:700;">難度：</label>
-      <select id="diffSelect" class="control-select" onchange="restartSession()">
-        <option value="easy">初階（6選2｜基礎縮放與90°旋轉）</option>
-        <option value="medium" selected>進階（9選3｜任意角度＋鏡像干擾）</option>
-        <option value="hard">挑戰（12選4｜任意旋轉＋背景斜紋干擾）</option>
+      <select id="diffSelect" class="control-select">
+        <option value="easy">初階（6選2）</option>
+        <option value="medium" selected>進階（9選3）</option>
+        <option value="hard">挑戰（12選4）</option>
       </select>
 
       <label style="font-weight:700;">題數：</label>
-      <select id="roundsSelect" class="control-select" onchange="restartSession()">
+      <select id="roundsSelect" class="control-select">
         <option value="5">5 題</option>
         <option value="8" selected>8 題</option>
         <option value="10">10 題</option>
@@ -493,7 +545,7 @@
     </div>
 
     <div class="control-group">
-      <button class="btn btn-hint" id="hintBtn" onclick="useEliminateHint()">💡 提示：排除 1 個干擾項</button>
+      <button class="btn btn-hint" id="hintBtn">💡 提示：排除 1 個干擾項</button>
     </div>
   </div>
 
@@ -555,19 +607,30 @@
         </div>
         <div class="metric-box">
           <div class="val" id="sumMirrorErr">0 次</div>
-          <div class="lbl">鏡像反轉誤選（左右混淆）</div>
+          <div class="lbl">鏡像反轉誤選</div>
         </div>
         <div class="metric-box">
           <div class="val" id="sumFeatureErr">0 次</div>
-          <div class="lbl">細節特徵誤選（區辨不足）</div>
+          <div class="lbl">細節特徵誤選</div>
         </div>
       </div>
 
       <div class="soap-box" id="soapSummaryText"></div>
 
+      <!-- 歷次紀錄 -->
+      <div class="history-panel" id="historyPanel" style="display:none;">
+        <h3>📈 歷次紀錄（本裝置）</h3>
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable"></table>
+        </div>
+        <div class="history-actions">
+          <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+        </div>
+      </div>
+
       <div class="summary-actions">
-        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
-        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
     </div>
@@ -576,7 +639,12 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  // 1. 2D 嚴格非對稱（Chiral）幾何圖形題庫：確保鏡像反轉後絕對不等於任何2D旋轉
+(function() {
+  'use strict';
+
+  /* ============================================================
+     1. 題庫定義
+     ============================================================ */
   const GEOMETRIC_BANK = [
     {
       name: '缺角旗幟多邊形',
@@ -620,7 +688,6 @@
     }
   ];
 
-  // 2. 抽象符號與方向鉤題庫
   const SYMBOL_BANK = [
     {
       name: '雙橫鉤箭頭',
@@ -654,7 +721,6 @@
     }
   ];
 
-  // 3. 漢字形近部件題庫（不同字體、大小與微傾角）
   const CHINESE_BANK = [
     { targetChar: '士', distractors: ['土', '干', '工', '王'] },
     { targetChar: '未', distractors: ['末', '本', '木', '禾'] },
@@ -672,10 +738,18 @@
     '"Songti TC", "PMingLiU", serif'
   ];
 
+  /* ============================================================
+     2. 狀態與常數
+     ============================================================ */
+  const cfg = {
+    bank: 'geometric',
+    diff: 'medium',
+    student: ''
+  };
+
   let soundEnabled = true;
   let audioCtx = null;
   let timerMode = 'practice';
-  let studentLabel = '';
 
   let totalRounds = 8;
   let currentRound = 1;
@@ -693,10 +767,64 @@
   let sessionStartTime = 0;
   let timerInterval = null;
 
+  const HISTORY_KEY = 'ot-constancy-history-v1';
+  const MAX_HISTORY = 12;
+
+  /* ============================================================
+     3. DOM 快取
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    studentBadge: $('studentBadge'),
+    bankSelect: $('bankSelect'),
+    diffSelect: $('diffSelect'),
+    roundsSelect: $('roundsSelect'),
+    hintBtn: $('hintBtn'),
+    soundToggleBtn: $('soundToggleBtn'),
+    btnRestartTop: $('btnRestartTop'),
+
+    roundProgressText: $('roundProgressText'),
+    modeBadgeText: $('modeBadgeText'),
+    progressFill: $('progressFill'),
+    liveHits: $('liveHits'),
+    liveErrors: $('liveErrors'),
+    liveTimer: $('liveTimer'),
+    statusStrip: $('statusStrip'),
+
+    arenaCard: $('arenaCard'),
+    targetDisplayBox: $('targetDisplayBox'),
+    subInstructionText: $('subInstructionText'),
+    roundFoundNum: $('roundFoundNum'),
+    roundTotalTargets: $('roundTotalTargets'),
+    choicesGrid: $('choicesGrid'),
+
+    summaryCard: $('summaryCard'),
+    sumAccuracy: $('sumAccuracy'),
+    sumAvgTime: $('sumAvgTime'),
+    sumMirrorErr: $('sumMirrorErr'),
+    sumFeatureErr: $('sumFeatureErr'),
+    soapSummaryText: $('soapSummaryText'),
+    btnCopySoap: $('btnCopySoap'),
+    btnRetry: $('btnRetry'),
+    
+    historyPanel: $('historyPanel'),
+    historyTable: $('historyTable'),
+    btnClearHistory: $('btnClearHistory'),
+    toast: $('toast')
+  };
+
+  /* ============================================================
+     4. 音效與工具
+     ============================================================ */
   function playTone(type) {
     if (!soundEnabled) return;
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
@@ -709,16 +837,14 @@
         osc.frequency.setValueAtTime(880, now + 0.08);
         gain.gain.setValueAtTime(0.15, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.start(now);
-        osc.stop(now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
       } else if (type === 'miss') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(210, now);
         osc.frequency.linearRampToValueAtTime(160, now + 0.18);
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.start(now);
-        osc.stop(now + 0.2);
+        osc.start(now); osc.stop(now + 0.2);
       } else if (type === 'complete') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(523.25, now);
@@ -726,76 +852,59 @@
         osc.frequency.setValueAtTime(783.99, now + 0.2);
         gain.gain.setValueAtTime(0.16, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        osc.start(now);
-        osc.stop(now + 0.4);
+        osc.start(now); osc.stop(now + 0.4);
       }
     } catch (e) {}
   }
 
   function toggleSound() {
     soundEnabled = !soundEnabled;
-    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+    el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
   }
 
   function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2500);
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2500);
   }
 
-  function initFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const diff = params.get('diff');
-    const mode = params.get('mode');
-    const student = params.get('student');
-
-    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
-      document.getElementById('diffSelect').value = diff;
+  function initFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('diff') && ['easy', 'medium', 'hard'].includes(p.get('diff'))) {
+      cfg.diff = p.get('diff');
+      el.diffSelect.value = cfg.diff;
     }
-    if (mode === 'timed' || mode === 'practice') {
-      timerMode = mode;
+    if (p.get('mode') === 'timed' || p.get('mode') === 'practice') {
+      timerMode = p.get('mode');
     }
-    if (student) {
-      studentLabel = student;
-      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    if (p.get('student')) {
+      cfg.student = decodeURIComponent(p.get('student')).slice(0, 24);
+      el.studentBadge.textContent = `個案：${cfg.student}`;
     }
-    document.getElementById('modeBadgeText').textContent =
-      timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '🧩 練習模式';
+    el.modeBadgeText.textContent = timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '🧩 練習模式';
   }
 
   function getDiffConfig() {
-    const diff = document.getElementById('diffSelect').value;
-    if (diff === 'easy') {
+    if (cfg.diff === 'easy') {
       return {
-        gridSize: 6,
-        colsClass: 'grid-cols-3',
-        targetCount: 2,
-        angles: [0, 90, 180, 270],
-        scales: [0.75, 1.0, 1.25],
-        allowMirror: false,
-        addNoise: false
+        gridSize: 6, colsClass: 'grid-cols-3', targetCount: 2,
+        angles: [0, 90, 180, 270], scales: [0.75, 1.0, 1.25],
+        allowMirror: false, addNoise: false
       };
     }
-    if (diff === 'hard') {
+    if (cfg.diff === 'hard') {
       return {
-        gridSize: 12,
-        colsClass: 'grid-cols-4',
-        targetCount: 4,
+        gridSize: 12, colsClass: 'grid-cols-4', targetCount: 4,
         angles: [25, 55, 80, 115, 145, 175, 210, 245, 290, 325],
-        scales: [0.65, 0.8, 1.15, 1.3],
-        allowMirror: true,
-        addNoise: true
+        scales: [0.65, 0.8, 1.15, 1.3], allowMirror: true, addNoise: true
       };
     }
     return {
-      gridSize: 9,
-      colsClass: 'grid-cols-3',
-      targetCount: 3,
+      gridSize: 9, colsClass: 'grid-cols-3', targetCount: 3,
       angles: [30, 60, 90, 135, 180, 225, 270, 315],
-      scales: [0.72, 0.92, 1.22],
-      allowMirror: true,
-      addNoise: false
+      scales: [0.72, 0.92, 1.22], allowMirror: true, addNoise: false
     };
   }
 
@@ -817,12 +926,18 @@
     sessionStartTime = Date.now();
     timerInterval = setInterval(() => {
       const sec = ((Date.now() - sessionStartTime) / 1000).toFixed(1);
-      document.getElementById('liveTimer').textContent = `${sec}s`;
+      el.liveTimer.textContent = `${sec}s`;
     }, 100);
   }
 
+  /* ============================================================
+     5. 核心訓練流程
+     ============================================================ */
   function restartSession() {
-    totalRounds = Number(document.getElementById('roundsSelect').value) || 8;
+    cfg.bank = el.bankSelect.value;
+    cfg.diff = el.diffSelect.value;
+    totalRounds = Number(el.roundsSelect.value) || 8;
+    
     currentRound = 1;
     totalHits = 0;
     totalErrors = 0;
@@ -830,12 +945,12 @@
     featureErrors = 0;
     consecutiveErrors = 0;
 
-    document.getElementById('liveHits').textContent = '0';
-    document.getElementById('liveErrors').textContent = '0';
-    document.getElementById('summaryCard').classList.remove('show');
-    document.getElementById('arenaCard').style.display = 'block';
-    document.getElementById('statusStrip').style.display = 'flex';
-    document.getElementById('hintBtn').classList.remove('pulse-hint');
+    el.liveHits.textContent = '0';
+    el.liveErrors.textContent = '0';
+    el.summaryCard.classList.remove('show');
+    el.arenaCard.style.display = 'block';
+    el.statusStrip.style.display = 'flex';
+    el.hintBtn.classList.remove('pulse-hint');
 
     startTimer();
     generateRound();
@@ -865,90 +980,79 @@
   function generateRound() {
     roundLocked = false;
     roundFoundCount = 0;
-    const bankType = document.getElementById('bankSelect').value;
-    const cfg = getDiffConfig();
-    roundTargetCount = cfg.targetCount;
+    const diffCfg = getDiffConfig();
+    roundTargetCount = diffCfg.targetCount;
 
-    document.getElementById('roundProgressText').textContent = `第 ${currentRound} / ${totalRounds} 題`;
-    document.getElementById('progressFill').style.width = `${((currentRound - 1) / totalRounds) * 100}%`;
-    document.getElementById('roundFoundNum').textContent = '0';
-    document.getElementById('roundTotalTargets').textContent = String(roundTargetCount);
+    el.roundProgressText.textContent = `第 ${currentRound} / ${totalRounds} 題`;
+    el.progressFill.style.width = `${((currentRound - 1) / totalRounds) * 100}%`;
+    el.roundFoundNum.textContent = '0';
+    el.roundTotalTargets.textContent = String(roundTargetCount);
 
-    const gridEl = document.getElementById('choicesGrid');
-    gridEl.className = `choices-grid ${cfg.colsClass}`;
+    const gridEl = el.choicesGrid;
+    gridEl.className = `choices-grid ${diffCfg.colsClass}`;
 
     const tiles = [];
 
-    if (bankType === 'chinese') {
-      document.getElementById('subInstructionText').textContent =
-        '漢字可能會改變字體、大小或微幅傾斜，請找出與左邊完全相同的國字！';
+    if (cfg.bank === 'chinese') {
+      el.subInstructionText.textContent = '漢字可能會改變字體、大小或微幅傾斜，請找出與左邊完全相同的國字！';
       const item = pickRandom(CHINESE_BANK);
-      document.getElementById('targetDisplayBox').innerHTML = renderChineseWrapper(item.targetChar, 1.0, 0, 0);
+      el.targetDisplayBox.innerHTML = renderChineseWrapper(item.targetChar, 1.0, 0, 0);
 
       for (let i = 0; i < cfg.targetCount; i++) {
-        const s = cfg.scales[i % cfg.scales.length];
+        const s = diffCfg.scales[i % diffCfg.scales.length];
         const a = pickRandom([-22, -12, 0, 14, 24]);
         tiles.push({
-          isTarget: true,
-          errorKind: null,
+          isTarget: true, errorKind: null,
           html: renderChineseWrapper(item.targetChar, s, a, i)
         });
       }
 
-      const distractorCount = cfg.gridSize - cfg.targetCount;
+      const distractorCount = diffCfg.gridSize - diffCfg.targetCount;
       for (let j = 0; j < distractorCount; j++) {
         const dChar = item.distractors[j % item.distractors.length];
-        const s = pickRandom(cfg.scales);
+        const s = pickRandom(diffCfg.scales);
         const a = pickRandom([-20, -10, 0, 12, 20]);
         tiles.push({
-          isTarget: false,
-          errorKind: 'feature',
+          isTarget: false, errorKind: 'feature',
           html: renderChineseWrapper(dChar, s, a, j + 1)
         });
       }
     } else {
-      document.getElementById('subInstructionText').textContent =
-        '圖案可能會變大、變小或旋轉角度，但不能左右翻轉（鏡像）喔！';
-      const bank = bankType === 'symbol' ? SYMBOL_BANK : GEOMETRIC_BANK;
+      el.subInstructionText.textContent = '圖案可能會變大、變小或旋轉角度，但不能左右翻轉（鏡像）喔！';
+      const bank = cfg.bank === 'symbol' ? SYMBOL_BANK : GEOMETRIC_BANK;
       const targetItem = pickRandom(bank);
       const otherItems = bank.filter(b => b.name !== targetItem.name);
 
-      document.getElementById('targetDisplayBox').innerHTML = renderSvgWrapper(targetItem.targetSvg, 1.0, 0, false);
+      el.targetDisplayBox.innerHTML = renderSvgWrapper(targetItem.targetSvg, 1.0, 0, false);
 
-      // 建立正確目標項
-      for (let i = 0; i < cfg.targetCount; i++) {
-        const s = cfg.scales[i % cfg.scales.length];
-        const a = cfg.angles[(i * 2 + currentRound) % cfg.angles.length];
+      for (let i = 0; i < diffCfg.targetCount; i++) {
+        const s = diffCfg.scales[i % diffCfg.scales.length];
+        const a = diffCfg.angles[(i * 2 + currentRound) % diffCfg.angles.length];
         tiles.push({
-          isTarget: true,
-          errorKind: null,
+          isTarget: true, errorKind: null,
           html: renderSvgWrapper(targetItem.targetSvg, s, a, false)
         });
       }
 
-      // 建立干擾項（鏡像反轉 + 局部特徵變異 + 其他圖形）
-      const distractorCount = cfg.gridSize - cfg.targetCount;
+      const distractorCount = diffCfg.gridSize - diffCfg.targetCount;
       for (let j = 0; j < distractorCount; j++) {
-        const s = pickRandom(cfg.scales);
-        const a = pickRandom(cfg.angles);
+        const s = pickRandom(diffCfg.scales);
+        const a = pickRandom(diffCfg.angles);
 
-        if (cfg.allowMirror && j % 3 === 0) {
+        if (diffCfg.allowMirror && j % 3 === 0) {
           tiles.push({
-            isTarget: false,
-            errorKind: 'mirror',
+            isTarget: false, errorKind: 'mirror',
             html: renderSvgWrapper(targetItem.targetSvg, s, a, true)
           });
         } else if (j % 3 === 1) {
           tiles.push({
-            isTarget: false,
-            errorKind: 'feature',
+            isTarget: false, errorKind: 'feature',
             html: renderSvgWrapper(targetItem.variantSvg, s, a, false)
           });
         } else {
           const other = pickRandom(otherItems);
           tiles.push({
-            isTarget: false,
-            errorKind: 'feature',
+            isTarget: false, errorKind: 'feature',
             html: renderSvgWrapper(other.targetSvg, s, a, false)
           });
         }
@@ -956,18 +1060,14 @@
     }
 
     currentTiles = shuffleArray(tiles).map((t, idx) => ({
-      ...t,
-      index: idx,
-      found: false,
-      eliminated: false
+      ...t, index: idx, found: false, eliminated: false
     }));
 
-    renderGrid(cfg.addNoise);
+    renderGrid(diffCfg.addNoise);
   }
 
   function renderGrid(addNoise) {
-    const gridEl = document.getElementById('choicesGrid');
-    gridEl.innerHTML = currentTiles.map(tile => `
+    el.choicesGrid.innerHTML = currentTiles.map(tile => `
       <div class="choice-tile ${tile.found ? 'correct-hit' : ''} ${tile.eliminated ? 'eliminated-hint' : ''}"
            id="tile_${tile.index}"
            onclick="handleTileClick(${tile.index})">
@@ -982,18 +1082,18 @@
     const tile = currentTiles[idx];
     if (!tile || tile.found || tile.eliminated) return;
 
-    const el = document.getElementById(`tile_${idx}`);
+    const elTile = $(`tile_${idx}`);
 
     if (tile.isTarget) {
       tile.found = true;
       roundFoundCount++;
       totalHits++;
       consecutiveErrors = 0;
-      document.getElementById('hintBtn').classList.remove('pulse-hint');
+      el.hintBtn.classList.remove('pulse-hint');
 
-      el.classList.add('correct-hit');
-      document.getElementById('roundFoundNum').textContent = String(roundFoundCount);
-      document.getElementById('liveHits').textContent = String(totalHits);
+      elTile.classList.add('correct-hit');
+      el.roundFoundNum.textContent = String(roundFoundCount);
+      el.liveHits.textContent = String(totalHits);
       playTone('hit');
 
       if (roundFoundCount >= roundTargetCount) {
@@ -1016,14 +1116,14 @@
         featureErrors++;
       }
 
-      document.getElementById('liveErrors').textContent = String(totalErrors);
-      el.classList.remove('wrong-tap');
-      void el.offsetWidth;
-      el.classList.add('wrong-tap');
+      el.liveErrors.textContent = String(totalErrors);
+      elTile.classList.remove('wrong-tap');
+      void elTile.offsetWidth;
+      elTile.classList.add('wrong-tap');
       playTone('miss');
 
       if (consecutiveErrors >= 2) {
-        document.getElementById('hintBtn').classList.add('pulse-hint');
+        el.hintBtn.classList.add('pulse-hint');
       }
     }
   }
@@ -1035,57 +1135,239 @@
       return;
     }
     candidate.eliminated = true;
-    const el = document.getElementById(`tile_${candidate.index}`);
-    if (el) el.classList.add('eliminated-hint');
-    document.getElementById('hintBtn').classList.remove('pulse-hint');
+    const elTile = $(`tile_${candidate.index}`);
+    if (elTile) elTile.classList.add('eliminated-hint');
+    el.hintBtn.classList.remove('pulse-hint');
     showToast('已排除 1 個干擾圖案！');
   }
 
+  /* ============================================================
+     6. 結算與 SOAP 比較邏輯
+     ============================================================ */
   function finishSession() {
     clearInterval(timerInterval);
     playTone('complete');
-    document.getElementById('progressFill').style.width = '100%';
+    el.progressFill.style.width = '100%';
 
     const totalSec = (Date.now() - sessionStartTime) / 1000;
     const avgSec = (totalSec / totalRounds).toFixed(1);
     const totalClicks = totalHits + totalErrors;
     const accuracy = totalClicks > 0 ? Math.round((totalHits / totalClicks) * 100) : 100;
 
-    document.getElementById('sumAccuracy').textContent = `${accuracy}%`;
-    document.getElementById('sumAvgTime').textContent = `${avgSec}s`;
-    document.getElementById('sumMirrorErr').textContent = `${mirrorErrors} 次`;
-    document.getElementById('sumFeatureErr').textContent = `${featureErrors} 次`;
+    el.sumAccuracy.textContent = `${accuracy}%`;
+    el.sumAvgTime.textContent = `${avgSec}s`;
+    el.sumMirrorErr.textContent = `${mirrorErrors} 次`;
+    el.sumFeatureErr.textContent = `${featureErrors} 次`;
 
-    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
-    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const history = loadHistory();
+    const prevRecord = history.length > 0 ? history[0] : null;
+
+    el.soapSummaryText.textContent = buildSoapText({
+      totalSec, avgSec, accuracy, prevRecord
+    });
+
+    saveHistory({
+      ts: Date.now(),
+      student: cfg.student,
+      bank: cfg.bank,
+      diff: cfg.diff,
+      accuracy: accuracy,
+      avgTime: parseFloat(avgSec),
+      mirrorErr: mirrorErrors,
+      featureErr: featureErrors
+    });
+
+    renderHistory();
+
+    el.arenaCard.style.display = 'none';
+    el.statusStrip.style.display = 'none';
+    el.summaryCard.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildSoapText(ctx) {
+    const { totalSec, avgSec, accuracy, prevRecord } = ctx;
     const today = new Date().toISOString().split('T')[0];
+    const bankLabel = {
+      'geometric': '幾何複合圖形', 'symbol': '抽象符號與箭頭', 'chinese': '漢字形近部件'
+    }[cfg.bank] || '形狀恆常';
+    const diffLabel = { 'easy': '初階', 'medium': '進階', 'hard': '挑戰' }[cfg.diff] || cfg.diff;
 
-    const clinicalNote = [
-      `【視覺知覺訓練紀錄：形狀恆常 (Form Constancy)】`,
-      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
-      `訓練設定：${bankLabel}｜難度「${diffLabel}」｜共 ${totalRounds} 題`,
-      `表現數據：點選正確率 ${accuracy}%（命中 ${totalHits} 次，誤選 ${totalErrors} 次），總耗時 ${totalSec.toFixed(1)} 秒（平均 ${avgSec} 秒/題）。`,
-      `錯誤型態分析：鏡像反轉誤選 ${mirrorErrors} 次；局部特徵／形近變異誤選 ${featureErrors} 次。`,
-      `臨床觀察：${accuracy >= 85 ? '個案在圖形縮放與旋轉干擾下能穩定維持形狀恆常辨識，可考慮進階至更高角度旋轉或背景干擾層級。' : '個案在圖形旋轉或相似干擾下較易出現混淆，建議搭配手指描邊或旋轉角度提示策略進行分級訓練。'}`
+    const setupLine = `訓練設定：${bankLabel}｜難度「${diffLabel}」｜共 ${totalRounds} 題`;
+
+    const perfLine = `表現數據：點選正確率 ${accuracy}%（命中 ${totalHits} 次，誤選 ${totalErrors} 次），總耗時 ${totalSec.toFixed(1)} 秒（平均 ${avgSec} 秒/題）。`;
+
+    const errLine = `錯誤型態分析：鏡像反轉誤選 ${mirrorErrors} 次；局部特徵／形近變異誤選 ${featureErrors} 次。`;
+
+    // 歷史比較邏輯
+    let compareNote = '這是本裝置的首次訓練紀錄。';
+    if (prevRecord) {
+      const rateDiff = accuracy - prevRecord.accuracy;
+      const timeDiff = parseFloat(avgSec) - prevRecord.avgTime;
+
+      if (rateDiff > 0) {
+        compareNote = `與上次相比，點選正確率提升 ${rateDiff}%（上次 ${prevRecord.accuracy}%），`;
+      } else if (rateDiff < 0) {
+        compareNote = `與上次相比，點選正確率下降 ${Math.abs(rateDiff)}%（上次 ${prevRecord.accuracy}%），`;
+      } else {
+        compareNote = `與上次相比，點選正確率持平（${accuracy}%），`;
+      }
+
+      if (timeDiff < -0.5) {
+        compareNote += `且平均每題時間縮短了 ${Math.abs(timeDiff).toFixed(1)} 秒，顯示辨識流暢度有進步。`;
+      } else if (timeDiff > 0.5) {
+        compareNote += `但平均每題時間增加了 ${timeDiff.toFixed(1)} 秒，可能受到難度提升或注意力狀態影響。`;
+      } else {
+        compareNote += `平均每題時間變化不大。`;
+      }
+    }
+
+    let obs = '';
+    if (accuracy >= 85) {
+      obs = `個案在圖形縮放與旋轉干擾下能穩定維持形狀恆常辨識。${compareNote} 建議可考慮進階至更高角度旋轉或背景干擾層級。`;
+    } else {
+      obs = `個案在圖形旋轉或相似干擾下較易出現混淆。${compareNote} 建議搭配手指描邊或旋轉角度提示策略進行分級訓練。`;
+    }
+    if (mirrorErrors > 3) {
+      obs += ` 本次出現 ${mirrorErrors} 次鏡像反轉誤選，顯示左右方向性辨識仍有瓶頸，可加入左右對稱圖形的專項對比。`;
+    }
+
+    const obsLine = `臨床觀察：${obs}`;
+
+    return [
+      `【OT 臨床訓練紀錄：形狀恆常 (Form Constancy)】`,
+      `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`,
+      setupLine,
+      perfLine,
+      errLine,
+      obsLine
     ].join('\n');
+  }
 
-    document.getElementById('soapSummaryText').textContent = clinicalNote;
-    document.getElementById('arenaCard').style.display = 'none';
-    document.getElementById('statusStrip').style.display = 'none';
-    document.getElementById('summaryCard').classList.add('show');
+  /* ============================================================
+     7. 歷史紀錄
+     ============================================================ */
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    if (!arr.length) {
+      el.historyPanel.style.display = 'none';
+      return;
+    }
+    el.historyPanel.style.display = 'block';
+
+    const rows = arr.slice(0, 8).map(h => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const bankLabel = {'geometric': '幾何', 'symbol': '符號', 'chinese': '漢字'}[h.bank] || h.bank;
+      const diffLabel = {'easy': '初階', 'medium': '進階', 'hard': '挑戰'}[h.diff] || h.diff;
+      
+      return `<tr>
+        <td>${ds}</td>
+        <td>${bankLabel}</td>
+        <td>${diffLabel}</td>
+        <td>${h.accuracy}%</td>
+        <td>${h.avgTime.toFixed(1)}s</td>
+        <td>${h.mirrorErr}</td>
+      </tr>`;
+    }).join('');
+
+    el.historyTable.innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>題庫</th><th>難度</th><th>正確率</th><th>平均時間</th><th>鏡像誤選</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除本裝置的歷史紀錄');
   }
 
   function copySoapNote() {
-    const text = document.getElementById('soapSummaryText').textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      showToast('已複製臨床訓練摘要至剪貼簿！');
+    const text = el.soapSummaryText.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已複製 SOAP 評估紀錄至剪貼簿！'),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ============================================================
+     8. 事件綁定與初始化
+     ============================================================ */
+  function bindEvents() {
+    el.soundToggleBtn.addEventListener('click', toggleSound);
+    el.btnRestartTop.addEventListener('click', () => { restartSession(); showToast('已重新開始'); });
+    el.btnRetry.addEventListener('click', restartSession);
+    el.btnCopySoap.addEventListener('click', copySoapNote);
+    el.btnClearHistory.addEventListener('click', clearHistory);
+    el.hintBtn.addEventListener('click', useEliminateHint);
+
+    [el.bankSelect, el.diffSelect, el.roundsSelect].forEach(sel => {
+      sel.addEventListener('change', restartSession);
     });
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
-    initFromUrl();
+  function boot() {
+    initFromURL();
+    bindEvents();
     restartSession();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  // 暴露到全域以防 HTML 內聯 onclick 出錯
+  window.handleTileClick = handleTileClick;
+  window.useEliminateHint = useEliminateHint;
+  window.restartSession = restartSession;
+  window.copySoapNote = copySoapNote;
+  window.toggleSound = toggleSound;
+
+  window.addEventListener('error', (e) => {
+    if (e.error instanceof Error) {
+      console.error('[Constancy JS Error]', e.error);
+      showToast('JS 錯誤：' + e.message);
+    }
   });
+
+})();
 </script>
 </body>
 </html>
