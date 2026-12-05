@@ -358,7 +358,7 @@
       max-width: 64px;
     }
 
-    /* 積木網格 */
+    /* 積木網格修正：確保正方形 */
     .spatial-grid {
       display: grid;
       gap: 5px;
@@ -370,9 +370,18 @@
       border-radius: 12px;
       user-select: none;
     }
-    .grid-3 { grid-template-columns: repeat(3, 1fr); }
-    .grid-4 { grid-template-columns: repeat(4, 1fr); }
-    .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    .grid-3 { 
+      grid-template-columns: repeat(3, 1fr); 
+      grid-template-rows: repeat(3, 1fr); 
+    }
+    .grid-4 { 
+      grid-template-columns: repeat(4, 1fr); 
+      grid-template-rows: repeat(4, 1fr); 
+    }
+    .grid-5 { 
+      grid-template-columns: repeat(5, 1fr); 
+      grid-template-rows: repeat(5, 1fr); 
+    }
 
     .grid-cell {
       background: #ffffff;
@@ -383,6 +392,7 @@
       align-items: center;
       justify-content: center;
       transition: transform 0.1s ease, box-shadow 0.15s ease;
+      min-height: 0; /* 避免內容撐開 */
     }
     .workspace-panel .grid-cell {
       cursor: pointer;
@@ -740,12 +750,12 @@
      ============================================================ */
   const BLOCK_CATALOG = {
     0: { name: '橡皮擦', svg: '' },
-    1: { name: '藍色塊', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#0284c7"/></svg>` },
-    2: { name: '黃色塊', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#f59e0b"/></svg>` },
-    3: { name: '左上斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="0,0 100,0 0,100" fill="#0284c7"/><polygon points="100,0 100,100 0,100" fill="#f59e0b"/></svg>` },
-    4: { name: '右上斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="0,0 100,0 100,100" fill="#0284c7"/><polygon points="0,0 100,100 0,100" fill="#f59e0b"/></svg>` },
-    5: { name: '右下斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="100,0 100,100 0,100" fill="#0284c7"/><polygon points="0,0 100,0 0,100" fill="#f59e0b"/></svg>` },
-    6: { name: '左下斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="0,0 100,100 0,100" fill="#0284c7"/><polygon points="0,0 100,0 100,100" fill="#f59e0b"/></svg>` }
+    1: { name: '藍色塊', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="#0284c7"/></svg>` },
+    2: { name: '黃色塊', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="#f59e0b"/></svg>` },
+    3: { name: '左上斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,0 100,0 0,100" fill="#0284c7"/><polygon points="100,0 100,100 0,100" fill="#f59e0b"/></svg>` },
+    4: { name: '右上斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,0 100,0 100,100" fill="#0284c7"/><polygon points="0,0 100,100 0,100" fill="#f59e0b"/></svg>` },
+    5: { name: '右下斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><polygon points="100,0 100,100 0,100" fill="#0284c7"/><polygon points="0,0 100,0 0,100" fill="#f59e0b"/></svg>` },
+    6: { name: '左下斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><polygon points="0,0 100,100 0,100" fill="#0284c7"/><polygon points="0,0 100,0 100,100" fill="#f59e0b"/></svg>` }
   };
 
   const cfg = {
@@ -1019,7 +1029,6 @@
     }
   }
 
-  // 補全被截斷的生成邏輯
   function generateRound() {
     roundHadError = false;
     errorCells = new Set();
@@ -1042,7 +1051,7 @@
     el.gridSizeLabel.textContent = `網格：${gridSize} × ${gridSize}`;
     updateRuleBannerUI(currentTransform);
 
-    // 生成左側圖案（確保連通性與多樣性）
+    // 生成左側圖案
     sourceGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
     const targetFilled = gridCfg.minFilled + Math.floor(Math.random() * (gridCfg.maxFilled - gridCfg.minFilled + 1));
 
@@ -1070,7 +1079,6 @@
       
       sourceGrid[pr][pc] = availableBlocks[Math.floor(Math.random() * availableBlocks.length)];
       
-      // 從 coords 移除已填充的座標
       const idx = coords.findIndex(([cr, cc]) => cr === pr && cc === pc);
       if (idx >= 0) coords.splice(idx, 1);
       filledCount++;
@@ -1159,7 +1167,6 @@
       totalErrorSubmits++;
       el.liveErrors.textContent = totalErrorSubmits;
 
-      // 判斷錯誤類型：是否完全照抄左側
       if (gridsEqual(userGrid, sourceGrid)) {
         transformConfusionErrors++;
       } else {
@@ -1224,7 +1231,6 @@
     el.sumTransformErr.textContent = transformConfusionErrors + ' 次';
     el.sumPosColorErr.textContent = positionOrientationErrors + ' 次';
 
-    // 獲取歷史紀錄進行比較
     const history = loadHistory();
     const prevRecord = history.length > 0 ? history[0] : null;
 
@@ -1265,7 +1271,6 @@
 
     const perfLine = `表現數據：總完成時間 ${(totalTimeMs/1000).toFixed(1)} 秒，平均單題 ${avgTime} 秒。一次通過率 ${firstPassRate}%，總錯誤提交 ${totalErrorSubmits} 次（未變換照抄 ${transformConfusionErrors} 次，局部位置偏差 ${positionOrientationErrors} 次）。`;
 
-    // 歷史比較邏輯
     let historyNote = '這是本裝置的首次訓練紀錄。';
     if (prevRecord) {
       const prevRate = prevRecord.firstPassRate;
@@ -1296,9 +1301,6 @@
     ].join('\n');
   }
 
-  /* ============================================================
-     5. 歷史紀錄與事件綁定
-     ============================================================ */
   function loadHistory() {
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
@@ -1384,7 +1386,6 @@
     el.btnCopySoap.addEventListener('click', copySoap);
     el.btnClearHistory.addEventListener('click', clearHistory);
 
-    // 切換參數時重新開始
     [el.transformSelect, el.blockTypeSelect, el.diffSelect].forEach(select => {
       select.addEventListener('change', () => {
         cfg.transform = el.transformSelect.value;
@@ -1394,13 +1395,11 @@
       });
     });
 
-    // 提示按鈕
     el.hintBtn.addEventListener('click', () => {
       hintsUsedCount++;
       el.hintBtn.classList.remove('pulse-hint');
       showToast('已標示出錯誤的格子（紅框）');
       
-      // 找出第一處錯誤並高亮
       for (let r = 0; r < gridSize; r++) {
         for (let c = 0; c < gridSize; c++) {
           if (userGrid[r][c] !== expectedGrid[r][c]) {
@@ -1412,7 +1411,6 @@
     });
   }
 
-  // 初始化
   function boot() {
     initFromURL();
     cfg.transform = el.transformSelect.value;
@@ -1429,13 +1427,11 @@
     boot();
   }
 
-  // 暴露給全域以防 onclick 錯誤
   window.checkAnswer = checkAnswer;
   window.clearUserGrid = clearUserGrid;
   window.restartSession = startSession;
   window.toggleSound = toggleSound;
 
-  // 精準錯誤監聽
   window.addEventListener('error', (e) => {
     if (e.error instanceof Error) {
       console.error('[Spatial JS Error]', e.error);
