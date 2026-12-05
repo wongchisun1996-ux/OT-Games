@@ -393,8 +393,8 @@
     <label style="font-weight:700;">難度：</label>
     <select id="diffSelect" class="control-select">
       <option value="easy">初階（左右結構｜3 題）</option>
-      <option value="medium" selected>進階（左右+上下｜4 題）</option>
-      <option value="hard">挑戰（混合結構｜5 題）</option>
+      <option value="medium" selected>進階（左右+上下+包圍｜4 題）</option>
+      <option value="hard">挑戰（全結構混合｜5 題）</option>
     </select>
 
     <label style="font-weight:700;">模式：</label>
@@ -534,32 +534,54 @@
      1. 題庫設定
      ============================================================ */
   // 結構定義：
-  // left-right (左右): 0->(3), 1->(5)
-  // top-bottom (上下): 0->(1), 1->(7)
-  // enclosure (包圍): 0->(4) 外, 1->(4) 內 (因 3x3 無法完美表示，用 CSS 縮放呈現，但這題我們簡化為「內外框」)
-  // triangle (品字): 0->(0), 1->(2), 2->(7)
+  // lr: 左右 (3,5)
+  // tb: 上下 (1,7)
+  // tmb: 上中下 (1,4,7)
+  // lmr: 左中右 (3,4,5)
+  // tri: 品字 (0,2,7)
+  // bl: 左下包圍 (7,1)
+  // tl: 左上包圍 (0,4)
+  // enc: 全包圍 (外圍陣列, 4)
 
   const ALL_WORDS = [
-    // 左右
+    // 左右 (lr)
     { char: '明', structure: '左右結構', type: 'lr', parts: ['日', '月'], slots: { 0: 3, 1: 5 } },
     { char: '晴', structure: '左右結構', type: 'lr', parts: ['日', '青'], slots: { 0: 3, 1: 5 } },
     { char: '江', structure: '左右結構', type: 'lr', parts: ['氵', '工'], slots: { 0: 3, 1: 5 } },
     { char: '好', structure: '左右結構', type: 'lr', parts: ['女', '子'], slots: { 0: 3, 1: 5 } },
     { char: '村', structure: '左右結構', type: 'lr', parts: ['木', '寸'], slots: { 0: 3, 1: 5 } },
-    // 上下
+    // 上下 (tb)
     { char: '花', structure: '上下結構', type: 'tb', parts: ['艹', '化'], slots: { 0: 1, 1: 7 } },
     { char: '草', structure: '上下結構', type: 'tb', parts: ['艹', '早'], slots: { 0: 1, 1: 7 } },
     { char: '星', structure: '上下結構', type: 'tb', parts: ['日', '生'], slots: { 0: 1, 1: 7 } },
     { char: '想', structure: '上下結構', type: 'tb', parts: ['相', '心'], slots: { 0: 1, 1: 7 } },
-    // 品字
+    // 上中下 (tmb)
+    { char: '意', structure: '上中下結構', type: 'tmb', parts: ['立', '日', '心'], slots: { 0: 1, 1: 4, 2: 7 } },
+    { char: '曼', structure: '上中下結構', type: 'tmb', parts: ['日', '罒', '又'], slots: { 0: 1, 1: 4, 2: 7 } },
+    // 左中右 (lmr)
+    { char: '樹', structure: '左中右結構', type: 'lmr', parts: ['木', '尌', '寸'], slots: { 0: 3, 1: 4, 2: 5 } },
+    { char: '辯', structure: '左中右結構', type: 'lmr', parts: ['辛', '言', '辛'], slots: { 0: 3, 1: 4, 2: 5 } },
+    // 品字 (tri)
     { char: '品', structure: '品字結構', type: 'tri', parts: ['口', '口', '口'], slots: { 0: 0, 1: 2, 2: 7 } },
-    { char: '森', structure: '品字結構', type: 'tri', parts: ['木', '木', '木'], slots: { 0: 0, 1: 2, 2: 7 } }
+    { char: '森', structure: '品字結構', type: 'tri', parts: ['木', '木', '木'], slots: { 0: 0, 1: 2, 2: 7 } },
+    // 左下包圍 (bl)
+    { char: '遊', structure: '左下包圍', type: 'bl', parts: ['辶', '斿'], slots: { 0: 7, 1: 1 } },
+    { char: '遠', structure: '左下包圍', type: 'bl', parts: ['辶', '袁'], slots: { 0: 7, 1: 1 } },
+    { char: '道', structure: '左下包圍', type: 'bl', parts: ['辶', '首'], slots: { 0: 7, 1: 1 } },
+    // 左上包圍 (tl)
+    { char: '房', structure: '左上包圍', type: 'tl', parts: ['户', '方'], slots: { 0: 0, 1: 4 } },
+    { char: '病', structure: '左上包圍', type: 'tl', parts: ['疒', '丙'], slots: { 0: 0, 1: 4 } },
+    { char: '原', structure: '左上包圍', type: 'tl', parts: ['厂', '泉'], slots: { 0: 0, 1: 4 } },
+    // 全包圍 (enc)
+    { char: '團', structure: '全包圍', type: 'enc', parts: ['囗', '專'], slots: { 0: [0,1,2,3,5,6,7,8], 1: 4 } },
+    { char: '國', structure: '全包圍', type: 'enc', parts: ['囗', '或'], slots: { 0: [0,1,2,3,5,6,7,8], 1: 4 } },
+    { char: '園', structure: '全包圍', type: 'enc', parts: ['囗', '袁'], slots: { 0: [0,1,2,3,5,6,7,8], 1: 4 } },
   ];
 
   const DIFFICULTY = {
-    easy:   { label: '初階（左右結構）', count: 3, pool: ALL_WORDS.filter(w => w.type === 'lr') },
-    medium: { label: '進階（左右+上下）', count: 4, pool: ALL_WORDS.filter(w => w.type === 'lr' || w.type === 'tb') },
-    hard:   { label: '挑戰（混合結構）', count: 5, pool: ALL_WORDS }
+    easy:   { label: '初階（左右結構）', count: 3, pool: ALL_WORDS.filter(w => ['lr'].includes(w.type)) },
+    medium: { label: '進階（左右+上下+包圍）', count: 4, pool: ALL_WORDS.filter(w => ['lr', 'tb', 'tmb', 'bl', 'tl'].includes(w.type)) },
+    hard:   { label: '挑戰（全結構混合）', count: 5, pool: ALL_WORDS }
   };
 
   const MODE_LABEL = {
@@ -596,14 +618,13 @@
   let firstActionTime = 0;
   let totalAttempts = 0;
   let totalErrors = 0;
-  let trialErrors = 0;
   let totalTrialTimes = [];
 
   // 當前題目的互動狀態
-  let selectedPartIdx = -1; // 部件在 parts 數組中的索引
-  let gridState = Array(9).fill(null); // 記錄每格放入的 partIdx，null 表示空
-  let partPoolState = []; // 記錄每個 partIdx 是否還在池中 (true=在池, false=已在格子)
-  let isCheckMode = false; // 是否已提交檢查
+  let selectedPartIdx = -1;
+  let gridState = Array(9).fill(null);
+  let partPoolState = [];
+  let isCheckMode = false;
 
   const HISTORY_KEY = 'ot-radicals-history-v1';
   const MAX_HISTORY = 12;
@@ -778,7 +799,6 @@
 
     currentWord = wordPool[currentWordIdx];
     trialStartTime = performance.now();
-    trialErrors = 0;
     isCheckMode = false;
     selectedPartIdx = -1;
     gridState = Array(9).fill(null);
@@ -793,7 +813,7 @@
     el.phasePill.className = 'phase-pill phase-input';
     el.phasePill.textContent = '👆 拼砌中…';
 
-    el.btnCheck.disabled = true; // 放完才啟用
+    el.btnCheck.disabled = true;
     el.liveAttempts.textContent = totalAttempts;
 
     renderGrid();
@@ -808,15 +828,20 @@
       cell.className = 'grid-cell';
       cell.dataset.index = i;
 
-      // 如果有部件在此格
       if (gridState[i] !== null) {
         const pIdx = gridState[i];
         cell.textContent = currentWord.parts[pIdx];
         cell.classList.add('has-part');
 
         if (isCheckMode) {
-          // 檢查模式：顯示對錯
-          const isCorrect = currentWord.slots[pIdx] === i;
+          const target = currentWord.slots[pIdx];
+          let isCorrect = false;
+          if (Array.isArray(target)) {
+            isCorrect = target.includes(i);
+          } else {
+            isCorrect = (target === i);
+          }
+
           if (isCorrect) {
             cell.classList.add('correct');
           } else {
@@ -825,7 +850,6 @@
         }
       }
 
-      // 隱藏輔助線
       if (!showGuideLine && i % 2 === 1) {
         cell.style.borderColor = 'transparent';
       }
@@ -855,13 +879,12 @@
   }
 
   function updateTimer() {
-    if (runState === 'playing' || isCheckMode) {
+    if (runState === 'playing' && !isCheckMode) {
       const elapsed = performance.now() - startTime;
       el.liveTime.textContent = fmtSec(elapsed) + 's';
     }
   }
 
-  // 每秒更新計時器
   setInterval(() => {
     if (runState === 'playing' && !isCheckMode) {
       const elapsed = performance.now() - startTime;
@@ -876,7 +899,7 @@
     if (isCheckMode || !partPoolState[idx]) return;
 
     if (selectedPartIdx === idx) {
-      selectedPartIdx = -1; // 取消選取
+      selectedPartIdx = -1;
     } else {
       selectedPartIdx = idx;
       soundPick();
@@ -887,7 +910,6 @@
   function handleCellClick(cellIdx) {
     if (isCheckMode) return;
 
-    // 如果點擊已有部件的格子 -> 退回部件池
     if (gridState[cellIdx] !== null) {
       const pIdx = gridState[cellIdx];
       gridState[cellIdx] = null;
@@ -901,7 +923,6 @@
       return;
     }
 
-    // 如果格子是空的，且已有選取的部件 -> 放入
     if (selectedPartIdx !== -1) {
       if (firstActionTime === 0) {
         firstActionTime = performance.now() - startTime;
@@ -945,13 +966,19 @@
     let isAllCorrect = true;
     let errorsThisRound = 0;
 
-    // 比對 slots
     Object.keys(currentWord.slots).forEach(pIdxStr => {
       const pIdx = parseInt(pIdxStr);
-      const targetSlot = currentWord.slots[pIdx];
+      const target = currentWord.slots[pIdx];
       const actualSlot = gridState.indexOf(pIdx);
 
-      if (actualSlot !== targetSlot) {
+      let isCorrect = false;
+      if (Array.isArray(target)) {
+        isCorrect = target.includes(actualSlot);
+      } else {
+        isCorrect = (actualSlot === target);
+      }
+
+      if (!isCorrect) {
         isAllCorrect = false;
         errorsThisRound++;
       }
@@ -960,7 +987,7 @@
     totalErrors += errorsThisRound;
     totalTrialTimes.push(performance.now() - trialStartTime);
 
-    renderGrid(); // 觸發紅綠框
+    renderGrid();
     el.btnCheck.disabled = true;
 
     if (isAllCorrect) {
@@ -982,16 +1009,23 @@
       el.feedbackStrip.className = 'feedback-strip fb-miss';
       el.feedbackStrip.textContent = `❌ 有 ${errorsThisRound} 個部件位置不對，請紅框處的部件退回並重新放置。`;
 
-      // 延遲後允許修正
       setTimeout(() => {
         isCheckMode = false;
         el.btnCheck.disabled = false;
-        // 清空錯誤格，退回池中
         for (let i = 0; i < 9; i++) {
           const pIdx = gridState[i];
-          if (pIdx !== null && currentWord.slots[pIdx] !== i) {
-            gridState[i] = null;
-            partPoolState[pIdx] = true;
+          if (pIdx !== null) {
+            const target = currentWord.slots[pIdx];
+            let valid = false;
+            if (Array.isArray(target)) {
+              valid = target.includes(i);
+            } else {
+              valid = (target === i);
+            }
+            if (!valid) {
+              gridState[i] = null;
+              partPoolState[pIdx] = true;
+            }
           }
         }
         renderGrid();
@@ -1025,7 +1059,6 @@
     el.sumAttempts.textContent = totalAttempts;
     el.sumFirstDelay.textContent = firstDelay + 's';
 
-    // 生成 SOAP
     el.soapSummaryText.textContent = buildSoapText({
       total, acc, avgTime, firstDelay, correctTrials, totalTrials
     });
@@ -1056,10 +1089,8 @@
     const diffLabel = DIFFICULTY[cfg.diff].label;
     const modeLabel = MODE_LABEL[cfg.mode];
 
-    // S
     const setupLine = `訓練設定：${diffLabel}｜${modeLabel}｜共 ${totalTrials} 題漢字拼砌（結構輔助線${showGuideLine ? '開啟' : '關閉'}）`;
 
-    // O
     const perfParts = [
       `總完成時間 ${fmtSec(total)} 秒`,
       `平均每題 ${avgTime} 秒`,
@@ -1069,12 +1100,11 @@
     ];
     const perfLine = `表現數據：${perfParts.join('，')}。`;
 
-    // A
     const errParts = [];
     if (totalErrors === 0) {
       errParts.push('零錯誤，部件位置與空間比例判斷完全正確');
     } else {
-      errParts.push(`錯誤放置 ${totalErrors} 次，出現空間佈局錯位（如左右顛倒或上下錯置）`);
+      errParts.push(`錯誤放置 ${totalErrors} 次，出現空間佈局錯位（如左右顛倒、上下錯置或包圍結構內外互換）`);
       if (totalAttempts > totalTrials * 3) {
         errParts.push('操作次數偏多，過程中包含較多嘗試與退回，顯示空間定位信心度較低');
       }
@@ -1084,14 +1114,13 @@
     }
     const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
 
-    // P
     let obs = '';
     if (acc === 100 && totalErrors === 0) {
-      obs = `個案對中文字形結構（左右/上下比例）具備良好的空間分析能力，且部件辨識精準。建議可進階至更複雜的包圍結構或結合實際書寫練習。`;
+      obs = `個案對中文字形結構（包含左右、上下、包圍與品字）具備良好的空間分析能力，且部件辨識精準。建議可進階至更複雜的結構組合或結合實際書寫練習。`;
     } else if (acc >= 75) {
-      obs = `個案能完成大部分拼砌，僅在特定結構（如上下或品字）出現錯位，反映空間佈局策略尚在發展中。建議在紙上練習時加入田字格輔助線，並要求先指認結構再下筆。`;
+      obs = `個案能完成大部分拼砌，僅在特定結構（如包圍或左中右）出現錯位，反映空間佈局策略尚在發展中。建議在紙上練習時加入田字格輔助線，並要求先指認結構再下筆。`;
     } else {
-      obs = `個案拼砌準確率偏低，且操作次數較多，顯示對部件空間關係的掌握較弱。建議先以實體積木或大字卡進行一對一示範，先建立「左窄右寬」等基本概念，再過渡到書寫。`;
+      obs = `個案拼砌準確率偏低，且操作次數較多，顯示對部件空間關係的掌握較弱。建議先以實體積木或大字卡進行一對一示範，先建立「左窄右寬」或「內外結構」等基本概念，再過渡到書寫。`;
     }
     const obsLine = `臨床觀察：${obs}`;
 
