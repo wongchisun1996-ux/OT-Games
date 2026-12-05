@@ -20,7 +20,7 @@
     --breath-inhale: #38bdf8;
     --breath-hold: #818cf8;
     --breath-exhale: #34d399;
-    --breath-rest: #cbd5e1;
+    --breath-rest: #e2e8f0;
   }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
   body {
@@ -207,7 +207,8 @@
   .breath-bubble.rest {
     background:radial-gradient(circle at 30% 30%, #fff, var(--breath-rest));
     box-shadow:0 0 10px rgba(203,213,225,.2);
-    color: #94a3b8;
+    color: #64748b; /* 灰底改深色字 */
+    text-shadow: none;
   }
 
   .breath-instruction {
@@ -299,6 +300,7 @@
   }
   .metric-box .val.good { color:var(--success); }
   .metric-box .val.warn { color:#b45309; }
+  .metric-box .val.bad { color:var(--danger); }
   .metric-box .lbl {
     font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
   }
@@ -788,35 +790,41 @@
     let pillText = '';
     let bubbleClass = '';
     let ringColor = '';
+    let bubbleText = '';
     
     if (phase.type === 'inhale') {
       text = '吸氣... 肚子慢慢鼓起';
       pillText = '🌬️ 吸氣';
       bubbleClass = '';
       ringColor = 'var(--breath-inhale)';
+      bubbleText = '吸';
       if (soundEnabled) soundInhale();
     } else if (phase.type === 'hold') {
       text = '屏息... 保持放鬆';
       pillText = '⏸️ 屏息';
       bubbleClass = 'hold';
       ringColor = 'var(--breath-hold)';
+      bubbleText = '停';
       if (soundEnabled) soundHold();
     } else if (phase.type === 'exhale') {
       text = '呼氣... 慢慢吐出';
       pillText = '💨 呼氣';
       bubbleClass = 'exhale';
       ringColor = 'var(--breath-exhale)';
+      bubbleText = '呼';
       if (soundEnabled) soundExhale();
     } else if (phase.type === 'rest') {
       text = '休息... 感受身體';
       pillText = '🌿 休息';
       bubbleClass = 'rest';
       ringColor = 'var(--breath-rest)';
+      bubbleText = '息';
     }
 
     el.breathInstruction.textContent = text;
     el.phasePill.textContent = pillText;
     el.breathBubble.className = 'breath-bubble ' + bubbleClass;
+    el.breathBubble.textContent = bubbleText; // 更新泡泡中間文字
     el.ringFill.style.stroke = ringColor;
 
     // 啟動動畫循環
