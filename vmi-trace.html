@@ -1418,9 +1418,19 @@
     el.sumSmooth.className = 'val ' + (smoothness >= 85 ? 'good' : smoothness >= 65 ? 'warn' : 'bad');
 
     el.soapSummaryText.textContent = buildSoapText({
-      total, completion, avgDist, maxDist, outEvents, outDuration,
-      speedAvg: speedStats.avg, speedCv: speedStats.cv,
-      fatigue, outDist, smoothness, reachedEnd, distSD
+      total: total,
+      completion: completion,
+      avgDist: avgDist,
+      maxDist: maxDistPx,   // 修正：傳入 maxDistPx
+      outEvents: outEvents,
+      outDuration: outDuration,
+      speedAvg: speedStats.avg,
+      speedCv: speedStats.cv,
+      fatigue: fatigue,
+      outDist: outDist,
+      smoothness: smoothness,
+      reachedEnd: reachedEnd,
+      distSD: distSD
     });
 
     saveHistory({
@@ -1637,10 +1647,9 @@
   }
 
   /* ============================================================
-     17. 精準錯誤監聽（只捕捉真正的 JS 異常）
+     17. 精準錯誤監聽
      ============================================================ */
   window.addEventListener('error', (e) => {
-    // 資源載入失敗（如字體、圖片）的 e.error 為 null，直接忽略，不彈 toast
     if (e.error instanceof Error) {
       console.error('[VMI-Trace JS Error]', e.error);
       showToast('JS 錯誤：' + e.message + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno);
@@ -1648,7 +1657,6 @@
   });
 
   window.addEventListener('unhandledrejection', (e) => {
-    // 只在 Promise 明確拒絕時提示
     if (e.reason instanceof Error) {
       console.error('[VMI-Trace Promise Error]', e.reason);
       showToast('Promise 錯誤：' + e.reason.message);
