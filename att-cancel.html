@@ -68,7 +68,6 @@
     border:1px solid rgba(255,255,255,.22);
   }
   .btn-ghost-light:hover { background:rgba(255,255,255,.2); }
-  .btn-lg { padding:13px 26px; font-size:15px; border-radius:12px; }
 
   /* ============ 控制列 ============ */
   .control-bar {
@@ -228,11 +227,6 @@
     position:absolute; top:1px; left:3px;
     font-size:9px; font-weight:900; color:#94a3b8;
   }
-  .cancel-cell.scaffold-col::before {
-    content:attr(data-col);
-    position:absolute; top:1px; left:3px;
-    font-size:9px; font-weight:900; color:#94a3b8;
-  }
 
   @keyframes shakeX {
     0%,100% { transform:translateX(0); }
@@ -317,13 +311,42 @@
     font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
   }
 
+  /* SOAP 區塊（單段落格式） */
   .soap-box {
     background:var(--primary-soft); border:1px solid #bae6fd;
-    border-radius:12px; padding:14px 16px;
-    font-size:13px; line-height:1.75; white-space:pre-wrap;
-    margin-bottom:16px; max-height:420px; overflow-y:auto;
+    border-radius:12px; padding:16px 18px;
+    font-size:13px; line-height:1.85; white-space:pre-wrap;
+    margin-bottom:16px;
     font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
     color:#1e293b;
+  }
+
+  /* 歷次紀錄表格 */
+  .history-panel {
+    background:#f8fafc; border:1px solid var(--border);
+    border-radius:12px; padding:16px 18px; margin-bottom:16px;
+  }
+  .history-panel h3 {
+    font-size:14px; font-weight:800; color:var(--text);
+    margin-bottom:10px; display:flex; align-items:center; gap:6px;
+  }
+  .history-table-wrap { overflow-x:auto; }
+  .history-table {
+    width:100%; border-collapse:collapse; font-size:12.5px;
+  }
+  .history-table th, .history-table td {
+    padding:8px 10px; text-align:left;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  .history-table th {
+    color:var(--muted); font-size:11px; letter-spacing:.5px;
+    font-weight:800; background:#fff;
+    position:sticky; top:0;
+  }
+  .history-table td { font-variant-numeric:tabular-nums; }
+  .history-table tr:last-child td { border-bottom:none; }
+  .history-actions {
+    margin-top:12px; text-align:right;
   }
 
   .summary-actions {
@@ -359,7 +382,6 @@
 </head>
 <body>
 
-<!-- ============ 導覽列 ============ -->
 <header class="navbar">
   <div class="nav-left">
     <a href="index.html" class="back-btn">← 返回訓練總覽</a>
@@ -371,7 +393,6 @@
   </div>
 </header>
 
-<!-- ============ 治療師控制列 ============ -->
 <div class="control-bar">
   <div class="control-group">
     <span class="student-pill" id="studentBadge">個案：一般訓練</span>
@@ -404,10 +425,8 @@
   </div>
 </div>
 
-<!-- ============ 主容器 ============ -->
 <main class="container">
 
-  <!-- 狀態條 -->
   <div class="status-strip" id="statusStrip">
     <div class="progress-wrap">
       <div class="progress-label">
@@ -425,7 +444,6 @@
     </div>
   </div>
 
-  <!-- 任務舞台 -->
   <div class="arena-card" id="arenaCard">
     <div class="task-banner" id="taskBanner">
       <div>
@@ -458,7 +476,6 @@
     </div>
   </div>
 
-  <!-- 總結卡片 -->
   <div class="summary-card" id="summaryCard">
     <div class="summary-header">
       <div style="font-size:38px;margin-bottom:6px;">🏆</div>
@@ -502,6 +519,16 @@
     </div>
 
     <div class="soap-box" id="soapSummaryText"></div>
+
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3>📈 歷次紀錄（本裝置）</h3>
+      <div class="history-table-wrap">
+        <table class="history-table" id="historyTable"></table>
+      </div>
+      <div class="history-actions">
+        <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+      </div>
+    </div>
 
     <div class="summary-actions">
       <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
@@ -553,7 +580,7 @@
   };
 
   /* ============================================================
-     2. 難度設定（含相似干擾比例）
+     2. 難度設定
      ============================================================ */
   const DIFFICULTY = {
     easy:   { cols: 6,  rows: 6,  targets: 6,  similarRatio: 0.35, label: '初階 6×6' },
@@ -571,15 +598,15 @@
     student: ''
   };
 
-  let cells = [];             // 每格資料 {type, char, clicked, correct, isTarget}
+  let cells = [];
   let totalTargets = 0;
   let hits = 0;
   let falses = 0;
-  let runState = 'idle';      // idle | countdown | running | finished
+  let runState = 'idle';
   let startTime = 0;
   let endTime = 0;
   let timerHandle = null;
-  let clickLog = [];          // {idx, row, col, isTarget, correct, t}
+  let clickLog = [];
   let hintUsedCount = 0;
   let scaffoldActive = false;
   let soundEnabled = true;
@@ -594,7 +621,6 @@
      ============================================================ */
   const $ = (id) => document.getElementById(id);
   const el = {
-    screens: { play: $('screenPlay') },
     studentBadge: $('studentBadge'),
     categorySelect: $('categorySelect'),
     diffSelect: $('diffSelect'),
@@ -639,6 +665,10 @@
     btnCopySoap: $('btnCopySoap'),
     btnRetry: $('btnRetry'),
 
+    historyPanel: $('historyPanel'),
+    historyTable: $('historyTable'),
+    btnClearHistory: $('btnClearHistory'),
+
     toast: $('toast')
   };
 
@@ -662,7 +692,6 @@
   }
   function fmtSec(ms) { return (ms / 1000).toFixed(1); }
 
-  /* ---- 音效 ---- */
   function beep(freq, dur, type, vol) {
     if (!soundEnabled) return;
     try {
@@ -699,7 +728,7 @@
   }
 
   /* ============================================================
-     6. URL 參數解析（兼容主平台傳參）
+     6. URL 參數解析
      ============================================================ */
   function initFromURL() {
     const p = new URLSearchParams(window.location.search);
@@ -709,11 +738,8 @@
     const student = p.get('student');
 
     if (diff && DIFFICULTY[diff]) cfg.diff = diff;
-
-    // 兼容：主平台把 timed/practice 放在 mode
     if (mode === 'instant' || mode === 'silent') cfg.feedback = mode;
     if (fb === 'instant' || fb === 'silent') cfg.feedback = fb;
-
     if (student) cfg.student = decodeURIComponent(student).slice(0, 24);
   }
 
@@ -741,17 +767,14 @@
     clickLog = [];
     hintUsedCount = 0;
 
-    // 決定相似干擾數量比例
     const nSimilar = Math.round(D * d.similarRatio);
     const nMid = Math.round(D * (1 - d.similarRatio) * 0.6);
     const nLow = D - nSimilar - nMid;
 
     const arr = [];
-    // 目標
     for (let i = 0; i < T; i++) {
       arr.push({ type: 'target', char: set.target.char, clicked: false, correct: false });
     }
-    // 高相似干擾
     for (let i = 0; i < nSimilar; i++) {
       arr.push({
         type: 'distractor',
@@ -759,7 +782,6 @@
         clicked: false, correct: false
       });
     }
-    // 中相似干擾
     for (let i = 0; i < nMid; i++) {
       arr.push({
         type: 'distractor',
@@ -767,7 +789,6 @@
         clicked: false, correct: false
       });
     }
-    // 低相似干擾
     for (let i = 0; i < nLow; i++) {
       arr.push({
         type: 'distractor',
@@ -791,10 +812,11 @@
     for (let i = 0; i < cells.length; i++) {
       const r = Math.floor(i / d.cols);
       const c = i % d.cols;
-      const attrs = scaffoldActive
-        ? ` data-row="${rowLabels[r] || r + 1}" data-col="${c + 1}" class="cancel-cell scaffold-row"`
-        : ' class="cancel-cell"';
-      pieces.push(`<div${attrs} data-i="${i}">${cells[i].char}</div>`);
+      const rowAttr = scaffoldActive
+        ? ` data-row="${rowLabels[r] || r + 1}" data-col="${c + 1}"`
+        : '';
+      const cls = scaffoldActive ? 'cancel-cell scaffold-row' : 'cancel-cell';
+      pieces.push(`<div class="${cls}"${rowAttr} data-i="${i}">${cells[i].char}</div>`);
     }
     el.cancelGrid.innerHTML = pieces.join('');
   }
@@ -894,8 +916,7 @@
     }
 
     clickLog.push({
-      idx: index,
-      row, col,
+      idx: index, row, col,
       isTarget: cell.type === 'target',
       correct: cell.correct,
       t: now - startTime
@@ -911,16 +932,11 @@
   function updateHUD() {
     el.progressText.textContent = `命中 ${hits} / ${totalTargets}`;
     el.liveFalses.textContent = falses;
-
     const totalClicks = hits + falses;
-    const totalCells = cells.length || 1;
     el.progressFill.style.width = Math.min(100, (hits / (totalTargets || 1)) * 100) + '%';
-
-    if (totalClicks > 0) {
-      el.liveHitRate.textContent = Math.round((hits / totalClicks) * 100) + '%';
-    } else {
-      el.liveHitRate.textContent = '—';
-    }
+    el.liveHitRate.textContent = totalClicks > 0
+      ? Math.round((hits / totalClicks) * 100) + '%'
+      : '—';
   }
 
   /* ============================================================
@@ -935,8 +951,6 @@
     el.phasePill.className = 'phase-pill phase-finish';
     el.phasePill.textContent = '🏁 已完成';
 
-    // 高亮漏掉的目標
-    const d = DIFFICULTY[cfg.diff];
     let misses = 0;
     cells.forEach((c, i) => {
       if (c.type === 'target' && !c.clicked) {
@@ -947,11 +961,9 @@
     });
 
     soundComplete();
-
     setTimeout(() => showReport(), misses > 0 ? 1400 : 600);
   }
 
-  /* ---- 臨床指標計算 ---- */
   function calcScanStrategyIndex(log, cols, rows) {
     if (log.length < 2) return null;
     let distSum = 0;
@@ -960,12 +972,10 @@
     }
     const avgDist = distSum / (log.length - 1);
     const maxDist = (rows - 1) + (cols - 1);
-    // 0=高度系統化（相鄰），100=高度跳躍
     return Math.round((avgDist / maxDist) * 100);
   }
 
   function calcBlockMisses(cols, rows) {
-    // 分成 3x3 區塊
     const br = 3, bc = 3;
     const blockMisses = Array(9).fill(0);
     const blockTargets = Array(9).fill(0);
@@ -996,6 +1006,95 @@
     return { earlyAvg: avg(early), lateAvg: avg(late), ratio: avg(late) / Math.max(1, avg(early)) };
   }
 
+  /* ============================================================
+     SOAP 文字建構（單段落格式，參照 Go/No-Go 範例）
+     ============================================================ */
+  function buildSoapText(ctx) {
+    const { total, T, H, F, M, hitRate, totalClicks, clicksAccuracy,
+            speedPerCell, firstDelay, scanIdx, fatigue, blockData, d } = ctx;
+
+    const today = new Date().toISOString().split('T')[0];
+    const catLabel = SYMBOLS[cfg.category].name;
+    const diffLabel = d.label;
+    const fbLabel = cfg.feedback === 'instant' ? '即時回饋' : '靜默模式';
+
+    // ---- 第 3 行：訓練設定 ----
+    const setupLine = `訓練設定：${catLabel}｜${diffLabel}｜${fbLabel}｜共 ${T} 個目標` +
+      `（使用提示 ${hintUsedCount} 次｜行列座標${scaffoldActive ? '開啟' : '關閉'}）`;
+
+    // ---- 第 4 行：表現數據 ----
+    const perfParts = [
+      `命中率 ${hitRate}%（命中 ${H}/${T} 個目標）`,
+      `誤報 ${F} 次`,
+      `總點擊 ${totalClicks} 次（點擊精準度 ${clicksAccuracy}%）`
+    ];
+    if (speedPerCell) {
+      perfParts.push(`平均 ${speedPerCell.toFixed(2)} 秒/格`);
+    }
+    const perfTimeStr = `總完成時間 ${fmtSec(total)} 秒`;
+    const firstDelayStr = `首次點擊延遲 ${firstDelay.toFixed(2)} 秒`;
+    const scanStr = scanIdx === null
+      ? '掃描策略指數 —'
+      : `掃描策略指數 ${scanIdx}（0=系統化相鄰掃描，100=跳躍散亂）`;
+
+    const perfLine = `表現數據：${perfParts.join('，')}。${perfTimeStr}（${firstDelayStr}）。${scanStr}。`;
+
+    // ---- 第 5 行：錯誤與行為分析 ----
+    const errParts = [
+      `漏報（Omission Error） ${M} 次`,
+      `誤報（Commission / False Alarm） ${F} 次`
+    ];
+    if (fatigue) {
+      if (fatigue.ratio > 1.5) {
+        const slowdown = Math.round((1 - 1 / fatigue.ratio) * 100);
+        errParts.push(`後段反應速度下降 ${slowdown}%（注意力疲勞）`);
+      } else if (fatigue.ratio < 0.7) {
+        errParts.push(`後段反應速度上升（比值 ${fatigue.ratio.toFixed(2)}，可能練習效應或衝動搶答）`);
+      }
+    }
+    // 區塊漏報集中
+    const maxBlockMiss = Math.max.apply(null, blockData.blockMisses);
+    const blockNames = ['左上','中上','右上','左中','中央','右中','左下','中下','右下'];
+    let blockNote = '';
+    if (M > 0 && maxBlockMiss >= Math.ceil(M / 2) && M >= 2) {
+      const concentrated = blockData.blockMisses
+        .map((v, i) => v > 0 ? `${blockNames[i]}(${v})` : null)
+        .filter(Boolean).join('、');
+      blockNote = `漏報集中於 ${concentrated} 區塊（掃描盲區）`;
+      errParts.push(blockNote);
+    }
+
+    const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
+
+    // ---- 第 6 行：臨床觀察（整合 A + P） ----
+    let clinicalObs = '';
+
+    if (hitRate >= 95 && F === 0 && (scanIdx === null || scanIdx <= 25)) {
+      clinicalObs = `個案掃描策略系統、反應抑制良好，選擇性注意力與視覺搜尋完整，屬理想表現。建議下次升級至${cfg.diff === 'easy' ? '進階 8×8' : '挑戰 10×10'}，並嘗試靜默模式驗證策略在無提示下的穩定度。`;
+    } else if (hitRate >= 85 && F > 3) {
+      clinicalObs = `個案能找出大部分目標但誤報偏多，反映在相似干擾項下容易衝動搶答（煞車不及）。建議搭配「內在語言自我指導（默唸：看清楚再點）」並適度放慢反應節奏，或交替進行 Go/No-Go 反應抑制訓練。`;
+    } else if (hitRate < 70 && F <= 2) {
+      clinicalObs = `個案能在無衝動下謹慎點擊，但漏看嚴重，反映掃描策略鬆散或注意力維持不足。建議先降階至初階 6×6，並以「手指—眼睛同步追蹤」及行列座標鷹架重建系統化掃描路徑。`;
+    } else if (hitRate < 70 && F > 3) {
+      clinicalObs = `個案命中低且誤報多，掃描策略明顯不穩定，兼有漏看與衝動搶答。建議暫停計時壓力、降階至初階，先建立「掃描—確認—點擊」的穩定程序，再逐步提升難度。`;
+    } else {
+      clinicalObs = `個案表現屬可接受範圍，建議持續以進階難度練習，並可改換其他刺激類別（如中文部件或字母鏡像），評估跨類別的視覺區辨遷移。`;
+    }
+
+    // 補充：首次點擊延遲異常
+    if (firstDelay > 3) {
+      clinicalObs = `首次點擊延遲 ${firstDelay.toFixed(2)} 秒偏長（任務啟動較慢）。` + clinicalObs;
+    }
+
+    const obsLine = `臨床觀察：${clinicalObs}`;
+
+    // ---- 組合 ----
+    const header = `【OT 臨床訓練紀錄：選擇性注意力與視覺劃消 (Visual Cancellation / Selective Attention)】`;
+    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
+
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
+  }
+
   function showReport() {
     const d = DIFFICULTY[cfg.diff];
     const total = Math.max(0, endTime - startTime);
@@ -1024,130 +1123,11 @@
     el.sumScanIdx.textContent = scanIdx === null ? '—' : scanIdx;
     el.sumFirstDelay.textContent = firstDelay.toFixed(2) + 's';
 
-    // ---- 生成 SOAP ----
-    const today = new Date().toISOString().split('T')[0];
-    const catLabel = SYMBOLS[cfg.category].name;
-    const targetChar = SYMBOLS[cfg.category].target.char;
-    const diffLabel = d.label;
-
-    // S 段
-    const sLines = [
-      `個案：${cfg.student || '一般訓練'} ｜ 日期：${today}`,
-      `目標類別：${catLabel}（目標「${targetChar}」）｜ 難度：${diffLabel}（${T} 個目標）`,
-      `回饋模式：${cfg.feedback === 'instant' ? '即時回饋' : '靜默模式'}`,
-      `輔助使用：提示 ${hintUsedCount} 次 ｜ 行列座標：${scaffoldActive ? '開啟' : '關閉'}`
-    ].join('\n');
-
-    // O 段
-    const oLines = [
-      `總完成時間：${fmtSec(total)} 秒`,
-      `命中 / 目標：${H} / ${T}（命中率 ${hitRate}%）`,
-      `漏報（misses）：${M} 次 ｜ 誤報（false alarms）：${F} 次 ｜ 總點擊 ${totalClicks} 次（點擊精準度 ${clicksAccuracy}%）`,
-      `平均每格掃描速度：${speedPerCell.toFixed(2)} 秒/格`,
-      `首次點擊延遲（initial latency）：${firstDelay.toFixed(2)} 秒`,
-      `掃描策略指數（0=系統化相鄰掃描，100=跳躍散亂）：${scanIdx === null ? '—' : scanIdx}`
-    ].join('\n');
-
-    // A 段
-    const aNotes = [];
-
-    // 命中率判讀
-    if (hitRate === 100) {
-      aNotes.push(`● 命中率：100%，選擇性注意力與視覺搜尋完整，可辨識所有目標（含高相似干擾）。`);
-    } else if (hitRate >= 85) {
-      aNotes.push(`● 命中率：${hitRate}%，表現良好，僅少數目標遺漏。`);
-    } else if (hitRate >= 65) {
-      aNotes.push(`● 命中率：${hitRate}%，屬中等偏低，建議先降階或開啟行列座標鷹架，示範系統化掃描路徑。`);
-    } else {
-      aNotes.push(`● 命中率：${hitRate}%，明顯偏低，需排除注意力維持、視覺區辨困難或掃描策略鬆散等因素。`);
-    }
-
-    // 誤報判讀
-    if (F === 0) {
-      aNotes.push(`● 誤報：0 次，反應抑制與相似刺激區辨穩定。`);
-    } else if (F <= 2) {
-      aNotes.push(`● 誤報：${F} 次，屬可接受範圍。`);
-    } else if (F <= 5) {
-      aNotes.push(`● 誤報：${F} 次偏高，可能反映衝動搶答或相似干擾區辨不足，建議加入「先確認再點擊」的口語提示。`);
-    } else {
-      aNotes.push(`● 誤報：${F} 次明顯偏高，建議暫停計時要求，先建立穩定的掃描—確認—點擊程序。`);
-    }
-
-    // 掃描策略判讀
-    if (scanIdx !== null) {
-      if (scanIdx <= 15) {
-        aNotes.push(`● 掃描策略指數 ${scanIdx}：屬高度系統化的相鄰掃描，由左至右、由上至下意識清楚。`);
-      } else if (scanIdx <= 40) {
-        aNotes.push(`● 掃描策略指數 ${scanIdx}：中等系統化，可再加入手指追蹤或行列分段輔助強化。`);
-      } else {
-        aNotes.push(`● 掃描策略指數 ${scanIdx}：屬跳躍式掃描，容易漏看區塊，建議以「手指—眼睛」同步追蹤重建掃描路徑。`);
-      }
-    }
-
-    // 區塊漏報集中
-    const maxBlockMiss = Math.max.apply(null, blockData.blockMisses);
-    if (maxBlockMiss > 0 && M > 0) {
-      const blockNames = ['左上','中上','右上','左中','中央','右中','左下','中下','右下'];
-      const concentrated = blockData.blockMisses
-        .map((v, i) => v > 0 ? `${blockNames[i]}(${v})` : null)
-        .filter(Boolean).join('、');
-      if (maxBlockMiss >= Math.ceil(M / 2) && M >= 2) {
-        aNotes.push(`● 區塊漏報集中於：${concentrated}，屬掃描盲區（neglect-like pattern），建議以區塊分段提示（口語或視覺框）引導掃描。`);
-      } else {
-        aNotes.push(`● 漏報區塊分布：${concentrated}，分散無明顯盲區。`);
-      }
-    }
-
-    // 注意力維持
-    if (fatigue) {
-      const ratio = fatigue.ratio;
-      if (ratio > 1.5) {
-        aNotes.push(`● 注意力維持：前段 ${(fatigue.earlyAvg/1000).toFixed(2)} 秒/次 → 後段 ${(fatigue.lateAvg/1000).toFixed(2)} 秒/次，出現明顯疲勞（速度降至原本 ${Math.round(ratio*100)}%），建議縮短單次任務長度或加入中場休息。`);
-      } else if (ratio < 0.7) {
-        aNotes.push(`● 注意力維持：後段反應反而加快（前段 ${(fatigue.earlyAvg/1000).toFixed(2)} 秒/次 → 後段 ${(fatigue.lateAvg/1000).toFixed(2)} 秒/次），可能反映練習效應或後段衝動搶答，需搭配誤報數據綜合判讀。`);
-      } else {
-        aNotes.push(`● 注意力維持：前段至後段反應速度穩定（比值 ${ratio.toFixed(2)}），注意持續性良好。`);
-      }
-    }
-
-    // 首次點擊延遲
-    if (firstDelay > 3) {
-      aNotes.push(`● 首次點擊延遲 ${firstDelay.toFixed(2)} 秒偏長，可能反映任務啟動慢或規則理解需時，建議下次施測前先示範第一行。`);
-    }
-
-    const aText = aNotes.join('\n');
-
-    // P 段
-    const pLines = [];
-    if (hitRate >= 85 && F <= 2) {
-      pLines.push('● 建議下次升級至更高難度（如 10×10 或更高相似干擾比例），以維持挑戰性。');
-      pLines.push('● 可嘗試「靜默模式」（無即時回饋），驗證策略在無提示下的穩定度。');
-    } else if (F > 3 && hitRate >= 70) {
-      pLines.push('● 主要瓶頸為反應抑制與相似刺激區辨，建議搭配 Go/No-Go 訓練（ef-gonogo.html）交替練習。');
-      pLines.push('● 任務前以口語提示：「看到相似符號先停一秒再確認」。');
-    } else if (hitRate < 70 && F <= 2) {
-      pLines.push('● 主要瓶頸為掃描策略與注意力維持，建議搭配視覺搜尋訓練（att-ran.html）並使用行列座標鷹架輔助。');
-      pLines.push('● 建議短期先以初階 6×6 練習，並由治療師逐步示範「手指追蹤」掃描路徑。');
-    } else if (hitRate < 70 && F > 3) {
-      pLines.push('● 命中低且誤報多，掃描策略明顯不穩定，建議暫停計時壓力、降階至初階，先建立系統化掃描—確認—點擊流程。');
-      pLines.push('● 建議每次訓練限時 3–5 分鐘，並以口語回饋強化「先確認再點擊」的行為。');
-    } else {
-      pLines.push('● 綜合表現屬可接受範圍，建議持續以進階難度練習，並觀察不同刺激類別的錯誤型態差異。');
-      pLines.push('● 下次可改換刺激類別（如中文部件或字母鏡像），評估跨類別的視覺區辨遷移。');
-    }
-    pLines.push('● 建議隔日重測一次，觀察學習曲線與疲勞效應，並記錄於個案追蹤表。');
-
-    const pText = pLines.join('\n');
-
-    // 組合 SOAP
-    const soap =
-      `【OT 臨床訓練紀錄｜矩陣目標視覺劃消 (Visual Cancellation)】\n` +
-      `\n■ S — 個案與訓練設定\n${sLines}\n` +
-      `\n■ O — 客觀表現數據\n${oLines}\n` +
-      `\n■ A — 臨床評估\n${aText}\n` +
-      `\n■ P — 建議與後續\n${pText}`;
-
-    el.soapSummaryText.textContent = soap;
+    // SOAP 輸出（單段落格式）
+    el.soapSummaryText.textContent = buildSoapText({
+      total, T, H, F, M, hitRate, totalClicks, clicksAccuracy,
+      speedPerCell, firstDelay, scanIdx, fatigue, blockData, d
+    });
 
     // 保存歷史
     saveHistory({
@@ -1163,10 +1143,15 @@
       falses: F,
       misses: M,
       scanIdx,
-      firstDelay: Math.round(firstDelay * 1000)
+      firstDelay: Math.round(firstDelay * 1000),
+      hintUsed: hintUsedCount,
+      scaffoldUsed: scaffoldActive
     });
 
-    // 顯示總結卡片
+    // 渲染歷次紀錄
+    renderHistory();
+
+    // 顯示
     el.arenaCard.style.display = 'none';
     el.statusStrip.style.display = 'none';
     el.summaryCard.classList.add('show');
@@ -1189,6 +1174,47 @@
       arr.unshift(record);
       localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
     } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    if (!arr.length) {
+      el.historyPanel.style.display = 'none';
+      return;
+    }
+    el.historyPanel.style.display = 'block';
+
+    const rows = arr.slice(0, 8).map((h) => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' +
+        String(d.getMinutes()).padStart(2, '0');
+      const catLabel = SYMBOLS[h.category] ? SYMBOLS[h.category].name : h.category;
+      const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label : h.diff;
+      const fbLabel = h.feedback === 'instant' ? '即時' : '靜默';
+      return '<tr>' +
+        '<td>' + ds + '</td>' +
+        '<td>' + catLabel + '</td>' +
+        '<td>' + diffLabel + '</td>' +
+        '<td>' + fbLabel + '</td>' +
+        '<td>' + fmtSec(h.total) + 's</td>' +
+        '<td>' + h.hitRate + '%</td>' +
+        '<td>' + h.falses + '</td>' +
+        '<td>' + (h.scanIdx === null ? '—' : h.scanIdx) + '</td>' +
+        '</tr>';
+    }).join('');
+
+    el.historyTable.innerHTML =
+      '<thead><tr>' +
+      '<th>時間</th><th>類別</th><th>難度</th><th>回饋</th>' +
+      '<th>時間</th><th>命中率</th><th>誤報</th><th>掃描指數</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除本裝置的歷史紀錄');
   }
 
   /* ============================================================
@@ -1225,7 +1251,6 @@
       showToast('請先開始訓練再使用提示');
       return;
     }
-    // 找到最近的未命中目標（距離最近一次點擊最近）
     const d = DIFFICULTY[cfg.diff];
     const last = clickLog.length > 0 ? clickLog[clickLog.length - 1] : null;
     let bestIdx = -1;
@@ -1237,7 +1262,7 @@
       const col = i % d.cols;
       const dist = last
         ? Math.abs(r - last.row) + Math.abs(col - last.col)
-        : r + col; // 若沒有點擊過，依閱讀順序
+        : r + col;
       if (dist < bestDist) { bestDist = dist; bestIdx = i; }
     });
 
@@ -1266,7 +1291,6 @@
       el.btnScaffold.textContent = '🏁 顯示行列座標';
       showToast('已關閉行列座標鷹架');
     }
-    // 若已在訓練中，需重繪，保留格子狀態
     if (runState === 'running' || runState === 'finished') {
       reRenderPreservingState();
     }
@@ -1288,7 +1312,9 @@
         if (c.type === 'target') cls += ' hit';
         else cls += (cfg.feedback === 'instant') ? ' false' : ' clicked';
       }
-      const rowAttr = scaffoldActive ? ` data-row="${rowLabels[r] || r + 1}" data-col="${col + 1}"` : '';
+      const rowAttr = scaffoldActive
+        ? ` data-row="${rowLabels[r] || r + 1}" data-col="${col + 1}"`
+        : '';
       pieces.push(`<div class="${cls}"${rowAttr} data-i="${i}">${c.char}</div>`);
     }
     el.cancelGrid.innerHTML = pieces.join('');
@@ -1321,6 +1347,7 @@
     el.btnFinishHud.addEventListener('click', finishRun);
     el.btnRetry.addEventListener('click', () => startSession());
     el.btnCopySoap.addEventListener('click', copySoap);
+    el.btnClearHistory.addEventListener('click', clearHistory);
 
     el.cancelGrid.addEventListener('click', (e) => {
       const cellEl = e.target.closest('.cancel-cell');
