@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>精準軌跡運筆迷宮 (VMI Tracing)｜OT 臨床治療介入互動平台</title>
+<style>
+  :root {
+    --nav-bg:#0f172a; --primary:#0284c7; --primary-hover:#0369a1;
+    --primary-light:#e0f2fe; --primary-soft:#f0f9ff;
+    --indigo:#4f46e5; --indigo-bg:#eef2ff;
+    --success:#059669; --success-bg:#dcfce7;
+    --warning:#d97706; --warning-bg:#fef3c7;
+    --danger:#dc2626; --danger-bg:#fee2e2;
+    --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; --muted:#64748b;
+    --border:#e2e8f0; --radius:16px;
+    --shadow:0 4px 14px rgba(15,23,42,0.07);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",
+                "Noto Sans TC","Segoe UI Symbol",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+    min-height:100dvh; display:flex; flex-direction:column; padding-bottom:36px;
+  }
+
+  .navbar {
+    background:var(--nav-bg); color:#fff; padding:0 20px; min-height:60px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:10px;
+    position:sticky; top:0; z-index:100;
+    box-shadow:0 2px 10px rgba(0,0,0,.18);
+  }
+  .nav-left { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .back-btn {
+    background:rgba(255,255,255,.12); color:#f8fafc; text-decoration:none;
+    padding:6px 12px; border-radius:8px; font-size:13px; font-weight:700;
+    transition:.15s;
+  }
+  .back-btn:hover { background:rgba(255,255,255,.22); }
+  .module-title { font-size:17px; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .nav-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+  .btn {
+    padding:8px 14px; border-radius:9px; border:none; font-size:13px;
+    font-weight:700; cursor:pointer; display:inline-flex; align-items:center;
+    justify-content:center; gap:6px; transition:.15s; text-decoration:none;
+    font-family:inherit;
+  }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn-primary { background:var(--primary); color:#fff; }
+  .btn-primary:hover:not(:disabled) { background:var(--primary-hover); }
+  .btn-success { background:var(--success); color:#fff; }
+  .btn-success:hover:not(:disabled) { background:#047857; }
+  .btn-outline { background:#fff; color:var(--primary-hover); border:1.5px solid var(--primary); }
+  .btn-outline:hover:not(:disabled) { background:var(--primary-soft); }
+  .btn-secondary { background:#e2e8f0; color:var(--text); }
+  .btn-secondary:hover:not(:disabled) { background:#cbd5e1; }
+  .btn-hint { background:var(--warning-bg); color:#b45309; border:1.5px solid #fcd34d; }
+  .btn-hint.active-scaffold { background:#fef08a; border-color:#ca8a04; color:#854d0e; }
+  .btn-ghost-light {
+    background:rgba(255,255,255,.1); color:#e2e8f0;
+    border:1px solid rgba(255,255,255,.22);
+  }
+  .btn-ghost-light:hover { background:rgba(255,255,255,.2); }
+  .btn-lg { padding:13px 26px; font-size:15px; border-radius:12px; }
+
+  .control-bar {
+    background:#fff; border-bottom:1px solid var(--border);
+    padding:10px 20px; display:flex; justify-content:space-between;
+    align-items:center; flex-wrap:wrap; gap:10px; font-size:13px;
+  }
+  .control-group { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  .control-select {
+    padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1;
+    background:#f8fafc; font-size:13px; font-weight:600; color:var(--text);
+    outline:none; font-family:inherit;
+  }
+  .student-pill {
+    background:var(--primary-light); color:var(--primary-hover);
+    padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px;
+  }
+
+  .container {
+    max-width:900px; width:100%; margin:18px auto 0 auto; padding:0 16px;
+    display:flex; flex-direction:column; gap:16px;
+  }
+
+  .status-strip {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    padding:12px 18px; box-shadow:var(--shadow);
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+  }
+  .progress-wrap { flex:1; min-width:200px; }
+  .progress-label {
+    display:flex; justify-content:space-between; font-size:13px;
+    font-weight:700; margin-bottom:6px;
+  }
+  .progress-track {
+    height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; background:linear-gradient(90deg,#0284c7,#4f46e5);
+    width:0%; transition:width .25s ease;
+  }
+  .stats-badges { display:flex; gap:10px; flex-wrap:wrap; }
+  .stat-chip {
+    background:#f8fafc; border:1px solid var(--border); padding:6px 12px;
+    border-radius:10px; font-size:13px; font-weight:700;
+  }
+  .stat-chip span { color:var(--primary-hover); }
+  .stat-chip.good span { color:var(--success); }
+  .stat-chip.bad span { color:var(--danger); }
+
+  .arena-card {
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:20px; position:relative;
+  }
+
+  .task-banner {
+    border-radius:14px; padding:14px 18px; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px;
+    border:2.5px solid #bae6fd; background:#f0f9ff;
+  }
+  .task-title { font-size:17px; font-weight:900; display:flex; align-items:center; gap:8px; }
+  .task-desc { font-size:13px; color:var(--text); margin-top:2px; }
+  .phase-pill {
+    padding:7px 15px; border-radius:999px; font-size:13px; font-weight:800;
+    background:#fff; border:1.5px solid #94a3b8; color:var(--text);
+    white-space:nowrap;
+  }
+  .phase-pill.phase-watch { background:#fef3c7; border-color:#d97706; color:#92400e; }
+  .phase-pill.phase-input { background:#dcfce7; border-color:#059669; color:#065f46; }
+  .phase-pill.phase-finish { background:#e0e7ff; border-color:#6366f1; color:#3730a3; }
+
+  .canvas-wrap {
+    position:relative; width:100%;
+    aspect-ratio: 4 / 3;
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:#fafbfc;
+    border:1px solid var(--border);
+    touch-action:none;
+    user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none;
+    margin-bottom:16px;
+  }
+  .canvas-wrap canvas {
+    position:absolute; top:0; left:0;
+    width:100%; height:100%; display:block;
+  }
+  #drawCanvas { cursor:crosshair; }
+
+  .start-overlay {
+    position:absolute; inset:0;
+    background:rgba(15,23,42,.78);
+    backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center;
+    flex-direction:column; gap:14px;
+    padding:24px; text-align:center; z-index:5;
+  }
+  .start-overlay.show { display:flex; }
+  .start-overlay h3 { color:#fff; font-size:20px; }
+  .start-overlay p { color:#cbd5e1; font-size:13px; line-height:1.7; max-width:520px; }
+
+  .countdown-mask {
+    position:absolute; inset:0; background:rgba(15,23,42,.74);
+    backdrop-filter:blur(3px); display:none;
+    align-items:center; justify-content:center; flex-direction:column;
+    gap:10px; z-index:6;
+  }
+  .countdown-mask.show { display:flex; }
+  .countdown-num {
+    font-size:76px; font-weight:900; color:#fff; line-height:1;
+    animation:popIn .5s ease;
+  }
+  @keyframes popIn {
+    0% { transform:scale(.4); opacity:0; }
+    60% { transform:scale(1.12); opacity:1; }
+    100% { transform:scale(1); opacity:1; }
+  }
+  .countdown-hint { color:#cbd5e1; font-size:13px; font-weight:600; }
+
+  .feedback-strip {
+    min-height:46px; border-radius:12px; padding:10px 16px;
+    font-size:14px; font-weight:800; display:flex; align-items:center;
+    justify-content:center; text-align:center;
+    background:#f8fafc; border:1px solid var(--border); color:var(--muted);
+    transition:.15s;
+  }
+  .feedback-strip.fb-watch { background:var(--warning-bg); border-color:#fcd34d; color:#92400e; }
+  .feedback-strip.fb-hit { background:var(--success-bg); border-color:var(--success); color:#065f46; }
+  .feedback-strip.fb-miss { background:var(--danger-bg); border-color:var(--danger); color:#991b1b; }
+
+  .play-actions {
+    display:flex; gap:8px; justify-content:center;
+    margin-top:16px; flex-wrap:wrap;
+  }
+
+  .summary-card {
+    display:none; background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); box-shadow:var(--shadow); padding:24px;
+  }
+  .summary-card.show { display:block; animation:fadeUp .3s ease; }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+  .summary-header { text-align:center; margin-bottom:20px; }
+  .summary-header h2 { font-size:22px; margin-bottom:6px; }
+
+  .metrics-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px; margin-bottom:18px;
+  }
+  .metric-box {
+    background:#f8fafc; border:1px solid var(--border); border-radius:12px;
+    padding:14px; text-align:center;
+  }
+  .metric-box .val {
+    font-size:24px; font-weight:800; color:var(--primary-hover);
+    font-variant-numeric:tabular-nums;
+  }
+  .metric-box .val.good { color:var(--success); }
+  .metric-box .val.bad { color:var(--danger); }
+  .metric-box .val.warn { color:#b45309; }
+  .metric-box .lbl {
+    font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
+  }
+
+  .soap-box {
+    background:var(--primary-soft); border:1px solid #bae6fd;
+    border-radius:12px; padding:16px 18px;
+    font-size:13px; line-height:1.85; white-space:pre-wrap;
+    margin-bottom:16px;
+    font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+    color:#1e293b;
+  }
+
+  .history-panel {
+    background:#f8fafc; border:1px solid var(--border);
+    border-radius:12px; padding:16px 18px; margin-bottom:16px;
+  }
+  .history-panel h3 {
+    font-size:14px; font-weight:800; color:var(--text);
+    margin-bottom:10px; display:flex; align-items:center; gap:6px;
+  }
+  .history-table-wrap { overflow-x:auto; }
+  .history-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .history-table th, .history-table td {
+    padding:8px 10px; text-align:left;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  .history-table th {
+    color:var(--muted); font-size:11px; letter-spacing:.5px;
+    font-weight:800; background:#fff;
+  }
+  .history-table td { font-variant-numeric:tabular-nums; }
+  .history-table tr:last-child td { border-bottom:none; }
+  .history-actions { margin-top:12px; text-align:right; }
+
+  .summary-actions {
+    display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
+  }
+
+  .toast {
+    position:fixed; bottom:24px; right:24px;
+    background:var(--nav-bg); color:#fff; padding:10px 18px;
+    border-radius:10px; font-size:13px; font-weight:600;
+    box-shadow:0 8px 20px rgba(0,0,0,.22);
+    transform:translateY(80px); opacity:0; transition:.25s ease;
+    z-index:999; max-width:78vw;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  @media (max-width:520px) {
+    .status-strip { padding:10px 12px; }
+    .arena-card { padding:16px; }
+    .navbar { padding:0 12px; }
+    .control-bar { padding:10px 12px; }
+    .module-title { font-size:15px; }
+    .metric-box .val { font-size:20px; }
+    .summary-card { padding:18px; }
+    .start-overlay h3 { font-size:17px; }
+    .start-overlay p { font-size:12px; }
+  }
+
+  @media (prefers-reduced-motion:reduce) {
+    * { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+    <div class="module-title">✍️ 精準軌跡運筆迷宮</div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+
+    <label style="font-weight:700;">軌跡類型：</label>
+    <select id="pathSelect" class="control-select">
+      <option value="straight">直線（水平）</option>
+      <option value="wave" selected>波浪線</option>
+      <option value="zigzag">折線</option>
+      <option value="circle">圓弧（3/4 圈）</option>
+      <option value="spiral">螺旋（1.5 圈）</option>
+    </select>
+
+    <label style="font-weight:700;">難度：</label>
+    <select id="diffSelect" class="control-select">
+      <option value="easy">初階（寬軌）</option>
+      <option value="medium" selected>進階（標準）</option>
+      <option value="hard">挑戰（窄軌）</option>
+    </select>
+
+    <label style="font-weight:700;">模式：</label>
+    <select id="modeSelect" class="control-select">
+      <option value="training" selected>訓練（出界不中止）</option>
+      <option value="assessment">評估（出界 3 次即中止）</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <button class="btn btn-hint active-scaffold" id="btnCenterLine">📏 中線引導：開</button>
+  </div>
+</div>
+
+<main class="container">
+
+  <div class="status-strip" id="statusStrip">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressText">完成度 0%</span>
+        <span id="modeBadgeText">訓練模式</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="stats-badges">
+      <div class="stat-chip">⏱️ 時間：<span id="liveTime">—</span></div>
+      <div class="stat-chip good">🎯 進度：<span id="liveProgress">0%</span></div>
+      <div class="stat-chip bad">⚠️ 出界：<span id="liveOut">0</span></div>
+    </div>
+  </div>
+
+  <div class="arena-card" id="arenaCard">
+    <div class="task-banner" id="taskBanner">
+      <div>
+        <div class="task-title" id="taskTitle">🎯 任務規則：從綠色起點沿軌跡滑動至橙色終點</div>
+        <div class="task-desc" id="taskDesc">保持筆尖（手指／滑鼠）在軌跡範圍內，避免超出邊界；穩定、準確、連貫地完成整段軌跡。</div>
+      </div>
+      <div class="phase-pill phase-watch" id="phasePill">👀 準備中…</div>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="bgCanvas"></canvas>
+      <canvas id="drawCanvas"></canvas>
+
+      <div class="start-overlay show" id="startOverlay">
+        <h3>準備開始精準軌跡追蹤</h3>
+        <p>請從綠色起點按下，沿軌跡滑動至橙色終點。<br>過程中保持筆尖在軌跡範圍內，系統會即時顯示偏離情形。</p>
+        <button class="btn btn-primary btn-lg" id="btnStart">🚀 開始訓練</button>
+      </div>
+
+      <div class="countdown-mask" id="countdownMask">
+        <div class="countdown-num" id="countdownNum">3</div>
+        <div class="countdown-hint" id="countdownHint">準備好，從綠色起點開始滑動</div>
+      </div>
+    </div>
+
+    <div class="feedback-strip fb-watch" id="feedbackStrip">
+      請從綠色起點按下開始，沿軌跡滑至橙色終點
+    </div>
+
+    <div class="play-actions">
+      <button class="btn btn-secondary" id="btnFinishHud" disabled>🏁 結束訓練並查看結果</button>
+    </div>
+  </div>
+
+  <div class="summary-card" id="summaryCard">
+    <div class="summary-header">
+      <div style="font-size:38px;margin-bottom:6px;">🏆</div>
+      <h2>精準軌跡運筆訓練完成！</h2>
+      <p style="color:var(--muted);font-size:14px;">以下為軌跡精準度、出界型態與平滑度分析</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="val" id="sumTotal">—s</div>
+        <div class="lbl">總完成時間</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumCompletion">—%</div>
+        <div class="lbl">完成度</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumAvgDist">— px</div>
+        <div class="lbl">平均偏離距離</div>
+      </div>
+      <div class="metric-box">
+        <div class="val warn" id="sumMaxDist">— px</div>
+        <div class="lbl">最大偏離距離</div>
+      </div>
+      <div class="metric-box">
+        <div class="val bad" id="sumOut">0</div>
+        <div class="lbl">出界次數</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumOutDuration">—s</div>
+        <div class="lbl">出界累計時間</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumSpeed">— px/s</div>
+        <div class="lbl">平均速度</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumSmooth">—%</div>
+        <div class="lbl">平滑度</div>
+      </div>
+    </div>
+
+    <div class="soap-box" id="soapSummaryText"></div>
+
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3>📈 歷次紀錄（本裝置）</h3>
+      <div class="history-table-wrap">
+        <table class="history-table" id="historyTable"></table>
+      </div>
+      <div class="history-actions">
+        <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+      </div>
+    </div>
+
+    <div class="summary-actions">
+      <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
+      <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 設定常數
+     ============================================================ */
+  const PATH_LABEL = {
+    straight: '直線',
+    wave: '波浪線',
+    zigzag: '折線',
+    circle: '圓弧',
+    spiral: '螺旋'
+  };
+
+  const DIFFICULTY = {
+    easy:   { label: '初階（寬軌）',   widthRatio: 0.100 },
+    medium: { label: '進階（標準）',   widthRatio: 0.075 },
+    hard:   { label: '挑戰（窄軌）',   widthRatio: 0.055 }
+  };
+
+  const MODE_LABEL = {
+    training: '訓練模式',
+    assessment: '評估模式'
+  };
+
+  const OUT_LIMIT_ASSESSMENT = 3;
+  const SAMPLING_INTERVAL_MS = 40;
+
+  /* ============================================================
+     2. 狀態
+     ============================================================ */
+  const cfg = {
+    path: 'wave',
+    diff: 'medium',
+    mode: 'training',
+    student: ''
+  };
+
+  let runState = 'idle'; // idle | countdown | running | finished
+  let showCenterLine = true;
+  let soundEnabled = true;
+  let audioCtx = null;
+  let booted = false;
+
+  // 路徑與追蹤
+  let pathPoints = [];  // 歸一化 0-1
+  let pathPx = [];      // 像素座標
+  let idealLengthPx = 0;
+  let pathWidthPx = 0;
+
+  let canvasSize = { w: 0, h: 0, dpr: 1 };
+
+  // 追蹤狀態
+  let tracing = false;
+  let pausedByUp = false;
+  let samples = [];
+  let startTime = 0;
+  let endTime = 0;
+  let outEvents = 0;
+  let outStartTime = 0;
+  let outDuration = 0;
+  let wasInBounds = true;
+  let sumDistPx = 0;
+  let maxDistPx = 0;
+  let userPathLenPx = 0;
+  let lastPointerPos = null;
+  let lastSampleT = 0;
+  let pausedTimer = null;
+  let traceRafId = null;
+
+  const HISTORY_KEY = 'ot-vmi-trace-history-v1';
+  const MAX_HISTORY = 12;
+
+  /* ============================================================
+     3. DOM 快取
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+
+  const el = {
+    studentBadge: $('studentBadge'),
+    pathSelect: $('pathSelect'),
+    diffSelect: $('diffSelect'),
+    modeSelect: $('modeSelect'),
+    btnCenterLine: $('btnCenterLine'),
+    soundToggleBtn: $('soundToggleBtn'),
+    btnRestartTop: $('btnRestartTop'),
+
+    progressText: $('progressText'),
+    modeBadgeText: $('modeBadgeText'),
+    progressFill: $('progressFill'),
+    liveTime: $('liveTime'),
+    liveProgress: $('liveProgress'),
+    liveOut: $('liveOut'),
+    statusStrip: $('statusStrip'),
+
+    arenaCard: $('arenaCard'),
+    taskBanner: $('taskBanner'),
+    taskTitle: $('taskTitle'),
+    taskDesc: $('taskDesc'),
+    phasePill: $('phasePill'),
+
+    canvasWrap: $('canvasWrap'),
+    bgCanvas: $('bgCanvas'),
+    drawCanvas: $('drawCanvas'),
+    startOverlay: $('startOverlay'),
+    btnStart: $('btnStart'),
+    countdownMask: $('countdownMask'),
+    countdownNum: $('countdownNum'),
+    countdownHint: $('countdownHint'),
+
+    feedbackStrip: $('feedbackStrip'),
+    btnFinishHud: $('btnFinishHud'),
+
+    summaryCard: $('summaryCard'),
+    sumTotal: $('sumTotal'),
+    sumCompletion: $('sumCompletion'),
+    sumAvgDist: $('sumAvgDist'),
+    sumMaxDist: $('sumMaxDist'),
+    sumOut: $('sumOut'),
+    sumOutDuration: $('sumOutDuration'),
+    sumSpeed: $('sumSpeed'),
+    sumSmooth: $('sumSmooth'),
+    soapSummaryText: $('soapSummaryText'),
+    btnCopySoap: $('btnCopySoap'),
+    btnRetry: $('btnRetry'),
+
+    historyPanel: $('historyPanel'),
+    historyTable: $('historyTable'),
+    btnClearHistory: $('btnClearHistory'),
+
+    toast: $('toast')
+  };
+
+  const bgCtx = el.bgCanvas.getContext('2d');
+  const drawCtx = el.drawCanvas.getContext('2d');
+
+  /* ============================================================
+     4. 工具函式
+     ============================================================ */
+  function showToast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2600);
+  }
+  function fmtSec(ms) { return (ms / 1000).toFixed(1); }
+
+  function beep(freq, dur, type, vol) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol || 0.05, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+  const soundTick     = () => beep(660, 0.06, 'sine', 0.035);
+  const soundOut      = () => beep(220, 0.12, 'square', 0.04);
+  const soundComplete = () => {
+    beep(523.25, 0.12, 'sine', 0.06);
+    setTimeout(() => beep(659.25, 0.12, 'sine', 0.06), 110);
+    setTimeout(() => beep(783.99, 0.2, 'sine', 0.06), 220);
+  };
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  /* ============================================================
+     5. URL 參數
+     ============================================================ */
+  function initFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    const diff = p.get('diff');
+    const mode = p.get('mode');
+    const student = p.get('student');
+
+    if (diff && DIFFICULTY[diff]) cfg.diff = diff;
+
+    if (mode) {
+      if (mode === 'training' || mode === 'assessment') cfg.mode = mode;
+      // 兼容主平台：timed→計時(不影響本模組)，practice→訓練
+      if (mode === 'practice') cfg.mode = 'training';
+      if (mode === 'timed') cfg.mode = 'assessment';
+    }
+
+    if (student) cfg.student = decodeURIComponent(student).slice(0, 24);
+  }
+
+  function applyConfigToUI() {
+    el.pathSelect.value = cfg.path;
+    el.diffSelect.value = cfg.diff;
+    el.modeSelect.value = cfg.mode;
+    el.studentBadge.textContent = '個案：' + (cfg.student || '一般訓練');
+    el.modeBadgeText.textContent = MODE_LABEL[cfg.mode];
+  }
+
+  /* ============================================================
+     6. 路徑生成
+     ============================================================ */
+  function generatePath(type, N) {
+    const pts = [];
+    if (type === 'straight') {
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        pts.push({ x: 0.10 + t * 0.80, y: 0.5 });
+      }
+    } else if (type === 'wave') {
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        pts.push({
+          x: 0.10 + t * 0.80,
+          y: 0.5 + 0.26 * Math.sin(t * Math.PI * 4)
+        });
+      }
+    } else if (type === 'zigzag') {
+      const segments = 4;
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        const segT = t * segments;
+        const seg = Math.floor(segT);
+        const localT = segT - seg;
+        let y;
+        if (seg === 0)      y = 0.5 - localT * 0.26;
+        else if (seg === 1) y = 0.5 - 0.26 + localT * 0.26;
+        else if (seg === 2) y = 0.5 - localT * 0.26;
+        else                y = 0.5 - 0.26 + localT * 0.26;
+        pts.push({ x: 0.10 + t * 0.80, y });
+      }
+    } else if (type === 'circle') {
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        const angle = -Math.PI / 2 + t * 1.5 * Math.PI;
+        pts.push({
+          x: 0.5 + 0.32 * Math.cos(angle),
+          y: 0.5 + 0.32 * Math.sin(angle)
+        });
+      }
+    } else if (type === 'spiral') {
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        const angle = -Math.PI / 2 + t * 3 * Math.PI;
+        const r = 0.34 * (1 - t * 0.78);
+        pts.push({
+          x: 0.5 + r * Math.cos(angle),
+          y: 0.5 + r * Math.sin(angle)
+        });
+      }
+    }
+    return pts;
+  }
+
+  function computePathPx() {
+    const W = canvasSize.w, H = canvasSize.h;
+    pathPx = pathPoints.map(p => ({ x: p.x * W, y: p.y * H }));
+    idealLengthPx = 0;
+    for (let i = 1; i < pathPx.length; i++) {
+      const dx = pathPx[i].x - pathPx[i - 1].x;
+      const dy = pathPx[i].y - pathPx[i - 1].y;
+      idealLengthPx += Math.sqrt(dx * dx + dy * dy);
+    }
+    pathWidthPx = Math.min(W, H) * DIFFICULTY[cfg.diff].widthRatio;
+  }
+
+  /* ============================================================
+     7. Canvas 尺寸 / 繪製
+     ============================================================ */
+  function resizeCanvas() {
+    const rect = el.canvasWrap.getBoundingClientRect();
+    const W = Math.max(240, rect.width);
+    const H = Math.max(180, rect.height);
+    const dpr = window.devicePixelRatio || 1;
+
+    canvasSize.w = W;
+    canvasSize.h = H;
+    canvasSize.dpr = dpr;
+
+    [el.bgCanvas, el.drawCanvas].forEach(c => {
+      c.width = Math.round(W * dpr);
+      c.height = Math.round(H * dpr);
+    });
+
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    computePathPx();
+    drawBackground();
+    drawUserTrace();
+  }
+
+  function drawBackground() {
+    const W = canvasSize.w, H = canvasSize.h;
+    bgCtx.clearRect(0, 0, W, H);
+
+    // 背景
+    bgCtx.fillStyle = '#fafbfc';
+    bgCtx.fillRect(0, 0, W, H);
+
+    if (pathPx.length < 2) return;
+
+    // 外帶（灰色）
+    bgCtx.beginPath();
+    pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
+    bgCtx.lineWidth = pathWidthPx * 2;
+    bgCtx.lineCap = 'round';
+    bgCtx.lineJoin = 'round';
+    bgCtx.strokeStyle = '#e2e8f0';
+    bgCtx.stroke();
+
+    // 內帶（半透明藍）
+    bgCtx.beginPath();
+    pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
+    bgCtx.lineWidth = Math.max(4, pathWidthPx * 2 - 4);
+    bgCtx.strokeStyle = 'rgba(2,132,199,0.10)';
+    bgCtx.stroke();
+
+    // 中線引導
+    if (showCenterLine) {
+      bgCtx.setLineDash([8, 8]);
+      bgCtx.beginPath();
+      pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
+      bgCtx.lineWidth = 2;
+      bgCtx.strokeStyle = 'rgba(100,116,139,0.45)';
+      bgCtx.stroke();
+      bgCtx.setLineDash([]);
+    }
+
+    // 起點
+    const start = pathPx[0];
+    bgCtx.beginPath();
+    bgCtx.arc(start.x, start.y, pathWidthPx + 8, 0, 2 * Math.PI);
+    bgCtx.fillStyle = 'rgba(5,150,105,0.15)';
+    bgCtx.fill();
+    bgCtx.beginPath();
+    bgCtx.arc(start.x, start.y, pathWidthPx, 0, 2 * Math.PI);
+    bgCtx.fillStyle = '#059669';
+    bgCtx.fill();
+    bgCtx.fillStyle = '#fff';
+    bgCtx.font = 'bold 14px -apple-system, sans-serif';
+    bgCtx.textAlign = 'center';
+    bgCtx.textBaseline = 'middle';
+    bgCtx.fillText('起', start.x, start.y);
+
+    // 終點
+    const end = pathPx[pathPx.length - 1];
+    bgCtx.beginPath();
+    bgCtx.arc(end.x, end.y, pathWidthPx + 8, 0, 2 * Math.PI);
+    bgCtx.fillStyle = 'rgba(217,119,6,0.15)';
+    bgCtx.fill();
+    bgCtx.beginPath();
+    bgCtx.arc(end.x, end.y, pathWidthPx, 0, 2 * Math.PI);
+    bgCtx.fillStyle = '#d97706';
+    bgCtx.fill();
+    bgCtx.fillStyle = '#fff';
+    bgCtx.fillText('終', end.x, end.y);
+  }
+
+  function drawUserTrace(currentPos, currentInBounds) {
+    const W = canvasSize.w, H = canvasSize.h;
+    drawCtx.clearRect(0, 0, W, H);
+
+    if (samples.length < 2) {
+      // 只畫當前位置
+      if (currentPos) drawCursor(currentPos.x, currentPos.y, currentInBounds);
+      return;
+    }
+
+    // 用戶軌跡（分段繪製，出界段用紅色）
+    let prevIn = true;
+    for (let i = 1; i < samples.length; i++) {
+      const s0 = samples[i - 1];
+      const s1 = samples[i];
+      const inBounds = s1.inBounds;
+      drawCtx.beginPath();
+      drawCtx.moveTo(s0.nx * W, s0.ny * H);
+      drawCtx.lineTo(s1.nx * W, s1.ny * H);
+      drawCtx.strokeStyle = inBounds ? 'rgba(2,132,199,0.85)' : 'rgba(220,38,38,0.85)';
+      drawCtx.lineWidth = 4;
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      drawCtx.stroke();
+    }
+
+    if (currentPos) drawCursor(currentPos.x, currentPos.y, currentInBounds);
+  }
+
+  function drawCursor(x, y, inBounds) {
+    drawCtx.beginPath();
+    drawCtx.arc(x, y, 14, 0, 2 * Math.PI);
+    drawCtx.fillStyle = inBounds ? 'rgba(2,132,199,0.2)' : 'rgba(220,38,38,0.25)';
+    drawCtx.fill();
+    drawCtx.beginPath();
+    drawCtx.arc(x, y, 7, 0, 2 * Math.PI);
+    drawCtx.fillStyle = inBounds ? '#0284c7' : '#dc2626';
+    drawCtx.fill();
+    drawCtx.beginPath();
+    drawCtx.arc(x, y, 3, 0, 2 * Math.PI);
+    drawCtx.fillStyle = '#fff';
+    drawCtx.fill();
+  }
+
+  /* ============================================================
+     8. 追蹤核心
+     ============================================================ */
+  function findNearestDist(x, y) {
+    let minDist = Infinity;
+    let nearestIdx = 0;
+    for (let i = 0; i < pathPx.length; i++) {
+      const dx = pathPx[i].x - x;
+      const dy = pathPx[i].y - y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < minDist) { minDist = d; nearestIdx = i; }
+    }
+    return { dist: minDist, idx: nearestIdx };
+  }
+
+  function computeCurrentCompletion() {
+    if (samples.length === 0) return 0;
+    const last = samples[samples.length - 1];
+    return Math.min(100, Math.round((last.nearestIdx / (pathPx.length - 1)) * 100));
+  }
+
+  function updateTracing(x, y) {
+    if (!tracing || runState !== 'running') return;
+
+    const now = performance.now();
+    const t = now - startTime;
+
+    const near = findNearestDist(x, y);
+    const minDist = near.dist;
+    const nearestIdx = near.idx;
+    const isInBounds = minDist <= pathWidthPx;
+
+    // 出界轉換
+    if (wasInBounds && !isInBounds) {
+      outEvents++;
+      outStartTime = t;
+      soundOut();
+    } else if (!wasInBounds && isInBounds) {
+      if (outStartTime > 0) {
+        outDuration += t - outStartTime;
+        outStartTime = 0;
+      }
+    }
+    wasInBounds = isInBounds;
+
+    // 採樣（間隔限制）
+    if (t - lastSampleT >= SAMPLING_INTERVAL_MS || samples.length === 0) {
+      const prev = samples[samples.length - 1];
+      if (prev) {
+        const dx = x - (prev.nx * canvasSize.w);
+        const dy = y - (prev.ny * canvasSize.h);
+        userPathLenPx += Math.sqrt(dx * dx + dy * dy);
+      }
+      samples.push({
+        nx: x / canvasSize.w,
+        ny: y / canvasSize.h,
+        t,
+        dist: minDist,
+        inBounds: isInBounds,
+        nearestIdx
+      });
+      sumDistPx += minDist;
+      maxDistPx = Math.max(maxDistPx, minDist);
+      lastSampleT = t;
+    }
+
+    // 完成偵測
+    const endP = pathPx[pathPx.length - 1];
+    const dxE = x - endP.x;
+    const dyE = y - endP.y;
+    if (Math.sqrt(dxE * dxE + dyE * dyE) <= pathWidthPx * 1.6) {
+      // 完成
+      tracing = false;
+      if (outStartTime > 0) { outDuration += t - outStartTime; outStartTime = 0; }
+      drawUserTrace({ x, y }, isInBounds);
+      finishRun(true);
+      return;
+    }
+
+    // 評估模式：出界達上限即中止
+    if (cfg.mode === 'assessment' && outEvents >= OUT_LIMIT_ASSESSMENT) {
+      tracing = false;
+      if (outStartTime > 0) { outDuration += t - outStartTime; outStartTime = 0; }
+      drawUserTrace({ x, y }, isInBounds);
+      showToast('評估模式：出界已達 ' + OUT_LIMIT_ASSESSMENT + ' 次，訓練中止');
+      finishRun(false);
+      return;
+    }
+
+    // 更新 UI
+    drawUserTrace({ x, y }, isInBounds);
+    updateHUD(minDist, isInBounds);
+
+    if (!isInBounds) {
+      el.feedbackStrip.className = 'feedback-strip fb-miss';
+      el.feedbackStrip.textContent = '⚠️ 超出軌跡！請回到軌跡內（偏離 ' + Math.round(minDist) + ' px）';
+    } else {
+      el.feedbackStrip.className = 'feedback-strip';
+      el.feedbackStrip.textContent = '保持穩定，沿軌跡前進（偏離 ' + Math.round(minDist) + ' px）';
+    }
+  }
+
+  function updateHUD(currentDist, inBounds) {
+    if (runState !== 'running') return;
+    const elapsed = performance.now() - startTime;
+    el.liveTime.textContent = fmtSec(elapsed) + 's';
+    el.liveOut.textContent = outEvents;
+    const comp = computeCurrentCompletion();
+    el.liveProgress.textContent = comp + '%';
+    el.progressText.textContent = '完成度 ' + comp + '%';
+    el.progressFill.style.width = comp + '%';
+  }
+
+  /* ============================================================
+     9. 指標計算
+     ============================================================ */
+  function calcSpeedStats() {
+    // 使用相鄰採樣的速度
+    if (samples.length < 2) return { avg: 0, cv: 0 };
+    const speeds = [];
+    for (let i = 1; i < samples.length; i++) {
+      const s0 = samples[i - 1];
+      const s1 = samples[i];
+      const dx = (s1.nx - s0.nx) * canvasSize.w;
+      const dy = (s1.ny - s0.ny) * canvasSize.h;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const dt = (s1.t - s0.t) / 1000;
+      if (dt > 0) speeds.push(dist / dt);
+    }
+    if (speeds.length === 0) return { avg: 0, cv: 0 };
+    const mean = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+    const variance = speeds.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / speeds.length;
+    const sd = Math.sqrt(variance);
+    return { avg: mean, cv: mean > 0 ? (sd / mean) * 100 : 0 };
+  }
+
+  function calcFatigue() {
+    if (samples.length < 6) return null;
+    const third = Math.max(1, Math.floor(samples.length / 3));
+    const early = samples.slice(0, third);
+    const late = samples.slice(-third);
+    const avgSpeed = (arr) => {
+      if (arr.length < 2) return 0;
+      let dist = 0;
+      for (let i = 1; i < arr.length; i++) {
+        const dx = (arr[i].nx - arr[i - 1].nx) * canvasSize.w;
+        const dy = (arr[i].ny - arr[i - 1].ny) * canvasSize.h;
+        dist += Math.sqrt(dx * dx + dy * dy);
+      }
+      return dist / ((arr[arr.length - 1].t - arr[0].t) / 1000);
+    };
+    const earlyAvg = avgSpeed(early);
+    const lateAvg = avgSpeed(late);
+    return { earlyAvg, lateAvg, change: lateAvg - earlyAvg };
+  }
+
+  function calcOutDistribution() {
+    // 依路徑位置分前/中/後段
+    const pathLen = pathPx.length;
+    const seg = { early: 0, mid: 0, late: 0 };
+    samples.forEach(s => {
+      if (!s.inBounds) {
+        const ratio = s.nearestIdx / (pathLen - 1);
+        if (ratio < 1 / 3) seg.early++;
+        else if (ratio < 2 / 3) seg.mid++;
+        else seg.late++;
+      }
+    });
+    return seg;
+  }
+
+  /* ============================================================
+     10. 流程控制
+     ============================================================ */
+  function prepareIdleState() {
+    stopTracing();
+    if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
+    runState = 'idle';
+
+    samples = [];
+    outEvents = 0;
+    outDuration = 0;
+    outStartTime = 0;
+    sumDistPx = 0;
+    maxDistPx = 0;
+    userPathLenPx = 0;
+    wasInBounds = true;
+    startTime = 0;
+    endTime = 0;
+    lastSampleT = 0;
+    lastPointerPos = null;
+
+    // 重新生成路徑
+    pathPoints = generatePath(cfg.path, 200);
+    computePathPx();
+    drawBackground();
+    drawCtx.clearRect(0, 0, canvasSize.w, canvasSize.h);
+
+    // UI
+    el.startOverlay.classList.add('show');
+    el.countdownMask.classList.remove('show');
+    el.btnFinishHud.disabled = true;
+    el.phasePill.className = 'phase-pill phase-watch';
+    el.phasePill.textContent = '👀 準備中…';
+    el.feedbackStrip.className = 'feedback-strip fb-watch';
+    el.feedbackStrip.textContent = '請從綠色起點按下開始，沿軌跡滑至橙色終點';
+    el.liveTime.textContent = '—';
+    el.liveOut.textContent = '0';
+    el.liveProgress.textContent = '0%';
+    el.progressText.textContent = '完成度 0%';
+    el.progressFill.style.width = '0%';
+  }
+
+  function beginCountdown() {
+    // 重置追蹤數據
+    samples = [];
+    outEvents = 0;
+    outDuration = 0;
+    outStartTime = 0;
+    sumDistPx = 0;
+    maxDistPx = 0;
+    userPathLenPx = 0;
+    wasInBounds = true;
+    startTime = 0;
+    endTime = 0;
+    lastSampleT = 0;
+    lastPointerPos = null;
+    tracing = false;
+    pausedByUp = false;
+    if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
+
+    drawCtx.clearRect(0, 0, canvasSize.w, canvasSize.h);
+    el.startOverlay.classList.remove('show');
+    el.countdownMask.classList.add('show');
+    el.btnFinishHud.disabled = true;
+    el.liveOut.textContent = '0';
+    el.liveProgress.textContent = '0%';
+    el.progressText.textContent = '完成度 0%';
+    el.progressFill.style.width = '0%';
+
+    runState = 'countdown';
+    let n = 3;
+    el.countdownNum.textContent = n;
+    el.countdownHint.textContent = '準備好，從綠色起點開始滑動';
+    el.phasePill.className = 'phase-pill phase-watch';
+    el.phasePill.textContent = '👀 準備中…';
+    el.feedbackStrip.className = 'feedback-strip fb-watch';
+    el.feedbackStrip.textContent = '請從綠色起點按下開始，沿軌跡滑至橙色終點';
+    soundTick();
+
+    const iv = setInterval(() => {
+      n--;
+      if (n > 0) {
+        el.countdownNum.textContent = n;
+        el.countdownNum.style.animation = 'none';
+        void el.countdownNum.offsetWidth;
+        el.countdownNum.style.animation = '';
+        soundTick();
+      } else {
+        clearInterval(iv);
+        el.countdownNum.textContent = 'GO!';
+        beep(1046, 0.14, 'sine', 0.06);
+        setTimeout(beginRun, 380);
+      }
+    }, 800);
+  }
+
+  function beginRun() {
+    el.countdownMask.classList.remove('show');
+    runState = 'running';
+    startTime = performance.now();
+    lastSampleT = 0;
+
+    el.btnFinishHud.disabled = false;
+    el.phasePill.className = 'phase-pill phase-input';
+    el.phasePill.textContent = '👆 追蹤中…';
+    el.feedbackStrip.className = 'feedback-strip';
+    el.feedbackStrip.textContent = '請從綠色起點按下開始滑動';
+  }
+
+  function finishRun(reachedEnd) {
+    if (runState !== 'running') return;
+    runState = 'finished';
+    endTime = performance.now();
+    stopTracing();
+    if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
+
+    el.phasePill.className = 'phase-pill phase-finish';
+    el.phasePill.textContent = reachedEnd ? '🏁 已完成' : '🏁 已中止';
+    el.btnFinishHud.disabled = true;
+
+    el.feedbackStrip.className = reachedEnd ? 'feedback-strip fb-hit' : 'feedback-strip fb-warn';
+    el.feedbackStrip.textContent = reachedEnd
+      ? '✅ 到達終點！請查看訓練結果'
+      : '⚠️ 訓練已結束，請查看結果';
+
+    soundComplete();
+    setTimeout(showReport, 500);
+  }
+
+  function stopTracing() {
+    tracing = false;
+    if (traceRafId) {
+      cancelAnimationFrame(traceRafId);
+      traceRafId = null;
+    }
+  }
+
+  function abortRun() {
+    if (runState !== 'running' && runState !== 'countdown') {
+      prepareIdleState();
+      return;
+    }
+    if (runState === 'countdown') {
+      runState = 'idle';
+      if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
+      prepareIdleState();
+      return;
+    }
+    tracing = false;
+    if (outStartTime > 0) { outDuration += performance.now() - startTime - outStartTime; outStartTime = 0; }
+    finishRun(false);
+  }
+
+  /* ============================================================
+     11. 指針事件
+     ============================================================ */
+  function getPointerPos(e) {
+    const rect = el.drawCanvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  function onPointerDown(e) {
+    if (runState !== 'running') return;
+    if (tracing) return;
+
+    const { x, y } = getPointerPos(e);
+
+    // 首次開始：必須從起點附近按下
+    if (samples.length === 0) {
+      const start = pathPx[0];
+      const dx = x - start.x;
+      const dy = y - start.y;
+      if (Math.sqrt(dx * dx + dy * dy) > pathWidthPx * 2.2) {
+        showToast('請從綠色起點開始');
+        el.feedbackStrip.className = 'feedback-strip fb-miss';
+        el.feedbackStrip.textContent = '⚠️ 請從綠色起點按下開始滑動';
+        return;
+      }
+    }
+
+    if (pausedTimer) { clearTimeout(pausedTimer); pausedTimer = null; }
+
+    tracing = true;
+    pausedByUp = false;
+    lastPointerPos = { x, y };
+    el.drawCanvas.setPointerCapture(e.pointerId);
+    updateTracing(x, y);
+    startTraceLoop();
+  }
+
+  function onPointerMove(e) {
+    if (runState !== 'running') return;
+    const { x, y } = getPointerPos(e);
+    lastPointerPos = { x, y };
+    if (tracing) {
+      updateTracing(x, y);
+    }
+  }
+
+  function onPointerUp(e) {
+    if (!tracing) return;
+    tracing = false;
+    pausedByUp = true;
+    if (traceRafId) { cancelAnimationFrame(traceRafId); traceRafId = null; }
+    try { el.drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    // 2 秒內未按下則結束
+    if (pausedTimer) clearTimeout(pausedTimer);
+    pausedTimer = setTimeout(() => {
+      if (runState === 'running' && !tracing) {
+        // 未達終點，結束
+        finishRun(false);
+      }
+    }, 2000);
+  }
+
+  function startTraceLoop() {
+    if (traceRafId) return;
+    const loop = () => {
+      if (!tracing || runState !== 'running') { traceRafId = null; return; }
+      if (lastPointerPos) updateTracing(lastPointerPos.x, lastPointerPos.y);
+      traceRafId = requestAnimationFrame(loop);
+    };
+    traceRafId = requestAnimationFrame(loop);
+  }
+
+  /* ============================================================
+     12. 報告與 SOAP
+     ============================================================ */
+  function buildSoapText(ctx) {
+    const {
+      total, completion, avgDist, maxDist,
+      outEvents, outDuration, speedAvg, speedCv, fatigue, outDist, smoothness, reachedEnd
+    } = ctx;
+
+    const today = new Date().toISOString().split('T')[0];
+    const pathLabel = PATH_LABEL[cfg.path];
+    const diffLabel = DIFFICULTY[cfg.diff].label;
+    const modeLabel = MODE_LABEL[cfg.mode];
+
+    // 訓練設定
+    const setupLine = `訓練設定：${pathLabel}｜${diffLabel}｜${modeLabel}｜` +
+      `軌跡寬度 ${Math.round(pathWidthPx * 2)} px（中線引導${showCenterLine ? '開啟' : '關閉'}）`;
+
+    // 表現數據
+    const perfParts = [];
+    perfParts.push(`總完成時間 ${fmtSec(total)} 秒（完成度 ${completion}%${reachedEnd ? '，已達終點' : '，未達終點'}）`);
+    perfParts.push(`平均偏離 ${avgDist.toFixed(1)} px（SD = ${ctx.distSD.toFixed(1)} px）`);
+    perfParts.push(`最大偏離 ${maxDist.toFixed(1)} px`);
+    perfParts.push(`出界 ${outEvents} 次（累計 ${(outDuration / 1000).toFixed(2)} 秒）`);
+    perfParts.push(`平均速度 ${Math.round(speedAvg)} px/s（CV = ${speedCv.toFixed(1)}%）`);
+    perfParts.push(`軌跡平滑度 ${smoothness}%`);
+
+    const perfLine = `表現數據：${perfParts.join('，')}。`;
+
+    // 錯誤與行為分析
+    const errParts = [];
+    if (outEvents === 0) {
+      errParts.push('零出界，筆尖全程維持於軌跡範圍內');
+    } else {
+      const distParts = [];
+      if (outDist.early > 0) distParts.push(`前段 ${outDist.early} 次`);
+      if (outDist.mid > 0)   distParts.push(`中段 ${outDist.mid} 次`);
+      if (outDist.late > 0)  distParts.push(`後段 ${outDist.late} 次`);
+      errParts.push(`出界分布：${distParts.join('、')}`);
+
+      const maxSeg = Math.max(outDist.early, outDist.mid, outDist.late);
+      if (maxSeg >= Math.ceil(outEvents / 2) && outEvents >= 2) {
+        const seg = outDist.early === maxSeg ? '前段'
+                  : outDist.mid === maxSeg   ? '中段（多為轉折處）'
+                  : '後段';
+        errParts.push(`出界集中於${seg}，反映該段軌跡的控制難度較高`);
+      } else {
+        errParts.push('出界分布相對分散');
+      }
+    }
+
+    if (fatigue) {
+      if (fatigue.change < -20) {
+        errParts.push(`速度前段 ${Math.round(fatigue.earlyAvg)} px/s → 後段 ${Math.round(fatigue.lateAvg)} px/s（下降 ${Math.round(-fatigue.change)} px/s，可能為疲勞或小心度提升）`);
+      } else if (fatigue.change > 20) {
+        errParts.push(`速度前段 ${Math.round(fatigue.earlyAvg)} px/s → 後段 ${Math.round(fatigue.lateAvg)} px/s（上升 ${Math.round(fatigue.change)} px/s，可能為練習效應或末段加速）`);
+      } else {
+        errParts.push(`前後段速度穩定（${Math.round(fatigue.earlyAvg)} → ${Math.round(fatigue.lateAvg)} px/s）`);
+      }
+    }
+
+    if (speedCv > 50) {
+      errParts.push(`速度變異係數 ${speedCv.toFixed(0)}% 偏高，反映運筆節奏不穩定，可能涉及速度控制或視覺回饋調整困難`);
+    }
+
+    const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
+
+    // 臨床觀察
+    let obs = '';
+    if (completion >= 95 && outEvents === 0 && smoothness >= 85) {
+      obs = `個案運筆控制精準穩定，全程維持於軌跡內且路徑平滑，屬理想表現。建議進階至${cfg.diff === 'hard' ? '其他軌跡類型' : '挑戰窄軌或更複雜路徑'}以維持挑戰性。`;
+    } else if (completion >= 90 && outEvents <= 2) {
+      obs = `個案能穩定完成整段軌跡，僅在少數位置短暫偏離，反映手眼協調與視覺回饋微調能力良好。建議持續練習並觀察不同軌跡類型的表現差異。`;
+    } else if (outEvents >= 5 && completion >= 70) {
+      obs = `個案雖完成度良好，但出界次數偏多，反映精細動作控制與即時修正能力尚待加強。建議搭配「慢速分段追蹤」（每段間停頓）與「視覺提示預告轉折」練習，並可先降階至初階拓寬軌跡以建立信心。`;
+    } else if (completion < 70) {
+      obs = `個案未能完成整段軌跡，可能反映持續注意力、精細動作耐力或視動協調不足。建議縮短軌跡長度、使用初階寬軌，並於訓練中加入中場休息，避免疲勞累積。`;
+    } else {
+      obs = `個案表現屬可接受範圍，建議持續以中階軌跡練習，並可在穩定後搭配「不顯示中線引導」挑戰自主控制能力。`;
+    }
+
+    const obsLine = `臨床觀察：${obs}`;
+
+    // 組合
+    const header = `【OT 臨床訓練紀錄：視動整合與運筆控制 (Visual-Motor Integration / Tracing)】`;
+    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
+  }
+
+  function showReport() {
+    const total = Math.max(1, endTime - startTime);
+    const reachedEnd = samples.length > 0 && (() => {
+      const endP = pathPx[pathPx.length - 1];
+      const last = samples[samples.length - 1];
+      const dx = last.nx * canvasSize.w - endP.x;
+      const dy = last.ny * canvasSize.h - endP.y;
+      return Math.sqrt(dx * dx + dy * dy) <= pathWidthPx * 1.6;
+    })();
+    const completion = computeCurrentCompletion();
+    const n = samples.length;
+
+    const avgDist = n > 0 ? sumDistPx / n : 0;
+    // 偏離 SD
+    let distSD = 0;
+    if (n > 1) {
+      let varSum = 0;
+      samples.forEach(s => varSum += Math.pow(s.dist - avgDist, 2));
+      distSD = Math.sqrt(varSum / n);
+    }
+
+    const speedStats = calcSpeedStats();
+    const fatigue = calcFatigue();
+    const outDist = calcOutDistribution();
+
+    // 平滑度（路徑效率）
+    let smoothness = 100;
+    if (userPathLenPx > 0 && idealLengthPx > 0) {
+      const ratio = userPathLenPx / idealLengthPx;
+      if (ratio >= 1) {
+        smoothness = Math.max(0, Math.min(100, 100 - (ratio - 1) * 60));
+      } else {
+        // 走了捷徑
+        smoothness = Math.max(0, Math.min(100, ratio * 100));
+      }
+      smoothness = Math.round(smoothness);
+    }
+
+    // 更新指標卡
+    el.sumTotal.textContent = fmtSec(total) + 's';
+    el.sumCompletion.textContent = completion + '%';
+    el.sumCompletion.className = 'val ' + (completion >= 90 ? 'good' : completion >= 70 ? 'warn' : 'bad');
+    el.sumAvgDist.textContent = avgDist.toFixed(1) + ' px';
+    el.sumMaxDist.textContent = maxDistPx.toFixed(1) + ' px';
+    el.sumOut.textContent = outEvents;
+    el.sumOutDuration.textContent = (outDuration / 1000).toFixed(2) + 's';
+    el.sumSpeed.textContent = Math.round(speedStats.avg) + ' px/s';
+    el.sumSmooth.textContent = smoothness + '%';
+    el.sumSmooth.className = 'val ' + (smoothness >= 85 ? 'good' : smoothness >= 65 ? 'warn' : 'bad');
+
+    // SOAP
+    el.soapSummaryText.textContent = buildSoapText({
+      total, completion, avgDist, maxDist, outEvents, outDuration,
+      speedAvg: speedStats.avg, speedCv: speedStats.cv,
+      fatigue, outDist, smoothness, reachedEnd, distSD
+    });
+
+    // 保存歷史
+    saveHistory({
+      ts: Date.now(),
+      student: cfg.student || '',
+      path: cfg.path,
+      diff: cfg.diff,
+      mode: cfg.mode,
+      total: Math.round(total),
+      completion,
+      avgDist: Math.round(avgDist * 10) / 10,
+      maxDist: Math.round(maxDistPx * 10) / 10,
+      outEvents,
+      outDuration: Math.round(outDuration),
+      speed: Math.round(speedStats.avg),
+      smoothness,
+      widthPx: Math.round(pathWidthPx * 2),
+      reachedEnd
+    });
+
+    renderHistory();
+
+    el.arenaCard.style.display = 'none';
+    el.statusStrip.style.display = 'none';
+    el.summaryCard.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ============================================================
+     13. 歷史紀錄
+     ============================================================ */
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    if (!arr.length) {
+      el.historyPanel.style.display = 'none';
+      return;
+    }
+    el.historyPanel.style.display = 'block';
+
+    const rows = arr.slice(0, 8).map(function (h) {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' +
+        String(d.getMinutes()).padStart(2, '0');
+      const pathLabel = PATH_LABEL[h.path] || h.path;
+      const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label.split('（')[0] : h.diff;
+      return '<tr>' +
+        '<td>' + ds + '</td>' +
+        '<td>' + pathLabel + '</td>' +
+        '<td>' + diffLabel + '</td>' +
+        '<td>' + fmtSec(h.total) + 's</td>' +
+        '<td>' + h.completion + '%</td>' +
+        '<td>' + h.outEvents + '</td>' +
+        '<td>' + h.avgDist.toFixed(1) + ' px</td>' +
+        '<td>' + h.smoothness + '%</td>' +
+        '</tr>';
+    }).join('');
+
+    el.historyTable.innerHTML =
+      '<thead><tr>' +
+      '<th>時間</th><th>軌跡</th><th>難度</th><th>時間</th>' +
+      '<th>完成度</th><th>出界</th><th>平均偏離</th><th>平滑度</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除本裝置的歷史紀錄');
+  }
+
+  /* ============================================================
+     14. 複製 SOAP
+     ============================================================ */
+  function copySoap() {
+    const text = el.soapSummaryText.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已複製 SOAP 評估紀錄至剪貼簿'),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
+  }
+
+  /* ============================================================
+     15. 事件綁定
+     ============================================================ */
+  function bindEvents() {
+    el.pathSelect.addEventListener('change', (e) => {
+      cfg.path = e.target.value;
+      prepareIdleState();
+    });
+    el.diffSelect.addEventListener('change', (e) => {
+      cfg.diff = e.target.value;
+      prepareIdleState();
+    });
+    el.modeSelect.addEventListener('change', (e) => {
+      cfg.mode = e.target.value;
+      el.modeBadgeText.textContent = MODE_LABEL[cfg.mode];
+      prepareIdleState();
+    });
+    el.btnCenterLine.addEventListener('click', () => {
+      showCenterLine = !showCenterLine;
+      if (showCenterLine) {
+        el.btnCenterLine.classList.add('active-scaffold');
+        el.btnCenterLine.textContent = '📏 中線引導：開';
+      } else {
+        el.btnCenterLine.classList.remove('active-scaffold');
+        el.btnCenterLine.textContent = '📏 中線引導：關';
+      }
+      drawBackground();
+    });
+    el.soundToggleBtn.addEventListener('click', toggleSound);
+    el.btnRestartTop.addEventListener('click', () => {
+      prepareIdleState();
+      showToast('已重新開始');
+    });
+    el.btnStart.addEventListener('click', beginCountdown);
+    el.btnFinishHud.addEventListener('click', abortRun);
+    el.btnRetry.addEventListener('click', () => {
+      el.summaryCard.classList.remove('show');
+      el.arenaCard.style.display = 'block';
+      el.statusStrip.style.display = 'flex';
+      prepareIdleState();
+    });
+    el.btnCopySoap.addEventListener('click', copySoap);
+    el.btnClearHistory.addEventListener('click', clearHistory);
+
+    // Canvas 事件
+    el.drawCanvas.addEventListener('pointerdown', onPointerDown);
+    el.drawCanvas.addEventListener('pointermove', onPointerMove);
+    el.drawCanvas.addEventListener('pointerup', onPointerUp);
+    el.drawCanvas.addEventListener('pointercancel', onPointerUp);
+    el.drawCanvas.addEventListener('pointerleave', (e) => {
+      // 已捕獲指標時 pointerleave 不觸發；未捕獲時作為出界處理
+      if (tracing && lastPointerPos) {
+        updateTracing(lastPointerPos.x, lastPointerPos.y);
+      }
+    });
+
+    // 防止觸控滾動
+    el.drawCanvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+    el.drawCanvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+    // Resize
+    let resizeTimer = null;
+    const onResize = () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (runState === 'running' || runState === 'countdown') {
+          showToast('視窗尺寸變化，訓練已重置');
+          prepareIdleState();
+        } else {
+          resizeCanvas();
+        }
+      }, 220);
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+
+    // 鍵盤：Enter 結束
+    document.addEventListener('keydown', (e) => {
+      if (runState === 'running' && e.key === 'Enter') {
+        e.preventDefault();
+        abortRun();
+      }
+    });
+  }
+
+  /* ============================================================
+     16. 初始化
+     ============================================================ */
+  function boot() {
+    if (booted) return;
+    booted = true;
+
+    initFromURL();
+    applyConfigToUI();
+
+    // 首次需先設定 canvas 尺寸，才能生成路徑點
+    // 使用 requestAnimationFrame 等待 layout 完成
+    requestAnimationFrame(() => {
+      resizeCanvas();
+      bindEvents();
+      prepareIdleState();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  window.addEventListener('error', (e) => {
+    showToast('頁面錯誤：' + (e.message || '未知錯誤'));
+  });
+
+})();
+</script>
+</body>
+</html>
