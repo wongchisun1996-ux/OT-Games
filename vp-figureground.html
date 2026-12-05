@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>重疊圖形尋寶大挑戰｜視覺知覺訓練模組</title>
+  <style>
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --primary-soft: #f0f9ff;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    /* 1. 頂部導覽列 */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .module-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-outline { background: #ffffff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-hint {
+      background: var(--warning-bg);
+      color: #b45309;
+      border: 1.5px solid #fcd34d;
+    }
+    .btn-hint.pulse-hint {
+      animation: hintPulse 1.2s infinite;
+      border-color: #d97706;
+    }
+    .btn-hint.active-fade {
+      background: #fef08a;
+      border-color: #ca8a04;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* 2. 治療師參數控制列 */
+    .control-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .student-pill {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* 3. 主訓練容器 */
+    .container {
+      max-width: 1020px;
+      width: 100%;
+      margin: 18px auto 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 進度與狀態指標列 */
+    .status-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #0d9488);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .stats-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stat-chip span { color: var(--primary); }
+
+    /* 主作答卡片 */
+    .arena-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    /* 頂部待尋找目標清單列 */
+    .targets-header {
+      background: var(--primary-soft);
+      border: 2px solid #7dd3fc;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .targets-title-group h2 {
+      font-size: 17px;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .targets-title-group p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .target-cards-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .target-cue-card {
+      background: #ffffff;
+      border: 2px solid #bae6fd;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 82px;
+      position: relative;
+      transition: 0.2s;
+    }
+    .target-cue-card .cue-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .target-cue-card.found {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+    .target-cue-card.found::after {
+      content: "✓";
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+    }
+
+    /* 重疊圖形畫布容器 */
+    .canvas-wrapper {
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .canvas-wrapper.shake-canvas {
+      animation: canvasShake 0.32s ease;
+      border-color: var(--danger);
+    }
+    @keyframes canvasShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    #fgSvgCanvas {
+      width: 100%;
+      height: auto;
+      max-height: 460px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    /* SVG 互動樣式 */
+    .fg-shape {
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+    .fg-shape.faded-distractor {
+      opacity: 0.12 !important;
+    }
+    .bg-clutter-layer {
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .bg-clutter-layer.faded-clutter {
+      opacity: 0.1 !important;
+    }
+
+    /* 4. 結算與臨床報告卡片 */
+    .summary-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .summary-card.show { display: block; }
+    .summary-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .summary-header h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .metric-box .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .soap-box {
+      background: var(--primary-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部導覽列 -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+      <div class="module-title">🔎 重疊圖形尋寶大挑戰</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- 2. 治療師即時參數調整列 -->
+  <div class="control-bar">
+    <div class="control-group">
+      <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+      <label style="font-weight:700;">刺激題庫：</label>
+      <select id="bankSelect" class="control-select" onchange="restartSession()">
+        <option value="objects">經典重疊線條物件（日常物品輪廓）</option>
+        <option value="geometric">幾何輪廓交錯網（純幾何形狀分離）</option>
+        <option value="clutter">高干擾彩色尋寶圖（多色線條＋密集背景）</option>
+      </select>
+
+      <label style="font-weight:700;">難度：</label>
+      <select id="diffSelect" class="control-select" onchange="restartSession()">
+        <option value="easy">初階（找 2 個｜3 個干擾物｜低背景雜訊）</option>
+        <option value="medium" selected>進階（找 3 個｜5 個干擾物｜中度交錯）</option>
+        <option value="hard">挑戰（找 4 個｜7 個干擾物＋旋轉＋密集雜訊）</option>
+      </select>
+
+      <label style="font-weight:700;">題數：</label>
+      <select id="roundsSelect" class="control-select" onchange="restartSession()">
+        <option value="5">5 題</option>
+        <option value="8" selected>8 題</option>
+        <option value="10">10 題</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-hint" id="hintBtn" onclick="toggleFadeHint()">💡 提示：淡化干擾背景</button>
+    </div>
+  </div>
+
+  <!-- 3. 主訓練區 -->
+  <main class="container">
+    <!-- 進度與即時指標 -->
+    <div class="status-strip" id="statusStrip">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="roundProgressText">第 1 / 8 題</span>
+          <span id="modeBadgeText">練習模式</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="stats-badges">
+        <div class="stat-chip">✅ 找到：<span id="liveHits">0</span></div>
+        <div class="stat-chip">❌ 誤點：<span id="liveErrors">0</span></div>
+        <div class="stat-chip">⏱️ 時間：<span id="liveTimer">0.0s</span></div>
+      </div>
+    </div>
+
+    <!-- 重疊圖形尋寶舞台 -->
+    <div class="arena-card" id="arenaCard">
+      <div class="targets-header">
+        <div class="targets-title-group">
+          <h2>請在下方重疊線條中，找出並點擊這 <span id="targetCountText" style="color:var(--primary);">3</span> 個圖案：</h2>
+          <p>提示：先用眼睛沿著目標圖案的邊緣線條追蹤，再直接點擊圖案內部！</p>
+        </div>
+        <div class="target-cards-row" id="targetCueRow"></div>
+      </div>
+
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <svg id="fgSvgCanvas" viewBox="0 0 600 420" onclick="handleCanvasBgClick(event)"></svg>
+      </div>
+    </div>
+
+    <!-- 結算與臨床評估報告 -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-header">
+        <div style="font-size:38px; margin-bottom:6px;">🏆</div>
+        <h2>主題背景（Figure-Ground）訓練完成！</h2>
+        <p style="color:var(--muted); font-size:14px;">以下為本次視覺篩選與輪廓分離表現分析</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="val" id="sumAccuracy">--%</div>
+          <div class="lbl">點擊正確率</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumAvgTime">--s</div>
+          <div class="lbl">平均單題完成時間</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumDistractorErr">0 次</div>
+          <div class="lbl">干擾物誤選（輪廓混淆）</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumBgErr">0 次</div>
+          <div class="lbl">背景雜訊誤點（定位偏差）</div>
+        </div>
+      </div>
+
+      <div class="soap-box" id="soapSummaryText"></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // 1. 經典日常物件輪廓庫（統一正規化於 0..100 座標框內，確保線條封閉且特徵鮮明）
+  const OBJECT_ITEMS = [
+    {
+      id: 'apple',
+      name: '蘋果',
+      svg: `<path d="M50,30 C36,20 18,28 18,52 C18,74 34,88 50,84 C66,88 82,74 82,52 C82,28 64,20 50,30 Z" />
+            <path d="M50,30 C50,18 58,12 64,12" />
+            <path d="M50,24 C42,16 32,16 30,22 C36,26 44,26 50,24 Z" />`
+    },
+    {
+      id: 'key',
+      name: '鑰匙',
+      svg: `<circle cx="32" cy="34" r="16" />
+            <circle cx="32" cy="34" r="6" />
+            <path d="M44,44 L84,84 L74,84 L74,74 L64,74 L64,64 L54,64" />`
+    },
+    {
+      id: 'house',
+      name: '房子',
+      svg: `<polygon points="50,14 14,46 24,46 24,86 76,86 76,46 86,46" />
+            <rect x="42" y="58" width="16" height="28" />`
+    },
+    {
+      id: 'boat',
+      name: '帆船',
+      svg: `<polygon points="14,66 86,66 74,84 26,84" />
+            <polygon points="50,14 50,58 20,58" />
+            <polygon points="56,22 56,58 80,58" />`
+    },
+    {
+      id: 'umbrella',
+      name: '雨傘',
+      svg: `<path d="M14,50 C14,24 86,24 86,50 Q68,44 50,50 Q32,44 14,50 Z" />
+            <path d="M50,50 V78 C50,86 38,86 38,78" />`
+    },
+    {
+      id: 'cup',
+      name: '茶杯',
+      svg: `<path d="M22,28 H68 V64 C68,78 56,84 45,84 C34,84 22,78 22,64 Z" />
+            <path d="M68,36 H80 C86,36 86,58 80,58 H68" />`
+    },
+    {
+      id: 'fish',
+      name: '小魚',
+      svg: `<path d="M16,50 C30,24 62,24 74,50 C62,76 30,76 16,50 Z" />
+            <polygon points="72,50 88,32 88,68" />
+            <circle cx="30" cy="46" r="4" />`
+    },
+    {
+      id: 'bell',
+      name: '鈴鐺',
+      svg: `<path d="M50,16 C32,16 26,34 24,62 L16,72 H84 L76,62 C74,34 68,16 50,16 Z" />
+            <path d="M40,72 C40,84 60,84 60,72" />`
+    },
+    {
+      id: 'tree',
+      name: '松樹',
+      svg: `<polygon points="50,12 24,42 38,42 18,68 82,68 62,42 76,42" />
+            <rect x="43" y="68" width="14" height="18" />`
+    },
+    {
+      id: 'crown',
+      name: '皇冠',
+      svg: `<polygon points="16,76 16,30 36,52 50,22 64,52 84,30 84,76" />`
+    },
+    {
+      id: 'crescent',
+      name: '月亮',
+      svg: `<path d="M64,16 C36,16 18,36 18,56 C18,76 38,88 62,84 C44,76 38,56 46,38 C50,28 56,22 64,16 Z" />`
+    },
+    {
+      id: 'scissors',
+      name: '剪刀',
+      svg: `<circle cx="30" cy="72" r="12" />
+            <circle cx="70" cy="72" r="12" />
+            <line x1="38" y1="62" x2="68" y2="18" />
+            <line x1="62" y1="62" x2="32" y2="18" />`
+    }
+  ];
+
+  // 2. 純幾何輪廓庫（無命名線索，訓練純幾何主題背景分離）
+  const GEOMETRIC_ITEMS = [
+    {
+      id: 'star',
+      name: '五角星',
+      svg: `<polygon points="50,12 61,38 88,40 67,58 74,86 50,70 26,86 33,58 12,40 39,38" />`
+    },
+    {
+      id: 'hexagon',
+      name: '六邊形',
+      svg: `<polygon points="50,12 84,31 84,69 50,88 16,69 16,31" />`
+    },
+    {
+      id: 'cross',
+      name: '十字架',
+      svg: `<polygon points="38,14 62,14 62,38 86,38 86,62 62,62 62,86 38,86 38,62 14,62 14,38 38,38" />`
+    },
+    {
+      id: 'diamond',
+      name: '菱形',
+      svg: `<polygon points="50,10 86,50 50,90 14,50" />`
+    },
+    {
+      id: 'arrow',
+      name: '粗箭頭',
+      svg: `<polygon points="50,12 86,48 64,48 64,88 36,88 36,48 14,48" />`
+    },
+    {
+      id: 'triangle_hole',
+      name: '雙層三角',
+      svg: `<polygon points="50,14 88,82 12,82" /><polygon points="50,38 68,70 32,70" />`
+    },
+    {
+      id: 'l_shape',
+      name: 'L型角塊',
+      svg: `<polygon points="22,14 48,14 48,62 84,62 84,86 22,86" />`
+    },
+    {
+      id: 'bow',
+      name: '蝴蝶結形',
+      svg: `<polygon points="14,22 50,50 14,78" /><polygon points="86,22 50,50 86,78" />`
+    },
+    {
+      id: 'pentagon',
+      name: '五邊形',
+      svg: `<polygon points="50,12 88,40 73,86 27,86 12,40" />`
+    },
+    {
+      id: 'hourglass',
+      name: '沙漏形',
+      svg: `<polygon points="18,16 82,16 50,50 82,84 18,84 50,50" />`
+    },
+    {
+      id: 'ring',
+      name: '雙同心圓',
+      svg: `<circle cx="50" cy="50" r="36" /><circle cx="50" cy="50" r="16" />`
+    }
+  ];
+
+  const CLUTTER_COLORS = ['#0284c7', '#7c3aed', '#d97706', '#db2777', '#0d9488', '#4f46e5', '#b45309'];
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let timerMode = 'practice';
+  let studentLabel = '';
+
+  let totalRounds = 8;
+  let currentRound = 1;
+  let totalHits = 0;
+  let distractorErrors = 0;
+  let bgErrors = 0;
+  let consecutiveErrors = 0;
+  let hintsUsedCount = 0;
+  let fadeHintActive = false;
+
+  let roundTargets = [];
+  let roundFoundIds = new Set();
+  let roundLocked = false;
+
+  let sessionStartTime = 0;
+  let timerInterval = null;
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+      if (type === 'hit') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === 'miss') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.18);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === 'complete') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const diff = params.get('diff');
+    const mode = params.get('mode');
+    const student = params.get('student');
+
+    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
+      document.getElementById('diffSelect').value = diff;
+    }
+    if (mode === 'timed' || mode === 'practice') {
+      timerMode = mode;
+    }
+    if (student) {
+      studentLabel = student;
+      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    }
+    document.getElementById('modeBadgeText').textContent =
+      timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '🔎 練習模式';
+  }
+
+  function getDiffConfig() {
+    const diff = document.getElementById('diffSelect').value;
+    if (diff === 'easy') {
+      return {
+        targetCount: 2,
+        distractorCount: 3,
+        scaleRange: [1.25, 1.45],
+        rotations: [0],
+        strokeWidth: 3.4,
+        clutterLevel: 'low'
+      };
+    }
+    if (diff === 'hard') {
+      return {
+        targetCount: 4,
+        distractorCount: 7,
+        scaleRange: [0.95, 1.3],
+        rotations: [-28, -15, 0, 15, 28],
+        strokeWidth: 2.6,
+        clutterLevel: 'high'
+      };
+    }
+    return {
+      targetCount: 3,
+      distractorCount: 5,
+      scaleRange: [1.1, 1.35],
+      rotations: [-12, 0, 12],
+      strokeWidth: 3.0,
+      clutterLevel: 'medium'
+    };
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    sessionStartTime = Date.now();
+    timerInterval = setInterval(() => {
+      const sec = ((Date.now() - sessionStartTime) / 1000).toFixed(1);
+      document.getElementById('liveTimer').textContent = `${sec}s`;
+    }, 100);
+  }
+
+  function restartSession() {
+    totalRounds = Number(document.getElementById('roundsSelect').value) || 8;
+    currentRound = 1;
+    totalHits = 0;
+    distractorErrors = 0;
+    bgErrors = 0;
+    consecutiveErrors = 0;
+    hintsUsedCount = 0;
+    fadeHintActive = false;
+
+    document.getElementById('liveHits').textContent = '0';
+    document.getElementById('liveErrors').textContent = '0';
+    document.getElementById('summaryCard').classList.remove('show');
+    document.getElementById('arenaCard').style.display = 'block';
+    document.getElementById('statusStrip').style.display = 'flex';
+    resetHintButtonUI();
+
+    startTimer();
+    generateRound();
+  }
+
+  function resetHintButtonUI() {
+    fadeHintActive = false;
+    const btn = document.getElementById('hintBtn');
+    btn.classList.remove('pulse-hint', 'active-fade');
+    btn.textContent = '💡 提示：淡化干擾背景';
+  }
+
+  function toggleFadeHint() {
+    fadeHintActive = !fadeHintActive;
+    const btn = document.getElementById('hintBtn');
+    btn.classList.remove('pulse-hint');
+
+    if (fadeHintActive) {
+      hintsUsedCount++;
+      btn.classList.add('active-fade');
+      btn.textContent = '👁️ 恢復完整干擾背景';
+      showToast('已淡化干擾圖形與背景雜訊，請找出目標輪廓！');
+    } else {
+      btn.classList.remove('active-fade');
+      btn.textContent = '💡 提示：淡化干擾背景';
+    }
+
+    document.querySelectorAll('.fg-shape.is-distractor').forEach(el => {
+      el.classList.toggle('faded-distractor', fadeHintActive);
+    });
+    const bgLayer = document.getElementById('bgClutterLayer');
+    if (bgLayer) bgLayer.classList.toggle('faded-clutter', fadeHintActive);
+  }
+
+  // 生成重疊但彼此不完全遮蔽的座標點（集中於畫布中央 300, 210 附近）
+  function generateOverlappingPlacements(count) {
+    const placements = [];
+    const centerX = 300;
+    const centerY = 210;
+
+    for (let i = 0; i < count; i++) {
+      let bestPos = null;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        // 讓物件集中分布於半徑 35..135 的中央交疊區，確保線條彼此交叉重疊
+        const angle = (i * (360 / count) + (Math.random() * 44 - 22)) * (Math.PI / 180);
+        const radius = i === 0 ? (15 + Math.random() * 25) : (48 + Math.random() * 88);
+        const x = Math.round(centerX + Math.cos(angle) * radius * 1.25);
+        const y = Math.round(centerY + Math.sin(angle) * radius * 0.85);
+
+        const tooClose = placements.some(p => Math.hypot(p.x - x, p.y - y) < 46);
+        if (!tooClose) {
+          bestPos = { x, y };
+          break;
+        }
+      }
+      if (!bestPos) {
+        const fallbackAngle = (i / count) * Math.PI * 2;
+        bestPos = {
+          x: Math.round(centerX + Math.cos(fallbackAngle) * 85),
+          y: Math.round(centerY + Math.sin(fallbackAngle) * 65)
+        };
+      }
+      placements.push(bestPos);
+    }
+    return shuffleArray(placements);
+  }
+
+  function buildBackgroundClutterSvg(clutterLevel, isColorful) {
+    let lines = '';
+    if (clutterLevel === 'low') {
+      // 淡雅背景輔助點陣
+      for (let x = 40; x <= 560; x += 40) {
+        for (let y = 40; y <= 380; y += 40) {
+          lines += `<circle cx="${x}" cy="${y}" r="1.5" fill="#cbd5e1" />`;
+        }
+      }
+      return lines;
+    }
+
+    const lineCount = clutterLevel === 'high' ? 24 : 12;
+    const strokeCol = isColorful ? '#94a3b8' : '#cbd5e1';
+    for (let i = 0; i < lineCount; i++) {
+      const x1 = Math.round(30 + Math.random() * 540);
+      const y1 = Math.round(20 + Math.random() * 380);
+      const x2 = Math.round(30 + Math.random() * 540);
+      const y2 = Math.round(20 + Math.random() * 380);
+      lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${strokeCol}" stroke-width="1.5" stroke-dasharray="${i % 2 === 0 ? 'none' : '6 5'}" />`;
+    }
+
+    if (clutterLevel === 'high') {
+      for (let j = 0; j < 14; j++) {
+        const cx = Math.round(70 + Math.random() * 460);
+        const cy = Math.round(50 + Math.random() * 320);
+        const r = Math.round(10 + Math.random() * 24);
+        lines += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#cbd5e1" stroke-width="1.3" />`;
+      }
+    }
+    return lines;
+  }
+
+  function generateRound() {
+    roundLocked = false;
+    roundFoundIds = new Set();
+    resetHintButtonUI();
+
+    const bankType = document.getElementById('bankSelect').value;
+    const cfg = getDiffConfig();
+    const pool = bankType === 'geometric' ? GEOMETRIC_ITEMS : OBJECT_ITEMS;
+    const isColorful = bankType === 'clutter';
+
+    document.getElementById('roundProgressText').textContent = `第 ${currentRound} / ${totalRounds} 題`;
+    document.getElementById('progressFill').style.width = `${((currentRound - 1) / totalRounds) * 100}%`;
+    document.getElementById('targetCountText').textContent = String(cfg.targetCount);
+
+    const shuffledPool = shuffleArray(pool);
+    roundTargets = shuffledPool.slice(0, cfg.targetCount);
+    const distractors = shuffledPool.slice(cfg.targetCount, cfg.targetCount + cfg.distractorCount);
+
+    // 渲染頂部待尋找目標提示卡
+    const cueRow = document.getElementById('targetCueRow');
+    cueRow.innerHTML = roundTargets.map((item, idx) => {
+      const strokeColor = isColorful ? CLUTTER_COLORS[idx % CLUTTER_COLORS.length] : '#0f172a';
+      return `
+        <div class="target-cue-card" id="cue_${item.id}">
+          <svg viewBox="0 0 100 100" width="52" height="52">
+            <g fill="none" stroke="${strokeColor}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              ${item.svg}
+            </g>
+          </svg>
+          <span class="cue-name">${item.name}</span>
+        </div>
+      `;
+    }).join('');
+
+    // 組合所有重疊項目並分配座標
+    const allItems = [
+      ...roundTargets.map((item, idx) => ({ ...item, isTarget: true, colorIdx: idx })),
+      ...distractors.map((item, idx) => ({ ...item, isTarget: false, colorIdx: idx + cfg.targetCount }))
+    ];
+    const mixedItems = shuffleArray(allItems);
+    const placements = generateOverlappingPlacements(mixedItems.length);
+
+    const shapesSvg = mixedItems.map((item, i) => {
+      const pos = placements[i];
+      const scale = (cfg.scaleRange[0] + Math.random() * (cfg.scaleRange[1] - cfg.scaleRange[0])).toFixed(2);
+      const rot = cfg.rotations[Math.floor(Math.random() * cfg.rotations.length)];
+      const strokeColor = isColorful ? CLUTTER_COLORS[item.colorIdx % CLUTTER_COLORS.length] : '#1e293b';
+
+      return `
+        <g class="fg-shape ${item.isTarget ? 'is-target' : 'is-distractor'}"
+           id="shape_${item.id}"
+           transform="translate(${pos.x}, ${pos.y}) rotate(${rot}) scale(${scale}) translate(-50, -50)"
+           onclick="handleShapeClick(event, '${item.id}', ${item.isTarget})">
+          <!-- 透明加寬感應區，確保平板觸控容易點中輪廓線與內部 -->
+          <rect x="8" y="8" width="84" height="84" rx="18" fill="rgba(255,255,255,0.01)" />
+          <g class="visual-stroke"
+             fill="rgba(255,255,255,0.01)"
+             stroke="${strokeColor}"
+             stroke-width="${cfg.strokeWidth}"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            ${item.svg}
+          </g>
+        </g>
+      `;
+    }).join('');
+
+    const canvas = document.getElementById('fgSvgCanvas');
+    canvas.innerHTML = `
+      <g id="bgClutterLayer" class="bg-clutter-layer">
+        ${buildBackgroundClutterSvg(cfg.clutterLevel, isColorful)}
+      </g>
+      <g id="shapesLayer">${shapesSvg}</g>
+      <g id="feedbackLayer" pointer-events="none"></g>
+    `;
+  }
+
+  function spawnTapFeedback(svgX, svgY, isSuccess) {
+    const fbLayer = document.getElementById('feedbackLayer');
+    if (!fbLayer) return;
+    const color = isSuccess ? '#059669' : '#dc2626';
+    const marker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    marker.innerHTML = isSuccess
+      ? `<circle cx="${svgX}" cy="${svgY}" r="22" fill="none" stroke="${color}" stroke-width="4" opacity="0.85" />`
+      : `<circle cx="${svgX}" cy="${svgY}" r="16" fill="rgba(220,38,38,0.16)" stroke="${color}" stroke-width="3" />
+         <line x1="${svgX - 7}" y1="${svgY - 7}" x2="${svgX + 7}" y2="${svgY + 7}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>
+         <line x1="${svgX + 7}" y1="${svgY - 7}" x2="${svgX - 7}" y2="${svgY + 7}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+    fbLayer.appendChild(marker);
+    setTimeout(() => marker.remove(), 550);
+  }
+
+  function getSvgCoords(evt) {
+    const svg = document.getElementById('fgSvgCanvas');
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 300, y: 210 };
+    const transformed = pt.matrixTransform(ctm.inverse());
+    return { x: Math.round(transformed.x), y: Math.round(transformed.y) };
+  }
+
+  function handleShapeClick(evt, itemId, isTarget) {
+    evt.stopPropagation();
+    if (roundLocked) return;
+
+    const coords = getSvgCoords(evt);
+
+    if (isTarget) {
+      if (roundFoundIds.has(itemId)) return;
+      roundFoundIds.add(itemId);
+      totalHits++;
+      consecutiveErrors = 0;
+      document.getElementById('hintBtn').classList.remove('pulse-hint');
+      document.getElementById('liveHits').textContent = String(totalHits);
+
+      // 高亮已找到的目標物輪廓並置頂
+      const shapeGroup = document.getElementById(`shape_${itemId}`);
+      if (shapeGroup) {
+        const strokeGroup = shapeGroup.querySelector('.visual-stroke');
+        if (strokeGroup) {
+          strokeGroup.setAttribute('stroke', '#059669');
+          strokeGroup.setAttribute('stroke-width', '5.5');
+          strokeGroup.setAttribute('fill', 'rgba(16, 185, 129, 0.22)');
+        }
+        shapeGroup.parentNode.appendChild(shapeGroup);
+      }
+
+      const cueCard = document.getElementById(`cue_${itemId}`);
+      if (cueCard) cueCard.classList.add('found');
+
+      spawnTapFeedback(coords.x, coords.y, true);
+      playTone('hit');
+
+      if (roundFoundIds.size >= roundTargets.length) {
+        roundLocked = true;
+        setTimeout(() => {
+          if (currentRound < totalRounds) {
+            currentRound++;
+            generateRound();
+          } else {
+            finishSession();
+          }
+        }, 720);
+      }
+    } else {
+      distractorErrors++;
+      registerErrorFeedback(coords);
+    }
+  }
+
+  function handleCanvasBgClick(evt) {
+    if (roundLocked) return;
+    const coords = getSvgCoords(evt);
+    bgErrors++;
+    registerErrorFeedback(coords);
+  }
+
+  function registerErrorFeedback(coords) {
+    consecutiveErrors++;
+    const totalErr = distractorErrors + bgErrors;
+    document.getElementById('liveErrors').textContent = String(totalErr);
+
+    const wrapper = document.getElementById('canvasWrapper');
+    wrapper.classList.remove('shake-canvas');
+    void wrapper.offsetWidth;
+    wrapper.classList.add('shake-canvas');
+
+    spawnTapFeedback(coords.x, coords.y, false);
+    playTone('miss');
+
+    if (consecutiveErrors >= 2 && !fadeHintActive) {
+      document.getElementById('hintBtn').classList.add('pulse-hint');
+    }
+  }
+
+  function finishSession() {
+    clearInterval(timerInterval);
+    playTone('complete');
+    document.getElementById('progressFill').style.width = '100%';
+
+    const totalSec = (Date.now() - sessionStartTime) / 1000;
+    const avgSec = (totalSec / totalRounds).toFixed(1);
+    const totalErrors = distractorErrors + bgErrors;
+    const totalClicks = totalHits + totalErrors;
+    const accuracy = totalClicks > 0 ? Math.round((totalHits / totalClicks) * 100) : 100;
+
+    document.getElementById('sumAccuracy').textContent = `${accuracy}%`;
+    document.getElementById('sumAvgTime').textContent = `${avgSec}s`;
+    document.getElementById('sumDistractorErr').textContent = `${distractorErrors} 次`;
+    document.getElementById('sumBgErr').textContent = `${bgErrors} 次`;
+
+    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const today = new Date().toISOString().split('T')[0];
+
+    const clinicalNote = [
+      `【視覺知覺訓練紀錄：主題背景分離 (Figure-Ground Perception)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      `訓練設定：${bankLabel}｜難度「${diffLabel}」｜共 ${totalRounds} 題（使用淡化提示 ${hintsUsedCount} 次）`,
+      `表現數據：點擊正確率 ${accuracy}%（成功分離目標 ${totalHits} 個，誤點 ${totalErrors} 次），總耗時 ${totalSec.toFixed(1)} 秒（平均 ${avgSec} 秒/題）。`,
+      `錯誤型態分析：干擾物輪廓誤選 ${distractorErrors} 次；背景雜訊定位誤點 ${bgErrors} 次。`,
+      `臨床觀察：${accuracy >= 85 && hintsUsedCount === 0 ? '個案能在線條交錯與視覺干擾中穩定追蹤目標輪廓並完成分離，視覺篩選能力佳。' : '個案在多條線段交會處較易出現輪廓追蹤中斷或誤選相鄰干擾物，建議練習時以手指沿邊緣描摹輪廓線再作答。'}`
+    ].join('\n');
+
+    document.getElementById('soapSummaryText').textContent = clinicalNote;
+    document.getElementById('arenaCard').style.display = 'none';
+    document.getElementById('statusStrip').style.display = 'none';
+    document.getElementById('summaryCard').classList.add('show');
+  }
+
+  function copySoapNote() {
+    const text = document.getElementById('soapSummaryText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已複製主題背景訓練 SOAP 摘要至剪貼簿！');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initFromUrl();
+    restartSession();
+  });
+</script>
+</body>
+</html>
