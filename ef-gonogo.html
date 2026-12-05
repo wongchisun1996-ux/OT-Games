@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>太空交通燈：衝動煞車王｜執行功能訓練模組</title>
+  <style>
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --primary-light: #fef3c7;
+      --primary-soft: #fffbeb;
+      --sky-blue: #0284c7;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 36px;
+    }
+
+    /* 1. 頂部導覽列 */
+    .navbar {
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 0 20px;
+      min-height: 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .module-title {
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover:not(:disabled) { background: #047857; }
+    .btn-outline { background: #ffffff; color: var(--primary-hover); border: 1.5px solid var(--primary); }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-hint {
+      background: var(--warning-bg);
+      color: #b45309;
+      border: 1.5px solid #fcd34d;
+    }
+    .btn-hint.pulse-hint {
+      animation: hintPulse 1.2s infinite;
+      border-color: #d97706;
+    }
+    .btn-hint.active-scaffold {
+      background: #fef08a;
+      border-color: #ca8a04;
+      color: #854d0e;
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* 2. 治療師即時參數調整列 */
+    .control-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+    }
+    .student-pill {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    /* 3. 主訓練容器 */
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 18px auto 0 auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 進度與狀態指標列 */
+    .status-strip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #d97706, #059669);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .stats-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .stat-chip span { color: var(--primary-hover); }
+
+    /* 4. 太空交通燈操作舞台 */
+    .arena-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .rule-banner {
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 2px solid #fcd34d;
+      background: var(--primary-soft);
+    }
+    .rule-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rule-desc {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    /* 視覺規則圖例卡 */
+    .legend-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .legend-pill {
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .legend-go {
+      background: var(--success-bg);
+      color: #065f46;
+      border: 1.5px solid #6ee7b7;
+    }
+    .legend-nogo {
+      background: var(--danger-bg);
+      color: #991b1b;
+      border: 1.5px solid #fca5a5;
+    }
+
+    /* 太空訊號視窗 */
+    .signal-viewport {
+      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 100%);
+      border: 4px solid #334155;
+      border-radius: 22px;
+      min-height: 250px;
+      padding: 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+    .signal-viewport.glow-go {
+      border-color: #10b981;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.35);
+    }
+    .signal-viewport.glow-nogo-error {
+      border-color: #ef4444;
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.55);
+      animation: viewportShake 0.35s ease;
+    }
+    .signal-viewport.glow-nogo-saved {
+      border-color: #38bdf8;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.38);
+    }
+    @keyframes viewportShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .fixation-cross {
+      font-size: 46px;
+      font-weight: 900;
+      color: rgba(148, 163, 184, 0.45);
+      letter-spacing: 2px;
+    }
+    .countdown-text {
+      font-size: 32px;
+      font-weight: 900;
+      color: #fbbf24;
+      text-align: center;
+    }
+    .countdown-sub {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .stimulus-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: popStimulus 0.14s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes popStimulus {
+      0% { transform: scale(0.75); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .stimulus-caption {
+      margin-top: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .scaffold-banner-tag {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      white-space: nowrap;
+    }
+
+    /* 刺激時限進度條 */
+    .stim-timer-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .stim-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: #38bdf8;
+      transform-origin: left;
+    }
+
+    /* 即時回饋條 */
+    .feedback-strip {
+      min-height: 46px;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: 0.15s;
+    }
+    .feedback-strip.fb-hit {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: #065f46;
+    }
+    .feedback-strip.fb-miss {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: #991b1b;
+    }
+    .feedback-strip.fb-warn {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: #92400e;
+    }
+
+    /* 大型單鍵反應控制板 */
+    .action-pad {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .go-trigger-btn {
+      width: 100%;
+      max-width: 460px;
+      padding: 22px 24px;
+      border-radius: 20px;
+      border: none;
+      background: linear-gradient(135deg, #059669 0%, #0284c7 100%);
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.28);
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .go-trigger-btn:active {
+      transform: scale(0.95);
+      box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+    }
+    .go-trigger-sub {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    /* 5. 結算與臨床報告卡片 */
+    .summary-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+    .summary-card.show { display: block; }
+    .summary-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .summary-header h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .metric-box .val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--primary-hover);
+    }
+    .metric-box .lbl {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .soap-box {
+      background: var(--primary-soft);
+      border: 1px solid #fcd34d;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      margin-bottom: 16px;
+    }
+    .summary-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--nav-bg);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 999;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部導覽列 -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回訓練總覽</a>
+      <div class="module-title">🚦 太空交通燈：衝動煞車王</div>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <!-- 2. 治療師即時參數調整列 -->
+  <div class="control-bar">
+    <div class="control-group">
+      <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+      <label style="font-weight:700;">抑制規則：</label>
+      <select id="ruleModeSelect" class="control-select" onchange="restartSession()">
+        <option value="classic" selected>基礎綠行紅停（綠色執行｜紅色煞車）</option>
+        <option value="reverse">規則反轉煞車（紅色執行｜綠色煞車）</option>
+        <option value="conditional">雙重條件煞車（綠色執行｜故障綠燈也要煞車）</option>
+      </select>
+
+      <label style="font-weight:700;">刺激主題：</label>
+      <select id="themeSelect" class="control-select" onchange="restartSession()">
+        <option value="space" selected>太空星艦訊號燈</option>
+        <option value="animals">森林動物通行證</option>
+        <option value="shapes">幾何符號訊號卡</option>
+      </select>
+
+      <label style="font-weight:700;">難度：</label>
+      <select id="diffSelect" class="control-select" onchange="restartSession()">
+        <option value="easy">初階（24 試次｜速度較慢 1.8 秒）</option>
+        <option value="medium" selected>進階（32 試次｜標準速度 1.3 秒）</option>
+        <option value="hard">挑戰（40 試次｜高頻優勢誘發 0.95 秒）</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <button class="btn btn-hint" id="hintBtn" onclick="toggleScaffoldCue()">💡 提示：開啟口語煞車緩衝</button>
+    </div>
+  </div>
+
+  <!-- 3. 主訓練區 -->
+  <main class="container">
+    <!-- 進度與即時指標 -->
+    <div class="status-strip" id="statusStrip">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="roundProgressText">準備出發</span>
+          <span id="modeBadgeText">反應抑制訓練</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+      <div class="stats-badges">
+        <div class="stat-chip">🛡️ 煞車成功：<span id="liveNogoSaved">0</span></div>
+        <div class="stat-chip">💥 衝動誤按：<span id="liveCommission">0</span></div>
+        <div class="stat-chip">⚡ 平均反應：<span id="liveAvgRt">-</span></div>
+      </div>
+    </div>
+
+    <!-- 太空交通燈操作舞台 -->
+    <div class="arena-card" id="arenaCard">
+      <div class="rule-banner">
+        <div>
+          <div class="rule-title" id="ruleTitle">🚦 任務規則：綠燈推進、紅燈緊急煞車！</div>
+          <div class="rule-desc" id="ruleDesc">看到【綠色通行訊號】請快速按下推進鍵；看到【紅色禁止訊號】雙手要忍住完全不按！</div>
+        </div>
+        <div class="legend-pills" id="legendPills"></div>
+      </div>
+
+      <!-- 訊號展示視窗 -->
+      <div class="signal-viewport" id="signalViewport">
+        <div class="countdown-text">準備起飛...</div>
+        <div class="countdown-sub">請將手指放在下方按鈕上方預備</div>
+      </div>
+
+      <!-- 即時作答回饋條 -->
+      <div class="feedback-strip" id="feedbackStrip">
+        訊號即將出現，請看清楚顏色與圖案再行動！
+      </div>
+
+      <!-- 大型單鍵作答按鈕 -->
+      <div class="action-pad">
+        <button type="button" class="go-trigger-btn" id="goTriggerBtn" onclick="handleTriggerPress()">
+          <span id="triggerMainLabel">🚀 啟動推進器！(GO)</span>
+          <span class="go-trigger-sub" id="triggerSubLabel">點擊螢幕按鈕 或 按空白鍵（禁止訊號請忍住不按！）</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 結算與臨床評估報告 -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-header">
+        <div style="font-size:38px; margin-bottom:6px;">🏆</div>
+        <h2>反應抑制與衝動控制 (Go/No-Go) 訓練完成！</h2>
+        <p style="color:var(--muted); font-size:14px;">以下為本次煞車抑制能力、反應速度與穩定度分析</p>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="val" id="sumInhibitRate">--%</div>
+          <div class="lbl">No-Go 煞車抑制成功率</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumGoAcc">--%</div>
+          <div class="lbl">Go 執行正確率</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumCommissionErr">0 次</div>
+          <div class="lbl">衝動誤按（Commission）</div>
+        </div>
+        <div class="metric-box">
+          <div class="val" id="sumMeanRt">--s</div>
+          <div class="lbl">平均執行反應時間</div>
+        </div>
+      </div>
+
+      <div class="soap-box" id="soapSummaryText"></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // 三種主題刺激向量圖形定義
+  const THEMES = {
+    space: {
+      greenName: '綠燈星艦（通行）',
+      redName: '紅燈隕石（禁止）',
+      condName: '故障綠燈（警報導航）',
+      greenSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <circle cx="60" cy="60" r="52" fill="#064e3b" stroke="#10b981" stroke-width="5"/>
+        <path d="M60,22 C76,38 78,64 74,80 H46 C42,64 44,38 60,22 Z" fill="#ecfdf5"/>
+        <polygon points="46,66 30,82 46,80" fill="#10b981"/>
+        <polygon points="74,66 90,82 74,80" fill="#10b981"/>
+        <circle cx="60" cy="54" r="9" fill="#059669"/>
+        <polygon points="52,80 68,80 60,98" fill="#fbbf24"/>
+      </svg>`,
+      redSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <circle cx="60" cy="60" r="52" fill="#7f1d1d" stroke="#ef4444" stroke-width="5"/>
+        <polygon points="44,28 76,26 92,48 84,82 54,94 28,76 26,46" fill="#fca5a5" stroke="#991b1b" stroke-width="3"/>
+        <circle cx="48" cy="52" r="7" fill="#b91c1c"/>
+        <circle cx="70" cy="66" r="9" fill="#b91c1c"/>
+        <line x1="34" y1="34" x2="86" y2="86" stroke="#ef4444" stroke-width="8" stroke-linecap="round"/>
+      </svg>`,
+      condSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <circle cx="60" cy="60" r="52" fill="#064e3b" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10 6"/>
+        <path d="M60,22 C76,38 78,64 74,80 H46 C42,64 44,38 60,22 Z" fill="#a7f3d0" opacity="0.7"/>
+        <polygon points="60,34 86,82 34,82" fill="#facc15" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/>
+        <text x="60" y="75" text-anchor="middle" font-size="34" font-weight="900" fill="#78350f">!</text>
+      </svg>`
+    },
+    animals: {
+      greenName: '綠框小兔（快跑）',
+      redName: '紅框睡熊（勿擾）',
+      condName: '綠框小兔＋紅牌（停步）',
+      greenSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <circle cx="60" cy="60" r="52" fill="#064e3b" stroke="#10b981" stroke-width="5"/>
+        <ellipse cx="47" cy="34" rx="7" ry="18" fill="#f8fafc"/>
+        <ellipse cx="73" cy="34" rx="7" ry="18" fill="#f8fafc"/>
+        <circle cx="60" cy="66" r="24" fill="#f8fafc"/>
+        <circle cx="52" cy="62" r="3.5" fill="#0f172a"/>
+        <circle cx="68" cy="62" r="3.5" fill="#0f172a"/>
+        <circle cx="60" cy="70" r="4" fill="#f43f5e"/>
+      </svg>`,
+      redSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <circle cx="60" cy="60" r="52" fill="#7f1d1d" stroke="#ef4444" stroke-width="5"/>
+        <circle cx="38" cy="42" r="10" fill="#d97706"/>
+        <circle cx="82" cy="42" r="10" fill="#d97706"/>
+        <circle cx="60" cy="64" r="26" fill="#d97706"/>
+        <ellipse cx="60" cy="71" rx="11" ry="8" fill="#fef3c7"/>
+        <path d="M46,58 Q51,62 56,58" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        <path d="M64,58 Q69,62 74,58" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        <text x="86" y="34" font-size="16" font-weight="900" fill="#fecaca">Zzz</text>
+      </svg>`,
+      condSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <circle cx="60" cy="60" r="52" fill="#064e3b" stroke="#10b981" stroke-width="5"/>
+        <ellipse cx="47" cy="34" rx="7" ry="18" fill="#f8fafc"/>
+        <ellipse cx="73" cy="34" rx="7" ry="18" fill="#f8fafc"/>
+        <circle cx="60" cy="66" r="24" fill="#f8fafc"/>
+        <rect x="34" y="54" width="52" height="24" rx="6" fill="#dc2626" stroke="#ffffff" stroke-width="2.5"/>
+        <text x="60" y="71" text-anchor="middle" font-size="15" font-weight="900" fill="#ffffff">STOP</text>
+      </svg>`
+    },
+    shapes: {
+      greenName: '綠色圓形（執行）',
+      redName: '紅色叉叉（抑制）',
+      condName: '空心綠圈（抑制）',
+      greenSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <circle cx="60" cy="60" r="46" fill="#10b981" stroke="#ecfdf5" stroke-width="5"/>
+      </svg>`,
+      redSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <rect x="18" y="18" width="84" height="84" rx="16" fill="#dc2626" stroke="#fee2e2" stroke-width="4"/>
+        <line x1="38" y1="38" x2="82" y2="82" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+        <line x1="82" y1="38" x2="38" y2="82" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+      </svg>`,
+      condSvg: `<svg viewBox="0 0 120 120" width="118" height="118">
+        <circle cx="60" cy="60" r="44" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="14 8"/>
+        <line x1="36" y1="60" x2="84" y2="60" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+      </svg>`
+    }
+  };
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let studentLabel = '';
+  let sessionRunId = 0;
+
+  let trialQueue = [];
+  let currentTrialIdx = 0;
+  let gameState = 'idle'; // 'countdown' | 'isi' | 'stimulus' | 'feedback' | 'done'
+  let stimStartTime = 0;
+  let trialResponded = false;
+  let stepTimeoutId = null;
+
+  // 臨床表現數據
+  let goTotal = 0;
+  let goHits = 0;
+  let omissionErrors = 0;
+  let nogoTotal = 0;
+  let nogoSaved = 0;
+  let commissionErrors = 0;
+  let isiPrematureTaps = 0;
+  let consecutiveCommission = 0;
+  let scaffoldActive = false;
+  let scaffoldUsedCount = 0;
+  let goReactionTimesMs = [];
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+
+      if (type === 'goHit') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(880, now + 0.06);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === 'nogoSaved') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(783.99, now + 0.07);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } else if (type === 'commission') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.linearRampToValueAtTime(125, now + 0.24);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } else if (type === 'warn') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(240, now);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } else if (type === 'complete') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+      }
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function initFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const diff = params.get('diff');
+    const mode = params.get('mode');
+    const student = params.get('student');
+
+    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
+      document.getElementById('diffSelect').value = diff;
+    }
+    if (student) {
+      studentLabel = student;
+      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    }
+    document.getElementById('modeBadgeText').textContent =
+      mode === 'timed' ? '⏱️ 高速反應挑戰' : '🚦 反應抑制訓練';
+  }
+
+  function getDiffConfig() {
+    const diff = document.getElementById('diffSelect').value;
+    if (diff === 'easy') {
+      return { totalTrials: 24, nogoRatio: 0.25, displayMs: 1800, isiMin: 700, isiMax: 1050 };
+    }
+    if (diff === 'hard') {
+      return { totalTrials: 40, nogoRatio: 0.20, displayMs: 950, isiMin: 500, isiMax: 850 };
+    }
+    return { totalTrials: 32, nogoRatio: 0.25, displayMs: 1300, isiMin: 600, isiMax: 950 };
+  }
+
+  function updateRuleBannerAndLegends() {
+    const ruleMode = document.getElementById('ruleModeSelect').value;
+    const themeKey = document.getElementById('themeSelect').value;
+    const theme = THEMES[themeKey];
+
+    const titleEl = document.getElementById('ruleTitle');
+    const descEl = document.getElementById('ruleDesc');
+    const pillsEl = document.getElementById('legendPills');
+
+    if (ruleMode === 'classic') {
+      titleEl.textContent = '🚦 任務規則：綠行紅停（看見通行訊號才推進）';
+      descEl.textContent = `看到【${theme.greenName}】請快速按推進鍵；看到【${theme.redName}】雙手要忍住完全不按！`;
+      pillsEl.innerHTML = `
+        <span class="legend-pill legend-go">✅ 按鍵：${theme.greenName}</span>
+        <span class="legend-pill legend-nogo">🛑 忍住：${theme.redName}</span>
+      `;
+    } else if (ruleMode === 'reverse') {
+      titleEl.textContent = '🔄 任務規則：規則反轉煞車（紅色才推進、綠色要忍住！）';
+      descEl.textContent = `大腦轉個彎！看到【${theme.redName}】請按推進鍵；看到【${theme.greenName}】反而要忍住不按！`;
+      pillsEl.innerHTML = `
+        <span class="legend-pill legend-go">✅ 按鍵：${theme.redName}</span>
+        <span class="legend-pill legend-nogo">🛑 忍住：${theme.greenName}</span>
+      `;
+    } else {
+      titleEl.textContent = '⚡ 任務規則：雙重條件煞車（故障綠燈也要急煞！）';
+      descEl.textContent = `只有正常的【${theme.greenName}】才能按推進；遇到【${theme.condName}】或【${theme.redName}】都要忍住不按！`;
+      pillsEl.innerHTML = `
+        <span class="legend-pill legend-go">✅ 按鍵：${theme.greenName}</span>
+        <span class="legend-pill legend-nogo">🛑 忍住：${theme.condName} / 紅燈</span>
+      `;
+    }
+  }
+
+  function buildTrialQueue() {
+    const cfg = getDiffConfig();
+    const ruleMode = document.getElementById('ruleModeSelect').value;
+    const theme = THEMES[document.getElementById('themeSelect').value];
+
+    const nogoCount = Math.round(cfg.totalTrials * cfg.nogoRatio);
+    const goCount = cfg.totalTrials - nogoCount;
+
+    const trials = [];
+    for (let i = 0; i < goCount; i++) {
+      if (ruleMode === 'reverse') {
+        trials.push({ isGo: true, svg: theme.redSvg, caption: theme.redName });
+      } else {
+        trials.push({ isGo: true, svg: theme.greenSvg, caption: theme.greenName });
+      }
+    }
+
+    for (let j = 0; j < nogoCount; j++) {
+      if (ruleMode === 'reverse') {
+        trials.push({ isGo: false, svg: theme.greenSvg, caption: theme.greenName });
+      } else if (ruleMode === 'conditional') {
+        // 雙重條件模式：約 70% 為極具迷惑性的「故障綠燈」，30% 為紅燈
+        if (j % 3 !== 0) {
+          trials.push({ isGo: false, svg: theme.condSvg, caption: theme.condName });
+        } else {
+          trials.push({ isGo: false, svg: theme.redSvg, caption: theme.redName });
+        }
+      } else {
+        trials.push({ isGo: false, svg: theme.redSvg, caption: theme.redName });
+      }
+    }
+
+    // 洗牌並避免第一題就出現 No-Go，讓個案先建立 Go 反應習慣
+    for (let k = trials.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [trials[k], trials[r]] = [trials[r], trials[k]];
+    }
+    if (trials.length >= 2 && !trials[0].isGo) {
+      const firstGoIdx = trials.findIndex(t => t.isGo);
+      if (firstGoIdx > 0) [trials[0], trials[firstGoIdx]] = [trials[firstGoIdx], trials[0]];
+    }
+
+    return trials;
+  }
+
+  function restartSession() {
+    clearTimeout(stepTimeoutId);
+    const runId = ++sessionRunId;
+
+    updateRuleBannerAndLegends();
+    trialQueue = buildTrialQueue();
+    currentTrialIdx = 0;
+
+    goTotal = 0;
+    goHits = 0;
+    omissionErrors = 0;
+    nogoTotal = 0;
+    nogoSaved = 0;
+    commissionErrors = 0;
+    isiPrematureTaps = 0;
+    consecutiveCommission = 0;
+    goReactionTimesMs = [];
+
+    document.getElementById('liveNogoSaved').textContent = '0';
+    document.getElementById('liveCommission').textContent = '0';
+    document.getElementById('liveAvgRt').textContent = '-';
+    document.getElementById('hintBtn').classList.remove('pulse-hint');
+
+    document.getElementById('summaryCard').classList.remove('show');
+    document.getElementById('arenaCard').style.display = 'block';
+    document.getElementById('statusStrip').style.display = 'flex';
+
+    // 1.25 秒起飛預備倒數
+    gameState = 'countdown';
+    const vp = document.getElementById('signalViewport');
+    vp.className = 'signal-viewport';
+    vp.innerHTML = `
+      <div class="countdown-text">🚀 準備起飛！</div>
+      <div class="countdown-sub">請盯緊螢幕中央，看清楚訊號再行動</div>
+    `;
+    document.getElementById('roundProgressText').textContent = `共 ${trialQueue.length} 個訊號試次`;
+    document.getElementById('progressFill').style.width = '0%';
+
+    stepTimeoutId = setTimeout(() => {
+      if (runId !== sessionRunId) return;
+      startIsiPhase(runId);
+    }, 1250);
+  }
+
+  function startIsiPhase(runId) {
+    if (runId !== sessionRunId) return;
+    if (currentTrialIdx >= trialQueue.length) {
+      finishSession();
+      return;
+    }
+
+    gameState = 'isi';
+    trialResponded = false;
+
+    document.getElementById('roundProgressText').textContent =
+      `第 ${currentTrialIdx + 1} / ${trialQueue.length} 個訊號`;
+    document.getElementById('progressFill').style.width =
+      `${(currentTrialIdx / trialQueue.length) * 100}%`;
+
+    const vp = document.getElementById('signalViewport');
+    vp.className = 'signal-viewport';
+    vp.innerHTML = `
+      ${scaffoldActive ? '<div class="scaffold-banner-tag">💡 口語緩衝提示開啟中：先看清楚再按！</div>' : ''}
+      <div class="fixation-cross">+</div>
+    `;
+
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip';
+    fb.textContent = '專心注視中央「+」，等待下一個訊號...';
+
+    const cfg = getDiffConfig();
+    const jitterMs = cfg.isiMin + Math.floor(Math.random() * (cfg.isiMax - cfg.isiMin));
+
+    stepTimeoutId = setTimeout(() => {
+      if (runId !== sessionRunId) return;
+      presentStimulus(runId);
+    }, jitterMs);
+  }
+
+  function presentStimulus(runId) {
+    if (runId !== sessionRunId) return;
+    gameState = 'stimulus';
+    trialResponded = false;
+    stimStartTime = Date.now();
+
+    const trial = trialQueue[currentTrialIdx];
+    if (trial.isGo) goTotal++;
+    else nogoTotal++;
+
+    const cfg = getDiffConfig();
+    const effectiveDisplayMs = cfg.displayMs + (scaffoldActive ? 450 : 0);
+
+    const vp = document.getElementById('signalViewport');
+    vp.className = 'signal-viewport';
+    vp.innerHTML = `
+      ${scaffoldActive ? '<div class="scaffold-banner-tag">💡 口語緩衝提示：默唸「停或走？」</div>' : ''}
+      <div class="stimulus-card">
+        ${trial.svg}
+        <div class="stimulus-caption">${trial.caption}</div>
+      </div>
+      <div class="stim-timer-track">
+        <div class="stim-timer-fill" id="stimTimerFill"></div>
+      </div>
+    `;
+
+    const fill = document.getElementById('stimTimerFill');
+    if (fill) {
+      fill.style.transition = 'none';
+      fill.style.transform = 'scaleX(1)';
+      void fill.offsetWidth;
+      fill.style.transition = `transform ${effectiveDisplayMs}ms linear`;
+      fill.style.transform = 'scaleX(0)';
+    }
+
+    stepTimeoutId = setTimeout(() => {
+      if (runId !== sessionRunId || trialResponded) return;
+      handleStimulusTimeout(runId);
+    }, effectiveDisplayMs);
+  }
+
+  function handleTriggerPress() {
+    const runId = sessionRunId;
+
+    if (gameState === 'isi') {
+      isiPrematureTaps++;
+      const fb = document.getElementById('feedbackStrip');
+      fb.className = 'feedback-strip fb-warn';
+      fb.textContent = '⚠️ 太心急囉！訊號還沒亮起，等看到圖案再按！';
+      playTone('warn');
+      return;
+    }
+
+    if (gameState !== 'stimulus' || trialResponded) return;
+    trialResponded = true;
+    clearTimeout(stepTimeoutId);
+
+    const trial = trialQueue[currentTrialIdx];
+    const rt = Date.now() - stimStartTime;
+    const vp = document.getElementById('signalViewport');
+    const fb = document.getElementById('feedbackStrip');
+
+    if (trial.isGo) {
+      goHits++;
+      goReactionTimesMs.push(rt);
+      updateLiveAvgRt();
+
+      vp.classList.add('glow-go');
+      fb.className = 'feedback-strip fb-hit';
+      fb.textContent = `🚀 推進成功！（反應時間 ${(rt / 1000).toFixed(2)} 秒）`;
+      playTone('goHit');
+
+      gameState = 'feedback';
+      stepTimeoutId = setTimeout(() => {
+        currentTrialIdx++;
+        startIsiPhase(runId);
+      }, 360);
+    } else {
+      commissionErrors++;
+      consecutiveCommission++;
+      document.getElementById('liveCommission').textContent = String(commissionErrors);
+      if (consecutiveCommission >= 2 && !scaffoldActive) {
+        document.getElementById('hintBtn').classList.add('pulse-hint');
+      }
+
+      vp.classList.add('glow-nogo-error');
+      fb.className = 'feedback-strip fb-miss';
+      fb.textContent = `🛑 煞車失敗！出現「${trial.caption}」時雙手要忍住不能按喔！`;
+      playTone('commission');
+
+      gameState = 'feedback';
+      stepTimeoutId = setTimeout(() => {
+        currentTrialIdx++;
+        startIsiPhase(runId);
+      }, 900);
+    }
+  }
+
+  function handleStimulusTimeout(runId) {
+    trialResponded = true;
+    const trial = trialQueue[currentTrialIdx];
+    const vp = document.getElementById('signalViewport');
+    const fb = document.getElementById('feedbackStrip');
+
+    if (trial.isGo) {
+      omissionErrors++;
+      fb.className = 'feedback-strip fb-warn';
+      fb.textContent = `⏰ 錯過通行訊號囉！下次看到「${trial.caption}」要記得按推進！`;
+      playTone('warn');
+
+      gameState = 'feedback';
+      stepTimeoutId = setTimeout(() => {
+        currentTrialIdx++;
+        startIsiPhase(runId);
+      }, 650);
+    } else {
+      nogoSaved++;
+      consecutiveCommission = 0;
+      document.getElementById('hintBtn').classList.remove('pulse-hint');
+      document.getElementById('liveNogoSaved').textContent = String(nogoSaved);
+
+      vp.classList.add('glow-nogo-saved');
+      fb.className = 'feedback-strip fb-hit';
+      fb.textContent = `🛡️ 完美煞車！成功忍住沒有按「${trial.caption}」！`;
+      playTone('nogoSaved');
+
+      gameState = 'feedback';
+      stepTimeoutId = setTimeout(() => {
+        currentTrialIdx++;
+        startIsiPhase(runId);
+      }, 480);
+    }
+  }
+
+  function updateLiveAvgRt() {
+    if (goReactionTimesMs.length === 0) return;
+    const meanMs = goReactionTimesMs.reduce((a, b) => a + b, 0) / goReactionTimesMs.length;
+    document.getElementById('liveAvgRt').textContent = `${(meanMs / 1000).toFixed(2)}s`;
+  }
+
+  function toggleScaffoldCue() {
+    scaffoldActive = !scaffoldActive;
+    const btn = document.getElementById('hintBtn');
+    btn.classList.remove('pulse-hint');
+    if (scaffoldActive) {
+      scaffoldUsedCount++;
+      btn.classList.add('active-scaffold');
+      btn.textContent = '👁️ 關閉口語煞車緩衝';
+      showToast('已開啟口語煞車緩衝（延長辨識時間 +0.45 秒並顯示口訣提醒）');
+    } else {
+      btn.classList.remove('active-scaffold');
+      btn.textContent = '💡 提示：開啟口語煞車緩衝';
+      showToast('已恢復標準反應速度');
+    }
+  }
+
+  function computeRtStats(rtList) {
+    if (rtList.length === 0) return { meanSec: '0.00', sdSec: '0.00' };
+    const mean = rtList.reduce((a, b) => a + b, 0) / rtList.length;
+    const variance = rtList.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0) / rtList.length;
+    const sd = Math.sqrt(variance);
+    return {
+      meanSec: (mean / 1000).toFixed(2),
+      sdSec: (sd / 1000).toFixed(2)
+    };
+  }
+
+  function finishSession() {
+    clearTimeout(stepTimeoutId);
+    gameState = 'done';
+    playTone('complete');
+    document.getElementById('progressFill').style.width = '100%';
+
+    const inhibitRate = nogoTotal > 0 ? Math.round((nogoSaved / nogoTotal) * 100) : 100;
+    const goAcc = goTotal > 0 ? Math.round((goHits / goTotal) * 100) : 100;
+    const rtStats = computeRtStats(goReactionTimesMs);
+
+    document.getElementById('sumInhibitRate').textContent = `${inhibitRate}%`;
+    document.getElementById('sumGoAcc').textContent = `${goAcc}%`;
+    document.getElementById('sumCommissionErr').textContent = `${commissionErrors} 次`;
+    document.getElementById('sumMeanRt').textContent = `${rtStats.meanSec}s`;
+
+    const ruleLabel = document.getElementById('ruleModeSelect').selectedOptions[0].text.split('（')[0];
+    const themeLabel = document.getElementById('themeSelect').selectedOptions[0].text;
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const today = new Date().toISOString().split('T')[0];
+
+    const clinicalNote = [
+      `【執行功能訓練紀錄：反應抑制與衝動控制 (Go/No-Go Response Inhibition)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      `訓練設定：${ruleLabel}｜${themeLabel}｜${diffLabel}｜共 ${trialQueue.length} 試次（使用口語煞車緩衝 ${scaffoldUsedCount} 次）`,
+      `表現數據：No-Go 煞車抑制成功率 ${inhibitRate}%（成功抑制 ${nogoSaved}/${nogoTotal} 次），Go 執行正確率 ${goAcc}%（命中 ${goHits}/${goTotal} 次），平均執行反應時間 ${rtStats.meanSec} 秒（標準差 SD = ${rtStats.sdSec} 秒）。`,
+      `錯誤與行為分析：衝動誤按（Commission Error） ${commissionErrors} 次；漏按（Omission Error） ${omissionErrors} 次；間隔期搶按（Premature Tap） ${isiPrematureTaps} 次。`,
+      `臨床觀察：${inhibitRate >= 80 && commissionErrors <= 1 ? '個案在高頻率執行誘發情境下能有效煞車抑制優勢反應，反應時間穩定度佳，具備良好衝動控制能力。' : '個案在優勢反應啟動後較易出現衝動誤按（煞車不及）或搶按行為，建議搭配「內在語言自我指導（默唸：看清楚再按）」並適度放慢反應節奏進行訓練。'}`
+    ].join('\n');
+
+    document.getElementById('soapSummaryText').textContent = clinicalNote;
+    document.getElementById('arenaCard').style.display = 'none';
+    document.getElementById('statusStrip').style.display = 'none';
+    document.getElementById('summaryCard').classList.add('show');
+  }
+
+  function copySoapNote() {
+    const text = document.getElementById('soapSummaryText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('已複製 Go/No-Go 執行功能訓練 SOAP 摘要至剪貼簿！');
+    });
+  }
+
+  // 支援電腦外接鍵盤空白鍵操作
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      const arenaVisible = document.getElementById('arenaCard').style.display !== 'none';
+      if (arenaVisible && (gameState === 'stimulus' || gameState === 'isi')) {
+        e.preventDefault();
+        handleTriggerPress();
+      }
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initFromUrl();
+    restartSession();
+  });
+</script>
+</body>
+</html>
