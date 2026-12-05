@@ -100,6 +100,7 @@
       gap: 6px;
       transition: 0.15s;
       text-decoration: none;
+      font-family: inherit;
     }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #ffffff; }
@@ -151,6 +152,7 @@
       font-weight: 600;
       color: var(--text);
       outline: none;
+      font-family: inherit;
     }
     .student-pill {
       background: var(--primary-light);
@@ -243,6 +245,7 @@
       gap: 12px;
       border: 2px solid #7dd3fc;
       background: var(--primary-soft);
+      transition: all 0.25s ease;
     }
     .rule-banner.rule-mirror {
       border-color: #c4b5fd;
@@ -265,7 +268,7 @@
       margin-top: 2px;
     }
 
-    /* 左右並排網格區（確保平板直向與橫向皆可同時對照左右網格） */
+    /* 左右並排網格區 */
     .boards-arena {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -391,31 +394,13 @@
       box-shadow: inset 0 0 0 3.5px var(--danger);
       animation: cellShake 0.35s ease;
     }
-    .grid-cell.cell-hint-diff {
-      box-shadow: inset 0 0 0 3.5px var(--warning);
-    }
     @keyframes cellShake {
       0%, 100% { transform: translateX(0); }
       25% { transform: translateX(-4px); }
       75% { transform: translateX(4px); }
     }
 
-    .coord-tag {
-      position: absolute;
-      top: 2px;
-      left: 4px;
-      font-size: 10px;
-      font-weight: 800;
-      color: rgba(15, 23, 42, 0.45);
-      pointer-events: none;
-      z-index: 2;
-      display: none;
-    }
-    body.show-coords .coord-tag {
-      display: block;
-    }
-
-    /* 積木調色盤（多色與寇氏斜切方塊模式顯示） */
+    /* 積木調色盤 */
     .palette-bar {
       display: flex;
       justify-content: center;
@@ -447,6 +432,7 @@
       font-weight: 700;
       color: var(--text);
       transition: 0.12s;
+      font-family: inherit;
     }
     .swatch-btn.active {
       border-color: var(--primary);
@@ -460,6 +446,7 @@
       justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
+      margin-top: 20px;
     }
 
     /* 5. 結算與臨床報告卡片 */
@@ -471,7 +458,11 @@
       box-shadow: var(--shadow);
       padding: 24px;
     }
-    .summary-card.show { display: block; }
+    .summary-card.show { display: block; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .summary-header {
       text-align: center;
       margin-bottom: 20px;
@@ -497,6 +488,7 @@
       font-size: 24px;
       font-weight: 800;
       color: var(--primary);
+      font-variant-numeric: tabular-nums;
     }
     .metric-box .lbl {
       font-size: 12px;
@@ -510,10 +502,46 @@
       border-radius: 12px;
       padding: 14px 16px;
       font-size: 13px;
-      line-height: 1.65;
+      line-height: 1.85;
       white-space: pre-wrap;
       margin-bottom: 16px;
+      font-family: -apple-system, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      color: #1e293b;
     }
+
+    /* 歷史紀錄面板 */
+    .history-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .history-panel h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%; border-collapse: collapse; font-size: 12.5px;
+    }
+    .history-table th, .history-table td {
+      padding: 8px 10px; text-align: left;
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted); font-size: 11px; letter-spacing: 0.5px;
+      font-weight: 800; background: #fff;
+    }
+    .history-table td { font-variant-numeric: tabular-nums; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-actions { margin-top: 12px; text-align: right; }
+
     .summary-actions {
       display: flex;
       justify-content: center;
@@ -538,6 +566,15 @@
       z-index: 999;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 520px) {
+      .metric-box .val { font-size: 20px; }
+      .summary-card { padding: 18px; }
+      .boards-arena { grid-template-columns: 1fr auto 1fr; gap: 4px; }
+      .board-panel { padding: 8px; }
+      .rule-title { font-size: 16px; }
+      .rule-desc { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -549,8 +586,8 @@
       <div class="module-title">🧊 方格積木空間鏡像</div>
     </div>
     <div class="nav-right">
-      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
-      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+      <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
+      <button class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
     </div>
   </header>
 
@@ -559,37 +596,30 @@
     <div class="control-group">
       <span class="student-pill" id="studentBadge">個案：一般訓練</span>
       <label style="font-weight:700;">變換規則：</label>
-      <select id="transformSelect" class="control-select" onchange="restartSession()">
-        <option value="copy">直接空間複製（基礎上下左右方位）</option>
-        <option value="mirror-h" selected>左右鏡像翻轉（改善左右顛倒）</option>
-        <option value="rotate-90">順時針 90° 旋轉（心理旋轉）</option>
-        <option value="mixed">混合變換挑戰（複製＋鏡像＋旋轉）</option>
+      <select id="transformSelect" class="control-select">
+        <option value="copy">直接空間複製</option>
+        <option value="mirror-h" selected>左右鏡像翻轉</option>
+        <option value="rotate-90">順時針 90° 旋轉</option>
+        <option value="mixed">混合變換挑戰</option>
       </select>
 
       <label style="font-weight:700;">積木類型：</label>
-      <select id="blockTypeSelect" class="control-select" onchange="restartSession()">
+      <select id="blockTypeSelect" class="control-select">
         <option value="single">單色方格積木</option>
-        <option value="dual" selected>雙色方格積木（藍／黃）</option>
-        <option value="kohs">寇氏斜切方塊（含斜角三角形）</option>
+        <option value="dual" selected>雙色方格積木</option>
+        <option value="kohs">寇氏斜切方塊</option>
       </select>
 
       <label style="font-weight:700;">網格難度：</label>
-      <select id="diffSelect" class="control-select" onchange="restartSession()">
-        <option value="easy">初階（3×3 網格）</option>
-        <option value="medium" selected>進階（4×4 網格）</option>
-        <option value="hard">挑戰（5×5 網格）</option>
-      </select>
-
-      <label style="font-weight:700;">題數：</label>
-      <select id="roundsSelect" class="control-select" onchange="restartSession()">
-        <option value="5">5 題</option>
-        <option value="8" selected>8 題</option>
-        <option value="10">10 題</option>
+      <select id="diffSelect" class="control-select">
+        <option value="easy">初階（3×3）</option>
+        <option value="medium" selected>進階（4×4）</option>
+        <option value="hard">挑戰（5×5）</option>
       </select>
     </div>
 
     <div class="control-group">
-      <button class="btn btn-hint" id="hintBtn" onclick="toggleSpatialHint()">💡 提示：顯示座標與核對差異</button>
+      <button class="btn btn-hint" id="hintBtn">💡 提示：顯示座標與核對差異</button>
     </div>
   </div>
 
@@ -600,7 +630,7 @@
       <div class="progress-wrap">
         <div class="progress-label">
           <span id="roundProgressText">第 1 / 8 題</span>
-          <span id="modeBadgeText">練習模式</span>
+          <span id="modeBadgeText">空間建構</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
@@ -640,14 +670,14 @@
         </div>
 
         <div class="board-panel workspace-panel">
-          <div class="board-label" style="color:var(--primary-hover);">✏️ 右側作答區（點擊格子拼砌）</div>
+          <div class="board-label" style="color:var(--primary-hover);">✏️ 右側作答區</div>
           <div class="spatial-grid grid-4" id="userGrid"></div>
         </div>
       </div>
 
       <div class="arena-actions">
-        <button class="btn btn-secondary" onclick="clearUserGrid()">🧹 清空右側重拼</button>
-        <button class="btn btn-success" style="padding:10px 24px; font-size:15px;" onclick="checkAnswer()">✅ 提交檢查答案</button>
+        <button class="btn btn-secondary" id="btnClear">🧹 清空右側重拼</button>
+        <button class="btn btn-success" style="padding:10px 24px; font-size:15px;" id="btnCheck">✅ 提交檢查答案</button>
       </div>
     </div>
 
@@ -670,19 +700,30 @@
         </div>
         <div class="metric-box">
           <div class="val" id="sumTransformErr">0 次</div>
-          <div class="lbl">未翻轉／旋轉（直接照抄）</div>
+          <div class="lbl">未變換照抄</div>
         </div>
         <div class="metric-box">
           <div class="val" id="sumPosColorErr">0 次</div>
-          <div class="lbl">位置或斜角方位偏差</div>
+          <div class="lbl">局部位置/方位偏差</div>
         </div>
       </div>
 
       <div class="soap-box" id="soapSummaryText"></div>
 
+      <!-- 歷次紀錄 -->
+      <div class="history-panel" id="historyPanel" style="display:none;">
+        <h3>📈 歷次紀錄（本裝置）</h3>
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable"></table>
+        </div>
+        <div class="history-actions">
+          <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+        </div>
+      </div>
+
       <div class="summary-actions">
-        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
-        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
     </div>
@@ -691,14 +732,12 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  // 積木狀態定義：
-  // 0: 空白
-  // 1: 全藍 (#0284c7)
-  // 2: 全黃 (#f59e0b)
-  // 3: 斜切 NW（左上藍 / 右下黃）
-  // 4: 斜切 NE（右上藍 / 左下黃）
-  // 5: 斜切 SE（右下藍 / 左上黃）
-  // 6: 斜切 SW（左下藍 / 右上黃）
+(function() {
+  'use strict';
+
+  /* ============================================================
+     1. 積木定義與狀態
+     ============================================================ */
   const BLOCK_CATALOG = {
     0: { name: '橡皮擦', svg: '' },
     1: { name: '藍色塊', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#0284c7"/></svg>` },
@@ -709,17 +748,23 @@
     6: { name: '左下斜', svg: `<svg viewBox="0 0 100 100" width="100%" height="100%"><polygon points="0,0 100,100 0,100" fill="#0284c7"/><polygon points="0,0 100,0 100,100" fill="#f59e0b"/></svg>` }
   };
 
+  const cfg = {
+    transform: 'mirror-h',
+    blockType: 'dual',
+    diff: 'medium',
+    student: ''
+  };
+
   let soundEnabled = true;
   let audioCtx = null;
   let timerMode = 'practice';
-  let studentLabel = '';
 
-  let totalRounds = 8;
+  const TOTAL_ROUNDS = 8;
   let currentRound = 1;
   let firstPassRounds = 0;
   let totalErrorSubmits = 0;
-  let transformConfusionErrors = 0; // 未翻轉或旋轉直接照抄的次數
-  let positionOrientationErrors = 0; // 位置或斜角方向錯誤次數
+  let transformConfusionErrors = 0; 
+  let positionOrientationErrors = 0;
   let roundHadError = false;
   let hintsUsedCount = 0;
 
@@ -730,15 +775,86 @@
   let expectedGrid = [];
   let userGrid = [];
   let errorCells = new Set();
-  let hintDiffCells = new Set();
 
   let sessionStartTime = 0;
   let timerInterval = null;
+  let totalTimeMs = 0;
+
+  const HISTORY_KEY = 'ot-spatial-history-v1';
+  const MAX_HISTORY = 12;
+
+  /* ============================================================
+     2. DOM 快取
+     ============================================================ */
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    studentBadge: $('studentBadge'),
+    transformSelect: $('transformSelect'),
+    blockTypeSelect: $('blockTypeSelect'),
+    diffSelect: $('diffSelect'),
+    hintBtn: $('hintBtn'),
+    soundToggleBtn: $('soundToggleBtn'),
+    btnRestartTop: $('btnRestartTop'),
+
+    roundProgressText: $('roundProgressText'),
+    modeBadgeText: $('modeBadgeText'),
+    progressFill: $('progressFill'),
+    liveFirstPass: $('liveFirstPass'),
+    liveErrors: $('liveErrors'),
+    liveTimer: $('liveTimer'),
+    statusStrip: $('statusStrip'),
+
+    arenaCard: $('arenaCard'),
+    ruleBanner: $('ruleBanner'),
+    ruleTitle: $('ruleTitle'),
+    ruleDesc: $('ruleDesc'),
+    gridSizeLabel: $('gridSizeLabel'),
+    
+    paletteBar: $('paletteBar'),
+    modelGrid: $('modelGrid'),
+    userGrid: $('userGrid'),
+    axisIcon: $('axisIcon'),
+    axisLine: $('axisLine'),
+    axisLabel: $('axisLabel'),
+    
+    btnClear: $('btnClear'),
+    btnCheck: $('btnCheck'),
+
+    summaryCard: $('summaryCard'),
+    sumFirstPassRate: $('sumFirstPassRate'),
+    sumAvgTime: $('sumAvgTime'),
+    sumTransformErr: $('sumTransformErr'),
+    sumPosColorErr: $('sumPosColorErr'),
+    soapSummaryText: $('soapSummaryText'),
+    btnCopySoap: $('btnCopySoap'),
+    btnRetry: $('btnRetry'),
+
+    historyPanel: $('historyPanel'),
+    historyTable: $('historyTable'),
+    btnClearHistory: $('btnClearHistory'),
+    toast: $('toast')
+  };
+
+  /* ============================================================
+     3. 音效與工具
+     ============================================================ */
+  function showToast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2600);
+  }
 
   function playTone(type) {
     if (!soundEnabled) return;
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
@@ -750,24 +866,21 @@
         osc.frequency.setValueAtTime(520, now);
         gain.gain.setValueAtTime(0.08, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.08);
+        osc.start(now); osc.stop(now + 0.08);
       } else if (type === 'hit') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(587.33, now);
         osc.frequency.setValueAtTime(880, now + 0.09);
         gain.gain.setValueAtTime(0.15, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        osc.start(now);
-        osc.stop(now + 0.28);
+        osc.start(now); osc.stop(now + 0.28);
       } else if (type === 'miss') {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(210, now);
         osc.frequency.linearRampToValueAtTime(155, now + 0.2);
         gain.gain.setValueAtTime(0.14, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.start(now);
-        osc.stop(now + 0.22);
+        osc.start(now); osc.stop(now + 0.22);
       } else if (type === 'complete') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(523.25, now);
@@ -775,101 +888,65 @@
         osc.frequency.setValueAtTime(783.99, now + 0.2);
         gain.gain.setValueAtTime(0.16, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
-        osc.start(now);
-        osc.stop(now + 0.42);
+        osc.start(now); osc.stop(now + 0.42);
       }
     } catch (e) {}
   }
 
   function toggleSound() {
     soundEnabled = !soundEnabled;
-    document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
+    el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
   }
 
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2600);
+  function updateTimerUI() {
+    if (sessionStartTime === 0) return;
+    const elapsed = Date.now() - sessionStartTime;
+    el.liveTimer.textContent = (elapsed / 1000).toFixed(1) + 's';
   }
 
-  function initFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const diff = params.get('diff');
-    const mode = params.get('mode');
-    const student = params.get('student');
-
-    if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
-      document.getElementById('diffSelect').value = diff;
+  /* ============================================================
+     4. 核心邏輯
+     ============================================================ */
+  function initFromURL() {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('diff') && ['easy', 'medium', 'hard'].includes(p.get('diff'))) {
+      cfg.diff = p.get('diff');
+      el.diffSelect.value = cfg.diff;
     }
-    if (mode === 'timed' || mode === 'practice') {
-      timerMode = mode;
+    if (p.get('mode') === 'timed' || p.get('mode') === 'practice') {
+      timerMode = p.get('mode');
     }
-    if (student) {
-      studentLabel = student;
-      document.getElementById('studentBadge').textContent = `個案：${student}`;
+    if (p.get('student')) {
+      cfg.student = decodeURIComponent(p.get('student')).slice(0, 24);
+      el.studentBadge.textContent = `個案：${cfg.student}`;
     }
-    document.getElementById('modeBadgeText').textContent =
-      timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '🧊 練習模式';
-  }
-
-  function getAvailableBlockIds() {
-    const type = document.getElementById('blockTypeSelect').value;
-    if (type === 'single') return [1];
-    if (type === 'dual') return [1, 2];
-    return [1, 2, 3, 4, 5, 6];
+    el.modeBadgeText.textContent = timerMode === 'timed' ? '⏱️ 計時挑戰' : '🧊 空間建構';
   }
 
   function getGridConfig() {
-    const diff = document.getElementById('diffSelect').value;
-    if (diff === 'easy') return { size: 3, minFilled: 3, maxFilled: 4 };
-    if (diff === 'hard') return { size: 5, minFilled: 8, maxFilled: 11 };
-    return { size: 4, minFilled: 5, maxFilled: 7 };
+    if (cfg.diff === 'easy') return { size: 3, minFilled: 3, maxFilled: 5 };
+    if (cfg.diff === 'hard') return { size: 5, minFilled: 7, maxFilled: 11 };
+    return { size: 4, minFilled: 5, maxFilled: 8 };
   }
 
-  function startTimer() {
-    clearInterval(timerInterval);
-    sessionStartTime = Date.now();
-    timerInterval = setInterval(() => {
-      const sec = ((Date.now() - sessionStartTime) / 1000).toFixed(1);
-      document.getElementById('liveTimer').textContent = `${sec}s`;
-    }, 100);
-  }
-
-  function restartSession() {
-    totalRounds = Number(document.getElementById('roundsSelect').value) || 8;
-    currentRound = 1;
-    firstPassRounds = 0;
-    totalErrorSubmits = 0;
-    transformConfusionErrors = 0;
-    positionOrientationErrors = 0;
-    hintsUsedCount = 0;
-
-    document.body.classList.remove('show-coords');
-    document.getElementById('hintBtn').classList.remove('pulse-hint');
-    document.getElementById('liveFirstPass').textContent = '0';
-    document.getElementById('liveErrors').textContent = '0';
-    document.getElementById('summaryCard').classList.remove('show');
-    document.getElementById('arenaCard').style.display = 'block';
-    document.getElementById('statusStrip').style.display = 'flex';
-
-    renderPalette();
-    startTimer();
-    generateRound();
+  function getAvailableBlockIds() {
+    if (cfg.blockType === 'single') return [1];
+    if (cfg.blockType === 'dual') return [1, 2];
+    return [1, 2, 3, 4, 5, 6];
   }
 
   function renderPalette() {
-    const bar = document.getElementById('paletteBar');
     const available = getAvailableBlockIds();
     activeBrush = available[0];
-
+    
+    // 單色模式
     if (available.length === 1) {
-      bar.innerHTML = `<span class="palette-label">💡 操作方式：直接點擊右側格子即可放置或取消藍色積木</span>`;
+      el.paletteBar.innerHTML = `<span class="palette-label">💡 操作方式：直接點擊右側格子即可放置或取消積木</span>`;
       return;
     }
 
     const items = [...available, 0];
-    bar.innerHTML = `<span class="palette-label">選擇積木（或連續點擊格子切換）：</span>` + items.map(id => {
+    el.paletteBar.innerHTML = `<span class="palette-label">選擇積木：</span>` + items.map(id => {
       const info = BLOCK_CATALOG[id];
       const preview = id === 0
         ? `<span style="display:inline-block;width:18px;height:18px;border:1px dashed #94a3b8;border-radius:4px;"></span>`
@@ -882,23 +959,21 @@
     }).join('');
   }
 
-  function selectBrush(id) {
+  window.selectBrush = function(id) {
     activeBrush = id;
     document.querySelectorAll('.swatch-btn').forEach(b => b.classList.remove('active'));
-    const el = document.getElementById(`swatch_${id}`);
-    if (el) el.classList.add('active');
-  }
+    const target = $('swatch_' + id);
+    if (target) target.classList.add('active');
+  };
 
-  // 單一積木狀態在左右鏡像下的轉換
   function transformTileMirrorH(tileId) {
     const map = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 3, 5: 6, 6: 5 };
-    return map[tileId] ?? tileId;
+    return map[tileId] !== undefined ? map[tileId] : tileId;
   }
 
-  // 單一積木狀態在順時針 90° 旋轉下的轉換
   function transformTileRotate90(tileId) {
     const map = { 0: 0, 1: 1, 2: 2, 3: 4, 4: 5, 5: 6, 6: 3 };
-    return map[tileId] ?? tileId;
+    return map[tileId] !== undefined ? map[tileId] : tileId;
   }
 
   function computeExpectedGrid(src, mode) {
@@ -919,6 +994,184 @@
     return out;
   }
 
+  function updateRuleBannerUI(mode) {
+    el.ruleBanner.className = 'rule-banner';
+    el.axisLine.className = 'axis-line';
+
+    if (mode === 'copy') {
+      el.ruleTitle.textContent = '📋 任務規則：直接空間複製';
+      el.ruleDesc.textContent = '請觀察左邊範本的每一格位置與顏色，在右邊格子拼出完全一模一樣的圖案！';
+      el.axisIcon.textContent = '➡';
+      el.axisLabel.textContent = '直接複製';
+    } else if (mode === 'mirror-h') {
+      el.ruleBanner.classList.add('rule-mirror');
+      el.axisLine.classList.add('mirror-active');
+      el.ruleTitle.textContent = '🪞 任務規則：左右鏡像翻轉';
+      el.ruleDesc.textContent = '中間有一面鏡子！左邊靠近鏡子的格子，翻轉後在右邊也要靠近鏡子（左右相反）喔！';
+      el.axisIcon.textContent = '⇄';
+      el.axisLabel.textContent = '鏡面中軸線';
+    } else {
+      el.ruleBanner.classList.add('rule-rotate');
+      el.ruleTitle.textContent = '🔄 任務規則：順時針 90° 旋轉';
+      el.ruleDesc.textContent = '想像把左邊的盤子往右順時針轉 90 度（上方轉到右邊），拼出旋轉後的樣子！';
+      el.axisIcon.textContent = '↻';
+      el.axisLabel.textContent = '順時針 90°';
+    }
+  }
+
+  // 補全被截斷的生成邏輯
+  function generateRound() {
+    roundHadError = false;
+    errorCells = new Set();
+    el.hintBtn.classList.remove('pulse-hint');
+
+    const gridCfg = getGridConfig();
+    gridSize = gridCfg.size;
+    const availableBlocks = getAvailableBlockIds();
+    const transformSetting = el.transformSelect.value;
+
+    if (transformSetting === 'mixed') {
+      const modes = ['copy', 'mirror-h', 'rotate-90'];
+      currentTransform = modes[(currentRound - 1) % modes.length];
+    } else {
+      currentTransform = transformSetting;
+    }
+
+    el.roundProgressText.textContent = `第 ${currentRound} / ${TOTAL_ROUNDS} 題`;
+    el.progressFill.style.width = `${((currentRound - 1) / TOTAL_ROUNDS) * 100}%`;
+    el.gridSizeLabel.textContent = `網格：${gridSize} × ${gridSize}`;
+    updateRuleBannerUI(currentTransform);
+
+    // 生成左側圖案（確保連通性與多樣性）
+    sourceGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
+    const targetFilled = gridCfg.minFilled + Math.floor(Math.random() * (gridCfg.maxFilled - gridCfg.minFilled + 1));
+
+    let r = Math.floor(Math.random() * gridSize);
+    let c = Math.floor(Math.random() * gridSize);
+    sourceGrid[r][c] = availableBlocks[Math.floor(Math.random() * availableBlocks.length)];
+    let filledCount = 1;
+
+    const coords = [];
+    for (let rr = 0; rr < gridSize; rr++) {
+      for (let cc = 0; cc < gridSize; cc++) {
+        if (rr !== r || cc !== c) coords.push([rr, cc]);
+      }
+    }
+
+    while (filledCount < targetFilled && coords.length > 0) {
+      const neighbors = coords.filter(([nr, nc]) =>
+        (nr > 0 && sourceGrid[nr - 1][nc] !== 0) ||
+        (nr < gridSize - 1 && sourceGrid[nr + 1][nc] !== 0) ||
+        (nc > 0 && sourceGrid[nr][nc - 1] !== 0) ||
+        (nc < gridSize - 1 && sourceGrid[nr][nc + 1] !== 0)
+      );
+      const pickPool = (neighbors.length > 0 && Math.random() < 0.8) ? neighbors : coords;
+      const [pr, pc] = pickPool[Math.floor(Math.random() * pickPool.length)];
+      
+      sourceGrid[pr][pc] = availableBlocks[Math.floor(Math.random() * availableBlocks.length)];
+      
+      // 從 coords 移除已填充的座標
+      const idx = coords.findIndex(([cr, cc]) => cr === pr && cc === pc);
+      if (idx >= 0) coords.splice(idx, 1);
+      filledCount++;
+    }
+
+    expectedGrid = computeExpectedGrid(sourceGrid, currentTransform);
+    userGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
+
+    renderGrids();
+  }
+
+  function renderGrids() {
+    // 渲染左側
+    el.modelGrid.className = `spatial-grid grid-${gridSize}`;
+    el.modelGrid.innerHTML = '';
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        cell.innerHTML = BLOCK_CATALOG[sourceGrid[r][c]].svg;
+        el.modelGrid.appendChild(cell);
+      }
+    }
+
+    // 渲染右側
+    el.userGrid.className = `spatial-grid grid-${gridSize}`;
+    el.userGrid.innerHTML = '';
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        if (errorCells.has(`${r}-${c}`)) {
+          cell.classList.add('cell-error');
+        }
+        cell.innerHTML = BLOCK_CATALOG[userGrid[r][c]].svg;
+        cell.addEventListener('click', () => handleGridClick(r, c));
+        el.userGrid.appendChild(cell);
+      }
+    }
+  }
+
+  function handleGridClick(r, c) {
+    if (cfg.blockType === 'single') {
+      userGrid[r][c] = userGrid[r][c] === 0 ? 1 : 0;
+    } else {
+      userGrid[r][c] = activeBrush;
+    }
+    
+    // 清除該格的錯誤標記
+    errorCells.delete(`${r}-${c}`);
+    
+    playTone('tap');
+    renderGrids();
+  }
+
+  function checkAnswer() {
+    let allCorrect = true;
+    let diffCount = 0;
+    errorCells.clear();
+
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        if (userGrid[r][c] !== expectedGrid[r][c]) {
+          allCorrect = false;
+          diffCount++;
+          errorCells.add(`${r}-${c}`);
+        }
+      }
+    }
+
+    if (allCorrect) {
+      playTone('hit');
+      if (!roundHadError) firstPassRounds++;
+      
+      el.liveFirstPass.textContent = firstPassRounds;
+      
+      if (currentRound >= TOTAL_ROUNDS) {
+        finishSession();
+      } else {
+        currentRound++;
+        setTimeout(generateRound, 800);
+      }
+    } else {
+      playTone('miss');
+      roundHadError = true;
+      totalErrorSubmits++;
+      el.liveErrors.textContent = totalErrorSubmits;
+
+      // 判斷錯誤類型：是否完全照抄左側
+      if (gridsEqual(userGrid, sourceGrid)) {
+        transformConfusionErrors++;
+      } else {
+        positionOrientationErrors++;
+      }
+
+      el.hintBtn.classList.add('pulse-hint');
+      renderGrids();
+      showToast(`有 ${diffCount} 個格子位置或方向不對（紅框處）`);
+    }
+  }
+
   function gridsEqual(g1, g2) {
     for (let r = 0; r < g1.length; r++) {
       for (let c = 0; c < g1.length; c++) {
@@ -928,87 +1181,269 @@
     return true;
   }
 
-  function updateRuleBannerUI(mode) {
-    const banner = document.getElementById('ruleBanner');
-    const title = document.getElementById('ruleTitle');
-    const desc = document.getElementById('ruleDesc');
-    const axisIcon = document.getElementById('axisIcon');
-    const axisLine = document.getElementById('axisLine');
-    const axisLabel = document.getElementById('axisLabel');
+  function clearUserGrid() {
+    userGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
+    errorCells.clear();
+    renderGrids();
+  }
 
-    banner.className = 'rule-banner';
-    axisLine.className = 'axis-line';
+  function startSession() {
+    currentRound = 1;
+    firstPassRounds = 0;
+    totalErrorSubmits = 0;
+    transformConfusionErrors = 0;
+    positionOrientationErrors = 0;
+    hintsUsedCount = 0;
 
-    if (mode === 'copy') {
-      title.textContent = '📋 任務規則：直接空間複製';
-      desc.textContent = '請觀察左邊範本的每一格位置與顏色，在右邊格子拼出完全一模一樣的圖案！';
-      axisIcon.textContent = '➡';
-      axisLabel.textContent = '直接複製';
-    } else if (mode === 'mirror-h') {
-      banner.classList.add('rule-mirror');
-      axisLine.classList.add('mirror-active');
-      title.textContent = '🪞 任務規則：左右鏡像翻轉';
-      desc.textContent = '中間有一面鏡子！左邊靠近鏡子的格子，翻轉後在右邊也要靠近鏡子（左右相反）喔！';
-      axisIcon.textContent = '⇄';
-      axisLabel.textContent = '鏡面中軸線';
+    el.summaryCard.classList.remove('show');
+    el.arenaCard.style.display = 'block';
+    el.statusStrip.style.display = 'flex';
+    el.liveFirstPass.textContent = '0';
+    el.liveErrors.textContent = '0';
+    el.liveTimer.textContent = '0.0s';
+
+    sessionStartTime = Date.now();
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(updateTimerUI, 100);
+
+    renderPalette();
+    generateRound();
+  }
+
+  function finishSession() {
+    if (timerInterval) clearInterval(timerInterval);
+    totalTimeMs = Date.now() - sessionStartTime;
+    el.progressFill.style.width = '100%';
+    playTone('complete');
+
+    const avgTime = (totalTimeMs / TOTAL_ROUNDS / 1000).toFixed(1);
+    const firstPassRate = Math.round((firstPassRounds / TOTAL_ROUNDS) * 100);
+
+    el.sumFirstPassRate.textContent = firstPassRate + '%';
+    el.sumAvgTime.textContent = avgTime + 's';
+    el.sumTransformErr.textContent = transformConfusionErrors + ' 次';
+    el.sumPosColorErr.textContent = positionOrientationErrors + ' 次';
+
+    // 獲取歷史紀錄進行比較
+    const history = loadHistory();
+    const prevRecord = history.length > 0 ? history[0] : null;
+
+    el.soapSummaryText.textContent = buildSoapText({
+      totalTimeMs, avgTime, firstPassRate, prevRecord
+    });
+
+    saveHistory({
+      ts: Date.now(),
+      student: cfg.student,
+      transform: el.transformSelect.value,
+      diff: cfg.diff,
+      firstPassRate,
+      avgTime: parseFloat(avgTime),
+      transformErr: transformConfusionErrors,
+      posErr: positionOrientationErrors
+    });
+
+    renderHistory();
+
+    el.arenaCard.style.display = 'none';
+    el.statusStrip.style.display = 'none';
+    el.summaryCard.classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildSoapText(ctx) {
+    const { totalTimeMs, avgTime, firstPassRate, prevRecord } = ctx;
+    const today = new Date().toISOString().split('T')[0];
+    const modeLabel = {
+      'copy': '直接空間複製',
+      'mirror-h': '左右鏡像翻轉',
+      'rotate-90': '順時針 90° 旋轉',
+      'mixed': '混合變換挑戰'
+    }[el.transformSelect.value] || '空間變換';
+
+    const setupLine = `訓練設定：${modeLabel}｜難度 ${cfg.diff}｜共 ${TOTAL_ROUNDS} 題｜積木：${el.blockTypeSelect.selectedOptions[0].text}`;
+
+    const perfLine = `表現數據：總完成時間 ${(totalTimeMs/1000).toFixed(1)} 秒，平均單題 ${avgTime} 秒。一次通過率 ${firstPassRate}%，總錯誤提交 ${totalErrorSubmits} 次（未變換照抄 ${transformConfusionErrors} 次，局部位置偏差 ${positionOrientationErrors} 次）。`;
+
+    // 歷史比較邏輯
+    let historyNote = '這是本裝置的首次訓練紀錄。';
+    if (prevRecord) {
+      const prevRate = prevRecord.firstPassRate;
+      const prevTime = prevRecord.avgTime;
+      const rateDiff = firstPassRate - prevRate;
+      const timeDiff = (parseFloat(avgTime) - prevTime).toFixed(1);
+
+      if (rateDiff > 0) {
+        historyNote = `與上次相比，一次通過率提升 ${rateDiff}%（上次 ${prevRate}%），且平均每題時間${timeDiff < 0 ? '縮短' : '增加'}了 ${Math.abs(timeDiff)} 秒。顯示空間變換的準確度與流暢度皆有進步。`;
+      } else if (rateDiff < 0) {
+        historyNote = `與上次相比，一次通過率下降 ${Math.abs(rateDiff)}%（上次 ${prevRate}%），可能受到難度提升或注意力狀態影響，建議觀察是否為疲勞或對特定變換規則仍有混淆。`;
+      } else {
+        historyNote = `與上次相比，一次通過率持平（${firstPassRate}%），但平均每題時間${timeDiff < 0 ? '縮短' : '增加'}了 ${Math.abs(timeDiff)} 秒。`;
+      }
+    }
+
+    const errLine = `錯誤與行為分析：${transformConfusionErrors > 0 ? `出現 ${transformConfusionErrors} 次「未變換照抄」，顯示在處理「${modeLabel}」時，容易受視覺慣性影響而忽略空間轉換規則。` : '無照抄現象。'}${positionOrientationErrors > 0 ? `另有 ${positionOrientationErrors} 次局部方位放錯，可能與精細空間定位或斜角方向判斷有關。` : ''}`;
+
+    const obsLine = `臨床觀察：${historyNote} 建議後續訓練時，若正確率穩定維持 85% 以上，可逐步增加網格大小或加入「混合變換」以提升認知彈性；若照抄次數仍多，可搭配實體積木操作，先建立立體空間翻轉的具體概念。`;
+
+    return [
+      `【OT 臨床訓練紀錄：空間關係與心理旋轉 (Spatial Relations & Mental Rotation)】`,
+      `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`,
+      setupLine,
+      perfLine,
+      errLine,
+      obsLine
+    ].join('\n');
+  }
+
+  /* ============================================================
+     5. 歷史紀錄與事件綁定
+     ============================================================ */
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    if (!arr.length) {
+      el.historyPanel.style.display = 'none';
+      return;
+    }
+    el.historyPanel.style.display = 'block';
+
+    const rows = arr.slice(0, 8).map(h => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const tLabel = {'copy': '複製', 'mirror-h': '鏡像', 'rotate-90': '旋轉', 'mixed': '混合'}[h.transform] || h.transform;
+      
+      return `<tr>
+        <td>${ds}</td>
+        <td>${tLabel}</td>
+        <td>${h.firstPassRate}%</td>
+        <td>${h.avgTime.toFixed(1)}s</td>
+        <td>${h.transformErr}</td>
+      </tr>`;
+    }).join('');
+
+    el.historyTable.innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>規則</th><th>通過率</th><th>平均時間</th><th>照抄次數</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除歷史紀錄');
+  }
+
+  function copySoap() {
+    const text = el.soapSummaryText.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已複製 SOAP 評估紀錄'),
+        () => fallbackCopy(text)
+      );
     } else {
-      banner.classList.add('rule-rotate');
-      title.textContent = '🔄 任務規則：順時針 90° 旋轉';
-      desc.textContent = '想像把左邊的盤子往右順時針轉 90 度（上方轉到右邊），拼出旋轉後的樣子！';
-      axisIcon.textContent = '↻';
-      axisLabel.textContent = '順時針 90°';
+      fallbackCopy(text);
     }
   }
 
-  function generateRound() {
-    roundHadError = false;
-    errorCells = new Set();
-    hintDiffCells = new Set();
-    document.getElementById('hintBtn').classList.remove('pulse-hint');
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
+  }
 
-    const cfg = getGridConfig();
-    gridSize = cfg.size;
-    const availableBlocks = getAvailableBlockIds();
-    const transformSetting = document.getElementById('transformSelect').value;
+  function bindEvents() {
+    el.soundToggleBtn.addEventListener('click', toggleSound);
+    el.btnRestartTop.addEventListener('click', () => { startSession(); showToast('已重新開始'); });
+    el.btnClear.addEventListener('click', clearUserGrid);
+    el.btnCheck.addEventListener('click', checkAnswer);
+    el.btnRetry.addEventListener('click', startSession);
+    el.btnCopySoap.addEventListener('click', copySoap);
+    el.btnClearHistory.addEventListener('click', clearHistory);
 
-    if (transformSetting === 'mixed') {
-      const modes = ['copy', 'mirror-h', 'rotate-90'];
-      currentTransform = modes[(currentRound - 1) % modes.length];
-    } else {
-      currentTransform = transformSetting;
-    }
+    // 切換參數時重新開始
+    [el.transformSelect, el.blockTypeSelect, el.diffSelect].forEach(select => {
+      select.addEventListener('change', () => {
+        cfg.transform = el.transformSelect.value;
+        cfg.blockType = el.blockTypeSelect.value;
+        cfg.diff = el.diffSelect.value;
+        startSession();
+      });
+    });
 
-    document.getElementById('roundProgressText').textContent = `第 ${currentRound} / ${totalRounds} 題`;
-    document.getElementById('progressFill').style.width = `${((currentRound - 1) / totalRounds) * 100}%`;
-    document.getElementById('gridSizeLabel').textContent = `網格：${gridSize} × ${gridSize}`;
-    updateRuleBannerUI(currentTransform);
-
-    // 生成左側連通且具方位不對稱性的積木組合
-    let attempts = 0;
-    do {
-      sourceGrid = Array.from({ length: gridSize }, () => Array(gridSize).fill(0));
-      const targetFilled = cfg.minFilled + Math.floor(Math.random() * (cfg.maxFilled - cfg.minFilled + 1));
-
-      // 偏向一側生成種子點，確保左右鏡像與旋轉具有明確辨識度
-      let r = Math.floor(Math.random() * gridSize);
-      let c = Math.random() < 0.7 ? 0 : Math.floor(Math.random() * gridSize);
-      sourceGrid[r][c] = availableBlocks[Math.floor(Math.random() * availableBlocks.length)];
-      let filledCount = 1;
-
-      const coords = [];
-      for (let rr = 0; rr < gridSize; rr++) {
-        for (let cc = 0; cc < gridSize; cc++) {
-          if (rr !== r || cc !== c) coords.push([rr, cc]);
+    // 提示按鈕
+    el.hintBtn.addEventListener('click', () => {
+      hintsUsedCount++;
+      el.hintBtn.classList.remove('pulse-hint');
+      showToast('已標示出錯誤的格子（紅框）');
+      
+      // 找出第一處錯誤並高亮
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          if (userGrid[r][c] !== expectedGrid[r][c]) {
+            errorCells.add(`${r}-${c}`);
+          }
         }
       }
-      // 優先挑選相鄰格形成有結構的圖形
-      while (filledCount < targetFilled && coords.length > 0) {
-        const neighbors = coords.filter(([nr, nc]) =>
-          (nr > 0 && sourceGrid[nr - 1][nc] !== 0) ||
-          (nr < gridSize - 1 && sourceGrid[nr + 1][nc] !== 0) ||
-          (nc > 0 && sourceGrid[nr][nc - 1] !== 0) ||
-          (nc < gridSize - 1 && sourceGrid[nr][nc + 1] !== 0)
-        );
-        const pickPool = (neighbors.length > 0 && Math.random() < 0.8) ? neighbors : coords;
-        const [pr, pc] = pickPool[Math.floor(Math.random() * pickPool.length)];
-        sourceGrid[pr][pc] = availableBlocks[Math.floor
+      renderGrids();
+    });
+  }
+
+  // 初始化
+  function boot() {
+    initFromURL();
+    cfg.transform = el.transformSelect.value;
+    cfg.blockType = el.blockTypeSelect.value;
+    cfg.diff = el.diffSelect.value;
+    
+    bindEvents();
+    startSession();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  // 暴露給全域以防 onclick 錯誤
+  window.checkAnswer = checkAnswer;
+  window.clearUserGrid = clearUserGrid;
+  window.restartSession = startSession;
+  window.toggleSound = toggleSound;
+
+  // 精準錯誤監聽
+  window.addEventListener('error', (e) => {
+    if (e.error instanceof Error) {
+      console.error('[Spatial JS Error]', e.error);
+      showToast('JS 錯誤：' + e.message);
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
