@@ -108,6 +108,12 @@
     .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .btn-ghost-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
     .btn-hint {
       background: var(--warning-bg);
       color: #b45309;
@@ -467,7 +473,13 @@
     }
     .history-table td { font-variant-numeric: tabular-nums; }
     .history-table tr:last-child td { border-bottom: none; }
-    .history-actions { margin-top: 12px; text-align: right; }
+    .history-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .summary-actions {
       display: flex;
@@ -593,7 +605,7 @@
       <div class="summary-header">
         <div style="font-size:38px; margin-bottom:6px;">🏆</div>
         <h2>形狀恆常訓練完成！</h2>
-        <p style="color:var(--muted); font-size:14px;">以下為本次視覺知覺表現分析與臨床病歷摘要</p>
+        <p style="color:var(--muted); font-size:14px;">以下為本次視覺知覺表現分析與歷次縱向臨床病歷摘要</p>
       </div>
 
       <div class="metrics-grid">
@@ -619,17 +631,18 @@
 
       <!-- 歷次紀錄 -->
       <div class="history-panel" id="historyPanel" style="display:none;">
-        <h3>📈 歷次紀錄（本裝置）</h3>
+        <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
         <div class="history-table-wrap">
           <table class="history-table" id="historyTable"></table>
         </div>
         <div class="history-actions">
+          <button class="btn btn-outline" id="btnRefreshSoap">🔄 依目前紀錄重新彙整 SOAP</button>
           <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
         </div>
       </div>
 
       <div class="summary-actions">
-        <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+        <button class="btn btn-primary" id="btnCopySoap">📋 複製完整 SOAP 評估紀錄</button>
         <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
@@ -738,6 +751,18 @@
     '"Songti TC", "PMingLiU", serif'
   ];
 
+  const BANK_LABELS = {
+    geometric: '幾何複合圖形',
+    symbol: '抽象符號與箭頭',
+    chinese: '漢字形近部件'
+  };
+
+  const DIFF_LABELS = {
+    easy: '初階',
+    medium: '進階',
+    hard: '挑戰'
+  };
+
   /* ============================================================
      2. 狀態與常數
      ============================================================ */
@@ -763,12 +788,13 @@
   let roundTargetCount = 3;
   let roundLocked = false;
   let currentTiles = [];
+  let lastSessionSnapshot = null;
 
   let sessionStartTime = 0;
   let timerInterval = null;
 
   const HISTORY_KEY = 'ot-constancy-history-v1';
-  const MAX_HISTORY = 12;
+  const MAX_HISTORY = 20;
 
   /* ============================================================
      3. DOM 快取
@@ -806,9 +832,10 @@
     soapSummaryText: $('soapSummaryText'),
     btnCopySoap: $('btnCopySoap'),
     btnRetry: $('btnRetry'),
-    
+
     historyPanel: $('historyPanel'),
     historyTable: $('historyTable'),
+    btnRefreshSoap: $('btnRefreshSoap'),
     btnClearHistory: $('btnClearHistory'),
     toast: $('toast')
   };
@@ -876,6 +903,10 @@
       cfg.diff = p.get('diff');
       el.diffSelect.value = cfg.diff;
     }
+    if (p.get('bank') && ['geometric', 'symbol', 'chinese'].includes(p.get('bank'))) {
+      cfg.bank = p.get('bank');
+      el.bankSelect.value = cfg.bank;
+    }
     if (p.get('mode') === 'timed' || p.get('mode') === 'practice') {
       timerMode = p.get('mode');
     }
@@ -937,7 +968,7 @@
     cfg.bank = el.bankSelect.value;
     cfg.diff = el.diffSelect.value;
     totalRounds = Number(el.roundsSelect.value) || 8;
-    
+
     currentRound = 1;
     totalHits = 0;
     totalErrors = 0;
@@ -998,7 +1029,7 @@
       const item = pickRandom(CHINESE_BANK);
       el.targetDisplayBox.innerHTML = renderChineseWrapper(item.targetChar, 1.0, 0, 0);
 
-      for (let i = 0; i < cfg.targetCount; i++) {
+      for (let i = 0; i < diffCfg.targetCount; i++) {
         const s = diffCfg.scales[i % diffCfg.scales.length];
         const a = pickRandom([-22, -12, 0, 14, 24]);
         tiles.push({
@@ -1142,7 +1173,7 @@
   }
 
   /* ============================================================
-     6. 結算與 SOAP 比較邏輯
+     6. 結算與全歷史紀錄整合 SOAP 分析邏輯
      ============================================================ */
   function finishSession() {
     clearInterval(timerInterval);
@@ -1150,34 +1181,38 @@
     el.progressFill.style.width = '100%';
 
     const totalSec = (Date.now() - sessionStartTime) / 1000;
-    const avgSec = (totalSec / totalRounds).toFixed(1);
+    const avgSec = Number((totalSec / totalRounds).toFixed(1));
     const totalClicks = totalHits + totalErrors;
     const accuracy = totalClicks > 0 ? Math.round((totalHits / totalClicks) * 100) : 100;
 
     el.sumAccuracy.textContent = `${accuracy}%`;
-    el.sumAvgTime.textContent = `${avgSec}s`;
+    el.sumAvgTime.textContent = `${avgSec.toFixed(1)}s`;
     el.sumMirrorErr.textContent = `${mirrorErrors} 次`;
     el.sumFeatureErr.textContent = `${featureErrors} 次`;
 
-    const history = loadHistory();
-    const prevRecord = history.length > 0 ? history[0] : null;
-
-    el.soapSummaryText.textContent = buildSoapText({
-      totalSec, avgSec, accuracy, prevRecord
-    });
-
-    saveHistory({
+    const currentRecord = {
       ts: Date.now(),
       student: cfg.student,
       bank: cfg.bank,
       diff: cfg.diff,
+      rounds: totalRounds,
+      hits: totalHits,
+      errors: totalErrors,
+      totalSec: Number(totalSec.toFixed(1)),
       accuracy: accuracy,
-      avgTime: parseFloat(avgSec),
+      avgTime: avgSec,
       mirrorErr: mirrorErrors,
       featureErr: featureErrors
-    });
+    };
 
-    renderHistory();
+    lastSessionSnapshot = currentRecord;
+
+    // 先保存本次紀錄，再讀取「所有歷次紀錄（含本次）」進行完整縱向整合分析
+    saveHistory(currentRecord);
+    const allHistory = loadHistory();
+
+    el.soapSummaryText.textContent = buildSoapText(currentRecord, allHistory);
+    renderHistory(allHistory);
 
     el.arenaCard.style.display = 'none';
     el.statusStrip.style.display = 'none';
@@ -1185,67 +1220,151 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function buildSoapText(ctx) {
-    const { totalSec, avgSec, accuracy, prevRecord } = ctx;
-    const today = new Date().toISOString().split('T')[0];
-    const bankLabel = {
-      'geometric': '幾何複合圖形', 'symbol': '抽象符號與箭頭', 'chinese': '漢字形近部件'
-    }[cfg.bank] || '形狀恆常';
-    const diffLabel = { 'easy': '初階', 'medium': '進階', 'hard': '挑戰' }[cfg.diff] || cfg.diff;
+  /**
+   * 整合所有歷次紀錄（本裝置）產出臨床觀察與 SOAP 評估摘要
+   * allHistory: 最新一筆在 index 0（即本次剛儲存的紀錄），最舊一筆在最後
+   */
+  function analyzeAllHistory(current, allHistory) {
+    // 若有指定個案名稱，優先篩選該個案紀錄；否則整合本裝置全部紀錄
+    const scoped = cfg.student
+      ? allHistory.filter(r => (r.student || '') === cfg.student)
+      : allHistory;
 
-    const setupLine = `訓練設定：${bankLabel}｜難度「${diffLabel}」｜共 ${totalRounds} 題`;
+    const records = scoped.length > 0 ? scoped : [current];
+    const n = records.length;
 
-    const perfLine = `表現數據：點選正確率 ${accuracy}%（命中 ${totalHits} 次，誤選 ${totalErrors} 次），總耗時 ${totalSec.toFixed(1)} 秒（平均 ${avgSec} 秒/題）。`;
-
-    const errLine = `錯誤型態分析：鏡像反轉誤選 ${mirrorErrors} 次；局部特徵／形近變異誤選 ${featureErrors} 次。`;
-
-    // 歷史比較邏輯
-    let compareNote = '這是本裝置的首次訓練紀錄。';
-    if (prevRecord) {
-      const rateDiff = accuracy - prevRecord.accuracy;
-      const timeDiff = parseFloat(avgSec) - prevRecord.avgTime;
-
-      if (rateDiff > 0) {
-        compareNote = `與上次相比，點選正確率提升 ${rateDiff}%（上次 ${prevRecord.accuracy}%），`;
-      } else if (rateDiff < 0) {
-        compareNote = `與上次相比，點選正確率下降 ${Math.abs(rateDiff)}%（上次 ${prevRecord.accuracy}%），`;
-      } else {
-        compareNote = `與上次相比，點選正確率持平（${accuracy}%），`;
-      }
-
-      if (timeDiff < -0.5) {
-        compareNote += `且平均每題時間縮短了 ${Math.abs(timeDiff).toFixed(1)} 秒，顯示辨識流暢度有進步。`;
-      } else if (timeDiff > 0.5) {
-        compareNote += `但平均每題時間增加了 ${timeDiff.toFixed(1)} 秒，可能受到難度提升或注意力狀態影響。`;
-      } else {
-        compareNote += `平均每題時間變化不大。`;
-      }
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：正確率 ${current.accuracy}%、平均反應 ${current.avgTime.toFixed(1)} 秒/題（鏡像誤選 ${current.mirrorErr} 次／細節誤選 ${current.featureErr} 次），可作為後續縱向追蹤之基準。`
+      ].join('\n');
     }
 
-    let obs = '';
-    if (accuracy >= 85) {
-      obs = `個案在圖形縮放與旋轉干擾下能穩定維持形狀恆常辨識。${compareNote} 建議可考慮進階至更高角度旋轉或背景干擾層級。`;
+    // 1. 整體平均與範圍統計
+    const sumAcc = records.reduce((acc, r) => acc + (Number(r.accuracy) || 0), 0);
+    const meanAcc = (sumAcc / n).toFixed(1);
+    const maxAcc = Math.max(...records.map(r => Number(r.accuracy) || 0));
+    const minAcc = Math.min(...records.map(r => Number(r.accuracy) || 0));
+
+    const sumTime = records.reduce((acc, r) => acc + (Number(r.avgTime) || 0), 0);
+    const meanTime = (sumTime / n).toFixed(1);
+
+    const totalMirrorAll = records.reduce((acc, r) => acc + (Number(r.mirrorErr) || 0), 0);
+    const totalFeatureAll = records.reduce((acc, r) => acc + (Number(r.featureErr) || 0), 0);
+
+    // 2. 前後階段縱向趨勢比較（將紀錄按時間由舊到新排列）
+    const chronological = [...records].reverse();
+    const earliest = chronological[0];
+    const previous = records[1]; // 前一次
+
+    const accDeltaFromFirst = current.accuracy - earliest.accuracy;
+    const accDeltaFromPrev = current.accuracy - previous.accuracy;
+    const timeDeltaFromFirst = current.avgTime - earliest.avgTime;
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyMeanAcc = earlySlice.reduce((s, r) => s + r.accuracy, 0) / earlySlice.length;
+      const recentMeanAcc = recentSlice.reduce((s, r) => s + r.accuracy, 0) / recentSlice.length;
+      const stageDiff = recentMeanAcc - earlyMeanAcc;
+
+      if (stageDiff >= 5) {
+        trendDesc = `後期平均正確率（${recentMeanAcc.toFixed(1)}%）較前期（${earlyMeanAcc.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，呈現穩定進步曲線`;
+      } else if (stageDiff <= -5) {
+        trendDesc = `後期平均正確率（${recentMeanAcc.toFixed(1)}%）較前期（${earlyMeanAcc.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，可能受進階難度調升或注意力疲勞影響`;
+      } else {
+        trendDesc = `前後期平均正確率維持穩定（前期 ${earlyMeanAcc.toFixed(1)}% → 後期 ${recentMeanAcc.toFixed(1)}%）`;
+      }
     } else {
-      obs = `個案在圖形旋轉或相似干擾下較易出現混淆。${compareNote} 建議搭配手指描邊或旋轉角度提示策略進行分級訓練。`;
-    }
-    if (mirrorErrors > 3) {
-      obs += ` 本次出現 ${mirrorErrors} 次鏡像反轉誤選，顯示左右方向性辨識仍有瓶頸，可加入左右對稱圖形的專項對比。`;
+      trendDesc = accDeltaFromPrev > 0
+        ? `較前次提升 ${accDeltaFromPrev}%`
+        : (accDeltaFromPrev < 0 ? `較前次下降 ${Math.abs(accDeltaFromPrev)}%` : `與前次持平（${current.accuracy}%）`);
     }
 
-    const obsLine = `臨床觀察：${obs}`;
+    const speedTrend = timeDeltaFromFirst < -0.5
+      ? `單題反應較首次縮短 ${Math.abs(timeDeltaFromFirst).toFixed(1)} 秒（處理速度提升）`
+      : (timeDeltaFromFirst > 0.5
+        ? `單題反應較首次增加 ${timeDeltaFromFirst.toFixed(1)} 秒（傾向審慎核對或任務難度較高）`
+        : `單題反應速度維持穩定`);
+
+    // 3. 跨題庫與難度分佈解析
+    const bankStats = {};
+    records.forEach(r => {
+      const b = r.bank || 'geometric';
+      if (!bankStats[b]) bankStats[b] = { count: 0, accSum: 0 };
+      bankStats[b].count++;
+      bankStats[b].accSum += Number(r.accuracy) || 0;
+    });
+    const bankSummary = Object.entries(bankStats)
+      .map(([b, st]) => `${BANK_LABELS[b] || b} ${st.count} 次（均率 ${(st.accSum / st.count).toFixed(0)}%）`)
+      .join('、');
+
+    const diffCounts = { easy: 0, medium: 0, hard: 0 };
+    records.forEach(r => { if (diffCounts[r.diff] !== undefined) diffCounts[r.diff]++; });
+    const diffSummary = Object.entries(diffCounts)
+      .filter(([, c]) => c > 0)
+      .map(([d, c]) => `${DIFF_LABELS[d]} ${c} 次`)
+      .join('／');
+
+    // 4. 累計錯誤型態傾向判斷
+    let errorPatternNote = '';
+    const totalErrAll = totalMirrorAll + totalFeatureAll;
+    if (totalErrAll === 0) {
+      errorPatternNote = '歷次累計零誤選，視覺區辨控制極為精準。';
+    } else if (totalMirrorAll > totalFeatureAll && totalMirrorAll >= 3) {
+      errorPatternNote = `歷次累計鏡像反轉誤選 ${totalMirrorAll} 次（高於細節特徵誤選 ${totalFeatureAll} 次），顯示「空間左右翻轉與心理旋轉」為主要瓶頸。`;
+    } else if (totalFeatureAll > totalMirrorAll && totalFeatureAll >= 3) {
+      errorPatternNote = `歷次累計細節特徵／形近誤選 ${totalFeatureAll} 次（高於鏡像誤選 ${totalMirrorAll} 次），顯示「局部筆畫／細節比對」較易疏漏。`;
+    } else {
+      errorPatternNote = `歷次累計鏡像誤選 ${totalMirrorAll} 次、細節誤選 ${totalFeatureAll} 次，兩類錯誤分佈相近。`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均正確率 ${meanAcc}%（區間 ${minAcc}%～${maxAcc}%），平均單題耗時 ${meanTime} 秒。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（${earliest.accuracy}%）${accDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(accDeltaFromFirst)}%，且${speedTrend}。`,
+      `• 題庫與難度分佈：題型涵蓋 ${bankSummary}；難度分佈為 ${diffSummary}。`,
+      `• 累計錯誤型態剖析：${errorPatternNote}`
+    ].join('\n');
+  }
+
+  function buildSoapText(current, allHistory) {
+    const today = new Date().toISOString().split('T')[0];
+    const bankLabel = BANK_LABELS[current.bank] || '形狀恆常';
+    const diffLabel = DIFF_LABELS[current.diff] || current.diff;
+
+    const setupLine = `訓練設定：${bankLabel}｜難度「${diffLabel}」｜共 ${current.rounds} 題`;
+    const perfLine = `本次表現：點選正確率 ${current.accuracy}%（命中 ${current.hits} 次，誤選 ${current.errors} 次），總耗時 ${current.totalSec.toFixed(1)} 秒（平均 ${current.avgTime.toFixed(1)} 秒/題）；本次鏡像誤選 ${current.mirrorErr} 次、細節誤選 ${current.featureErr} 次。`;
+
+    const longitudinalBlock = analyzeAllHistory(current, allHistory);
+
+    let clinicalAdvice = '';
+    if (current.accuracy >= 85) {
+      clinicalAdvice = '個案在圖形縮放與旋轉干擾下能穩定維持形狀恆常辨識，建議可逐步提升至挑戰難度（12選4＋背景斜紋干擾）或切換至漢字形近部件以促進學業類化。';
+    } else {
+      clinicalAdvice = '個案在圖形旋轉或相似干擾下較易出現混淆，建議搭配「手指描邊」或「先比對局部關鍵特徵」策略進行分級訓練。';
+    }
+    if (current.mirrorErr >= 3) {
+      clinicalAdvice += ' 本次鏡像誤選較多，建議加強左右方向性與不對稱幾何圖形對比練習。';
+    }
 
     return [
       `【OT 臨床訓練紀錄：形狀恆常 (Form Constancy)】`,
       `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`,
       setupLine,
       perfLine,
-      errLine,
-      obsLine
+      `---`,
+      `【歷次紀錄縱向整合分析】`,
+      longitudinalBlock,
+      `---`,
+      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      clinicalAdvice
     ].join('\n');
   }
 
   /* ============================================================
-     7. 歷史紀錄
+     7. 歷史紀錄管理
      ============================================================ */
   function loadHistory() {
     try {
@@ -1263,41 +1382,57 @@
     } catch (e) {}
   }
 
-  function renderHistory() {
-    const arr = loadHistory();
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
     if (!arr.length) {
       el.historyPanel.style.display = 'none';
       return;
     }
     el.historyPanel.style.display = 'block';
 
-    const rows = arr.slice(0, 8).map(h => {
+    const rows = arr.slice(0, 12).map((h, i) => {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       const bankLabel = {'geometric': '幾何', 'symbol': '符號', 'chinese': '漢字'}[h.bank] || h.bank;
-      const diffLabel = {'easy': '初階', 'medium': '進階', 'hard': '挑戰'}[h.diff] || h.diff;
-      
+      const diffLabel = DIFF_LABELS[h.diff] || h.diff;
+      const tag = i === 0 ? ' <strong style="color:#0284c7;">(本次)</strong>' : '';
+
       return `<tr>
-        <td>${ds}</td>
+        <td>${ds}${tag}</td>
         <td>${bankLabel}</td>
         <td>${diffLabel}</td>
         <td>${h.accuracy}%</td>
-        <td>${h.avgTime.toFixed(1)}s</td>
+        <td>${Number(h.avgTime).toFixed(1)}s</td>
         <td>${h.mirrorErr}</td>
+        <td>${h.featureErr ?? '-'}</td>
       </tr>`;
     }).join('');
 
     el.historyTable.innerHTML = `
       <thead><tr>
-        <th>時間</th><th>題庫</th><th>難度</th><th>正確率</th><th>平均時間</th><th>鏡像誤選</th>
+        <th>時間</th><th>題庫</th><th>難度</th><th>正確率</th><th>平均時間</th><th>鏡像誤選</th><th>細節誤選</th>
       </tr></thead>
       <tbody>${rows}</tbody>
     `;
   }
 
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (!targetRec) {
+      showToast('目前尚無可分析的紀錄');
+      return;
+    }
+    el.soapSummaryText.textContent = buildSoapText(targetRec, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床觀察！');
+  }
+
   function clearHistory() {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
+    renderHistory([]);
+    if (lastSessionSnapshot) {
+      el.soapSummaryText.textContent = buildSoapText(lastSessionSnapshot, [lastSessionSnapshot]);
+    }
     showToast('已清除本裝置的歷史紀錄');
   }
 
@@ -1305,7 +1440,7 @@
     const text = el.soapSummaryText.textContent;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已複製 SOAP 評估紀錄至剪貼簿！'),
+        () => showToast('已複製完整 SOAP 評估紀錄至剪貼簿！'),
         () => fallbackCopy(text)
       );
     } else {
@@ -1333,6 +1468,7 @@
     el.btnRestartTop.addEventListener('click', () => { restartSession(); showToast('已重新開始'); });
     el.btnRetry.addEventListener('click', restartSession);
     el.btnCopySoap.addEventListener('click', copySoapNote);
+    el.btnRefreshSoap.addEventListener('click', refreshSoapFromHistory);
     el.btnClearHistory.addEventListener('click', clearHistory);
     el.hintBtn.addEventListener('click', useEliminateHint);
 
