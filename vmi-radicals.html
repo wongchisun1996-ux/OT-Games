@@ -167,19 +167,23 @@
     position:relative;
     overflow:hidden;
   }
-  .radical-grid::before, .radical-grid::after {
-    content:""; position:absolute; background:#cbd5e1; z-index:1;
+  .radical-grid.guide-off {
+    background:#f8fafc;
+    border-style:solid;
+  }
+  .radical-grid:not(.guide-off)::before, .radical-grid:not(.guide-off)::after {
+    content:""; position:absolute; z-index:1;
     pointer-events:none;
   }
-  .radical-grid::before {
+  .radical-grid:not(.guide-off)::before {
     top:0; bottom:0; left:33.33%; width:2px;
     transform:translateX(-50%);
-    border-left:1px dashed #cbd5e1; background:transparent;
+    border-left:1px dashed #94a3b8; background:transparent;
   }
-  .radical-grid::after {
+  .radical-grid:not(.guide-off)::after {
     left:0; right:0; top:33.33%; height:2px;
     transform:translateY(-50%);
-    border-top:1px dashed #cbd5e1; background:transparent;
+    border-top:1px dashed #94a3b8; background:transparent;
   }
 
   .grid-cell {
@@ -192,6 +196,10 @@
     position:relative;
     z-index:2;
     border: 2px solid transparent;
+  }
+  .radical-grid.guide-off .grid-cell {
+    border-radius:4px;
+    background:#ffffff;
   }
   .grid-cell:hover { background:#f0f9ff; }
   .grid-cell.has-part {
@@ -298,6 +306,29 @@
     font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
   }
 
+  /* SOAP 工具列與區塊 */
+  .soap-toolbar {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:8px; margin-bottom:8px;
+  }
+  .soap-mode-switch {
+    display:inline-flex; background:#e2e8f0; padding:3px;
+    border-radius:9px; gap:3px;
+  }
+  .mode-tab-btn {
+    border:none; background:transparent; color:#334155;
+    padding:5px 11px; border-radius:7px; font-size:12px;
+    font-weight:700; cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .mode-tab-btn.active {
+    background:var(--primary); color:#fff;
+  }
+  .soap-char-meta {
+    font-size:12px; font-weight:700; color:var(--muted);
+  }
+  .soap-char-meta.over-limit {
+    color:var(--danger);
+  }
   .soap-box {
     background:var(--primary-soft); border:1px solid #bae6fd;
     border-radius:12px; padding:16px 18px;
@@ -327,7 +358,10 @@
   }
   .history-table td { font-variant-numeric:tabular-nums; }
   .history-table tr:last-child td { border-bottom:none; }
-  .history-actions { margin-top:12px; text-align:right; }
+  .history-actions {
+    margin-top:12px; display:flex; justify-content:flex-end;
+    gap:8px; flex-wrap:wrap;
+  }
 
   .summary-actions {
     display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
@@ -481,15 +515,23 @@
       </div>
     </div>
 
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
     <div class="soap-box" id="soapSummaryText"></div>
 
     <div class="history-panel" id="historyPanel" style="display:none;">
-      <h3>📈 歷次紀錄（本裝置）</h3>
+      <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
       <div class="history-table-wrap">
         <table class="history-table" id="historyTable"></table>
       </div>
       <div class="history-actions">
-        <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+        <button type="button" class="btn btn-secondary" id="btnRefreshSoap">🔄 依目前紀錄重新彙整 SOAP</button>
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
       </div>
     </div>
 
@@ -508,50 +550,46 @@
 (function () {
   'use strict';
 
+  const BRIEF_MAX_CHARS = 150;
+  const MAX_HISTORY = 20;
+
   /* ============================================================
-     1. 題庫設定 (擴充品字結構並嚴格定義槽位)
+     1. 題庫設定
      ============================================================ */
   const ALL_WORDS = [
-    // 左右 (lr)
     { char: '明', structure: '左右結構', type: 'lr', parts: ['日', '月'], slots: { 0: [3], 1: [5] } },
     { char: '晴', structure: '左右結構', type: 'lr', parts: ['日', '青'], slots: { 0: [3], 1: [5] } },
     { char: '江', structure: '左右結構', type: 'lr', parts: ['氵', '工'], slots: { 0: [3], 1: [5] } },
     { char: '好', structure: '左右結構', type: 'lr', parts: ['女', '子'], slots: { 0: [3], 1: [5] } },
     { char: '村', structure: '左右結構', type: 'lr', parts: ['木', '寸'], slots: { 0: [3], 1: [5] } },
-    // 上下 (tb)
     { char: '花', structure: '上下結構', type: 'tb', parts: ['艹', '化'], slots: { 0: [1], 1: [7] } },
     { char: '草', structure: '上下結構', type: 'tb', parts: ['艹', '早'], slots: { 0: [1], 1: [7] } },
     { char: '星', structure: '上下結構', type: 'tb', parts: ['日', '生'], slots: { 0: [1], 1: [7] } },
     { char: '想', structure: '上下結構', type: 'tb', parts: ['相', '心'], slots: { 0: [1], 1: [7] } },
-    // 上中下 (tmb)
     { char: '意', structure: '上中下結構', type: 'tmb', parts: ['立', '日', '心'], slots: { 0: [1], 1: [4], 2: [7] } },
     { char: '曼', structure: '上中下結構', type: 'tmb', parts: ['日', '罒', '又'], slots: { 0: [1], 1: [4], 2: [7] } },
-    // 左中右 (lmr)
     { char: '樹', structure: '左中右結構', type: 'lmr', parts: ['木', '尌', '寸'], slots: { 0: [3], 1: [4], 2: [5] } },
     { char: '辯', structure: '左中右結構', type: 'lmr', parts: ['辛', '言', '辛'], slots: { 0: [3], 1: [4], 2: [5] } },
-    
-    // 品字 (tri) - 嚴格定義：1個在上排(0,1,2)，2個在下排(6,7,8)
+
     { char: '品', structure: '品字結構', type: 'tri', parts: ['口', '口', '口'], slots: { 0: [0, 1, 2], 1: [6, 7, 8], 2: [6, 7, 8] } },
     { char: '森', structure: '品字結構', type: 'tri', parts: ['木', '木', '木'], slots: { 0: [0, 1, 2], 1: [6, 7, 8], 2: [6, 7, 8] } },
     { char: '晶', structure: '品字結構', type: 'tri', parts: ['日', '日', '日'], slots: { 0: [0, 1, 2], 1: [6, 7, 8], 2: [6, 7, 8] } },
     { char: '鑫', structure: '品字結構', type: 'tri', parts: ['金', '金', '金'], slots: { 0: [0, 1, 2], 1: [6, 7, 8], 2: [6, 7, 8] } },
     { char: '焱', structure: '品字結構', type: 'tri', parts: ['火', '火', '火'], slots: { 0: [0, 1, 2], 1: [6, 7, 8], 2: [6, 7, 8] } },
-    
-    // 左下包圍 (bl)
+
     { char: '遊', structure: '左下包圍', type: 'bl', parts: ['辶', '斿'], slots: { 0: [6, 7], 1: [1, 4] } },
     { char: '遠', structure: '左下包圍', type: 'bl', parts: ['辶', '袁'], slots: { 0: [6, 7], 1: [1, 4] } },
     { char: '道', structure: '左下包圍', type: 'bl', parts: ['辶', '首'], slots: { 0: [6, 7], 1: [1, 4] } },
-    
-    // 左上包圍 (tl)
+
     { char: '房', structure: '左上包圍', type: 'tl', parts: ['户', '方'], slots: { 0: [0], 1: [4] } },
     { char: '病', structure: '左上包圍', type: 'tl', parts: ['疒', '丙'], slots: { 0: [0], 1: [4] } },
     { char: '原', structure: '左上包圍', type: 'tl', parts: ['厂', '泉'], slots: { 0: [0], 1: [4] } }
   ];
 
   const DIFFICULTY = {
-    easy:   { label: '初階（左右結構）', count: 3, pool: ALL_WORDS.filter(w => ['lr'].includes(w.type)) },
-    medium: { label: '進階（基礎+半包圍）', count: 4, pool: ALL_WORDS.filter(w => ['lr', 'tb', 'tmb', 'bl', 'tl'].includes(w.type)) },
-    hard:   { label: '挑戰（全結構混合）', count: 5, pool: ALL_WORDS }
+    easy:   { label: '初階（左右結構）',     short: '初階', count: 3, pool: ALL_WORDS.filter(w => ['lr'].includes(w.type)) },
+    medium: { label: '進階（基礎+半包圍）', short: '進階', count: 4, pool: ALL_WORDS.filter(w => ['lr', 'tb', 'tmb', 'bl', 'tl'].includes(w.type)) },
+    hard:   { label: '挑戰（全結構混合）',   short: '挑戰', count: 5, pool: ALL_WORDS }
   };
 
   const MODE_LABEL = {
@@ -568,7 +606,7 @@
     student: ''
   };
 
-  let runState = 'idle'; 
+  let runState = 'idle';
   let soundEnabled = true;
   let showGuideLine = true;
   let audioCtx = null;
@@ -592,8 +630,10 @@
   let partPoolState = [];
   let isCheckMode = false;
 
+  let lastSessionCtx = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
+
   const HISTORY_KEY = 'ot-radicals-history-v1';
-  const MAX_HISTORY = 12;
 
   /* ============================================================
      3. DOM 快取
@@ -637,7 +677,11 @@
     sumErrors: $('sumErrors'),
     sumAttempts: $('sumAttempts'),
     sumFirstDelay: $('sumFirstDelay'),
+    btnSoapBrief: $('btnSoapBrief'),
+    btnSoapDetail: $('btnSoapDetail'),
+    soapCharMeta: $('soapCharMeta'),
     soapSummaryText: $('soapSummaryText'),
+    btnRefreshSoap: $('btnRefreshSoap'),
     btnCopySoap: $('btnCopySoap'),
     btnRetry: $('btnRetry'),
 
@@ -744,6 +788,7 @@
     firstActionTime = 0;
 
     startTime = performance.now();
+    runState = 'playing';
 
     el.summaryCard.classList.remove('show');
     el.arenaCard.style.display = 'block';
@@ -786,6 +831,7 @@
   }
 
   function renderGrid() {
+    el.radicalGrid.classList.toggle('guide-off', !showGuideLine);
     el.radicalGrid.innerHTML = '';
     for (let i = 0; i < 9; i++) {
       const cell = document.createElement('div');
@@ -812,10 +858,6 @@
             cell.classList.add('incorrect');
           }
         }
-      }
-
-      if (!showGuideLine && i % 2 === 1) {
-        cell.style.borderColor = 'transparent';
       }
 
       cell.addEventListener('click', () => handleCellClick(i));
@@ -921,7 +963,7 @@
   }
 
   /* ============================================================
-     8. 驗證 (包含嚴格的品字判定與全域退回)
+     8. 驗證
      ============================================================ */
   function checkAnswer() {
     if (el.btnCheck.disabled || isCheckMode) return;
@@ -931,9 +973,8 @@
     let errorsThisRound = 0;
     let isTriShapeError = false;
 
-    // 1. 基本陣列驗證
     Object.keys(currentWord.slots).forEach(pIdxStr => {
-      const pIdx = parseInt(pIdxStr);
+      const pIdx = parseInt(pIdxStr, 10);
       const target = currentWord.slots[pIdx];
       const actualSlot = gridState.indexOf(pIdx);
 
@@ -950,15 +991,14 @@
       }
     });
 
-    // 2. 針對「品字結構」的強制形狀檢查 (必須是上 1，下 2)
     if (isAllCorrect && currentWord.type === 'tri') {
       const pos0 = gridState.indexOf(0);
       const pos1 = gridState.indexOf(1);
       const pos2 = gridState.indexOf(2);
-      
+
       const topCount = [pos0, pos1, pos2].filter(p => p >= 0 && p <= 2).length;
       const bottomCount = [pos0, pos1, pos2].filter(p => p >= 6 && p <= 8).length;
-      
+
       if (topCount !== 1 || bottomCount !== 2) {
         isAllCorrect = false;
         isTriShapeError = true;
@@ -988,17 +1028,17 @@
       el.phasePill.className = 'phase-pill phase-watch';
       el.phasePill.textContent = '⚠️ 有錯誤';
       el.feedbackStrip.className = 'feedback-strip fb-miss';
-      
+
       if (isTriShapeError) {
-        el.feedbackStrip.textContent = `❌ 品字結構需為「上 1 下 2」，請將所有部件退回重放。`;
+        el.feedbackStrip.textContent = '❌ 品字結構需為「上 1 下 2」，請將所有部件退回重放。';
       } else {
-        el.feedbackStrip.textContent = `❌ 有 ${errorsThisRound} 個部件位置不對，請紅框處的部件退回並重新放置。`;
+        el.feedbackStrip.textContent = `❌ 有 ${errorsThisRound} 個部件位置不對，請將紅框處的部件退回並重新放置。`;
       }
 
       setTimeout(() => {
         isCheckMode = false;
         el.btnCheck.disabled = false;
-        
+
         for (let i = 0; i < 9; i++) {
           const pIdx = gridState[i];
           if (pIdx !== null) {
@@ -1010,7 +1050,6 @@
               valid = (target === i);
             }
 
-            // 如果品字形狀排錯了，強制退回所有部件
             if (isTriShapeError) {
               valid = false;
             }
@@ -1030,15 +1069,183 @@
   }
 
   /* ============================================================
-     9. 結束與報告
+     9. 結束與 SOAP 雙版本生成
      ============================================================ */
+  function getScopedRecords(current, allHistory) {
+    const curStu = current.student || cfg.student || '';
+    const scoped = curStu
+      ? allHistory.filter(function (r) { return (r.student || '') === curStu; })
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+    const dShort = (DIFFICULTY[ctx.diff] && DIFFICULTY[ctx.diff].short) || ctx.diff || '';
+    const acc = ctx.acc;
+    const errs = ctx.errors;
+
+    const trendPart = n > 1
+      ? `累計${n}次均準${(records.reduce(function (s, r) { return s + (Number(r.acc) || 0); }, 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = acc < 75 || errs >= 4
+      ? '搭結構線與字卡練空間定位'
+      : (errs > 0
+        ? '先辨認結構再放件並減錯'
+        : '維持精準度並升階複合結構');
+
+    const stuPart = ctx.student ? `(${ctx.student})` : '';
+    let text = `【OT漢字拼砌】${stuPart}${dShort}｜準${acc}%、錯${errs}、操${ctx.attempts}。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT漢字拼砌】${dShort}｜準${acc}%、錯${errs}、操${ctx.attempts}。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：準確率 ${ctx.acc}%、拼砌錯誤 ${ctx.errors} 次、總操作 ${ctx.attempts} 次、平均每題 ${ctx.avgTime} 秒。`
+      ].join('\n');
+    }
+
+    const meanAcc = (records.reduce(function (s, r) { return s + (Number(r.acc) || 0); }, 0) / n).toFixed(1);
+    const meanErr = (records.reduce(function (s, r) { return s + (Number(r.errors) || 0); }, 0) / n).toFixed(1);
+    const meanAtt = (records.reduce(function (s, r) { return s + (Number(r.attempts) || 0); }, 0) / n).toFixed(1);
+
+    const chronological = records.slice().reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const accDeltaFromFirst = ctx.acc - Number(earliest.acc || 0);
+    const errDeltaFromFirst = ctx.errors - Number(earliest.errors || 0);
+    const accDeltaFromPrev = ctx.acc - Number(previous.acc || 0);
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyAcc = earlySlice.reduce(function (s, r) { return s + Number(r.acc || 0); }, 0) / earlySlice.length;
+      const recentAcc = recentSlice.reduce(function (s, r) { return s + Number(r.acc || 0); }, 0) / recentSlice.length;
+      const earlyErr = earlySlice.reduce(function (s, r) { return s + Number(r.errors || 0); }, 0) / earlySlice.length;
+      const recentErr = recentSlice.reduce(function (s, r) { return s + Number(r.errors || 0); }, 0) / recentSlice.length;
+
+      if (recentAcc - earlyAcc >= 8 || earlyErr - recentErr >= 1.5) {
+        trendDesc = `後期平均準確率 ${recentAcc.toFixed(0)}%（前期 ${earlyAcc.toFixed(0)}%）、平均錯誤 ${recentErr.toFixed(1)} 次（前期 ${earlyErr.toFixed(1)} 次），漢字空間結構佈局與部件辨識呈現進步`;
+      } else if (earlyAcc - recentAcc >= 8 || recentErr - earlyErr >= 1.5) {
+        trendDesc = `後期平均準確率 ${recentAcc.toFixed(0)}%（前期 ${earlyAcc.toFixed(0)}%）、平均錯誤 ${recentErr.toFixed(1)} 次（前期 ${earlyErr.toFixed(1)} 次），可能受題庫升階（如品字、包圍或全結構混合）影響`;
+      } else {
+        trendDesc = `前後期準確率（${earlyAcc.toFixed(0)}% → ${recentAcc.toFixed(0)}%）與錯誤次數（${earlyErr.toFixed(1)} → ${recentErr.toFixed(1)} 次）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次準確率${accDeltaFromPrev >= 0 ? `提升 ${accDeltaFromPrev}%` : `變動 ${accDeltaFromPrev}%`}（前次 ${previous.acc}%）`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均準確率 ${meanAcc}%、平均錯誤 ${meanErr} 次、平均操作數 ${meanAtt} 次。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（準確率 ${earliest.acc}%／錯誤 ${earliest.errors} 次）準確率${accDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(accDeltaFromFirst)}%、錯誤${errDeltaFromFirst <= 0 ? '減少' : '增加'} ${Math.abs(errDeltaFromFirst)} 次。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(ctx, allHistory) {
+    const { total, acc, avgTime, firstDelay, correctTrials, totalTrials, errors, attempts } = ctx;
+    const today = new Date().toISOString().split('T')[0];
+    const diffLabel = DIFFICULTY[ctx.diff].label;
+    const modeLabel = MODE_LABEL[ctx.mode];
+
+    const setupLine = `訓練設定：${diffLabel}｜${modeLabel}｜共 ${totalTrials} 題漢字拼砌（結構輔助線${showGuideLine ? '開啟' : '關閉'}）`;
+
+    const perfParts = [
+      `總完成時間 ${fmtSec(total)} 秒`,
+      `平均每題 ${avgTime} 秒`,
+      `拼砌準確率 ${acc}%（一次過關 ${correctTrials}/${totalTrials} 題）`,
+      `總操作次數 ${attempts} 次（錯誤放置 ${errors} 次）`,
+      `首次放置延遲 ${firstDelay} 秒`
+    ];
+    const perfLine = `表現數據：${perfParts.join('，')}。`;
+
+    const errParts = [];
+    if (errors === 0) {
+      errParts.push('零錯誤，部件位置與空間比例判斷完全正確');
+    } else {
+      errParts.push(`錯誤放置 ${errors} 次，出現空間佈局錯位（如左右顛倒、上下錯置、包圍內外互換或品字形狀不符）`);
+      if (attempts > totalTrials * 3) {
+        errParts.push('操作次數偏多，過程中包含較多嘗試與退回，顯示空間定位信心度較低');
+      }
+    }
+    if (parseFloat(firstDelay) > 3) {
+      errParts.push(`首次放置延遲 ${firstDelay} 秒偏長，可能涉及視覺掃描或結構分析時間較長`);
+    }
+    const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
+
+    let obs = '';
+    if (acc === 100 && errors === 0) {
+      obs = `個案對中文字形結構（包含左右、上下、半包圍與品字）具備良好的空間分析能力，且部件辨識精準。建議可進階至更複雜的結構組合或結合實際書寫練習。`;
+    } else if (acc >= 75) {
+      obs = `個案能完成大部分拼砌，僅在特定結構（如品字或包圍）出現錯位，反映空間佈局策略尚在發展中。建議在紙上練習時加入田字格輔助線，並要求先指認結構再下筆。`;
+    } else {
+      obs = `個案拼砌準確率偏低，且操作次數較多，顯示對部件空間關係的掌握較弱。建議先以實體積木或大字卡進行一對一示範，先建立「左窄右寬」或「內外結構」等基本概念，再過渡到書寫。`;
+    }
+    const obsLine = `臨床觀察：${obs}`;
+    const longitudinalBlock = `【歷次紀錄縱向整合分析】\n${analyzeAllHistory(ctx, allHistory)}`;
+    const header = `【OT 臨床訓練紀錄：漢字部件結構拼砌 (Chinese Radical Assembly)】`;
+    const dateLine = `日期：${today}${ctx.student ? ` ｜ 個案：${ctx.student}` : ''}`;
+
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine, '---', longitudinalBlock].join('\n');
+  }
+
+  function renderSoapOutput(ctx, allHistory) {
+    if (!ctx) return;
+    const isBrief = soapFormat === 'brief';
+    if (el.btnSoapBrief) el.btnSoapBrief.classList.toggle('active', isBrief);
+    if (el.btnSoapDetail) el.btnSoapDetail.classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(ctx, allHistory)
+      : buildDetailSoapText(ctx, allHistory);
+
+    el.soapSummaryText.textContent = text;
+    const len = text.length;
+    if (el.soapCharMeta) {
+      if (isBrief) {
+        el.soapCharMeta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+        el.soapCharMeta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+      } else {
+        el.soapCharMeta.textContent = `字數：${len} 字（詳細縱向版）`;
+        el.soapCharMeta.classList.remove('over-limit');
+      }
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+  }
+  window.switchSoapFormat = switchSoapFormat;
+
   function finishSession() {
     if (runState === 'finished') return;
     runState = 'finished';
     endTime = performance.now();
     const total = Math.max(1, endTime - startTime);
-    const acc = Math.round((correctTrials / totalTrials) * 100);
-    const avgTime = (total / totalTrials / 1000).toFixed(1);
+    const acc = totalTrials > 0 ? Math.round((correctTrials / totalTrials) * 100) : 0;
+    const avgTime = totalTrials > 0 ? (total / totalTrials / 1000).toFixed(1) : '0.0';
     const firstDelay = (firstActionTime / 1000).toFixed(1);
 
     el.liveTime.textContent = fmtSec(total) + 's';
@@ -1052,9 +1259,20 @@
     el.sumAttempts.textContent = totalAttempts;
     el.sumFirstDelay.textContent = firstDelay + 's';
 
-    el.soapSummaryText.textContent = buildSoapText({
-      total, acc, avgTime, firstDelay, correctTrials, totalTrials
-    });
+    const ctx = {
+      student: cfg.student || '',
+      diff: cfg.diff,
+      mode: cfg.mode,
+      total,
+      acc,
+      avgTime,
+      firstDelay,
+      correctTrials,
+      totalTrials,
+      errors: totalErrors,
+      attempts: totalAttempts
+    };
+    lastSessionCtx = ctx;
 
     saveHistory({
       ts: Date.now(),
@@ -1062,65 +1280,20 @@
       diff: cfg.diff,
       mode: cfg.mode,
       total: Math.round(total),
-      acc: acc,
+      acc,
       errors: totalErrors,
       attempts: totalAttempts,
       firstDelay: Math.round(firstActionTime)
     });
 
-    renderHistory();
+    const allHistory = loadHistory();
+    renderSoapOutput(ctx, allHistory);
+    renderHistory(allHistory);
 
     el.arenaCard.style.display = 'none';
     el.statusStrip.style.display = 'none';
     el.summaryCard.classList.add('show');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function buildSoapText(ctx) {
-    const { total, acc, avgTime, firstDelay, correctTrials, totalTrials } = ctx;
-    const today = new Date().toISOString().split('T')[0];
-    const diffLabel = DIFFICULTY[cfg.diff].label;
-    const modeLabel = MODE_LABEL[cfg.mode];
-
-    const setupLine = `訓練設定：${diffLabel}｜${modeLabel}｜共 ${totalTrials} 題漢字拼砌（結構輔助線${showGuideLine ? '開啟' : '關閉'}）`;
-
-    const perfParts = [
-      `總完成時間 ${fmtSec(total)} 秒`,
-      `平均每題 ${avgTime} 秒`,
-      `拼砌準確率 ${acc}%（一次過關 ${correctTrials}/${totalTrials} 題）`,
-      `總操作次數 ${totalAttempts} 次（錯誤放置 ${totalErrors} 次）`,
-      `首次放置延遲 ${firstDelay} 秒`
-    ];
-    const perfLine = `表現數據：${perfParts.join('，')}。`;
-
-    const errParts = [];
-    if (totalErrors === 0) {
-      errParts.push('零錯誤，部件位置與空間比例判斷完全正確');
-    } else {
-      errParts.push(`錯誤放置 ${totalErrors} 次，出現空間佈局錯位（如左右顛倒、上下錯置或包圍結構內外互換）`);
-      if (totalAttempts > totalTrials * 3) {
-        errParts.push('操作次數偏多，過程中包含較多嘗試與退回，顯示空間定位信心度較低');
-      }
-    }
-    if (parseFloat(firstDelay) > 3) {
-      errParts.push(`首次放置延遲 ${firstDelay} 秒偏長，可能涉及視覺掃描或結構分析時間較長`);
-    }
-    const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
-
-    let obs = '';
-    if (acc === 100 && totalErrors === 0) {
-      obs = `個案對中文字形結構（包含左右、上下、半包圍與品字）具備良好的空間分析能力，且部件辨識精準。建議可進階至更複雜的結構組合或結合實際書寫練習。`;
-    } else if (acc >= 75) {
-      obs = `個案能完成大部分拼砌，僅在特定結構（如品字或包圍）出現錯位，反映空間佈局策略尚在發展中。建議在紙上練習時加入田字格輔助線，並要求先指認結構再下筆。`;
-    } else {
-      obs = `個案拼砌準確率偏低，且操作次數較多，顯示對部件空間關係的掌握較弱。建議先以實體積木或大字卡進行一對一示範，先建立「左窄右寬」或「內外結構」等基本概念，再過渡到書寫。`;
-    }
-    const obsLine = `臨床觀察：${obs}`;
-
-    const header = `【OT 臨床訓練紀錄：漢字部件結構拼砌 (Chinese Radical Assembly)】`;
-    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
-
-    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
   }
 
   /* ============================================================
@@ -1142,22 +1315,23 @@
     } catch (e) {}
   }
 
-  function renderHistory() {
-    const arr = loadHistory();
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
     if (!arr.length) {
       el.historyPanel.style.display = 'none';
       return;
     }
     el.historyPanel.style.display = 'block';
 
-    const rows = arr.slice(0, 8).map(function (h) {
+    const rows = arr.slice(0, 10).map(function (h, idx) {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' +
         String(d.getMinutes()).padStart(2, '0');
       const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label.split('（')[0] : h.diff;
+      const tag = idx === 0 ? ' <strong style="color:var(--primary);">(本次)</strong>' : '';
       return '<tr>' +
-        '<td>' + ds + '</td>' +
+        '<td>' + ds + tag + '</td>' +
         '<td>' + diffLabel + '</td>' +
         '<td>' + fmtSec(h.total) + 's</td>' +
         '<td>' + h.acc + '%</td>' +
@@ -1172,9 +1346,16 @@
       '</tr></thead><tbody>' + rows + '</tbody>';
   }
 
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要');
+  }
+
   function clearHistory() {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
+    renderHistory([]);
+    renderSoapOutput(lastSessionCtx, lastSessionCtx ? [lastSessionCtx] : []);
     showToast('已清除本裝置的歷史紀錄');
   }
 
@@ -1183,24 +1364,25 @@
      ============================================================ */
   function copySoap() {
     const text = el.soapSummaryText.textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已複製 SOAP 評估紀錄至剪貼簿'),
-        () => fallbackCopy(text)
+        () => showToast(`已複製${label} SOAP 評估紀錄至剪貼簿`),
+        () => fallbackCopy(text, label)
       );
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, label);
     }
   }
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, label) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    try { document.execCommand('copy'); showToast(`已複製${label} SOAP 紀錄`); }
     catch (e) { showToast('複製失敗，請手動選取'); }
     document.body.removeChild(ta);
   }
@@ -1220,6 +1402,7 @@
     el.targetChar.textContent = '？';
     el.targetStructure.textContent = '準備開始';
 
+    el.radicalGrid.classList.toggle('guide-off', !showGuideLine);
     el.radicalGrid.innerHTML = '';
     for (let i = 0; i < 9; i++) {
       const cell = document.createElement('div');
@@ -1256,6 +1439,11 @@
         el.btnGuideLine.classList.remove('active-scaffold');
         el.btnGuideLine.textContent = '📏 結構輔助線：關';
       }
+      if (currentWord) {
+        renderGrid();
+      } else {
+        el.radicalGrid.classList.toggle('guide-off', !showGuideLine);
+      }
     });
     el.soundToggleBtn.addEventListener('click', toggleSound);
     el.btnRestartTop.addEventListener('click', () => {
@@ -1272,6 +1460,7 @@
       prepareIdleState();
       startSession();
     });
+    if (el.btnRefreshSoap) el.btnRefreshSoap.addEventListener('click', refreshSoapFromHistory);
     el.btnCopySoap.addEventListener('click', copySoap);
     el.btnClearHistory.addEventListener('click', clearHistory);
   }
