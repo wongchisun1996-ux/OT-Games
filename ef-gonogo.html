@@ -391,7 +391,6 @@
       white-space: nowrap;
     }
 
-    /* 刺激時限進度條 */
     .stim-timer-track {
       position: absolute;
       bottom: 0;
@@ -466,6 +465,7 @@
       gap: 4px;
       user-select: none;
       touch-action: manipulation;
+      font-family: inherit;
     }
     .go-trigger-btn:active {
       transform: scale(0.95);
@@ -477,7 +477,7 @@
       opacity: 0.9;
     }
 
-    /* 5. 結算與臨床報告卡片（對齊標準版式） */
+    /* 5. 結算與臨床報告卡片 */
     .summary-card {
       display: none;
       background: var(--card);
@@ -524,6 +524,49 @@
       font-weight: 700;
       margin-top: 4px;
     }
+
+    /* SOAP 模式切換列 */
+    .soap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .soap-mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-hover);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .soap-char-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .soap-char-meta.over-limit {
+      color: var(--danger);
+    }
+
     .soap-box {
       background: var(--primary-soft);
       border: 1px solid #fcd34d;
@@ -574,7 +617,13 @@
     }
     .history-table td { font-variant-numeric: tabular-nums; }
     .history-table tr:last-child td { border-bottom: none; }
-    .history-actions { margin-top: 12px; text-align: right; }
+    .history-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .summary-actions {
       display: flex;
@@ -707,7 +756,7 @@
       <div class="summary-header">
         <div style="font-size:38px; margin-bottom:6px;">🏆</div>
         <h2>反應抑制與衝動控制 (Go/No-Go) 訓練完成！</h2>
-        <p style="color:var(--muted); font-size:14px;">以下為本次煞車抑制能力、反應速度與穩定度分析</p>
+        <p style="color:var(--muted); font-size:14px;">以下為本次煞車抑制能力、反應速度與歷次縱向病歷分析</p>
       </div>
 
       <div class="metrics-grid">
@@ -733,21 +782,30 @@
         </div>
       </div>
 
+      <div class="soap-toolbar">
+        <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+          <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+          <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+        </div>
+        <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+      </div>
+
       <div class="soap-box" id="soapSummaryText"></div>
 
       <!-- 歷次紀錄（本裝置） -->
       <div class="history-panel" id="historyPanel" style="display:none;">
-        <h3>📈 歷次紀錄（本裝置）</h3>
+        <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
         <div class="history-table-wrap">
           <table class="history-table" id="historyTable"></table>
         </div>
         <div class="history-actions">
+          <button type="button" class="btn btn-outline" onclick="refreshSoapFromHistory()">🔄 依目前紀錄重新彙整 SOAP</button>
           <button type="button" class="btn btn-secondary" onclick="clearHistory()">清除本裝置紀錄</button>
         </div>
       </div>
 
       <div class="summary-actions">
-        <button type="button" class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button type="button" class="btn btn-primary" onclick="copySoapNote()">📋 複製目前版本 SOAP</button>
         <button type="button" class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
@@ -757,7 +815,6 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  // 三種主題刺激向量圖形定義
   const THEMES = {
     space: {
       greenName: '綠燈星艦（通行）',
@@ -836,8 +893,15 @@
     }
   };
 
+  const RULE_SHORT = {
+    'classic': '綠行紅停',
+    'reverse': '規則反轉',
+    'conditional': '雙重條件'
+  };
+
+  const BRIEF_MAX_CHARS = 150;
   const HISTORY_KEY = 'ot-space-gonogo-history-v1';
-  const MAX_HISTORY = 12;
+  const MAX_HISTORY = 20;
 
   let soundEnabled = true;
   let audioCtx = null;
@@ -846,12 +910,11 @@
 
   let trialQueue = [];
   let currentTrialIdx = 0;
-  let gameState = 'idle'; // 'countdown' | 'isi' | 'stimulus' | 'feedback' | 'done'
+  let gameState = 'idle';
   let stimStartTime = 0;
   let trialResponded = false;
   let stepTimeoutId = null;
 
-  // 臨床表現數據
   let goTotal = 0;
   let goHits = 0;
   let omissionErrors = 0;
@@ -863,6 +926,9 @@
   let scaffoldActive = false;
   let scaffoldUsedCount = 0;
   let goReactionTimesMs = [];
+
+  let lastSessionSnapshot = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
 
   function playTone(type) {
     if (!soundEnabled) return;
@@ -1024,7 +1090,6 @@
       }
     }
 
-    // 洗牌並避免第一題就出現 No-Go，讓個案先建立 Go 反應習慣
     for (let k = trials.length - 1; k > 0; k--) {
       const r = Math.floor(Math.random() * (k + 1));
       [trials[k], trials[r]] = [trials[r], trials[k]];
@@ -1064,7 +1129,6 @@
     document.getElementById('arenaCard').style.display = 'block';
     document.getElementById('statusStrip').style.display = 'flex';
 
-    // 1.25 秒起飛預備倒數
     gameState = 'countdown';
     const vp = document.getElementById('signalViewport');
     vp.className = 'signal-viewport';
@@ -1283,6 +1347,194 @@
     };
   }
 
+  function getScopedRecords(current, allHistory) {
+    const scoped = studentLabel
+      ? allHistory.filter(r => (r.student || '') === studentLabel)
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(current, allHistory) {
+    const rShort = RULE_SHORT[current.ruleMode] || current.ruleMode || '';
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+    const rtText = current.hasGoRt ? `${Number(current.meanSec).toFixed(2)}s` : '-';
+
+    const trendPart = n > 1
+      ? `累計${n}次均煞${(records.reduce((s, r) => s + (Number(r.inhibitRate) || 0), 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = current.inhibitRate >= 80 && current.commissionErrors <= 1 && current.prematureTaps <= 1
+      ? (current.ruleMode === 'classic' ? '可進階反轉或雙重煞車' : '維持高干擾衝突監控')
+      : (current.commissionErrors >= 2 || current.prematureTaps >= 2
+        ? '加強自我停頓口訣與緩衝'
+        : '維持警覺與穩定節奏');
+
+    const stuPart = studentLabel ? `(${studentLabel})` : '';
+    let text = `【OT抑制衝動Go/No-Go】${stuPart}${rShort}｜煞${current.inhibitRate}%、Go${current.goAcc}%、誤${current.commissionErrors}次、均${rtText}。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT抑制衝動Go/No-Go】${rShort}｜煞${current.inhibitRate}%、Go${current.goAcc}%、誤${current.commissionErrors}次、均${rtText}。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(current, allHistory) {
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：No-Go 煞車抑制成功率 ${current.inhibitRate}%、Go 執行正確率 ${current.goAcc}%、衝動誤按 ${current.commissionErrors} 次／漏按 ${current.omissionErrors} 次／搶按 ${current.prematureTaps} 次${current.hasGoRt ? `、平均執行反應 ${Number(current.meanSec).toFixed(2)}s（SD ${Number(current.sdSec).toFixed(2)}s）` : ''}，可作為後續縱向追蹤之基準。`
+      ].join('\n');
+    }
+
+    const meanInh = (records.reduce((s, r) => s + (Number(r.inhibitRate) || 0), 0) / n).toFixed(1);
+    const maxInh = Math.max(...records.map(r => Number(r.inhibitRate) || 0));
+    const minInh = Math.min(...records.map(r => Number(r.inhibitRate) || 0));
+
+    const meanGo = (records.reduce((s, r) => s + (Number(r.goAcc) || 0), 0) / n).toFixed(1);
+    const totalCommAll = records.reduce((s, r) => s + (Number(r.commissionErrors) || 0), 0);
+    const totalOmAll = records.reduce((s, r) => s + (Number(r.omissionErrors) || 0), 0);
+    const totalPremAll = records.reduce((s, r) => s + (Number(r.prematureTaps) || 0), 0);
+
+    const validMeans = records.map(r => r.meanSec).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+    const meanRtAll = validMeans.length > 0
+      ? `${(validMeans.reduce((a, b) => a + Number(b), 0) / validMeans.length).toFixed(2)}s`
+      : '-';
+
+    const chronological = [...records].reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const inhDeltaFromFirst = current.inhibitRate - earliest.inhibitRate;
+    const inhDeltaFromPrev = current.inhibitRate - previous.inhibitRate;
+    const commDeltaFromPrev = current.commissionErrors - previous.commissionErrors;
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyMeanInh = earlySlice.reduce((s, r) => s + r.inhibitRate, 0) / earlySlice.length;
+      const recentMeanInh = recentSlice.reduce((s, r) => s + r.inhibitRate, 0) / recentSlice.length;
+      const stageDiff = recentMeanInh - earlyMeanInh;
+
+      if (stageDiff >= 5) {
+        trendDesc = `後期平均煞車抑制率（${recentMeanInh.toFixed(1)}%）較前期（${earlyMeanInh.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，優勢反應煞車與衝動控制呈現穩定進步`;
+      } else if (stageDiff <= -5) {
+        trendDesc = `後期平均煞車抑制率（${recentMeanInh.toFixed(1)}%）較前期（${earlyMeanInh.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，可能受規則反轉／雙重條件干擾、速度提升或疲勞影響`;
+      } else {
+        trendDesc = `前後期平均煞車抑制率維持穩定（前期 ${earlyMeanInh.toFixed(1)}% → 後期 ${recentMeanInh.toFixed(1)}%）`;
+      }
+    } else {
+      trendDesc = `較前次煞車抑制率${inhDeltaFromPrev > 0 ? `提升 ${inhDeltaFromPrev}%` : (inhDeltaFromPrev < 0 ? `下降 ${Math.abs(inhDeltaFromPrev)}%` : `持平（${current.inhibitRate}%）`)}，衝動誤按${commDeltaFromPrev < 0 ? `減少 ${Math.abs(commDeltaFromPrev)} 次` : (commDeltaFromPrev > 0 ? `增加 ${commDeltaFromPrev} 次` : '持平')}`;
+    }
+
+    const modeStats = {};
+    records.forEach(r => {
+      const k = RULE_SHORT[r.ruleMode] || r.ruleMode || '一般';
+      if (!modeStats[k]) modeStats[k] = { count: 0, inhSum: 0 };
+      modeStats[k].count++;
+      modeStats[k].inhSum += Number(r.inhibitRate) || 0;
+    });
+    const modeSummary = Object.entries(modeStats)
+      .map(([k, st]) => `${k} ${st.count} 次（均煞 ${(st.inhSum / st.count).toFixed(0)}%）`)
+      .join('、');
+
+    let impulsePatternNote = '';
+    if (totalCommAll + totalPremAll === 0) {
+      impulsePatternNote = `歷次累計零衝動誤按與零搶按（漏按 ${totalOmAll} 次），反應煞車抑制穩定。`;
+    } else {
+      impulsePatternNote = `歷次累計衝動誤按 ${totalCommAll} 次、間隔期搶按 ${totalPremAll} 次、漏按 ${totalOmAll} 次；${totalCommAll >= totalPremAll ? '以訊號出現時優勢反應煞車不及為主' : '以等待期預期性搶按較為明顯'}。`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均煞車抑制率 ${meanInh}%（區間 ${minInh}%～${maxInh}%），平均 Go 正確率 ${meanGo}%，平均執行反應 ${meanRtAll}。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（${earliest.inhibitRate}%）${inhDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(inhDeltaFromFirst)}%。`,
+      `• 抑制規則分佈：涵蓋 ${modeSummary}。`,
+      `• 累計衝動與錯誤剖析：${impulsePatternNote}`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(current, allHistory) {
+    const today = new Date().toISOString().split('T')[0];
+    const ruleLabel = document.getElementById('ruleModeSelect').selectedOptions[0].text.split('（')[0];
+    const themeLabel = document.getElementById('themeSelect').selectedOptions[0].text;
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+
+    const setupLine = `訓練設定：${ruleLabel}｜${themeLabel}｜${diffLabel}｜共 ${trialQueue.length} 試次（口語煞車緩衝開啟 ${scaffoldUsedCount} 次）`;
+    const rtText = current.hasGoRt
+      ? `${Number(current.meanSec).toFixed(2)} 秒（標準差 SD = ${Number(current.sdSec).toFixed(2)} 秒）`
+      : '無有效執行反應';
+    const perfLine = `本次表現：No-Go 煞車抑制成功率 ${current.inhibitRate}%（成功抑制 ${nogoSaved}/${nogoTotal} 次），Go 執行正確率 ${current.goAcc}%（命中 ${goHits}/${goTotal} 次），平均執行反應時間 ${rtText}。`;
+    const errLine = `本次錯誤與行為分析：衝動誤按（Commission Error） ${current.commissionErrors} 次；漏按（Omission Error） ${current.omissionErrors} 次；間隔期搶按（Premature Tap） ${current.prematureTaps} 次。`;
+
+    let planTip = '';
+    if (current.inhibitRate >= 80 && current.commissionErrors <= 1 && current.prematureTaps <= 1) {
+      planTip = `個案在高頻率執行誘發情境下能有效煞車抑制優勢反應，反應時間穩定度佳；後續可進階至「規則反轉煞車」或「雙重條件煞車」模式，進一步挑戰認知彈性與衝突監控能力。`;
+    } else if (current.commissionErrors >= 2 || current.prematureTaps >= 2) {
+      planTip = `個案在優勢反應啟動後較易出現衝動誤按（煞車不及）或間隔期搶按行為，建議搭配「內在語言自我指導（默唸：停一下，看清楚再按）」並適度開啟口語煞車緩衝延長辨識窗口，穩定後再逐步褪除提示。`;
+    } else {
+      planTip = `個案具備基本煞車抑制能力，惟在速度與準確度平衡上仍可強化（漏按 ${current.omissionErrors} 次），建議引導維持持續性警覺並保持穩定的作答節奏。`;
+    }
+
+    const longitudinalBlock = analyzeAllHistory(current, allHistory);
+
+    return [
+      `【OT 臨床訓練紀錄：反應抑制與衝動控制 (Go/No-Go Response Inhibition)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      setupLine,
+      perfLine,
+      errLine,
+      `---`,
+      `【歷次紀錄縱向整合分析】`,
+      longitudinalBlock,
+      `---`,
+      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      planTip
+    ].join('\n');
+  }
+
+  function renderSoapOutput(current, allHistory) {
+    const isBrief = soapFormat === 'brief';
+    document.getElementById('btnSoapBrief').classList.toggle('active', isBrief);
+    document.getElementById('btnSoapDetail').classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(current, allHistory)
+      : buildDetailSoapText(current, allHistory);
+
+    document.getElementById('soapSummaryText').textContent = text;
+    const len = text.length;
+    const metaEl = document.getElementById('soapCharMeta');
+
+    if (isBrief) {
+      metaEl.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+      metaEl.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+    } else {
+      metaEl.textContent = `字數：${len} 字（詳細縱向版）`;
+      metaEl.classList.remove('over-limit');
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (targetRec) {
+      renderSoapOutput(targetRec, allHistory);
+    }
+  }
+
   function finishSession() {
     clearTimeout(stepTimeoutId);
     gameState = 'done';
@@ -1300,18 +1552,7 @@
     document.getElementById('sumMeanRt').textContent = hasGoRt ? `${rtStats.meanSec.toFixed(2)}s` : '-';
     document.getElementById('sumRtSd').textContent = hasGoRt ? `${rtStats.sdSec.toFixed(2)}s` : '-';
 
-    const history = loadHistory();
-    const prevRecord = history.length > 0 ? history[0] : null;
-
-    document.getElementById('soapSummaryText').textContent = buildSoapText({
-      inhibitRate,
-      goAcc,
-      rtStats,
-      hasGoRt,
-      prevRecord
-    });
-
-    saveHistory({
+    const currentRecord = {
       ts: Date.now(),
       student: studentLabel,
       ruleMode: document.getElementById('ruleModeSelect').value,
@@ -1321,69 +1562,24 @@
       commissionErrors,
       omissionErrors,
       prematureTaps: isiPrematureTaps,
+      hasGoRt,
       meanSec: hasGoRt ? rtStats.meanSec : null,
       sdSec: hasGoRt ? rtStats.sdSec : null,
       scaffoldCount: scaffoldUsedCount
-    });
+    };
 
-    renderHistory();
+    lastSessionSnapshot = currentRecord;
+
+    saveHistory(currentRecord);
+    const allHistory = loadHistory();
+
+    renderSoapOutput(currentRecord, allHistory);
+    renderHistory(allHistory);
 
     document.getElementById('arenaCard').style.display = 'none';
     document.getElementById('statusStrip').style.display = 'none';
     document.getElementById('summaryCard').classList.add('show');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function buildSoapText(ctx) {
-    const { inhibitRate, goAcc, rtStats, hasGoRt, prevRecord } = ctx;
-    const today = new Date().toISOString().split('T')[0];
-    const ruleMode = document.getElementById('ruleModeSelect').value;
-    const ruleLabel = document.getElementById('ruleModeSelect').selectedOptions[0].text.split('（')[0];
-    const themeLabel = document.getElementById('themeSelect').selectedOptions[0].text;
-    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
-
-    const setupLine = `訓練設定：${ruleLabel}｜${themeLabel}｜${diffLabel}｜共 ${trialQueue.length} 試次（口語煞車緩衝開啟 ${scaffoldUsedCount} 次）`;
-    const rtText = hasGoRt ? `${rtStats.meanSec.toFixed(2)} 秒（標準差 SD = ${rtStats.sdSec.toFixed(2)} 秒）` : '無有效執行反應';
-    const perfLine = `表現數據：No-Go 煞車抑制成功率 ${inhibitRate}%（成功抑制 ${nogoSaved}/${nogoTotal} 次），Go 執行正確率 ${goAcc}%（命中 ${goHits}/${goTotal} 次），平均執行反應時間 ${rtText}。`;
-    const errLine = `錯誤與行為分析：衝動誤按（Commission Error） ${commissionErrors} 次；漏按（Omission Error） ${omissionErrors} 次；間隔期搶按（Premature Tap） ${isiPrematureTaps} 次。`;
-
-    let historyNote = '這是本裝置的首次訓練紀錄。';
-    if (prevRecord) {
-      const inhDiff = inhibitRate - prevRecord.inhibitRate;
-      const commDiff = commissionErrors - prevRecord.commissionErrors;
-      const modeNameMap = { classic: '基礎綠行紅停', reverse: '規則反轉煞車', conditional: '雙重條件煞車' };
-      const modeNote = prevRecord.ruleMode !== ruleMode
-        ? `（上次為${modeNameMap[prevRecord.ruleMode] || ''}模式）`
-        : '';
-
-      if (inhDiff > 0 || (inhDiff === 0 && commDiff < 0)) {
-        historyNote = `與上次相比${modeNote}，No-Go 煞車抑制率${inhDiff > 0 ? `提升 ${inhDiff}%（上次 ${prevRecord.inhibitRate}%）` : `維持 ${inhibitRate}%`}，衝動誤按次數${commDiff <= 0 ? `減少 ${Math.abs(commDiff)} 次` : `增加 ${commDiff} 次`}（上次 ${prevRecord.commissionErrors} 次），顯示優勢反應煞車抑制與行為自我監控能力有所進步。`;
-      } else if (inhDiff < 0 || commDiff > 0) {
-        historyNote = `與上次相比${modeNote}，No-Go 煞車抑制率為 ${inhibitRate}%（上次 ${prevRecord.inhibitRate}%），衝動誤按為 ${commissionErrors} 次（上次 ${prevRecord.commissionErrors} 次），可能受到規則轉換（如反轉／雙重條件干擾）或速度壓力誘發優勢反應影響。`;
-      } else {
-        historyNote = `與上次相比${modeNote}，No-Go 煞車抑制率（${inhibitRate}%）與衝動誤按（${commissionErrors} 次）均維持穩定表現。`;
-      }
-    }
-
-    let planTip = '';
-    if (inhibitRate >= 80 && commissionErrors <= 1 && isiPrematureTaps <= 1) {
-      planTip = `個案在高頻率執行誘發情境下能有效煞車抑制優勢反應，反應時間穩定度佳；後續可進階至「規則反轉煞車」或「雙重條件煞車」模式，進一步挑戰認知彈性與衝突監控能力。`;
-    } else if (commissionErrors >= 2 || isiPrematureTaps >= 2) {
-      planTip = `個案在優勢反應啟動後較易出現衝動誤按（煞車不及）或間隔期搶按行為，建議搭配「內在語言自我指導（默唸：停一下，看清楚再按）」並適度開啟口語煞車緩衝延長辨識窗口，穩定後再逐步褪除提示。`;
-    } else {
-      planTip = `個案具備基本煞車抑制能力，惟在速度與準確度平衡上仍可強化（漏按 ${omissionErrors} 次），建議引導維持持續性警覺並保持穩定的作答節奏。`;
-    }
-
-    const obsLine = `臨床觀察：${historyNote} ${planTip}`;
-
-    return [
-      `【OT 臨床訓練紀錄：反應抑制與衝動控制 (Go/No-Go Response Inhibition)】`,
-      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
-      setupLine,
-      perfLine,
-      errLine,
-      obsLine
-    ].join('\n');
   }
 
   function loadHistory() {
@@ -1402,8 +1598,8 @@
     } catch (e) {}
   }
 
-  function renderHistory() {
-    const arr = loadHistory();
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
     const panel = document.getElementById('historyPanel');
     if (!arr.length) {
       panel.style.display = 'none';
@@ -1412,14 +1608,15 @@
     panel.style.display = 'block';
 
     const modeMap = { classic: '綠行紅停', reverse: '規則反轉', conditional: '雙重條件' };
-    const rows = arr.slice(0, 8).map(h => {
+    const rows = arr.slice(0, 12).map((h, i) => {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       const rtStr = (h.meanSec !== null && h.meanSec !== undefined) ? `${Number(h.meanSec).toFixed(2)}s` : '-';
       const sdStr = (h.sdSec !== null && h.sdSec !== undefined) ? `${Number(h.sdSec).toFixed(2)}s` : '-';
+      const tag = i === 0 ? ' <strong style="color:#d97706;">(本次)</strong>' : '';
       return `<tr>
-        <td>${ds}</td>
+        <td>${ds}${tag}</td>
         <td>${modeMap[h.ruleMode] || h.ruleMode}</td>
         <td>${h.inhibitRate}%</td>
         <td>${h.goAcc}%</td>
@@ -1437,37 +1634,51 @@
     `;
   }
 
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (!targetRec) {
+      showToast('目前尚無可分析的紀錄');
+      return;
+    }
+    renderSoapOutput(targetRec, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要！');
+  }
+
   function clearHistory() {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
-    showToast('已清除歷史紀錄');
+    renderHistory([]);
+    if (lastSessionSnapshot) {
+      renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
+    }
+    showToast('已清除本裝置的歷史紀錄');
   }
 
   function copySoapNote() {
     const text = document.getElementById('soapSummaryText').textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已複製 Go/No-Go 執行功能訓練 SOAP 摘要至剪貼簿！'),
-        () => fallbackCopy(text)
+        () => showToast(`已複製${label} Go/No-Go 執行功能訓練 SOAP 摘要至剪貼簿！`),
+        () => fallbackCopy(text, label)
       );
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, label);
     }
   }
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, label) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    try { document.execCommand('copy'); showToast(`已複製${label} SOAP 紀錄`); }
     catch (e) { showToast('複製失敗，請手動選取'); }
     document.body.removeChild(ta);
   }
 
-  // 支援電腦外接鍵盤空白鍵操作
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Space') {
       const arenaVisible = document.getElementById('arenaCard').style.display !== 'none';
