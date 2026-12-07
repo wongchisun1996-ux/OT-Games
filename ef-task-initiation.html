@@ -88,6 +88,7 @@
       justify-content: center;
       gap: 6px;
       transition: 0.15s;
+      font-family: inherit;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -165,6 +166,7 @@
       border: 1px solid #334155;
       font-size: 13px;
       font-weight: 600;
+      font-family: inherit;
     }
 
     .stats-grid {
@@ -255,7 +257,7 @@
     .rocket-vessel {
       font-size: 56px;
       line-height: 1;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s, opacity 0.4s;
       filter: drop-shadow(0 0 8px rgba(255,255,255,0.15));
       z-index: 5;
     }
@@ -312,7 +314,7 @@
       margin-top: 5px;
     }
 
-    /* 右側啟動控制台：微步驟拆解 + 5秒倒數點火 */
+    /* 右側啟動控制台 */
     .console-card {
       background: var(--panel-dark);
       border: 1px solid var(--border);
@@ -346,7 +348,6 @@
       margin-top: 3px;
     }
 
-    /* 啟動兩步驟：1. 挑出最小起步微步驟 2. 5秒倒數點火執行 */
     .step-section-title {
       font-size: 13px;
       font-weight: 800;
@@ -374,6 +375,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      font-family: inherit;
     }
     .micro-btn:hover:not(:disabled) {
       border-color: #fb923c;
@@ -422,6 +424,7 @@
       color: #ffffff;
       box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
       transition: transform 0.12s, opacity 0.2s;
+      font-family: inherit;
     }
     .btn-ignite-big:disabled {
       opacity: 0.45;
@@ -445,20 +448,23 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.84);
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 100;
+      overflow-y: auto;
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
       background: var(--panel);
       border: 1px solid #334155;
       border-radius: 18px;
-      max-width: 540px;
+      max-width: 680px;
       width: 100%;
       padding: 22px;
+      max-height: 90dvh;
+      overflow-y: auto;
     }
     .report-grid {
       display: grid;
@@ -481,9 +487,122 @@
       border-radius: 10px;
       padding: 12px;
       font-size: 12.5px;
-      line-height: 1.6;
-      margin-bottom: 16px;
+      line-height: 1.65;
+      margin-bottom: 14px;
     }
+
+    /* SOAP 模式切換列 */
+    .soap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .soap-mode-switch {
+      display: inline-flex;
+      background: var(--panel-dark);
+      border: 1px solid #334155;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .soap-char-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .soap-char-meta.over-limit {
+      color: #f87171;
+    }
+    .soap-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.6;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    /* 歷次紀錄面板 */
+    .history-panel {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .history-panel h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fdba74;
+      margin-bottom: 8px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .history-table th, .history-table td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .history-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #ea580c;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transform: translateY(60px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
@@ -624,20 +743,67 @@
           <div class="lbl">微步驟拆解準確率</div>
         </div>
       </div>
+
       <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+
+      <!-- 歷次紀錄（本裝置） -->
+      <div class="history-panel clinician-only" id="historyPanel" style="display:none;">
+        <h4>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h4>
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable"></table>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn btn-ghost" onclick="refreshSoapFromHistory()">🔄 依目前紀錄重新彙整 SOAP</button>
+          <button type="button" class="btn btn-ghost" onclick="clearHistory()">清除本裝置紀錄</button>
+        </div>
+      </div>
+
+      <!-- SOAP 紀錄輸出 -->
+      <div class="clinician-only">
+        <div class="soap-toolbar">
+          <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+            <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+            <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="copySoapRecord()">📋 複製 SOAP</button>
+          </div>
+        </div>
+        <textarea class="soap-textarea" id="soapText" readonly></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
-        <button class="btn btn-primary" onclick="closeModal(); startSession();">再進行一輪訓練</button>
+        <button class="btn btn-accent" onclick="closeModal(); startSession();">再進行一輪訓練</button>
       </div>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
 <script>
+  const BRIEF_MAX_CHARS = 150;
+  const HISTORY_KEY = 'ot-ef-rocket-initiation-history-v1';
+  const MAX_HISTORY = 20;
+
+  const DIFF_SHORT = {
+    easy: '初階',
+    medium: '進階',
+    hard: '挑戰'
+  };
+
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
-  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
-  if (urlParams.get('student')) {
-    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  const rawStudent = (urlParams.get('student') || '').trim();
+  const studentLabel = rawStudent ? decodeURIComponent(rawStudent).slice(0, 24) : '';
+  if (urlParams.get('diff') && ['easy', 'medium', 'hard'].includes(urlParams.get('diff'))) {
+    document.getElementById('diffSelect').value = urlParams.get('diff');
+  }
+  if (urlParams.get('mode') && ['practice', 'timed'].includes(urlParams.get('mode'))) {
+    document.getElementById('modeSelect').value = urlParams.get('mode');
+  }
+  if (studentLabel) {
+    document.getElementById('studentBadge').textContent = `個案：${studentLabel}`;
   }
 
   const TASKS = [
@@ -704,6 +870,17 @@
     firstTryAttempts: 0,
     hesitations: 0
   };
+
+  let lastSessionSnapshot = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2400);
+  }
 
   function toggleStudentMode() {
     const isStudent = document.body.classList.toggle('student-mode');
@@ -792,7 +969,7 @@
 
         <div class="step-section-title">Step 1：哪一個是「門檻最低、可以立刻開始」的第一步？</div>
         <div class="micro-options" id="microOptionsList">
-          ${displayOptions.map((opt, idx) => `
+          ${displayOptions.map(opt => `
             <button type="button" class="micro-btn" data-first="${opt.isFirstStep}" onclick="selectMicroStep(this, ${opt.isFirstStep})">
               <span>${opt.text}</span>
               <span>➔</span>
@@ -837,7 +1014,7 @@
     const igniteBtn = document.getElementById('igniteBtn');
     igniteBtn.disabled = false;
     document.getElementById('countdownHint').textContent = '起步動作已鎖定！按下按鈕開始 5 秒倒數點火！';
-    document.getElementById('feedbackBar').textContent = `✅ 选對最小起步動作（啟動延遲 ${recordedDelay.toFixed(1)}s）！現在按下「5 秒點火啟動」！`;
+    document.getElementById('feedbackBar').textContent = `✅ 選對最小起步動作（啟動延遲 ${recordedDelay.toFixed(1)}s）！現在按下「5 秒點火啟動」！`;
     updateStatsPanel();
   }
 
@@ -886,36 +1063,284 @@
     }, 650);
   }
 
+  function getScopedRecords(current, allHistory) {
+    const curStu = current.student || studentLabel;
+    const scoped = curStu
+      ? allHistory.filter(r => (r.student || '') === curStu)
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(current, allHistory) {
+    const dShort = DIFF_SHORT[current.diff] || current.diff || '';
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    const trendPart = n > 1
+      ? `累計${n}次均延${(records.reduce((s, r) => s + (Number(r.avgDelay) || 0), 0) / n).toFixed(1)}s`
+      : '首次基線';
+
+    let planPart = current.microAcc < 75
+      ? '建立第一步視覺微步驟清單'
+      : (Number(current.avgDelay) > 8.0
+        ? '搭配5秒倒數外部提示縮短延遲'
+        : '維持低門檻起步並類化日常作業');
+
+    const stuPart = current.student ? `(${current.student})` : '';
+    let text = `【OT展開工序】${stuPart}${dShort}｜啟${current.launchRate}%、延${Number(current.avgDelay).toFixed(1)}s、微${current.microAcc}%。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT展開工序】${dShort}｜啟${current.launchRate}%、延${Number(current.avgDelay).toFixed(1)}s、微${current.microAcc}%。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(current, allHistory) {
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：任務啟動完成率 ${current.launchRate}%（${current.launched}/${current.totalTasks}）、平均啟動延遲 ${Number(current.avgDelay).toFixed(1)}s、微步驟拆解準確率 ${current.microAcc}%、猶豫重試 ${current.hesitations} 次。`
+      ].join('\n');
+    }
+
+    const meanLaunch = (records.reduce((s, r) => s + (Number(r.launchRate) || 0), 0) / n).toFixed(1);
+    const meanDelay = (records.reduce((s, r) => s + (Number(r.avgDelay) || 0), 0) / n).toFixed(1);
+    const meanMicro = (records.reduce((s, r) => s + (Number(r.microAcc) || 0), 0) / n).toFixed(1);
+
+    const chronological = [...records].reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const delayDeltaFromFirst = +(Number(current.avgDelay) - Number(earliest.avgDelay)).toFixed(1);
+    const delayDeltaFromPrev = +(Number(current.avgDelay) - Number(previous.avgDelay)).toFixed(1);
+    const microDeltaFromFirst = current.microAcc - earliest.microAcc;
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyDelay = earlySlice.reduce((s, r) => s + Number(r.avgDelay || 0), 0) / earlySlice.length;
+      const recentDelay = recentSlice.reduce((s, r) => s + Number(r.avgDelay || 0), 0) / recentSlice.length;
+      const earlyMicro = earlySlice.reduce((s, r) => s + Number(r.microAcc || 0), 0) / earlySlice.length;
+      const recentMicro = recentSlice.reduce((s, r) => s + Number(r.microAcc || 0), 0) / recentSlice.length;
+
+      if (earlyDelay - recentDelay >= 1.0 || recentMicro - earlyMicro >= 8) {
+        trendDesc = `後期平均啟動延遲 ${recentDelay.toFixed(1)}s（前期 ${earlyDelay.toFixed(1)}s）、微步驟準確率 ${recentMicro.toFixed(0)}%（前期 ${earlyMicro.toFixed(0)}%），任務起步流暢度呈現進步`;
+      } else if (recentDelay - earlyDelay >= 1.0 || earlyMicro - recentMicro >= 8) {
+        trendDesc = `後期平均啟動延遲 ${recentDelay.toFixed(1)}s（前期 ${earlyDelay.toFixed(1)}s）、微步驟準確率 ${recentMicro.toFixed(0)}%（前期 ${earlyMicro.toFixed(0)}%），可能受任務難度提升或抗拒波動影響`;
+      } else {
+        trendDesc = `前後期啟動延遲（${earlyDelay.toFixed(1)}s → ${recentDelay.toFixed(1)}s）與微步驟準確率（${earlyMicro.toFixed(0)}% → ${recentMicro.toFixed(0)}%）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次平均啟動延遲${delayDeltaFromPrev < 0 ? `縮短 ${Math.abs(delayDeltaFromPrev).toFixed(1)}s` : (delayDeltaFromPrev > 0 ? `增加 ${delayDeltaFromPrev.toFixed(1)}s` : '持平')}，微步驟準確率${microDeltaFromFirst >= 0 ? `較首次提升 ${microDeltaFromFirst}%` : `較首次變動 ${Math.abs(microDeltaFromFirst)}%`}`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均啟動完成率 ${meanLaunch}%、平均啟動延遲 ${meanDelay}s、平均微步驟準確率 ${meanMicro}%。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（延遲 ${Number(earliest.avgDelay).toFixed(1)}s／微步驟 ${earliest.microAcc}%）啟動延遲${delayDeltaFromFirst <= 0 ? '改善' : '變動'} ${Math.abs(delayDeltaFromFirst).toFixed(1)}s。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(current, allHistory) {
+    const today = new Date().toISOString().slice(0, 10);
+    const diffLabel = DIFF_SHORT[current.diff] || current.diff;
+    const modeLabel = current.mode === 'practice' ? '引導模式' : '計時模式';
+    const longitudinalBlock = analyzeAllHistory(current, allHistory);
+
+    return [
+      `【OT 臨床訓練紀錄｜火箭點火倒數：5秒啟動任務艙 (Task Initiation)】`,
+      `日期：${today}${current.student ? ` ｜ 個案：${current.student}` : ''}`,
+      `訓練設定：${diffLabel}／${modeLabel}（共 ${current.totalTasks} 項任務）`,
+      `• 本次表現：任務啟動完成率 ${current.launchRate}%（${current.launched}/${current.totalTasks}）、平均啟動延遲 ${Number(current.avgDelay).toFixed(1)}s、微步驟拆解準確率 ${current.microAcc}%、猶豫重試 ${current.hesitations} 次。`,
+      `---`,
+      `【歷次紀錄縱向整合分析】`,
+      longitudinalBlock,
+      `---`,
+      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      current.notesText
+    ].join('\n');
+  }
+
+  function renderSoapOutput(current, allHistory) {
+    const isBrief = soapFormat === 'brief';
+    document.getElementById('btnSoapBrief').classList.toggle('active', isBrief);
+    document.getElementById('btnSoapDetail').classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(current, allHistory)
+      : buildDetailSoapText(current, allHistory);
+
+    document.getElementById('soapText').value = text;
+    const len = text.length;
+    const metaEl = document.getElementById('soapCharMeta');
+
+    if (isBrief) {
+      metaEl.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+      metaEl.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+    } else {
+      metaEl.textContent = `字數：${len} 字（詳細縱向版）`;
+      metaEl.classList.remove('over-limit');
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (targetRec) {
+      renderSoapOutput(targetRec, allHistory);
+    }
+  }
+
   function finishSession() {
+    clearInterval(countdownInterval);
+    clearInterval(delayTimerInterval);
     const launchRate = Math.round((stats.launched / totalTasks) * 100);
-    const avgDelay = stats.delays.length > 0
+    const avgDelayStr = stats.delays.length > 0
       ? (stats.delays.reduce((a, b) => a + b, 0) / stats.delays.length).toFixed(1)
       : '0.0';
+    const avgDelayNum = parseFloat(avgDelayStr);
     const microAcc = stats.firstTryAttempts > 0
       ? Math.round((stats.firstTryCorrect / stats.firstTryAttempts) * 100)
       : 0;
 
     document.getElementById('repLaunchRate').textContent = `${launchRate}%`;
-    document.getElementById('repDelay').textContent = `${avgDelay}s`;
+    document.getElementById('repDelay').textContent = `${avgDelayStr}s`;
     document.getElementById('repMicroAcc').textContent = `${microAcc}%`;
 
     let notes = [];
-    if (Number(avgDelay) <= 6.0 && microAcc >= 80) {
-      notes.push('• <strong>展開工序（Task Initiation）表現良好：</strong>能快速辨識低門檻微步驟並在短時間內啟動行動，拖延傾向低。');
+    if (avgDelayNum <= 6.0 && microAcc >= 80) {
+      notes.push('• 展開工序（Task Initiation）表現良好：能快速辨識低門檻微步驟並在短時間內啟動行動，拖延傾向低。');
     } else {
       if (microAcc < 75) {
-        notes.push('• <strong>微步驟拆解能力需強化：</strong>容易將任務視為整塊大目標或選擇拖延替代行為，建議臨床上與個案共同建立「第一步視覺清單」。');
+        notes.push('• 微步驟拆解能力需強化：容易將任務視為整塊大目標或選擇拖延替代行為，建議臨床上與個案共同建立「第一步視覺清單」。');
       }
-      if (Number(avgDelay) > 8.0) {
-        notes.push(`• <strong>啟動延遲偏長（平均 ${avgDelay}s）：</strong>在開始動作前有明顯猶豫或停頓，建議在真實課堂使用計時器或「5秒倒數」外部提示輔助起步。`);
+      if (avgDelayNum > 8.0) {
+        notes.push(`• 啟動延遲偏長（平均 ${avgDelayStr}s）：在開始動作前有明顯猶豫或停頓，建議在真實課堂使用計時器或「5秒倒數」外部提示輔助起步。`);
       }
       if (notes.length === 0) {
-        notes.push('• <strong>具穩定啟動基礎：</strong>能在引導下完成任務起步，可逐步增加日常功課與生活自理情境進行類化。');
+        notes.push('• 具穩定啟動基礎：能在引導下完成任務起步，可逐步增加日常功課與生活自理情境進行類化。');
       }
     }
 
-    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    const notesPlain = notes.join(' ');
+    const snapshot = {
+      ts: Date.now(),
+      student: studentLabel,
+      diff: document.getElementById('diffSelect').value,
+      mode: document.getElementById('modeSelect').value,
+      totalTasks,
+      launched: stats.launched,
+      launchRate,
+      avgDelay: avgDelayNum,
+      microAcc,
+      hesitations: stats.hesitations,
+      notesText: notesPlain
+    };
+
+    lastSessionSnapshot = snapshot;
+    saveHistory(snapshot);
+    const allHistory = loadHistory();
+
+    const longitudinal = analyzeAllHistory(snapshot, allHistory);
+    document.getElementById('clinicalSummaryText').innerHTML =
+      `${notes.map(n => n.replace(/^•\s*/, '• <strong>').replace('：', '：</strong>')).join('<br/>')}<br/><div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(16,185,129,0.25);">${longitudinal.replace(/\n/g, '<br/>')}</div>`;
+
+    renderSoapOutput(snapshot, allHistory);
+    renderHistory(allHistory);
+
     document.getElementById('resultModal').classList.add('open');
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const panel = document.getElementById('historyPanel');
+    if (!arr.length) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const tag = i === 0 ? ' <strong style="color:#fb923c;">(本次)</strong>' : '';
+      return `<tr>
+        <td>${ds}${tag}</td>
+        <td>${DIFF_SHORT[h.diff] || h.diff}</td>
+        <td>${h.launchRate}%</td>
+        <td>${Number(h.avgDelay).toFixed(1)}s</td>
+        <td>${h.microAcc}%</td>
+        <td>${h.hesitations} 次</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('historyTable').innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>難度</th><th>啟動率</th><th>平均延遲</th><th>微步驟率</th><th>猶豫重試</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (!targetRec) {
+      showToast('目前尚無可分析的紀錄');
+      return;
+    }
+    renderSoapOutput(targetRec, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要！');
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory([]);
+    if (lastSessionSnapshot) {
+      renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
+    }
+    showToast('已清除本裝置的歷史紀錄');
+  }
+
+  async function copySoapRecord() {
+    const ta = document.getElementById('soapText');
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
+    try {
+      await navigator.clipboard.writeText(ta.value);
+    } catch (e) {
+      ta.select();
+      document.execCommand('copy');
+    }
+    showToast(`已複製${label}展開工序 SOAP 紀錄至剪貼簿`);
   }
 
   function closeModal() {
