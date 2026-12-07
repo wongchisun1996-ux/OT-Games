@@ -715,7 +715,6 @@
     </div>
   </div>
 
-  <!-- Launch Modal -->
   <div class="modal-overlay" id="launchModal" onclick="if(event.target===this) closeLaunchModal()">
     <div class="modal-box">
       <div class="modal-header">
@@ -755,7 +754,6 @@
     </div>
   </div>
 
-  <!-- Add Case Modal -->
   <div class="modal-overlay" id="addCaseModal" onclick="if(event.target===this) closeAddCaseModal()">
     <div class="modal-box">
       <div class="modal-header">
@@ -779,7 +777,6 @@
     </div>
   </div>
 
-  <!-- Auth Modal -->
   <div class="modal-overlay" id="authModal" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal-box">
       <div class="modal-header">
@@ -850,7 +847,6 @@
     </div>
   </div>
 
-  <!-- Change Password Modal -->
   <div class="modal-overlay" id="changePasswordModal" onclick="if(event.target===this) closeChangePasswordModal()">
     <div class="modal-box" style="max-width: 400px;">
       <div class="modal-header">
@@ -970,9 +966,6 @@
     return 0;
   }
 
-  /* ============================================================
-     帳號登入、個案管理與 Google Sheets 同步
-     ============================================================ */
   function getGasUrl() {
     try {
       const saved = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
@@ -1017,7 +1010,6 @@
     const json = await resp.json();
     if (!json.ok) {
       if (json.error && (json.error.includes('未登入') || json.error.includes('過期'))) {
-        // 如果後端明確回傳未登入，清除本機 session
         clearAuthSession();
         renderAuthUI();
       }
@@ -1140,20 +1132,14 @@
     } catch (err) { showToast('操作失敗：' + err.message); }
   }
 
-  // === 修改密碼 ===
   function openChangePasswordModal() {
-    if (!getAuthSession()) {
-      showToast('請先登入才能修改密碼');
-      return;
-    }
+    if (!getAuthSession()) { showToast('請先登入才能修改密碼'); return; }
     document.getElementById('oldPasswordInput').value = '';
     document.getElementById('newPasswordInput').value = '';
     document.getElementById('confirmPasswordInput').value = '';
     document.getElementById('changePasswordModal').classList.add('open');
   }
-  function closeChangePasswordModal() {
-    document.getElementById('changePasswordModal').classList.remove('open');
-  }
+  function closeChangePasswordModal() { document.getElementById('changePasswordModal').classList.remove('open'); }
 
   async function submitChangePassword() {
     const oldPwd = document.getElementById('oldPasswordInput').value;
@@ -1177,7 +1163,6 @@
     }
   }
 
-  // === 個案管理 (新增刪除) ===
   function loadLocalCases() {
     try { const raw = localStorage.getItem(CASES_CACHE_KEY); const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
   }
@@ -1259,12 +1244,10 @@
       return;
     }
 
-    // 1. 刪除本機 Cases 快取
     let cases = loadLocalCases();
     cases = cases.filter(c => c.caseName !== caseName);
     saveLocalCases(cases);
 
-    // 2. 刪除本機該個案的所有 History 紀錄
     getAllHistoryStorageKeys().forEach(k => {
       const arr = safeReadArray(k);
       if (!arr.length) return;
@@ -1274,12 +1257,10 @@
       }
     });
 
-    // 3. 清除當前選取狀態
     try { localStorage.removeItem(ACTIVE_STUDENT_KEY); } catch (e) {}
     if (tagInput) tagInput.value = '';
     renderCaseDropdown();
 
-    // 4. 同步到雲端 (如果已登入)
     if (getGasUrl() && getAuthSession()) {
       try {
         await callGasApi({ action: 'deleteCase', caseName });
@@ -1293,9 +1274,6 @@
     refreshDailyHub();
   }
 
-  /* ============================================================
-     歷次紀錄掃描、1 年自動過期清理、單筆／批次刪除與整合日報
-     ============================================================ */
   function safeReadArray(key) {
     try {
       const raw = localStorage.getItem(key);
@@ -1681,9 +1659,6 @@
     return { plainText: `${p1}\n\n${p2}\n\n${p3}`, html: `<p>${escapeHtml(p1)}</p><p>${escapeHtml(p2)}</p><p>${escapeHtml(p3)}</p>` };
   }
 
-  /* ============================================================
-     單筆刪除與一鍵批次刪除（直接精準比對 sourceKey + ts + student）
-     ============================================================ */
   function toggleSelectRecord(key, checked) {
     if (checked) selectedRecordKeys.add(key);
     else selectedRecordKeys.delete(key);
@@ -1897,9 +1872,6 @@
     document.body.removeChild(ta);
   }
 
-  /* ============================================================
-     活動列表、排程與啟動彈窗
-     ============================================================ */
   function toggleStudentMode() {
     const isStudent = document.body.classList.toggle('student-mode');
     const btn = document.getElementById('modeToggleBtn');
