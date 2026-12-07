@@ -727,7 +727,7 @@
       shortName: '視動與書寫',
       icon: '✍️',
       themeClass: 'theme-vmi',
-      desc: '訓練手眼協調、軌跡運筆控制、幾何仿畫與中文字形結構空間佈局'
+      desc: '訓練手眼協調、軌跡運筆控制、幾何仿畫與中英文字形筆順空間佈局'
     },
     {
       id: 'sr',
@@ -906,6 +906,18 @@
       rationale: '改善中文字體鬆散、部件比例失衡或超出格線的書寫空間佈局問題。',
       file: 'vmi-radicals.html'
     },
+    {
+      id: 'vmi-character-writing',
+      category: 'vmi',
+      title: '中英文字形筆順與運筆訓練',
+      icon: '🖌️',
+      ages: ['junior', 'senior'],
+      ageLabel: '小學至高中',
+      skills: ['中英文筆順動作規劃', '運筆軌跡控制', '視動空間佈局'],
+      desc: '支援繁體中文與英文字母筆順動畫示範、逐筆描紅、自由運筆及治療師自訂字詞自動生成練習。',
+      rationale: '透過筆順序列化提示與米字格／四線格視覺鷹架，改善中英文字形筆順倒置、運筆偏離與空間配置失衡問題。',
+      file: 'vmi-character-writing.html'
+    },
 
     // --- 感覺調節與社交情緒 ---
     {
@@ -1072,7 +1084,7 @@
       }).join('');
 
       return `
-        <section class="category-group">
+        <section class="category-group" id="cat-${cat.id}">
           <div class="group-header">
             <h2 class="group-title">${cat.icon} ${cat.name}</h2>
             <span class="group-desc clinician-only">${cat.desc}</span>
