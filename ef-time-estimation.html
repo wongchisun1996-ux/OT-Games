@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>時間沙漏領航員：任務時長估計與節奏校準｜OT 執行功能訓練</title>
+  <style>
+    :root {
+      --bg: #081224;
+      --panel: #101e38;
+      --panel-dark: #070e1c;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --sand: #fbbf24;
+      --sand-glow: rgba(251, 191, 36, 0.35);
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 頂部導覽 */
+    .navbar {
+      background: #050a14;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .title-group h1 { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .title-group .subtitle { font-size: 11px; color: #fbbf24; font-weight: 600; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-sand {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--sand-glow);
+    }
+    .btn-sand:hover { filter: brightness(1.06); }
+    .btn-accent { background: var(--accent); color: #042f2e; }
+    .btn-accent:hover { background: #34d399; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    body.student-mode .clinician-only { display: none !important; }
+
+    /* 主版面 */
+    .main-wrap {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 920px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .for-box {
+      background: rgba(251, 191, 36, 0.1);
+      border-left: 3px solid #fbbf24;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .control-group { margin-bottom: 12px; }
+    .control-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .control-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 19px; font-weight: 800; color: #34d399; }
+    .stat-val.sand { color: #fbbf24; }
+    .stat-val.warn { color: #fb923c; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* 主互動舞台 */
+    .stage-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-dark);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .round-info {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .mode-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+    }
+
+    .hourglass-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 16px;
+      align-items: stretch;
+      flex: 1;
+    }
+    @media (max-width: 720px) {
+      .hourglass-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 左側視覺時間沙漏 */
+    .hourglass-card {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 310px;
+    }
+    .hg-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .hg-svg-wrap {
+      position: relative;
+      width: 118px;
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hg-glass {
+      width: 96px;
+      height: 152px;
+      border: 3px solid #94a3b8;
+      border-radius: 26px;
+      background: rgba(148, 163, 184, 0.06);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.65);
+    }
+    .hg-top-sand {
+      width: 100%;
+      height: 50%;
+      background: linear-gradient(180deg, #f59e0b, #fbbf24);
+      transition: height 0.25s linear;
+    }
+    .hg-stream {
+      width: 3px;
+      height: 0%;
+      background: #fde047;
+      margin: 0 auto;
+      transition: opacity 0.2s;
+      opacity: 0;
+    }
+    .hg-stream.active {
+      height: 100%;
+      opacity: 1;
+    }
+    .hg-bottom-sand {
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      transition: height 0.25s linear;
+    }
+    .hg-elapsed-readout {
+      font-size: 20px;
+      font-weight: 900;
+      color: #fbbf24;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+    .hg-sub-readout {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    /* 右側估時與任務執行控制台 */
+    .estimator-panel {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mission-box {
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .mission-type {
+      font-size: 11px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 3px;
+    }
+    .mission-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .mission-hint {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    /* 預估秒數滑桿與快速選擇 */
+    .estimate-selector {
+      margin: 10px 0 16px 0;
+    }
+    .est-val-display {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fbbf24;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"].time-slider {
+      width: 100%;
+      accent-color: #fbbf24;
+      height: 8px;
+      cursor: pointer;
+    }
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .chip-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #475569;
+      background: #101e38;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: #fbbf24; color: #fde68a; }
+
+    /* 實作微任務（例如限時點擊配對或序列排序） */
+    .action-target-zone {
+      background: #0d182e;
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .tap-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-width: 360px;
+      margin: 10px auto 0 auto;
+    }
+    .tap-cell {
+      padding: 12px 6px;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #101e38;
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .tap-cell.cleared {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #6ee7b7;
+      pointer-events: none;
+    }
+
+    /* 校準回饋卡 */
+    .calibration-card {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .cal-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .feedback-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fef3c7;
+    }
+
+    /* 總結彈窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .report-item {
+      background: var(--panel-dark);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .report-item .num { font-size: 19px; font-weight: 800; color: #fbbf24; }
+    .report-item .lbl { font-size: 11px; color: var(--muted); }
+    .clinical-summary {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回活動中心</a>
+      <div class="title-group">
+        <h1>⏳ 時間沙漏領航員：任務時長估計與節奏校準</h1>
+        <div class="subtitle clinician-only">執行功能向度：時間管理與估時 (Time Estimation &amp; Monitoring)｜Cognitive &amp; Metacognitive FOR</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="badge-chip clinician-only" id="studentBadge">個案：未指定</span>
+      <button class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 左側設定與臨床觀察 -->
+    <aside class="side-panel">
+      <div class="card clinician-only">
+        <div class="card-header">🩺 臨床參考架構 (FOR) 說明</div>
+        <div class="for-box">
+          <strong>Cognitive &amp; Metacognitive FOR：</strong><br/>
+          1. <strong>事前時間估計 (Pre-Task Estimation)：</strong>在動手前預測完成任務所需秒數，評估「時間盲點（Time Blindness）」或過度樂觀偏差。<br/>
+          2. <strong>時間監控與校準 (Time Monitoring &amp; Calibration)：</strong>比較「預估耗時」與「實際耗時」差距，建立客觀時間感。<br/>
+          3. <strong>盲測與顯性切換：</strong>支援盲測估時（隱藏即時秒數）與視覺回饋校準。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">⚙️ 訓練參數設定</div>
+        <div class="control-group">
+          <label for="diffSelect">難度分級（任務步數與時長範圍）</label>
+          <select id="diffSelect" onchange="resetSession()">
+            <option value="easy">初階：短時長微任務（5～15秒，3 回合）</option>
+            <option value="medium" selected>進階：中等操作序列（8～25秒，4 回合）</option>
+            <option value="hard">挑戰：多步驟複合任務＋盲測估時（5 回合）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="modeSelect">時間視覺回饋模式</label>
+          <select id="modeSelect" onchange="resetSession()">
+            <option value="practice">引導模式（沙漏同步顯示經過秒數）</option>
+            <option value="timed">盲測估時模式（執行時隱藏秒數，結束後揭曉校準差距）</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sand" style="flex:1;" id="startBtn" onclick="startSession()">⏳ 開始估時校準</button>
+          <button class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
+        </div>
+      </div>
+
+      <div class="card clinician-only">
+        <div class="card-header">📊 時間估時臨床指標</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val sand" id="statAvgError">--</div>
+            <div class="stat-lbl">平均估時誤差 (s)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statCalibrated">0 / 0</div>
+            <div class="stat-lbl">精準校準回合</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val warn" id="statUnderEst">0</div>
+            <div class="stat-lbl">低估時間次數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statOverEst">0</div>
+            <div class="stat-lbl">高估時間次數</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側沙漏與估時互動區 -->
+    <section class="stage-panel">
+      <div class="stage-topbar">
+        <div class="round-info" id="roundHeader">準備階段｜學習「預測 → 執行 → 校準」</div>
+        <div class="mode-tag" id="modeTag">模式：引導回饋</div>
+      </div>
+
+      <div class="hourglass-grid">
+        <!-- 左側視覺時間沙漏 -->
+        <div class="hourglass-card">
+          <div class="hg-title">⏳ 視覺時間沙漏</div>
+          <div class="hg-svg-wrap">
+            <div class="hg-glass">
+              <div class="hg-top-sand" id="hgTopSand" style="height:50%;"></div>
+              <div class="hg-stream" id="hgStream"></div>
+              <div class="hg-bottom-sand" id="hgBottomSand" style="height:0%;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="hg-elapsed-readout" id="hgElapsedText">0.0s</div>
+            <div class="hg-sub-readout" id="hgSubText">尚未開始計時</div>
+          </div>
+        </div>
+
+        <!-- 右側估時與操作舞台 -->
+        <div class="estimator-panel" id="estimatorStage">
+          <div style="text-align:center; padding:34px 14px;">
+            <div style="font-size:42px; margin-bottom:10px;">⏳</div>
+            <h2 style="font-size:18px; margin-bottom:8px;">時間沙漏領航員：你覺得這件事要花幾秒？</h2>
+            <p style="font-size:13px; color:#cbd5e1; max-width:450px; margin:0 auto 18px auto; line-height:1.6;">
+              許多學生在寫作業或收東西時，常以為「只要 2 分鐘」結果花了 15 分鐘。<br/>
+              先<strong>猜一猜完成任務需要幾秒</strong>，再實際動手做一遍，看看自己的時間感準不準！
+            </p>
+            <button class="btn btn-sand" style="padding:11px 22px; font-size:15px;" onclick="startSession()">▶ 開始第 1 回合估時</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        💡 提示：誤差在 ±3 秒內即為「良好時間校準」！
+      </div>
+    </section>
+  </main>
+
+  <!-- 總結彈窗 -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <h3 style="font-size:19px; font-weight:800; margin-bottom:6px;">⏳ 時間估時與校準｜訓練評估報告</h3>
+      <div class="report-grid">
+        <div class="report-item">
+          <div class="num" id="repAvgErr">0.0s</div>
+          <div class="lbl">平均絕對誤差 (MAE)</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repCalRate">0%</div>
+          <div class="lbl">精準校準比例</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repBias">0 / 0</div>
+          <div class="lbl">低估 / 高估次數</div>
+        </div>
+      </div>
+      <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
+        <button class="btn btn-primary" onclick="closeModal(); startSession();">再進行一輪訓練</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
+  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
+  if (urlParams.get('student')) {
+    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  }
+
+  const DRILL_MISSIONS = [
+    {
+      title: '快速點消 6 個數字方塊',
+      desc: '依序點擊畫面中的 1 到 6（共 6 格）。',
+      count: 6
+    },
+    {
+      title: '連續完成 8 個數字點消',
+      desc: '依序點擊 1 到 8（共 8 格），保持穩定速度。',
+      count: 8
+    },
+    {
+      title: '完成 10 個數字序列任務',
+      desc: '從 1 點到 10（共 10 格），看自己實際花幾秒。',
+      count: 10
+    },
+    {
+      title: '雙排 10 格序列專注點擊',
+      desc: '依序從 1 點到 10 完成全部 10 格。',
+      count: 10
+    },
+    {
+      title: '高密度 12 格序列挑戰',
+      desc: '依序從 1 點到 12 完成全部 12 格。',
+      count: 12
+    }
+  ];
+
+  let currentRound = 0;
+  let totalRounds = 4;
+  let estimatedSec = 10;
+  let nextTargetNum = 1;
+  let missionCount = 8;
+  let startPerf = 0;
+  let tickTimer = null;
+  let isExecuting = false;
+
+  let stats = {
+    absErrors: [],
+    calibratedCount: 0,
+    underCount: 0,
+    overCount: 0
+  };
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    document.getElementById('studentModeBtn').textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function updateHourglassVisual(elapsedSec, maxScaleSec = 25) {
+    const mode = document.getElementById('modeSelect').value;
+    const isBlind = mode === 'timed';
+    const ratio = Math.min(1, elapsedSec / maxScaleSec);
+
+    document.getElementById('hgTopSand').style.height = `${Math.max(5, (1 - ratio) * 50)}%`;
+    document.getElementById('hgBottomSand').style.height = `${Math.min(50, ratio * 50)}%`;
+    document.getElementById('hgStream').classList.toggle('active', isExecuting);
+
+    if (!isExecuting) {
+      document.getElementById('hgElapsedText').textContent = `${elapsedSec.toFixed(1)}s`;
+      document.getElementById('hgSubText').textContent = '已完成計時';
+    } else if (isBlind) {
+      document.getElementById('hgElapsedText').textContent = '??? s';
+      document.getElementById('hgSubText').textContent = '盲測中：憑感覺感受時間流逝';
+    } else {
+      document.getElementById('hgElapsedText').textContent = `${elapsedSec.toFixed(1)}s`;
+      document.getElementById('hgSubText').textContent = '已流逝時間';
+    }
+  }
+
+  function updateStatsPanel() {
+    if (stats.absErrors.length > 0) {
+      const avgErr = (stats.absErrors.reduce((a, b) => a + b, 0) / stats.absErrors.length).toFixed(1);
+      document.getElementById('statAvgError').textContent = `${avgErr}s`;
+    } else {
+      document.getElementById('statAvgError').textContent = '--';
+    }
+    document.getElementById('statCalibrated').textContent = `${stats.calibratedCount} / ${stats.absErrors.length}`;
+    document.getElementById('statUnderEst').textContent = stats.underCount;
+    document.getElementById('statOverEst').textContent = stats.overCount;
+  }
+
+  function resetSession() {
+    clearInterval(tickTimer);
+    isExecuting = false;
+    currentRound = 0;
+    const diff = document.getElementById('diffSelect').value;
+    totalRounds = diff === 'easy' ? 3 : (diff === 'hard' ? 5 : 4);
+    stats = { absErrors: [], calibratedCount: 0, underCount: 0, overCount: 0 };
+    updateStatsPanel();
+
+    const mode = document.getElementById('modeSelect').value;
+    document.getElementById('modeTag').textContent = mode === 'timed' ? '模式：盲測估時' : '模式：引導回饋';
+    document.getElementById('roundHeader').textContent = `準備階段｜共 ${totalRounds} 回合`;
+    document.getElementById('hgTopSand').style.height = '50%';
+    document.getElementById('hgBottomSand').style.height = '0%';
+    document.getElementById('hgStream').classList.remove('active');
+    document.getElementById('hgElapsedText').textContent = '0.0s';
+    document.getElementById('hgSubText').textContent = '尚未開始計時';
+    document.getElementById('feedbackBar').textContent = '💡 提示：誤差在 ±3 秒內即為「良好時間校準」！';
+  }
+
+  function startSession() {
+    resetSession();
+    currentRound = 1;
+    loadEstimateStep(currentRound);
+  }
+
+  function loadEstimateStep(roundIdx) {
+    clearInterval(tickTimer);
+    isExecuting = false;
+    const diff = document.getElementById('diffSelect').value;
+    const baseMission = DRILL_MISSIONS[(roundIdx - 1) % DRILL_MISSIONS.length];
+    missionCount = diff === 'easy' ? 6 : (diff === 'hard' ? Math.max(10, baseMission.count) : baseMission.count);
+    estimatedSec = 10;
+
+    document.getElementById('roundHeader').textContent = `第 ${roundIdx} / ${totalRounds} 回合｜Step 1 事前時間估計`;
+    document.getElementById('feedbackBar').textContent = '👉 先拖曳滑桿或點選秒數，預測完成這項任務需要幾秒，再按「開始計時執行」！';
+
+    const stage = document.getElementById('estimatorStage');
+    stage.innerHTML = `
+      <div>
+        <div class="mission-box">
+          <div class="mission-type">ROUND #${roundIdx} 任務預覽</div>
+          <div class="mission-name">${baseMission.title}</div>
+          <div class="mission-hint">${baseMission.desc}</div>
+        </div>
+
+        <div class="estimate-selector">
+          <div style="font-size:13px; font-weight:800; color:#fde68a; text-align:center;">你的預估完成時間：</div>
+          <div class="est-val-display" id="estSliderVal">10 秒</div>
+          <input type="range" min="3" max="35" step="1" value="10" class="time-slider" id="timeSlider" oninput="onSliderChange(this.value)" />
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="setQuickEstimate(5)">5 秒</button>
+            <button type="button" class="chip-btn" onclick="setQuickEstimate(8)">8 秒</button>
+            <button type="button" class="chip-btn" onclick="setQuickEstimate(12)">12 秒</button>
+            <button type="button" class="chip-btn" onclick="setQuickEstimate(15)">15 秒</button>
+            <button type="button" class="chip-btn" onclick="setQuickEstimate(20)">20 秒</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-sand" style="width:100%; padding:13px; font-size:15px;" onclick="beginExecutionPhase()">
+        ⏱️ 鎖定預估（10s）並開始計時執行！
+      </button>
+    `;
+  }
+
+  function onSliderChange(val) {
+    estimatedSec = Number(val);
+    document.getElementById('estSliderVal').textContent = `${estimatedSec} 秒`;
+    const btn = document.querySelector('#estimatorStage .btn-sand');
+    if (btn) btn.textContent = `⏱️ 鎖定預估（${estimatedSec}s）並開始計時執行！`;
+  }
+
+  function setQuickEstimate(sec) {
+    const slider = document.getElementById('timeSlider');
+    if (slider) slider.value = sec;
+    onSliderChange(sec);
+  }
+
+  function beginExecutionPhase() {
+    isExecuting = true;
+    nextTargetNum = 1;
+    startPerf = performance.now();
+
+    document.getElementById('roundHeader').textContent = `第 ${currentRound} / ${totalRounds} 回合｜Step 2 任務執行中（預估 ${estimatedSec}s）`;
+    document.getElementById('feedbackBar').textContent = `⚡ 依序點擊數字 1 → ${missionCount}！`;
+
+    const numbers = Array.from({ length: missionCount }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+    const stage = document.getElementById('estimatorStage');
+    stage.innerHTML = `
+      <div class="action-target-zone">
+        <div style="font-size:15px; font-weight:800; color:#f8fafc;">
+          請依序點擊：<span id="targetNumHighlight" style="color:#38bdf8; font-size:20px;">1</span> / ${missionCount}
+        </div>
+        <div style="font-size:12px; color:#94a3b8; margin-top:2px;">你的事前預估：<strong>${estimatedSec} 秒</strong></div>
+        <div class="tap-grid">
+          ${numbers.map(n => `<button type="button" class="tap-cell" onclick="handleTapCell(${n}, this)">${n}</button>`).join('')}
+        </div>
+      </div>
+      <div style="font-size:12px; color:#94a3b8; text-align:center;">完成最後一個數字時，系統會自動停止計時並比對實際耗時。</div>
+    `;
+
+    tickTimer = setInterval(() => {
+      const elapsed = (performance.now() - startPerf) / 1000;
+      updateHourglassVisual(elapsed, Math.max(20, estimatedSec * 1.5));
+    }, 100);
+  }
+
+  function handleTapCell(val, cellEl) {
+    if (!isExecuting || val !== nextTargetNum) return;
+    cellEl.classList.add('cleared');
+    nextTargetNum++;
+
+    const hl = document.getElementById('targetNumHighlight');
+    if (hl && nextTargetNum <= missionCount) {
+      hl.textContent = nextTargetNum;
+    }
+
+    if (nextTargetNum > missionCount) {
+      clearInterval(tickTimer);
+      isExecuting = false;
+      const actualSec = Number(((performance.now() - startPerf) / 1000).toFixed(1));
+      updateHourglassVisual(actualSec, Math.max(20, estimatedSec * 1.5));
+      showCalibrationResult(estimatedSec, actualSec);
+    }
+  }
+
+  function showCalibrationResult(est, actual) {
+    const diff = Number((actual - est).toFixed(1)); // 正值代表實際花更久（事前低估），負值代表實際更快（事前高估）
+    const absErr = Number(Math.abs(diff).toFixed(1));
+    stats.absErrors.push(absErr);
+
+    let verdictText = '';
+    if (absErr <= 3.0) {
+      stats.calibratedCount++;
+      verdictText = '🎯 校準非常精準！你的時間預估與實際耗時相當接近。';
+    } else if (diff > 3.0) {
+      stats.underCount++;
+      verdictText = `⚠️ 事前低估了時間（實際比預估多花了 ${diff.toFixed(1)} 秒）。常見於對任務步驟或操作節奏過於樂觀。`;
+    } else {
+      stats.overCount++;
+      verdictText = `💡 事前高估了時間（實際比預估快了 ${Math.abs(diff).toFixed(1)} 秒）。可嘗試更貼近實際動作速度調整預估。`;
+    }
+
+    updateStatsPanel();
+    document.getElementById('roundHeader').textContent = `第 ${currentRound} / ${totalRounds} 回合｜Step 3 時間感校準回饋`;
+    document.getElementById('feedbackBar').textContent = verdictText;
+
+    const stage = document.getElementById('estimatorStage');
+    stage.innerHTML = `
+      <div class="calibration-card">
+        <div style="font-size:15px; font-weight:800; color:#6ee7b7; margin-bottom:10px;">📊 本回合時間校準對照</div>
+        <div class="cal-row"><span>事前預估耗時：</span><strong>${est.toFixed(1)} 秒</strong></div>
+        <div class="cal-row"><span>實際完成耗時：</span><strong>${actual.toFixed(1)} 秒</strong></div>
+        <div class="cal-row"><span>絕對誤差：</span><strong style="color:#fbbf24;">${absErr.toFixed(1)} 秒</strong></div>
+        <div style="font-size:12.5px; color:#e2e8f0; margin-top:8px; line-height:1.5;">${verdictText}</div>
+      </div>
+
+      <button type="button" class="btn btn-accent" style="width:100%; padding:13px; font-size:15px;" onclick="proceedNextOrReport()">
+        ${currentRound < totalRounds ? '進入下一回合估時校準 →' : '完成全部回合並檢視報告 📋'}
+      </button>
+    `;
+  }
+
+  function proceedNextOrReport() {
+    if (currentRound < totalRounds) {
+      currentRound++;
+      loadEstimateStep(currentRound);
+    } else {
+      finishSession();
+    }
+  }
+
+  function finishSession() {
+    const avgErr = stats.absErrors.length > 0
+      ? (stats.absErrors.reduce((a, b) => a + b, 0) / stats.absErrors.length).toFixed(1)
+      : '0.0';
+    const calRate = stats.absErrors.length > 0
+      ? Math.round((stats.calibratedCount / stats.absErrors.length) * 100)
+      : 0;
+
+    document.getElementById('repAvgErr').textContent = `${avgErr}s`;
+    document.getElementById('repCalRate').textContent = `${calRate}%`;
+    document.getElementById('repBias').textContent = `${stats.underCount} / ${stats.overCount}`;
+
+    let notes = [];
+    if (calRate >= 75 && Number(avgErr) <= 3.5) {
+      notes.push('• <strong>時間估時與校準能力佳：</strong>能較客觀預測任務耗時，時間感穩定，有利於日常功課排程與時間分配。');
+    } else {
+      if (stats.underCount > stats.overCount) {
+        notes.push('• <strong>傾向低估任務耗時（Underestimation Bias）：</strong>容易低估做事所需時間，建議在學校或居家作業時為預估時間加上「緩衝時間（Buffer Time，如 +30%）」並搭配可視化計時器。');
+      } else if (stats.overCount > stats.underCount) {
+        notes.push('• <strong>傾向高估任務耗時（Overestimation Bias）：</strong>可能對任務難度較謹慎或起步較慢，可透過多次微任務計時經驗逐步建立信心。');
+      } else {
+        notes.push('• <strong>時間估時波動較大：</strong>建議先以固定短時任務練習「先猜再做」，逐步校準內在時間表。');
+      }
+    }
+
+    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    document.getElementById('resultModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+
+  window.addEventListener('DOMContentLoaded', resetSession);
+</script>
+</body>
+</html>
