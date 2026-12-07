@@ -418,6 +418,7 @@
       align-items: center;
       justify-content: center;
       transition: 0.12s;
+      font-family: inherit;
     }
     .mini-btn:hover:not(:disabled) {
       background: var(--primary-light);
@@ -643,18 +644,69 @@
     }
     .history-table td { font-variant-numeric: tabular-nums; }
     .history-table tr:last-child td { border-bottom: none; }
-    .history-actions { margin-top: 12px; text-align: right; }
+    .history-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    .soap-box {
+    /* SOAP 模式切換列 */
+    .soap-section {
       background: var(--primary-soft);
       border: 1px solid #bae6fd;
       border-radius: 12px;
       padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .soap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .soap-mode-switch {
+      display: inline-flex;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .soap-char-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .soap-char-meta.over-limit {
+      color: var(--danger);
+    }
+    .soap-box {
       font-size: 13px;
       line-height: 1.65;
       white-space: pre-wrap;
-      margin-bottom: 16px;
+      color: var(--text);
     }
+
     .summary-actions {
       display: flex;
       justify-content: center;
@@ -798,7 +850,7 @@
     <div class="summary-card" id="summaryCard">
       <div class="summary-header">
         <div style="font-size:38px; margin-bottom:6px;">🏆</div>
-        <h2>計畫與步驟排序 (Planning & Sequencing) 訓練完成！</h2>
+        <h2>計畫與步驟排序 (Planning &amp; Sequencing) 訓練完成！</h2>
         <p style="color:var(--muted); font-size:14px;">以下為本次任務啟動前規劃時間、一次全對率與組織錯誤型態分析</p>
       </div>
 
@@ -823,16 +875,29 @@
 
       <!-- 歷次紀錄（本裝置） -->
       <div class="history-panel" id="historyPanel" style="display:none;">
-        <h3>📈 歷次紀錄（本裝置）</h3>
+        <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
         <div class="history-table-wrap">
           <table class="history-table" id="historyTable"></table>
         </div>
         <div class="history-actions">
+          <button type="button" class="btn btn-outline" onclick="refreshSoapFromHistory()">🔄 依目前紀錄重新彙整 SOAP</button>
           <button type="button" class="btn btn-secondary" onclick="clearHistory()">清除本裝置紀錄</button>
         </div>
       </div>
 
-      <div class="soap-box" id="soapSummaryText"></div>
+      <!-- SOAP 紀錄輸出 -->
+      <div class="soap-section">
+        <div class="soap-toolbar">
+          <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+            <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+            <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+          </div>
+        </div>
+        <div class="soap-box" id="soapSummaryText"></div>
+      </div>
 
       <div class="summary-actions">
         <button type="button" class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
@@ -845,8 +910,21 @@
   <div class="toast" id="toast"></div>
 
 <script>
+  const BRIEF_MAX_CHARS = 150;
   const HISTORY_KEY = 'ot-ef-planning-history-v1';
-  const MAX_HISTORY = 12;
+  const MAX_HISTORY = 20;
+
+  const DIFF_SHORT = {
+    easy: '初階',
+    medium: '進階',
+    hard: '挑戰'
+  };
+
+  const MODE_SHORT = {
+    routine: '日常排程',
+    constraint: '條件規劃',
+    troubleshoot: '干擾重組'
+  };
 
   const SCENARIO_BANK = [
     {
@@ -995,9 +1073,9 @@
       modeTag: 'constraint',
       icon: '🚌',
       title: '搭乘公共巴士前往科學館參觀',
-      condition: '📌 乘車安全條件：先確認路線與備妥澳門通／車資，到站前提前按鈴，下車留意路況。',
+      condition: '📌 乘車安全條件：先確認路線與備妥交通卡／車資，到站前提前按鈴，下車留意路況。',
       steps: [
-        { emoji: '💳', text: '出門前確認澳門通／交通卡餘額充足並放好' },
+        { emoji: '💳', text: '出門前確認交通卡餘額充足並放好' },
         { emoji: '🚏', text: '走到正確方向的巴士站牌並排隊等候車輛' },
         { emoji: '👋', text: '看到目標路線巴士進站時舉手示意並依序上車' },
         { emoji: '💺', text: '上車拍卡付費後找座位坐好或緊握扶手站穩' },
@@ -1083,6 +1161,9 @@
   let selfCheckUsedCount = 0;
   let scaffoldUsedCount = 0;
 
+  let lastSessionSnapshot = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
+
   function playTone(type) {
     if (!soundEnabled) return;
     try {
@@ -1160,8 +1241,8 @@
       document.getElementById('diffSelect').value = diff;
     }
     if (student) {
-      studentLabel = student;
-      document.getElementById('studentBadge').textContent = `個案：${student}`;
+      studentLabel = decodeURIComponent(student).trim().slice(0, 24);
+      document.getElementById('studentBadge').textContent = `個案：${studentLabel}`;
     }
     document.getElementById('modeBadgeText').textContent =
       mode === 'timed' ? '⏱️ 限時任務規劃' : '🗺️ 計畫與組織訓練';
@@ -1572,6 +1653,128 @@
     renderWorkspace();
   }
 
+  function getScopedRecords(current, allHistory) {
+    const curStu = (current.student && current.student !== '一般訓練') ? current.student : studentLabel;
+    const scoped = curStu
+      ? allHistory.filter(r => (r.student || '') === curStu)
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(current, allHistory) {
+    const dShort = DIFF_SHORT[current.diff] || current.diff || '';
+    const mShort = MODE_SHORT[current.planMode] || '';
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    const trendPart = n > 1
+      ? `累計${n}次均全對${(records.reduce((s, r) => s + (Number(r.firstAcc) || 0), 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = current.distractorIntrusionErrors > 0
+      ? '加強篩選干擾與條件監控'
+      : (current.startStepErrors > 0 || current.sequenceOrderErrors > 0
+        ? '強化起始備料與三段式排序'
+        : '維持停想排檢類化日常');
+
+    const stuPart = (current.student && current.student !== '一般訓練') ? `(${current.student})` : '';
+    let text = `【OT計畫排序】${stuPart}${dShort}${mShort}｜全對${current.firstAcc}%、步精${current.stepAcc}%、思${current.avgLatencySec !== null ? Number(current.avgLatencySec).toFixed(1) + 's' : '-'}。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT計畫排序】${dShort}${mShort}｜全對${current.firstAcc}%、步精${current.stepAcc}%、思${current.avgLatencySec !== null ? Number(current.avgLatencySec).toFixed(1) + 's' : '-'}。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(current, allHistory) {
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。本次一次規劃全對率 ${current.firstAcc}%、步驟位置精準度 ${current.stepAcc}%。`;
+    }
+
+    const meanFirst = (records.reduce((s, r) => s + (Number(r.firstAcc) || 0), 0) / n).toFixed(1);
+    const meanStep = (records.reduce((s, r) => s + (Number(r.stepAcc) || 0), 0) / n).toFixed(1);
+
+    const chronological = [...records].reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const firstDeltaFromFirst = current.firstAcc - earliest.firstAcc;
+    const stepDeltaFromFirst = current.stepAcc - earliest.stepAcc;
+    const firstDeltaFromPrev = current.firstAcc - previous.firstAcc;
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyFirst = earlySlice.reduce((s, r) => s + Number(r.firstAcc || 0), 0) / earlySlice.length;
+      const recentFirst = recentSlice.reduce((s, r) => s + Number(r.firstAcc || 0), 0) / recentSlice.length;
+      const earlyStep = earlySlice.reduce((s, r) => s + Number(r.stepAcc || 0), 0) / earlySlice.length;
+      const recentStep = recentSlice.reduce((s, r) => s + Number(r.stepAcc || 0), 0) / recentSlice.length;
+
+      if (recentFirst - earlyFirst >= 8 || recentStep - earlyStep >= 8) {
+        trendDesc = `後期平均一次全對率 ${recentFirst.toFixed(0)}%（前期 ${earlyFirst.toFixed(0)}%）、步驟精準度 ${recentStep.toFixed(0)}%（前期 ${earlyStep.toFixed(0)}%），計畫排序與條件監控呈現進步`;
+      } else if (earlyFirst - recentFirst >= 8 || earlyStep - recentStep >= 8) {
+        trendDesc = `後期平均一次全對率 ${recentFirst.toFixed(0)}%（前期 ${earlyFirst.toFixed(0)}%）、步驟精準度 ${recentStep.toFixed(0)}%（前期 ${earlyStep.toFixed(0)}%），可能受步驟數增加、條件限制或干擾項影響`;
+      } else {
+        trendDesc = `前後期一次全對率（${earlyFirst.toFixed(0)}% → ${recentFirst.toFixed(0)}%）與步驟精準度（${earlyStep.toFixed(0)}% → ${recentStep.toFixed(0)}%）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次一次全對率${firstDeltaFromPrev >= 0 ? `提升 ${firstDeltaFromPrev}%` : `變動 ${firstDeltaFromPrev}%`}（前次 ${previous.firstAcc}%）`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均一次全對率 ${meanFirst}%、平均步驟位置精準度 ${meanStep}%。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（全對 ${earliest.firstAcc}%／步精 ${earliest.stepAcc}%）全對率${firstDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(firstDeltaFromFirst)}%、步精${stepDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(stepDeltaFromFirst)}%。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(current, allHistory) {
+    const longitudinalBlock = analyzeAllHistory(current, allHistory);
+    return `${current.baseClinicalNote}\n---\n【歷次紀錄縱向整合分析】\n${longitudinalBlock}`;
+  }
+
+  function renderSoapOutput(current, allHistory) {
+    const isBrief = soapFormat === 'brief';
+    document.getElementById('btnSoapBrief').classList.toggle('active', isBrief);
+    document.getElementById('btnSoapDetail').classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(current, allHistory)
+      : buildDetailSoapText(current, allHistory);
+
+    document.getElementById('soapSummaryText').textContent = text;
+    const len = text.length;
+    const metaEl = document.getElementById('soapCharMeta');
+
+    if (isBrief) {
+      metaEl.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+      metaEl.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+    } else {
+      metaEl.textContent = `字數：${len} 字（詳細縱向版）`;
+      metaEl.classList.remove('over-limit');
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (targetRec) {
+      renderSoapOutput(targetRec, allHistory);
+    }
+  }
+
   function finishSession() {
     playTone('complete');
     document.getElementById('progressFill').style.width = '100%';
@@ -1598,34 +1801,12 @@
     document.getElementById('sumLatency').textContent = avgLatencySec === '-' ? '-' : `${avgLatencySec}s`;
     document.getElementById('sumTotalTime').textContent = avgTotalSec === '-' ? '-' : `${avgTotalSec}s`;
 
-    const history = loadHistory();
-    const prevRecord = history.length > 0 ? history[0] : null;
-
-    let historyNote = '這是本裝置的首次訓練紀錄。';
-    if (prevRecord) {
-      const firstAccDiff = firstAcc - prevRecord.firstAcc;
-      const stepAccDiff = stepAcc - prevRecord.stepAcc;
-      const diffNameMap = { easy: '初階', medium: '進階', hard: '挑戰' };
-      const diffTag = prevRecord.diff !== diff ? `（上次為${diffNameMap[prevRecord.diff] || ''}難度）` : '';
-      const totalDiff = (avgTotalNum !== null && prevRecord.avgTotalSec !== null && prevRecord.avgTotalSec !== undefined)
-        ? +(avgTotalNum - prevRecord.avgTotalSec).toFixed(1)
-        : null;
-
-      if (firstAccDiff > 0) {
-        historyNote = `與上次相比${diffTag}，一次規劃全對率提升 ${firstAccDiff}%（上次 ${prevRecord.firstAcc}%）${totalDiff !== null && totalDiff < 0 ? `，且平均總完成時間縮短 ${Math.abs(totalDiff).toFixed(1)} 秒（上次 ${Number(prevRecord.avgTotalSec).toFixed(1)} 秒）` : ''}，顯示多步驟先後排序與規則監控能力有所進步。`;
-      } else if (firstAccDiff < 0) {
-        historyNote = `與上次相比${diffTag}，一次規劃全對率為 ${firstAcc}%（上次 ${prevRecord.firstAcc}%，步驟位置精準度 ${stepAcc}%），可能受到步驟數增加、條件限制或干擾項誘惑影響。`;
-      } else {
-        historyNote = `與上次相比${diffTag}，一次規劃全對率維持 ${firstAcc}%（步驟精準度 ${stepAcc}%，上次 ${prevRecord.stepAcc}%），整體規劃表現穩定。`;
-      }
-    }
-
     const modeLabel = document.getElementById('planModeSelect').selectedOptions[0].text.split('（')[0];
     const themeLabel = document.getElementById('themeSelect').selectedOptions[0].text;
     const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
     const today = new Date().toISOString().split('T')[0];
 
-    const observations = [historyNote];
+    const observations = [];
     if (avgLatencyNum !== null) {
       if (avgLatencyNum < 1.8 && firstAcc < 80) {
         observations.push(`任務啟動前平均僅思考 ${avgLatencySec} 秒即快速點選卡片，呈現「衝動啟動（Impulsive Initiation）」傾向，建議導入「停—想—排—檢（Stop-Think-Plan-Check）」口語自我指導策略。`);
@@ -1649,7 +1830,7 @@
       observations.push('全數任務皆能精準掌握先決條件、排除干擾誘因並完成邏輯排序，具備良好高階執行規劃表現。');
     }
 
-    const clinicalNote = [
+    const baseClinicalNote = [
       `【執行功能訓練紀錄：計畫與步驟排序 (Planning & Sequencing)】`,
       `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
       `訓練設定：${modeLabel}｜${themeLabel}｜${diffLabel}｜共 ${totalTrials} 題（自我檢核提示 ${selfCheckUsedCount} 次｜視覺鷹架開啟 ${scaffoldUsedCount} 次）`,
@@ -1657,9 +1838,7 @@
       `臨床觀察：${observations.join('')}`
     ].join('\n');
 
-    document.getElementById('soapSummaryText').textContent = clinicalNote;
-
-    saveHistory({
+    const snapshot = {
       ts: Date.now(),
       student: studentLabel || '一般訓練',
       planMode,
@@ -1668,9 +1847,19 @@
       firstAcc,
       stepAcc,
       avgLatencySec: avgLatencyNum,
-      avgTotalSec: avgTotalNum
-    });
-    renderHistory();
+      avgTotalSec: avgTotalNum,
+      distractorIntrusionErrors,
+      startStepErrors,
+      sequenceOrderErrors,
+      baseClinicalNote
+    };
+
+    lastSessionSnapshot = snapshot;
+    saveHistory(snapshot);
+    const allHistory = loadHistory();
+
+    renderSoapOutput(snapshot, allHistory);
+    renderHistory(allHistory);
 
     document.getElementById('arenaCard').style.display = 'none';
     document.getElementById('statusStrip').style.display = 'none';
@@ -1693,8 +1882,8 @@
     } catch (e) {}
   }
 
-  function renderHistory() {
-    const arr = loadHistory();
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
     const panel = document.getElementById('historyPanel');
     if (!arr.length) {
       panel.style.display = 'none';
@@ -1704,14 +1893,15 @@
 
     const modeMap = { routine: '日常排程', constraint: '條件規劃', troubleshoot: '干擾重組' };
     const diffMap = { easy: '初階', medium: '進階', hard: '挑戰' };
-    const rows = arr.slice(0, 8).map(h => {
+    const rows = arr.slice(0, 10).map((h, i) => {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       const latStr = (h.avgLatencySec !== null && h.avgLatencySec !== undefined) ? `${Number(h.avgLatencySec).toFixed(1)}s` : '-';
       const totStr = (h.avgTotalSec !== null && h.avgTotalSec !== undefined) ? `${Number(h.avgTotalSec).toFixed(1)}s` : '-';
+      const tag = i === 0 ? ' <strong style="color:#0284c7;">(本次)</strong>' : '';
       return `<tr>
-        <td>${ds}</td>
+        <td>${ds}${tag}</td>
         <td>${modeMap[h.planMode] || h.planMode}／${diffMap[h.diff] || h.diff}</td>
         <td>${h.firstAcc}%</td>
         <td>${h.stepAcc}%</td>
@@ -1728,31 +1918,46 @@
     `;
   }
 
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (!targetRec) {
+      showToast('目前尚無可分析的紀錄');
+      return;
+    }
+    renderSoapOutput(targetRec, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 評估摘要！');
+  }
+
   function clearHistory() {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
+    renderHistory([]);
+    if (lastSessionSnapshot) {
+      renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
+    }
     showToast('已清除歷史紀錄');
   }
 
   function copySoapNote() {
     const text = document.getElementById('soapSummaryText').textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(() => {
-        showToast('已複製計畫與步驟排序訓練 SOAP 摘要至剪貼簿！');
-      }).catch(() => fallbackCopyText(text));
+        showToast(`已複製${label}計畫與步驟排序訓練 SOAP 摘要至剪貼簿！`);
+      }).catch(() => fallbackCopyText(text, label));
     } else {
-      fallbackCopyText(text);
+      fallbackCopyText(text, label);
     }
   }
 
-  function fallbackCopyText(text) {
+  function fallbackCopyText(text, label) {
     const ta = document.createElement('textarea');
     ta.value = text;
     document.body.appendChild(ta);
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
-    showToast('已複製計畫與步驟排序訓練 SOAP 摘要至剪貼簿！');
+    showToast(`已複製${label}計畫與步驟排序訓練 SOAP 摘要至剪貼簿！`);
   }
 
   window.addEventListener('DOMContentLoaded', () => {
