@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>深海聲納哨兵：雙重持續與選擇性專注｜OT 執行功能訓練</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --panel: #111d3a;
+      --panel-light: #1c2d54;
+      --sonar-bg: #041e28;
+      --sonar-ring: rgba(16, 185, 129, 0.28);
+      --sonar-line: #10b981;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 頂部導覽 */
+    .navbar {
+      background: #070d1f;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .title-group h1 { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .title-group .subtitle { font-size: 11px; color: #38bdf8; font-weight: 600; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(2, 132, 199, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #042f2e; }
+    .btn-accent:hover { background: #34d399; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    body.student-mode .clinician-only { display: none !important; }
+
+    /* 主版面 */
+    .main-wrap {
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 900px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    /* 側邊控制與臨床面板 */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .for-box {
+      background: rgba(2, 132, 199, 0.12);
+      border-left: 3px solid #38bdf8;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    .control-group { margin-bottom: 12px; }
+    .control-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .control-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0b132b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* 實時數據儀表 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: #0b132b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #34d399;
+    }
+    .stat-val.warn { color: #fbbf24; }
+    .stat-val.danger { color: #f87171; }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 聲納主遊戲區 */
+    .stage-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* 頂部目標指令橫幅（支持交替性注意切換） */
+    .directive-banner {
+      width: 100%;
+      background: #0b132b;
+      border: 2px solid #0284c7;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      transition: border-color 0.25s, background 0.25s, transform 0.2s;
+    }
+    .directive-banner.shifted {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.14);
+      animation: pulseBanner 0.55s ease;
+    }
+    @keyframes pulseBanner {
+      0% { transform: scale(0.98); }
+      50% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+    .target-display {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .target-icon-preview {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 2px solid #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .directive-label {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+    .directive-text {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .timer-pill {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 聲納雷達圓盤 */
+    .sonar-wrapper {
+      position: relative;
+      width: min(74vw, 440px);
+      height: min(74vw, 440px);
+      border-radius: 50%;
+      background: radial-gradient(circle at center, #083344 0%, #041e28 68%, #021118 100%);
+      border: 3px solid #0e7490;
+      box-shadow: 0 0 36px rgba(6, 182, 212, 0.2), inset 0 0 40px rgba(0, 0, 0, 0.75);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    /* 同心圓與十字刻度 */
+    .sonar-ring {
+      position: absolute;
+      border: 1px dashed var(--sonar-ring);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .ring-1 { width: 33%; height: 33%; }
+    .ring-2 { width: 66%; height: 66%; }
+    .ring-3 { width: 92%; height: 92%; }
+    .sonar-cross-h, .sonar-cross-v {
+      position: absolute;
+      background: var(--sonar-ring);
+      pointer-events: none;
+    }
+    .sonar-cross-h { width: 100%; height: 1px; top: 50%; left: 0; }
+    .sonar-cross-v { width: 1px; height: 100%; left: 50%; top: 0; }
+
+    /* 掃描光束 */
+    .sonar-sweep {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(16, 185, 129, 0.34) 0deg, rgba(16, 185, 129, 0.04) 55deg, transparent 90deg);
+      animation: radarSpin 4s linear infinite;
+      pointer-events: none;
+    }
+    .sonar-sweep.paused { animation-play-state: paused; opacity: 0.25; }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* 背景雜訊干擾粒子（選擇性注意干擾項） */
+    .noise-blip {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.35);
+      pointer-events: none;
+      animation: noiseBlink 1.8s ease-in-out infinite;
+    }
+    @keyframes noiseBlink {
+      0%, 100% { opacity: 0.1; transform: scale(0.8); }
+      50% { opacity: 0.7; transform: scale(1.3); }
+    }
+
+    /* 目標與干擾物件按鈕 */
+    .sonar-blip {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      margin-left: -29px;
+      margin-top: -29px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+      animation: blipPop 0.25s ease-out;
+      z-index: 10;
+    }
+    .sonar-blip:active { transform: scale(0.9); }
+    @keyframes blipPop {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .blip-tag {
+      font-size: 9px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-top: -2px;
+      letter-spacing: 0.5px;
+    }
+
+    /* 點擊即時回饋氣泡 */
+    .hit-feedback {
+      position: absolute;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 20;
+      animation: floatUp 0.75s ease-out forwards;
+    }
+    .fb-ok { background: #10b981; color: #042f2e; }
+    .fb-err { background: #ef4444; color: #ffffff; }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -28px); }
+    }
+
+    /* 底部操作與回饋提示 */
+    .stage-footer {
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .status-msg {
+      font-size: 13px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    /* 結果報告彈窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .report-item {
+      background: #0b132b;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .report-item .num { font-size: 20px; font-weight: 800; color: #38bdf8; }
+    .report-item .lbl { font-size: 11px; color: var(--muted); }
+    .clinical-summary {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽 -->
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回活動中心</a>
+      <div class="title-group">
+        <h1>📡 深海聲納哨兵：雙重持續與選擇性專注</h1>
+        <div class="subtitle clinician-only">執行功能向度：專注力 (Attention)｜Cognitive Rehabilitation FOR (Sohlberg &amp; Mateer)</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="badge-chip clinician-only" id="studentBadge">個案：未指定</span>
+      <button class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 左側設定與臨床觀察儀表 -->
+    <aside class="side-panel">
+      <div class="card clinician-only">
+        <div class="card-header">🩺 臨床參考架構 (FOR) 說明</div>
+        <div class="for-box">
+          <strong>Sohlberg &amp; Mateer 注意力階層模型：</strong><br/>
+          1. <strong>持續性注意 (Sustained)：</strong>維持穩定警覺，減少漏檢（Omission Errors）。<br/>
+          2. <strong>選擇性注意 (Selective)：</strong>排除背景雜訊與相似干擾船隻，抑制誤觸（Commission Errors）。<br/>
+          3. <strong>交替性注意 (Alternating)：</strong>依聲納指令切換目標規則，評估轉換後反應延遲。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">⚙️ 訓練參數設定</div>
+        <div class="control-group">
+          <label for="diffSelect">難度分級（影響干擾密度與頻率切換）</label>
+          <select id="diffSelect" onchange="resetSession()">
+            <option value="easy">初階：單一目標穩定追蹤（無規則切換）</option>
+            <option value="medium" selected>進階：中高干擾＋單次目標頻率切換</option>
+            <option value="hard">挑戰：高密度相似干擾＋多次雙重屬性切換</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="modeSelect">時間與回饋模式</label>
+          <select id="modeSelect" onchange="resetSession()">
+            <option value="practice">練習模式（60秒標準節奏，即時音效提示）</option>
+            <option value="timed">計時挑戰模式（90秒持續專注耐力測試）</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-accent" style="flex:1;" id="startBtn" onclick="startSession()">▶ 開始聲納監測</button>
+          <button class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
+        </div>
+      </div>
+
+      <div class="card clinician-only">
+        <div class="card-header">📊 即時臨床注意力指標</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="statHits">0</div>
+            <div class="stat-lbl">正確攔截 (Hits)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val warn" id="statOmissions">0</div>
+            <div class="stat-lbl">漏檢次數 (Omission)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val danger" id="statCommissions">0</div>
+            <div class="stat-lbl">干擾誤觸 (Commission)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statAvgRt">--</div>
+            <div class="stat-lbl">平均反應時間 (ms)</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側聲納互動區 -->
+    <section class="stage-panel">
+      <!-- 目標指令列 -->
+      <div class="directive-banner" id="directiveBanner">
+        <div class="target-display">
+          <div class="target-icon-preview" id="targetPreviewIcon">🚢</div>
+          <div>
+            <div class="directive-label" id="directiveSub">目前聲納追蹤指令（請點擊符合條件的目標）</div>
+            <div class="directive-text" id="directiveMain">點擊「開始聲納監測」啟動任務</div>
+          </div>
+        </div>
+        <div class="timer-pill" id="timerDisplay">剩餘 60s</div>
+      </div>
+
+      <!-- 聲納圓盤 -->
+      <div class="sonar-wrapper" id="sonarArena">
+        <div class="sonar-ring ring-1"></div>
+        <div class="sonar-ring ring-2"></div>
+        <div class="sonar-ring ring-3"></div>
+        <div class="sonar-cross-h"></div>
+        <div class="sonar-cross-v"></div>
+        <div class="sonar-sweep paused" id="sonarSweep"></div>
+      </div>
+
+      <div class="stage-footer">
+        <div class="status-msg" id="statusHint">提示：出現目標訊號時請快速點擊，忽略干擾物件與聲納雜訊。</div>
+        <button class="btn btn-ghost clinician-only" onclick="finishSession(true)">📋 提前結束並檢視報告</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 訓練結束臨床總結彈窗 -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <div class="modal-title">📡 深海聲納哨兵｜專注力訓練評估報告</div>
+      <div class="report-grid">
+        <div class="report-item">
+          <div class="num" id="repAccuracy">0%</div>
+          <div class="lbl">目標偵測正確率</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repRt">0 ms</div>
+          <div class="lbl">平均反應速度</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repErrors">0 / 0</div>
+          <div class="lbl">漏檢 / 誤觸次數</div>
+        </div>
+      </div>
+      <div class="clinical-summary clinician-only" id="clinicalInterpretation"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" onclick="closeResultModal()">關閉視窗</button>
+        <button class="btn btn-primary" onclick="closeResultModal(); startSession();">再進行一輪訓練</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // URL 參數初始化
+  const urlParams = new URLSearchParams(window.location.search);
+  const initDiff = urlParams.get('diff');
+  const initMode = urlParams.get('mode');
+  const studentName = urlParams.get('student');
+
+  if (initDiff && ['easy', 'medium', 'hard'].includes(initDiff)) {
+    document.getElementById('diffSelect').value = initDiff;
+  }
+  if (initMode && ['practice', 'timed'].includes(initMode)) {
+    document.getElementById('modeSelect').value = initMode;
+  }
+  if (studentName) {
+    document.getElementById('studentBadge').textContent = `個案：${studentName}`;
+  }
+
+  // 聲納物件庫（含類別與屬性）
+  const ENTITIES = [
+    { id: 'ship_blue', icon: '🚢', label: '藍鯨貨輪', group: 'ship', color: 'blue' },
+    { id: 'sub_yellow', icon: '🚤', label: '黃蜂快艇', group: 'ship', color: 'yellow' },
+    { id: 'whale', icon: '🐋', label: '深海藍鯨', group: 'bio', color: 'blue' },
+    { id: 'octopus', icon: '🐙', label: '紅珊瑚章魚', group: 'bio', color: 'red' },
+    { id: 'mine', icon: '💣', label: '干擾水雷', group: 'hazard', color: 'dark' },
+    { id: 'anchor', icon: '⚓', label: '廢棄船錨', group: 'hazard', color: 'grey' }
+  ];
+
+  const RULES = [
+    {
+      id: 'rule_ship_blue',
+      icon: '🚢',
+      title: '只攔截【藍鯨貨輪 🚢】',
+      sub: '選擇性注意：忽略海洋生物與其他船隻',
+      match: (e) => e.id === 'ship_blue'
+    },
+    {
+      id: 'rule_all_ships',
+      icon: '🚤',
+      title: '攔截所有【水上船隻 🚢 / 🚤】',
+      sub: '雙目標篩選：點擊貨輪或快艇，忽略生物與水雷',
+      match: (e) => e.group === 'ship'
+    },
+    {
+      id: 'rule_bio',
+      icon: '🐋',
+      title: '追蹤所有【海洋生物 🐋 / 🐙】',
+      sub: '交替性注意轉換：改為點選藍鯨與章魚！',
+      match: (e) => e.group === 'bio'
+    },
+    {
+      id: 'rule_blue_only',
+      icon: '🐋',
+      title: '只追蹤【藍色目標 🚢 / 🐋】',
+      sub: '跨類別屬性注意：同時包含藍鯨貨輪與深海藍鯨',
+      match: (e) => e.color === 'blue'
+    }
+  ];
+
+  // 狀態變數
+  let isRunning = false;
+  let timeLeft = 60;
+  let totalDuration = 60;
+  let currentRule = RULES[0];
+  let ruleSwitchCount = 0;
+  let countdownTimer = null;
+  let spawnTimer = null;
+  let activeBlips = new Map();
+  let blipCounter = 0;
+
+  // 臨床指標紀錄
+  let metrics = {
+    hits: 0,
+    omissions: 0,
+    commissions: 0,
+    reactionTimes: [],
+    postSwitchRts: [],
+    lastSwitchTimestamp: 0
+  };
+
+  // Web Audio API 簡易聲納提示音
+  let audioCtx = null;
+  function playTone(freq, type = 'sine', duration = 0.12) {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    document.getElementById('studentModeBtn').textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function getDiffConfig() {
+    const diff = document.getElementById('diffSelect').value;
+    if (diff === 'easy') {
+      return { spawnInterval: 1750, lifeTime: 3200, targetRatio: 0.55, noiseCount: 6, switchTimes: [] };
+    } else if (diff === 'medium') {
+      return { spawnInterval: 1350, lifeTime: 2600, targetRatio: 0.45, noiseCount: 16, switchTimes: [30] };
+    } else {
+      return { spawnInterval: 1050, lifeTime: 2200, targetRatio: 0.40, noiseCount: 28, switchTimes: [60, 30] };
+    }
+  }
+
+  function populateNoise() {
+    const arena = document.getElementById('sonarArena');
+    arena.querySelectorAll('.noise-blip').forEach(el => el.remove());
+    const cfg = getDiffConfig();
+    for (let i = 0; i < cfg.noiseCount; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'noise-blip';
+      const angle = Math.random() * Math.PI * 2;
+      const radius = 15 + Math.random() * 75;
+      dot.style.left = `${50 + Math.cos(angle) * (radius / 2)}%`;
+      dot.style.top = `${50 + Math.sin(angle) * (radius / 2)}%`;
+      dot.style.animationDelay = `${(Math.random() * 2).toFixed(2)}s`;
+      arena.appendChild(dot);
+    }
+  }
+
+  function updateStatsUI() {
+    document.getElementById('statHits').textContent = metrics.hits;
+    document.getElementById('statOmissions').textContent = metrics.omissions;
+    document.getElementById('statCommissions').textContent = metrics.commissions;
+    if (metrics.reactionTimes.length > 0) {
+      const avg = Math.round(metrics.reactionTimes.reduce((a, b) => a + b, 0) / metrics.reactionTimes.length);
+      document.getElementById('statAvgRt').textContent = `${avg}`;
+    } else {
+      document.getElementById('statAvgRt').textContent = '--';
+    }
+  }
+
+  function setDirectiveRule(rule, isSwitch = false) {
+    currentRule = rule;
+    document.getElementById('targetPreviewIcon').textContent = rule.icon;
+    document.getElementById('directiveMain').textContent = rule.title;
+    document.getElementById('directiveSub').textContent = rule.sub;
+
+    const banner = document.getElementById('directiveBanner');
+    banner.classList.remove('shifted');
+    void banner.offsetWidth;
+    if (isSwitch) {
+      banner.classList.add('shifted');
+      metrics.lastSwitchTimestamp = performance.now();
+      playTone(660, 'triangle', 0.25);
+      document.getElementById('statusHint').textContent = '⚠️ 注意力規則已切換！請立即依新指令篩選目標！';
+    }
+  }
+
+  function resetSession() {
+    isRunning = false;
+    clearInterval(countdownTimer);
+    clearInterval(spawnTimer);
+
+    const arena = document.getElementById('sonarArena');
+    arena.querySelectorAll('.sonar-blip, .hit-feedback').forEach(el => el.remove());
+    activeBlips.clear();
+
+    const mode = document.getElementById('modeSelect').value;
+    totalDuration = mode === 'timed' ? 90 : 60;
+    timeLeft = totalDuration;
+    document.getElementById('timerDisplay').textContent = `剩餘 ${timeLeft}s`;
+    document.getElementById('sonarSweep').classList.add('paused');
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('startBtn').textContent = '▶ 開始聲納監測';
+
+    metrics = { hits: 0, omissions: 0, commissions: 0, reactionTimes: [], postSwitchRts: [], lastSwitchTimestamp: 0 };
+    updateStatsUI();
+
+    const diff = document.getElementById('diffSelect').value;
+    const initialRule = diff === 'hard' ? RULES[1] : RULES[0];
+    setDirectiveRule(initialRule, false);
+    document.getElementById('directiveMain').textContent = '點擊「開始聲納監測」啟動任務';
+    populateNoise();
+  }
+
+  function startSession() {
+    if (isRunning) return;
+    resetSession();
+    isRunning = true;
+    document.getElementById('startBtn').disabled = true;
+    document.getElementById('startBtn').textContent = '📡 監測進行中...';
+    document.getElementById('sonarSweep').classList.remove('paused');
+
+    const diff = document.getElementById('diffSelect').value;
+    const initialRule = diff === 'hard' ? RULES[1] : RULES[0];
+    setDirectiveRule(initialRule, false);
+    playTone(520, 'sine', 0.18);
+
+    const cfg = getDiffConfig();
+    spawnBlip();
+    spawnTimer = setInterval(spawnBlip, cfg.spawnInterval);
+
+    countdownTimer = setInterval(() => {
+      timeLeft--;
+      document.getElementById('timerDisplay').textContent = `剩餘 ${timeLeft}s`;
+
+      // 交替性注意力規則切換點
+      if (diff === 'medium' && timeLeft === Math.floor(totalDuration / 2)) {
+        setDirectiveRule(RULES[2], true);
+        ruleSwitchCount++;
+      } else if (diff === 'hard') {
+        if (timeLeft === Math.floor(totalDuration * 0.66)) {
+          setDirectiveRule(RULES[2], true);
+          ruleSwitchCount++;
+        } else if (timeLeft === Math.floor(totalDuration * 0.33)) {
+          setDirectiveRule(RULES[3], true);
+          ruleSwitchCount++;
+        }
+      }
+
+      if (timeLeft <= 0) {
+        finishSession(false);
+      }
+    }, 1000);
+  }
+
+  function spawnBlip() {
+    if (!isRunning) return;
+    const arena = document.getElementById('sonarArena');
+    const cfg = getDiffConfig();
+    const isTarget = Math.random() < cfg.targetRatio;
+
+    const candidates = ENTITIES.filter(e => currentRule.match(e) === isTarget);
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+
+    // 尋找不重疊的圓盤座標
+    let xPct = 50, yPct = 50;
+    for (let attempt = 0; attempt < 15; attempt++) {
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 14 + Math.random() * 62; // 14% ~ 76% 半徑
+      const tx = 50 + Math.cos(angle) * (dist / 2);
+      const ty = 50 + Math.sin(angle) * (dist / 2);
+      let tooClose = false;
+      activeBlips.forEach(b => {
+        const d = Math.hypot(b.x - tx, b.y - ty);
+        if (d < 16) tooClose = true;
+      });
+      if (!tooClose) {
+        xPct = tx;
+        yPct = ty;
+        break;
+      }
+    }
+
+    const blipId = ++blipCounter;
+    const spawnTime = performance.now();
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'sonar-blip';
+    el.style.left = `${xPct}%`;
+    el.style.top = `${yPct}%`;
+    el.innerHTML = `<span>${chosen.icon}</span><span class="blip-tag">${chosen.label}</span>`;
+
+    const expireTimer = setTimeout(() => {
+      if (!activeBlips.has(blipId)) return;
+      const info = activeBlips.get(blipId);
+      activeBlips.delete(blipId);
+      el.remove();
+      // 若目標未點擊而超時，計為漏檢 (Omission Error)
+      if (isRunning && currentRule.match(info.entity)) {
+        metrics.omissions++;
+        updateStatsUI();
+      }
+    }, cfg.lifeTime);
+
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (!isRunning || !activeBlips.has(blipId)) return;
+      clearTimeout(expireTimer);
+      activeBlips.delete(blipId);
+      el.remove();
+
+      const rt = Math.round(performance.now() - spawnTime);
+      const currentlyMatches = currentRule.match(chosen);
+
+      if (currentlyMatches) {
+        metrics.hits++;
+        metrics.reactionTimes.push(rt);
+        if (metrics.lastSwitchTimestamp > 0 && (performance.now() - metrics.lastSwitchTimestamp) < 8000) {
+          metrics.postSwitchRts.push(rt);
+        }
+        playTone(880, 'sine', 0.1);
+        showHitFeedback(xPct, yPct, `✓ +1 (${rt}ms)`, true);
+      } else {
+        metrics.commissions++;
+        playTone(190, 'sawtooth', 0.22);
+        showHitFeedback(xPct, yPct, '✕ 干擾項', false);
+      }
+      updateStatsUI();
+    });
+
+    activeBlips.set(blipId, { el, entity: chosen, x: xPct, y: yPct, expireTimer });
+    arena.appendChild(el);
+  }
+
+  function showHitFeedback(xPct, yPct, text, isOk) {
+    const arena = document.getElementById('sonarArena');
+    const fb = document.createElement('div');
+    fb.className = `hit-feedback ${isOk ? 'fb-ok' : 'fb-err'}`;
+    fb.style.left = `${xPct}%`;
+    fb.style.top = `${yPct}%`;
+    fb.textContent = text;
+    arena.appendChild(fb);
+    setTimeout(() => fb.remove(), 750);
+  }
+
+  function finishSession(earlyStop) {
+    isRunning = false;
+    clearInterval(countdownTimer);
+    clearInterval(spawnTimer);
+    activeBlips.forEach(b => {
+      clearTimeout(b.expireTimer);
+      b.el.remove();
+    });
+    activeBlips.clear();
+    document.getElementById('sonarSweep').classList.add('paused');
+    document.getElementById('startBtn').disabled = false;
+    document.getElementById('startBtn').textContent = '▶ 重新開始監測';
+
+    const totalTargets = metrics.hits + metrics.omissions;
+    const acc = totalTargets > 0 ? Math.round((metrics.hits / totalTargets) * 100) : 0;
+    const avgRt = metrics.reactionTimes.length > 0
+      ? Math.round(metrics.reactionTimes.reduce((a, b) => a + b, 0) / metrics.reactionTimes.length)
+      : 0;
+
+    document.getElementById('repAccuracy').textContent = `${acc}%`;
+    document.getElementById('repRt').textContent = avgRt > 0 ? `${avgRt} ms` : '--';
+    document.getElementById('repErrors').textContent = `${metrics.omissions} / ${metrics.commissions}`;
+
+    // 生成臨床觀察判讀（基於 Sohlberg & Mateer 注意力架構）
+    let notes = [];
+    if (acc >= 85 && metrics.commissions <= 2) {
+      notes.push('• <strong>持續與選擇性注意表現穩定：</strong>能有效在背景干擾下維持警覺並精準篩選目標。');
+    } else if (metrics.omissions > metrics.commissions) {
+      notes.push('• <strong>持續性警覺（Sustained Attention）波動：</strong>漏檢次數（Omission）偏多，顯示視線掃描易短暫分心或後段警覺下降，建議搭配分段提示或縮短單輪時間。');
+    } else if (metrics.commissions > metrics.omissions) {
+      notes.push('• <strong>選擇性篩選與抑制（Selective Attention / Impulsivity）：</strong>干擾誤觸（Commission）較高，傾向看到訊號即快速點擊而未完整核對特徵，建議加入「停頓核對」口語自我引導。');
+    } else {
+      notes.push('• <strong>注意力穩定度尚待強化：</strong>漏檢與誤觸同時出現，建議先調降至「初階」單一目標建立掃描策略。');
+    }
+
+    if (metrics.postSwitchRts.length > 0 && avgRt > 0) {
+      const switchAvg = Math.round(metrics.postSwitchRts.reduce((a, b) => a + b, 0) / metrics.postSwitchRts.length);
+      const diffRt = switchAvg - avgRt;
+      if (diffRt > 250) {
+        notes.push(`• <strong>交替性注意轉換成本（Switch Cost）：</strong>指令切換後反應時間增加約 ${diffRt} ms，顯示規則轉移需要較長認知重整時間。`);
+      } else {
+        notes.push('• <strong>交替性注意轉換流暢：</strong>規則切換後能迅速調整搜尋策略。');
+      }
+    }
+
+    document.getElementById('clinicalInterpretation').innerHTML = notes.join('<br/>');
+    document.getElementById('resultModal').classList.add('open');
+  }
+
+  function closeResultModal() {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+
+  window.addEventListener('DOMContentLoaded', resetSession);
+</script>
+</body>
+</html>
