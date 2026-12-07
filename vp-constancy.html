@@ -429,6 +429,49 @@
       font-weight: 700;
       margin-top: 4px;
     }
+
+    /* SOAP 模式切換列 */
+    .soap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .soap-mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-hover);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .soap-char-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .soap-char-meta.over-limit {
+      color: var(--danger);
+    }
+
     .soap-box {
       background: var(--primary-soft);
       border: 1px solid #bae6fd;
@@ -627,6 +670,14 @@
         </div>
       </div>
 
+      <div class="soap-toolbar">
+        <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+          <button type="button" class="mode-tab-btn active" id="btnSoapBrief">📝 簡短版（≤150字）</button>
+          <button type="button" class="mode-tab-btn" id="btnSoapDetail">📄 詳細版（含歷次分析）</button>
+        </div>
+        <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+      </div>
+
       <div class="soap-box" id="soapSummaryText"></div>
 
       <!-- 歷次紀錄 -->
@@ -642,7 +693,7 @@
       </div>
 
       <div class="summary-actions">
-        <button class="btn btn-primary" id="btnCopySoap">📋 複製完整 SOAP 評估紀錄</button>
+        <button class="btn btn-primary" id="btnCopySoap">📋 複製目前版本 SOAP</button>
         <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
@@ -757,11 +808,19 @@
     chinese: '漢字形近部件'
   };
 
+  const BANK_SHORT = {
+    geometric: '幾何',
+    symbol: '符號',
+    chinese: '漢字'
+  };
+
   const DIFF_LABELS = {
     easy: '初階',
     medium: '進階',
     hard: '挑戰'
   };
+
+  const BRIEF_MAX_CHARS = 150;
 
   /* ============================================================
      2. 狀態與常數
@@ -789,6 +848,7 @@
   let roundLocked = false;
   let currentTiles = [];
   let lastSessionSnapshot = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
 
   let sessionStartTime = 0;
   let timerInterval = null;
@@ -829,6 +889,9 @@
     sumAvgTime: $('sumAvgTime'),
     sumMirrorErr: $('sumMirrorErr'),
     sumFeatureErr: $('sumFeatureErr'),
+    btnSoapBrief: $('btnSoapBrief'),
+    btnSoapDetail: $('btnSoapDetail'),
+    soapCharMeta: $('soapCharMeta'),
     soapSummaryText: $('soapSummaryText'),
     btnCopySoap: $('btnCopySoap'),
     btnRetry: $('btnRetry'),
@@ -1173,7 +1236,7 @@
   }
 
   /* ============================================================
-     6. 結算與全歷史紀錄整合 SOAP 分析邏輯
+     6. 結算與 SOAP（簡短版 ≤150字 / 詳細版含歷次整合）
      ============================================================ */
   function finishSession() {
     clearInterval(timerInterval);
@@ -1207,11 +1270,10 @@
 
     lastSessionSnapshot = currentRecord;
 
-    // 先保存本次紀錄，再讀取「所有歷次紀錄（含本次）」進行完整縱向整合分析
     saveHistory(currentRecord);
     const allHistory = loadHistory();
 
-    el.soapSummaryText.textContent = buildSoapText(currentRecord, allHistory);
+    renderSoapOutput(currentRecord, allHistory);
     renderHistory(allHistory);
 
     el.arenaCard.style.display = 'none';
@@ -1220,17 +1282,52 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /**
-   * 整合所有歷次紀錄（本裝置）產出臨床觀察與 SOAP 評估摘要
-   * allHistory: 最新一筆在 index 0（即本次剛儲存的紀錄），最舊一筆在最後
-   */
-  function analyzeAllHistory(current, allHistory) {
-    // 若有指定個案名稱，優先篩選該個案紀錄；否則整合本裝置全部紀錄
+  function getScopedRecords(current, allHistory) {
     const scoped = cfg.student
       ? allHistory.filter(r => (r.student || '') === cfg.student)
       : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
 
-    const records = scoped.length > 0 ? scoped : [current];
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(current, allHistory) {
+    const bankShort = BANK_SHORT[current.bank] || '形狀';
+    const diffLabel = DIFF_LABELS[current.diff] || current.diff;
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    const errPart = (current.mirrorErr + current.featureErr) === 0
+      ? '零誤選'
+      : `鏡像${current.mirrorErr}/細節${current.featureErr}誤`;
+
+    let trendPart = n > 1
+      ? `累計${n}次均率${(records.reduce((s, r) => s + (Number(r.accuracy) || 0), 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = current.accuracy >= 85
+      ? '可升階挑戰或轉漢字類化'
+      : '建議描邊與局部特徵提示';
+
+    if (current.mirrorErr >= 3) {
+      planPart = '加強左右鏡像辨識對比';
+    }
+
+    const stuPart = cfg.student ? `(${cfg.student})` : '';
+    let text = `【OT形狀恆常】${stuPart}${bankShort}・${diffLabel}${current.rounds}題｜準確${current.accuracy}%、均${current.avgTime.toFixed(1)}秒/題(${errPart})。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT形狀恆常】${bankShort}・${diffLabel}｜準確${current.accuracy}%、均${current.avgTime.toFixed(1)}秒(${errPart})。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(current, allHistory) {
+    const records = getScopedRecords(current, allHistory);
     const n = records.length;
 
     if (n <= 1) {
@@ -1240,7 +1337,6 @@
       ].join('\n');
     }
 
-    // 1. 整體平均與範圍統計
     const sumAcc = records.reduce((acc, r) => acc + (Number(r.accuracy) || 0), 0);
     const meanAcc = (sumAcc / n).toFixed(1);
     const maxAcc = Math.max(...records.map(r => Number(r.accuracy) || 0));
@@ -1252,10 +1348,9 @@
     const totalMirrorAll = records.reduce((acc, r) => acc + (Number(r.mirrorErr) || 0), 0);
     const totalFeatureAll = records.reduce((acc, r) => acc + (Number(r.featureErr) || 0), 0);
 
-    // 2. 前後階段縱向趨勢比較（將紀錄按時間由舊到新排列）
     const chronological = [...records].reverse();
     const earliest = chronological[0];
-    const previous = records[1]; // 前一次
+    const previous = records[1];
 
     const accDeltaFromFirst = current.accuracy - earliest.accuracy;
     const accDeltaFromPrev = current.accuracy - previous.accuracy;
@@ -1289,7 +1384,6 @@
         ? `單題反應較首次增加 ${timeDeltaFromFirst.toFixed(1)} 秒（傾向審慎核對或任務難度較高）`
         : `單題反應速度維持穩定`);
 
-    // 3. 跨題庫與難度分佈解析
     const bankStats = {};
     records.forEach(r => {
       const b = r.bank || 'geometric';
@@ -1308,7 +1402,6 @@
       .map(([d, c]) => `${DIFF_LABELS[d]} ${c} 次`)
       .join('／');
 
-    // 4. 累計錯誤型態傾向判斷
     let errorPatternNote = '';
     const totalErrAll = totalMirrorAll + totalFeatureAll;
     if (totalErrAll === 0) {
@@ -1329,7 +1422,7 @@
     ].join('\n');
   }
 
-  function buildSoapText(current, allHistory) {
+  function buildDetailSoapText(current, allHistory) {
     const today = new Date().toISOString().split('T')[0];
     const bankLabel = BANK_LABELS[current.bank] || '形狀恆常';
     const diffLabel = DIFF_LABELS[current.diff] || current.diff;
@@ -1363,6 +1456,37 @@
     ].join('\n');
   }
 
+  function renderSoapOutput(current, allHistory) {
+    const isBrief = soapFormat === 'brief';
+    el.btnSoapBrief.classList.toggle('active', isBrief);
+    el.btnSoapDetail.classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(current, allHistory)
+      : buildDetailSoapText(current, allHistory);
+
+    el.soapSummaryText.textContent = text;
+    const len = text.length;
+
+    if (isBrief) {
+      el.soapCharMeta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+      el.soapCharMeta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+    } else {
+      el.soapCharMeta.textContent = `字數：${len} 字（詳細縱向版）`;
+      el.soapCharMeta.classList.remove('over-limit');
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (targetRec) {
+      renderSoapOutput(targetRec, allHistory);
+    }
+  }
+
   /* ============================================================
      7. 歷史紀錄管理
      ============================================================ */
@@ -1393,7 +1517,7 @@
     const rows = arr.slice(0, 12).map((h, i) => {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      const bankLabel = {'geometric': '幾何', 'symbol': '符號', 'chinese': '漢字'}[h.bank] || h.bank;
+      const bankLabel = BANK_SHORT[h.bank] || h.bank;
       const diffLabel = DIFF_LABELS[h.diff] || h.diff;
       const tag = i === 0 ? ' <strong style="color:#0284c7;">(本次)</strong>' : '';
 
@@ -1423,7 +1547,7 @@
       showToast('目前尚無可分析的紀錄');
       return;
     }
-    el.soapSummaryText.textContent = buildSoapText(targetRec, allHistory);
+    renderSoapOutput(targetRec, allHistory);
     showToast('已整合最新歷次紀錄更新 SOAP 臨床觀察！');
   }
 
@@ -1431,31 +1555,32 @@
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
     renderHistory([]);
     if (lastSessionSnapshot) {
-      el.soapSummaryText.textContent = buildSoapText(lastSessionSnapshot, [lastSessionSnapshot]);
+      renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
     }
     showToast('已清除本裝置的歷史紀錄');
   }
 
   function copySoapNote() {
     const text = el.soapSummaryText.textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已複製完整 SOAP 評估紀錄至剪貼簿！'),
-        () => fallbackCopy(text)
+        () => showToast(`已複製${label} SOAP 評估紀錄（${text.length}字）！`),
+        () => fallbackCopy(text, label)
       );
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, label);
     }
   }
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, label) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    try { document.execCommand('copy'); showToast(`已複製${label} SOAP 紀錄`); }
     catch (e) { showToast('複製失敗，請手動選取'); }
     document.body.removeChild(ta);
   }
@@ -1467,6 +1592,8 @@
     el.soundToggleBtn.addEventListener('click', toggleSound);
     el.btnRestartTop.addEventListener('click', () => { restartSession(); showToast('已重新開始'); });
     el.btnRetry.addEventListener('click', restartSession);
+    el.btnSoapBrief.addEventListener('click', () => switchSoapFormat('brief'));
+    el.btnSoapDetail.addEventListener('click', () => switchSoapFormat('detail'));
     el.btnCopySoap.addEventListener('click', copySoapNote);
     el.btnRefreshSoap.addEventListener('click', refreshSoapFromHistory);
     el.btnClearHistory.addEventListener('click', clearHistory);
