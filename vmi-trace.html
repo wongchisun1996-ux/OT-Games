@@ -236,6 +236,29 @@
     font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
   }
 
+  /* SOAP 工具列與區塊 */
+  .soap-toolbar {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:8px; margin-bottom:8px;
+  }
+  .soap-mode-switch {
+    display:inline-flex; background:#e2e8f0; padding:3px;
+    border-radius:9px; gap:3px;
+  }
+  .mode-tab-btn {
+    border:none; background:transparent; color:#334155;
+    padding:5px 11px; border-radius:7px; font-size:12px;
+    font-weight:700; cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .mode-tab-btn.active {
+    background:var(--primary); color:#fff;
+  }
+  .soap-char-meta {
+    font-size:12px; font-weight:700; color:var(--muted);
+  }
+  .soap-char-meta.over-limit {
+    color:var(--danger);
+  }
   .soap-box {
     background:var(--primary-soft); border:1px solid #bae6fd;
     border-radius:12px; padding:16px 18px;
@@ -265,7 +288,10 @@
   }
   .history-table td { font-variant-numeric:tabular-nums; }
   .history-table tr:last-child td { border-bottom:none; }
-  .history-actions { margin-top:12px; text-align:right; }
+  .history-actions {
+    margin-top:12px; display:flex; justify-content:flex-end;
+    gap:8px; flex-wrap:wrap;
+  }
 
   .summary-actions {
     display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
@@ -457,15 +483,23 @@
       </div>
     </div>
 
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
     <div class="soap-box" id="soapSummaryText"></div>
 
     <div class="history-panel" id="historyPanel" style="display:none;">
-      <h3>📈 歷次紀錄（本裝置）</h3>
+      <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
       <div class="history-table-wrap">
         <table class="history-table" id="historyTable"></table>
       </div>
       <div class="history-actions">
-        <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+        <button type="button" class="btn btn-secondary" id="btnRefreshSoap">🔄 依目前紀錄重新彙整 SOAP</button>
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
       </div>
     </div>
 
@@ -484,88 +518,100 @@
 (function () {
   'use strict';
 
+  const BRIEF_MAX_CHARS = 150;
+  const MAX_HISTORY = 20;
+
   /* ============================================================
      1. 全學段軌跡與難度設定常數
      ============================================================ */
   const PATH_META = {
-    // 幼稚園 K1–K3
     straight: {
       label: 'K1 水平直線橋樑',
+      short: 'K1直線',
       stage: '幼稚園 (K1–K3)',
       samples: 220,
       focus: '肩肘穩定與基礎水平運筆方向感'
     },
     wave: {
       label: 'K2 溫和波浪線',
+      short: 'K2波浪',
       stage: '幼稚園 (K1–K3)',
       samples: 260,
       focus: '連續平滑弧線與前臂協同控制'
     },
     zigzag: {
       label: 'K3 山峰折線',
+      short: 'K3折線',
       stage: '幼稚園 (K1–K3)',
       samples: 260,
       focus: '斜線視覺導引、頂點煞車與方向轉換'
     },
-    // 小學低年級 P1–P3
     circle: {
       label: 'P1 圓弧軌道（3/4 圈）',
+      short: 'P1圓弧',
       stage: '小學低年級 (P1–P3)',
       samples: 260,
       focus: '手腕連續旋轉與圓弧書寫筆畫控制'
     },
     castle: {
       label: 'P2 城牆方波直角',
+      short: 'P2方波',
       stage: '小學低年級 (P1–P3)',
       samples: 320,
       focus: '水平與垂直筆畫切換及 90 度直角精準轉向'
     },
     figure8: {
       label: 'P3 橫向無限 ∞ 字',
+      short: 'P3∞字',
       stage: '小學低年級 (P1–P3)',
       samples: 360,
       focus: '跨越身體中線、連續正反弧度切換與視動流暢性'
     },
-    // 小學高年級 P4–P6
     spiral: {
       label: 'P4 雙圈內旋螺旋',
+      short: 'P4雙圈螺旋',
       stage: '小學高年級 (P4–P6)',
       samples: 380,
       focus: '曲率半徑漸縮時的遠端手指精細微調能力'
     },
     clover: {
       label: 'P5 四葉幸運草弧線',
+      short: 'P5四葉草',
       stage: '小學高年級 (P4–P6)',
       samples: 420,
       focus: '多象限對稱花瓣弧度與中心點折返抑制控制'
     },
     keymaze: {
       label: 'P6 迴紋針直角迷宮',
+      short: 'P6迴紋針迷宮',
       stage: '小學高年級 (P4–P6)',
       samples: 440,
       focus: '長距離平行通道維持與頻繁直角轉向耐力'
     },
-    // 中學至高中 S1–S6
     tight_spiral: {
       label: 'S1–S3 密集三圈螺旋',
+      short: 'S1-3三圈螺旋',
       stage: '初中 (S1–S3)',
       samples: 520,
       focus: '高負荷持續注意力與高曲率遠端指節穩定度'
     },
     star_polygon: {
       label: 'S1–S3 六芒星銳角折線',
+      short: 'S1-3六芒星',
       stage: '初中 (S1–S3)',
       samples: 480,
       focus: '大跨距斜向瞄準（Ballistic Aiming）與銳角急煞抑制'
     },
     lissajous: {
       label: 'S4–S6 李薩如雙頻交織軌',
+      short: 'S4-6李薩如軌',
       stage: '高中 (S4–S6)',
       samples: 560,
       focus: '複雜多交叉路徑之動態視動追蹤與前饋規劃'
     },
     circuit_labyrinth: {
       label: 'S4–S6 精密微電路迷宮',
+      short: 'S4-6微電路迷宮',
       stage: '高中 (S4–S6)',
       samples: 600,
       focus: '高密度連續多向直角轉折與極限精細動作抑制控制'
@@ -573,10 +619,10 @@
   };
 
   const DIFFICULTY = {
-    easy:   { label: '初階（寬軌）',       widthRatio: 0.095 },
-    medium: { label: '進階（標準）',       widthRatio: 0.068 },
-    hard:   { label: '挑戰（窄軌）',       widthRatio: 0.048 },
-    master: { label: '專家（極窄高精準）', widthRatio: 0.035 }
+    easy:   { label: '初階（寬軌）',       short: '初階', widthRatio: 0.095 },
+    medium: { label: '進階（標準）',       short: '進階', widthRatio: 0.068 },
+    hard:   { label: '挑戰（窄軌）',       short: '挑戰', widthRatio: 0.048 },
+    master: { label: '專家（極窄高精準）', short: '專家', widthRatio: 0.035 }
   };
 
   const MODE_LABEL = {
@@ -606,7 +652,7 @@
   let reportTimer = null;
 
   let pathPoints = [];
-  let turnNodeIndices = []; // 關鍵轉折點索引（供視覺鷹架標示）
+  let turnNodeIndices = [];
   let pathPx = [];
   let idealLengthPx = 0;
   let pathWidthPx = 0;
@@ -616,7 +662,7 @@
   let tracing = false;
   let pausedByUp = false;
   let samples = [];
-  let maxProgressIdx = 0;   // 序列進度追蹤（防止自我交叉路徑跳躍誤判）
+  let maxProgressIdx = 0;
   let startTime = 0;
   let endTime = 0;
   let outEvents = 0;
@@ -631,8 +677,10 @@
   let pausedTimer = null;
   let traceRafId = null;
 
+  let lastSessionCtx = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
+
   const HISTORY_KEY = 'ot-vmi-trace-history-v2';
-  const MAX_HISTORY = 12;
 
   /* ============================================================
      3. DOM 快取
@@ -687,7 +735,11 @@
     sumOutDuration: $('sumOutDuration'),
     sumSpeed: $('sumSpeed'),
     sumSmooth: $('sumSmooth'),
+    btnSoapBrief: $('btnSoapBrief'),
+    btnSoapDetail: $('btnSoapDetail'),
+    soapCharMeta: $('soapCharMeta'),
     soapSummaryText: $('soapSummaryText'),
+    btnRefreshSoap: $('btnRefreshSoap'),
     btnCopySoap: $('btnCopySoap'),
     btnRetry: $('btnRetry'),
 
@@ -822,7 +874,6 @@
     let cumLen = 0;
     let segIdx = 0;
 
-    // 記錄每個頂點在重採樣陣列中的最近索引
     let runningLen = 0;
     vertices.forEach((v, vIdx) => {
       if (vIdx > 0) runningLen += segLens[vIdx - 1];
@@ -857,13 +908,11 @@
     let turnNodes = [];
 
     if (type === 'straight') {
-      // K1: 水平直線橋樑
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         pts.push({ x: 0.10 + t * 0.80, y: 0.50 });
       }
     } else if (type === 'wave') {
-      // K2: 溫和波浪線
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         pts.push({
@@ -872,7 +921,6 @@
         });
       }
     } else if (type === 'zigzag') {
-      // K3: 山峰折線
       const vertices = [
         { x: 0.10, y: 0.62 },
         { x: 0.30, y: 0.32 },
@@ -882,7 +930,6 @@
       ];
       return resamplePolyline(vertices, N);
     } else if (type === 'circle') {
-      // P1: 圓弧軌道（3/4 圈）
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         const angle = -Math.PI / 2 + t * 1.5 * Math.PI;
@@ -892,7 +939,6 @@
         });
       }
     } else if (type === 'castle') {
-      // P2: 城牆方波直角（水平與垂直 90° 交替）
       const vertices = [
         { x: 0.10, y: 0.68 },
         { x: 0.24, y: 0.68 },
@@ -907,7 +953,6 @@
       ];
       return resamplePolyline(vertices, N);
     } else if (type === 'figure8') {
-      // P3: 橫向無限 ∞ 字（Lemniscate 雙紐線，起點於左側端點）
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         const theta = Math.PI + t * Math.PI * 2;
@@ -917,7 +962,6 @@
         pts.push({ x, y });
       }
     } else if (type === 'spiral') {
-      // P4: 雙圈內旋螺旋
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         const angle = -Math.PI / 2 + t * 4 * Math.PI;
@@ -928,7 +972,6 @@
         });
       }
     } else if (type === 'clover') {
-      // P5: 四葉幸運草（4 瓣玫瑰線，自頂端起點繞行四葉）
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         const theta = -Math.PI / 2 + t * Math.PI * 2;
@@ -939,7 +982,6 @@
         });
       }
     } else if (type === 'keymaze') {
-      // P6: 迴紋針直角迷宮（長距離蛇形來回折返）
       const vertices = [
         { x: 0.12, y: 0.18 },
         { x: 0.88, y: 0.18 },
@@ -952,7 +994,6 @@
       ];
       return resamplePolyline(vertices, N);
     } else if (type === 'tight_spiral') {
-      // S1–S3: 密集三圈螺旋（高負荷精細控制）
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         const angle = -Math.PI / 2 + t * 6 * Math.PI;
@@ -963,7 +1004,6 @@
         });
       }
     } else if (type === 'star_polygon') {
-      // S1–S3: 六芒星銳角折線（正三角 + 倒三角連續銳角急轉）
       const cx = 0.50, cy = 0.50, rx = 0.33, ry = 0.38;
       const pTop = { x: cx, y: cy - ry };
       const pBotR = { x: cx + rx * 0.866, y: cy + ry * 0.5 };
@@ -974,7 +1014,6 @@
       const vertices = [pTop, pBotR, pBotL, pTop, pTopR, pBot, pTopL, pTopR];
       return resamplePolyline(vertices, N);
     } else if (type === 'lissajous') {
-      // S4–S6: 李薩如雙頻交織軌 (3:2 頻率比，開放端點防誤判)
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         const u = t * Math.PI * 1.92;
@@ -984,7 +1023,6 @@
         });
       }
     } else if (type === 'circuit_labyrinth') {
-      // S4–S6: 精密微電路迷宮（高密度多向直角轉折與外圍至核心路徑）
       const vertices = [
         { x: 0.10, y: 0.14 },
         { x: 0.90, y: 0.14 },
@@ -1051,7 +1089,6 @@
 
     if (pathPx.length < 2) return;
 
-    // 外軌邊界
     bgCtx.beginPath();
     pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
     bgCtx.lineWidth = pathWidthPx * 2;
@@ -1060,14 +1097,12 @@
     bgCtx.strokeStyle = '#cbd5e1';
     bgCtx.stroke();
 
-    // 內軌通道
     bgCtx.beginPath();
     pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
     bgCtx.lineWidth = Math.max(4, pathWidthPx * 2 - 4);
     bgCtx.strokeStyle = '#f0f9ff';
     bgCtx.stroke();
 
-    // 中線引導
     if (showCenterLine) {
       bgCtx.setLineDash([7, 7]);
       bgCtx.beginPath();
@@ -1078,10 +1113,8 @@
       bgCtx.setLineDash([]);
     }
 
-    // 轉折節點與方向小箭頭提示（協助高難度轉角煞車與方向規劃）
     if (showTurnMarkers) {
-      // 1) 頂點轉折黃點
-      turnNodeIndices.forEach((idx, order) => {
+      turnNodeIndices.forEach((idx) => {
         const pt = pathPx[idx];
         if (!pt) return;
         bgCtx.beginPath();
@@ -1090,7 +1123,6 @@
         bgCtx.fill();
       });
 
-      // 2) 沿途方向小箭頭（每 22% 進度繪製一個）
       [0.2, 0.45, 0.7, 0.88].forEach(ratio => {
         const idx = Math.min(pathPx.length - 2, Math.max(1, Math.floor(ratio * (pathPx.length - 1))));
         const p0 = pathPx[idx];
@@ -1111,7 +1143,6 @@
       });
     }
 
-    // 終點（先畫終點，確保起點與終點鄰近時起點在最上層可見）
     const end = pathPx[pathPx.length - 1];
     const markerR = Math.max(13, pathWidthPx * 0.95);
     bgCtx.beginPath();
@@ -1128,7 +1159,6 @@
     bgCtx.textBaseline = 'middle';
     bgCtx.fillText('終', end.x, end.y);
 
-    // 起點
     const start = pathPx[0];
     bgCtx.beginPath();
     bgCtx.arc(start.x, start.y, markerR + 6, 0, 2 * Math.PI);
@@ -1184,10 +1214,9 @@
   }
 
   /* ============================================================
-     8. 序列窗口追蹤核心（支援 ∞ 字、幸運草、六芒星、李薩如交叉路徑）
+     8. 序列窗口追蹤核心
      ============================================================ */
   function findNearestDistSequential(x, y) {
-    // 優先在目前序列進度附近窗口搜尋，避免交叉路口或鄰近軌道跳號誤判完成
     const windowRadius = Math.max(35, Math.round(pathPx.length * 0.16));
     const searchStart = Math.max(0, maxProgressIdx - Math.round(windowRadius * 0.4));
     const searchEnd = Math.min(pathPx.length - 1, maxProgressIdx + windowRadius);
@@ -1204,7 +1233,6 @@
       }
     }
 
-    // 同時計算全路徑最近距離作為出界容錯備援
     let minGlobalDist = minWindowDist;
     for (let i = 0; i < pathPx.length; i++) {
       if (i >= searchStart && i <= searchEnd) continue;
@@ -1214,7 +1242,6 @@
       if (d < minGlobalDist) minGlobalDist = d;
     }
 
-    // 若在序列窗口內合理距離，推進 maxProgressIdx
     if (minWindowDist <= pathWidthPx * 2.5 && bestWindowIdx >= maxProgressIdx) {
       maxProgressIdx = bestWindowIdx;
     }
@@ -1274,7 +1301,6 @@
       lastSampleT = t;
     }
 
-    // 必須序列進度已達 85% 以上且接近終點才判定到達終點（避免起終點鄰近形狀誤觸完成）
     const endP = pathPx[pathPx.length - 1];
     const distToEnd = Math.hypot(x - endP.x, y - endP.y);
     const progressRatio = maxProgressIdx / Math.max(1, pathPx.length - 1);
@@ -1625,21 +1651,118 @@
   }
 
   /* ============================================================
-     12. 報告與 SOAP（納入學段與核心訓練目標）
+     12. 報告與 SOAP 雙版本生成
      ============================================================ */
-  function buildSoapText(ctx) {
+  function getScopedRecords(current, allHistory) {
+    const curStu = current.student || cfg.student || '';
+    const scoped = curStu
+      ? allHistory.filter(function (r) { return (r.student || '') === curStu; })
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+    const meta = PATH_META[ctx.path] || PATH_META.circle;
+    const pShort = meta.short || meta.label || '';
+    const dShort = (DIFFICULTY[ctx.diff] && DIFFICULTY[ctx.diff].short) || ctx.diff || '';
+    const comp = ctx.completion;
+    const outCnt = ctx.outEvents;
+    const smooth = ctx.smoothness;
+
+    const trendPart = n > 1
+      ? `累計${n}次均完${(records.reduce(function (s, r) { return s + (Number(r.completion) || 0); }, 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = outCnt >= 3 || comp < 70
+      ? '搭節點引導與寬軌練控筆'
+      : (smooth < 80
+        ? '放慢速度練轉折穩定平滑'
+        : '維持流暢度並升階窄軌');
+
+    const stuPart = ctx.student ? `(${ctx.student})` : '';
+    let text = `【OT運筆軌跡】${stuPart}${pShort}·${dShort}｜完${comp}%、出${outCnt}、滑${smooth}%。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT運筆軌跡】${pShort}·${dShort}｜完${comp}%、出${outCnt}、滑${smooth}%。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：完成度 ${ctx.completion}%、平均偏離 ${ctx.avgDist.toFixed(1)} px、出界 ${ctx.outEvents} 次、平滑度 ${ctx.smoothness}%、平均速度 ${Math.round(ctx.speedAvg)} px/s。`
+      ].join('\n');
+    }
+
+    const meanComp = (records.reduce(function (s, r) { return s + (Number(r.completion) || 0); }, 0) / n).toFixed(1);
+    const meanOut = (records.reduce(function (s, r) { return s + (Number(r.outEvents) || 0); }, 0) / n).toFixed(1);
+    const meanSmooth = (records.reduce(function (s, r) { return s + (Number(r.smoothness) || 0); }, 0) / n).toFixed(0);
+    const meanDist = (records.reduce(function (s, r) { return s + (Number(r.avgDist) || 0); }, 0) / n).toFixed(1);
+
+    const chronological = records.slice().reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const compDeltaFromFirst = ctx.completion - Number(earliest.completion || 0);
+    const outDeltaFromFirst = ctx.outEvents - Number(earliest.outEvents || 0);
+    const smoothDeltaFromFirst = ctx.smoothness - Number(earliest.smoothness || 0);
+    const compDeltaFromPrev = ctx.completion - Number(previous.completion || 0);
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyComp = earlySlice.reduce(function (s, r) { return s + Number(r.completion || 0); }, 0) / earlySlice.length;
+      const recentComp = recentSlice.reduce(function (s, r) { return s + Number(r.completion || 0); }, 0) / recentSlice.length;
+      const earlyOut = earlySlice.reduce(function (s, r) { return s + Number(r.outEvents || 0); }, 0) / earlySlice.length;
+      const recentOut = recentSlice.reduce(function (s, r) { return s + Number(r.outEvents || 0); }, 0) / recentSlice.length;
+      const earlySmooth = earlySlice.reduce(function (s, r) { return s + Number(r.smoothness || 0); }, 0) / earlySlice.length;
+      const recentSmooth = recentSlice.reduce(function (s, r) { return s + Number(r.smoothness || 0); }, 0) / recentSlice.length;
+
+      if (recentComp - earlyComp >= 5 || earlyOut - recentOut >= 1 || recentSmooth - earlySmooth >= 6) {
+        trendDesc = `後期平均完成度 ${recentComp.toFixed(0)}%（前期 ${earlyComp.toFixed(0)}%）、平均出界 ${recentOut.toFixed(1)} 次（前期 ${earlyOut.toFixed(1)} 次）、平滑度 ${recentSmooth.toFixed(0)}%（前期 ${earlySmooth.toFixed(0)}%），視動追蹤與運筆控制呈現進步`;
+      } else if (earlyComp - recentComp >= 5 || recentOut - earlyOut >= 1.5 || earlySmooth - recentSmooth >= 8) {
+        trendDesc = `後期平均完成度 ${recentComp.toFixed(0)}%（前期 ${earlyComp.toFixed(0)}%）、平均出界 ${recentOut.toFixed(1)} 次（前期 ${earlyOut.toFixed(1)} 次）、平滑度 ${recentSmooth.toFixed(0)}%（前期 ${earlySmooth.toFixed(0)}%），可能受軌跡變窄、學段升階或交叉路徑負荷增加影響`;
+      } else {
+        trendDesc = `前後期完成度（${earlyComp.toFixed(0)}% → ${recentComp.toFixed(0)}%）、出界（${earlyOut.toFixed(1)} → ${recentOut.toFixed(1)} 次）與平滑度（${earlySmooth.toFixed(0)}% → ${recentSmooth.toFixed(0)}%）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次完成度${compDeltaFromPrev >= 0 ? `提升 ${compDeltaFromPrev}%` : `變動 ${compDeltaFromPrev}%`}（前次 ${previous.completion}%）`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均完成度 ${meanComp}%、平均出界 ${meanOut} 次、平均偏離 ${meanDist} px、平均平滑度 ${meanSmooth}%。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（完成度 ${earliest.completion}%／出界 ${earliest.outEvents} 次／平滑度 ${earliest.smoothness}%）完成度${compDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(compDeltaFromFirst)}%、出界${outDeltaFromFirst <= 0 ? '減少' : '增加'} ${Math.abs(outDeltaFromFirst)} 次、平滑度${smoothDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(smoothDeltaFromFirst)}%。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(ctx, allHistory) {
     const {
       total, completion, avgDist, maxDist,
       outEvents, outDuration, speedAvg, speedCv, fatigue, outDist, smoothness, reachedEnd, distSD
     } = ctx;
 
     const today = new Date().toISOString().split('T')[0];
-    const meta = PATH_META[cfg.path] || PATH_META.circle;
-    const diffLabel = DIFFICULTY[cfg.diff].label;
-    const modeLabel = MODE_LABEL[cfg.mode];
+    const meta = PATH_META[ctx.path] || PATH_META.circle;
+    const diffLabel = DIFFICULTY[ctx.diff].label;
+    const modeLabel = MODE_LABEL[ctx.mode];
 
     const setupLine = `訓練設定：${meta.label}（適用學段：${meta.stage}）｜${diffLabel}｜${modeLabel}｜` +
-      `軌跡寬度 ${Math.round(pathWidthPx * 2)} px（中線引導${showCenterLine ? '開啟' : '關閉'}｜轉折節點${showTurnMarkers ? '開啟' : '關閉'}）`;
+      `軌跡寬度 ${ctx.widthPx} px（中線引導${showCenterLine ? '開啟' : '關閉'}｜轉折節點${showTurnMarkers ? '開啟' : '關閉'}）`;
 
     const perfParts = [];
     perfParts.push(`總完成時間 ${fmtSec(total)} 秒（完成度 ${completion}%${reachedEnd ? '，已達終點' : '，未達終點'}）`);
@@ -1690,7 +1813,7 @@
 
     let obs = '';
     if (completion >= 95 && outEvents === 0 && smoothness >= 85) {
-      obs = `個案在「${meta.focus}」任務中表現精準穩定，全程維持於軌跡內且路徑平滑。建議進階至${cfg.diff === 'master' ? '更高學段之複合交織或微電路軌跡' : '更窄軌道（挑戰／專家級）或關閉中線／轉折引導'}以持續提升精細動作抑制控制。`;
+      obs = `個案在「${meta.focus}」任務中表現精準穩定，全程維持於軌跡內且路徑平滑。建議進階至${ctx.diff === 'master' ? '更高學段之複合交織或微電路軌跡' : '更窄軌道（挑戰／專家級）或關閉中線／轉折引導'}以持續提升精細動作抑制控制。`;
     } else if (completion >= 90 && outEvents <= 2) {
       obs = `個案能穩定完成整段軌跡，僅在少數轉折位置短暫偏離，顯示手眼協調與視覺回饋微調能力良好。建議針對轉折處練習「預先減速再轉向」策略。`;
     } else if (outEvents >= 5 && completion >= 70) {
@@ -1702,11 +1825,43 @@
     }
 
     const obsLine = `臨床觀察：${obs}`;
-
+    const longitudinalBlock = `【歷次紀錄縱向整合分析】\n${analyzeAllHistory(ctx, allHistory)}`;
     const header = `【OT 臨床訓練紀錄：視動整合與運筆控制 (Visual-Motor Integration / Tracing)】`;
-    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
-    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
+    const dateLine = `日期：${today}${ctx.student ? ` ｜ 個案：${ctx.student}` : ''}`;
+
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine, '---', longitudinalBlock].join('\n');
   }
+
+  function renderSoapOutput(ctx, allHistory) {
+    if (!ctx) return;
+    const isBrief = soapFormat === 'brief';
+    if (el.btnSoapBrief) el.btnSoapBrief.classList.toggle('active', isBrief);
+    if (el.btnSoapDetail) el.btnSoapDetail.classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(ctx, allHistory)
+      : buildDetailSoapText(ctx, allHistory);
+
+    el.soapSummaryText.textContent = text;
+    const len = text.length;
+    if (el.soapCharMeta) {
+      if (isBrief) {
+        el.soapCharMeta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+        el.soapCharMeta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+      } else {
+        el.soapCharMeta.textContent = `字數：${len} 字（詳細縱向版）`;
+        el.soapCharMeta.classList.remove('over-limit');
+      }
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+  }
+  window.switchSoapFormat = switchSoapFormat;
 
   function showReport(reachedEndFlag) {
     clearReportTimer();
@@ -1749,21 +1904,28 @@
     el.sumSmooth.textContent = smoothness + '%';
     el.sumSmooth.className = 'val ' + (smoothness >= 85 ? 'good' : smoothness >= 65 ? 'warn' : 'bad');
 
-    el.soapSummaryText.textContent = buildSoapText({
-      total: total,
-      completion: completion,
-      avgDist: avgDist,
+    const ctx = {
+      student: cfg.student || '',
+      path: cfg.path,
+      diff: cfg.diff,
+      mode: cfg.mode,
+      widthPx: Math.round(pathWidthPx * 2),
+      total,
+      completion,
+      avgDist,
       maxDist: maxDistPx,
-      outEvents: outEvents,
-      outDuration: outDuration,
+      outEvents,
+      outDuration,
       speedAvg: speedStats.avg,
       speedCv: speedStats.cv,
-      fatigue: fatigue,
-      outDist: outDist,
-      smoothness: smoothness,
+      fatigue,
+      outDist,
+      smoothness,
       reachedEnd: reachedEndFlag,
-      distSD: distSD
-    });
+      distSD
+    };
+
+    lastSessionCtx = ctx;
 
     saveHistory({
       ts: Date.now(),
@@ -1783,7 +1945,9 @@
       reachedEnd: reachedEndFlag
     });
 
-    renderHistory();
+    const allHistory = loadHistory();
+    renderSoapOutput(ctx, allHistory);
+    renderHistory(allHistory);
 
     el.arenaCard.style.display = 'none';
     el.statusStrip.style.display = 'none';
@@ -1809,29 +1973,30 @@
     } catch (e) {}
   }
 
-  function renderHistory() {
-    const arr = loadHistory();
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
     if (!arr.length) {
       el.historyPanel.style.display = 'none';
       return;
     }
     el.historyPanel.style.display = 'block';
 
-    const rows = arr.slice(0, 8).map(function (h) {
+    const rows = arr.slice(0, 10).map(function (h, idx) {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' +
         String(d.getMinutes()).padStart(2, '0');
       const pathLabel = PATH_META[h.path] ? PATH_META[h.path].label : h.path;
       const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label.split('（')[0] : h.diff;
+      const tag = idx === 0 ? ' <strong style="color:var(--primary);">(本次)</strong>' : '';
       return '<tr>' +
-        '<td>' + ds + '</td>' +
+        '<td>' + ds + tag + '</td>' +
         '<td>' + pathLabel + '</td>' +
         '<td>' + diffLabel + '</td>' +
         '<td>' + fmtSec(h.total) + 's</td>' +
         '<td>' + h.completion + '%</td>' +
         '<td>' + h.outEvents + '</td>' +
-        '<td>' + h.avgDist.toFixed(1) + ' px</td>' +
+        '<td>' + Number(h.avgDist || 0).toFixed(1) + ' px</td>' +
         '<td>' + h.smoothness + '%</td>' +
         '</tr>';
     }).join('');
@@ -1843,9 +2008,16 @@
       '</tr></thead><tbody>' + rows + '</tbody>';
   }
 
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要');
+  }
+
   function clearHistory() {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
+    renderHistory([]);
+    renderSoapOutput(lastSessionCtx, lastSessionCtx ? [lastSessionCtx] : []);
     showToast('已清除本裝置的歷史紀錄');
   }
 
@@ -1854,23 +2026,24 @@
      ============================================================ */
   function copySoap() {
     const text = el.soapSummaryText.textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已複製 SOAP 評估紀錄至剪貼簿'),
-        () => fallbackCopy(text)
+        () => showToast(`已複製${label} SOAP 評估紀錄至剪貼簿`),
+        () => fallbackCopy(text, label)
       );
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, label);
     }
   }
-  function fallbackCopy(text) {
+  function fallbackCopy(text, label) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    try { document.execCommand('copy'); showToast(`已複製${label} SOAP 紀錄`); }
     catch (e) { showToast('複製失敗，請手動選取'); }
     document.body.removeChild(ta);
   }
@@ -1927,6 +2100,7 @@
       el.statusStrip.style.display = 'flex';
       prepareIdleState();
     });
+    if (el.btnRefreshSoap) el.btnRefreshSoap.addEventListener('click', refreshSoapFromHistory);
     el.btnCopySoap.addEventListener('click', copySoap);
     el.btnClearHistory.addEventListener('click', clearHistory);
 
