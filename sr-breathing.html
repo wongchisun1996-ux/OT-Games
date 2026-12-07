@@ -15,7 +15,7 @@
     --bg:#f1f5f9; --card:#ffffff; --text:#1e293b; --muted:#64748b;
     --border:#e2e8f0; --radius:16px;
     --shadow:0 4px 14px rgba(15,23,42,0.07);
-    
+
     /* 呼吸專用色 */
     --breath-inhale: #38bdf8;
     --breath-hold: #818cf8;
@@ -207,7 +207,7 @@
   .breath-bubble.rest {
     background:radial-gradient(circle at 30% 30%, #fff, var(--breath-rest));
     box-shadow:0 0 10px rgba(203,213,225,.2);
-    color: #64748b; /* 灰底改深色字 */
+    color: #64748b;
     text-shadow: none;
   }
 
@@ -305,6 +305,29 @@
     font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
   }
 
+  /* SOAP 工具列與區塊 */
+  .soap-toolbar {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:8px; margin-bottom:8px;
+  }
+  .soap-mode-switch {
+    display:inline-flex; background:#e2e8f0; padding:3px;
+    border-radius:9px; gap:3px;
+  }
+  .mode-tab-btn {
+    border:none; background:transparent; color:#334155;
+    padding:5px 11px; border-radius:7px; font-size:12px;
+    font-weight:700; cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .mode-tab-btn.active {
+    background:var(--primary); color:#fff;
+  }
+  .soap-char-meta {
+    font-size:12px; font-weight:700; color:var(--muted);
+  }
+  .soap-char-meta.over-limit {
+    color:var(--danger);
+  }
   .soap-box {
     background:var(--primary-soft); border:1px solid #bae6fd;
     border-radius:12px; padding:16px 18px;
@@ -334,7 +357,10 @@
   }
   .history-table td { font-variant-numeric:tabular-nums; }
   .history-table tr:last-child td { border-bottom:none; }
-  .history-actions { margin-top:12px; text-align:right; }
+  .history-actions {
+    margin-top:12px; display:flex; justify-content:flex-end;
+    gap:8px; flex-wrap:wrap;
+  }
 
   .summary-actions {
     display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
@@ -426,20 +452,17 @@
 
     <div class="breathing-stage">
       <div class="breath-circle-wrap">
-        <!-- SVG 進度環 -->
         <svg class="progress-ring" width="240" height="240" viewBox="0 0 240 240">
           <circle class="ring-track" cx="120" cy="120" r="110"></circle>
           <circle class="ring-fill" id="ringFill" cx="120" cy="120" r="110"></circle>
         </svg>
-        <!-- 呼吸泡泡 -->
         <div class="breath-bubble" id="breathBubble">吸</div>
       </div>
-      
+
       <div class="breath-instruction" id="breathInstruction">準備好跟隨節奏</div>
       <div class="breath-timer-text" id="breathTimerText">3</div>
     </div>
 
-    <!-- 狀態遮罩 -->
     <div class="overlay show" id="startOverlay">
       <h3>開始前：請自評目前的情緒狀態</h3>
       <p>1 分代表非常焦慮/緊張，5 分代表非常平靜/放鬆。這有助於我們比較訓練前後的效果。</p>
@@ -475,7 +498,6 @@
     </div>
   </div>
 
-  <!-- 總結報告 -->
   <div class="summary-card" id="summaryCard">
     <div class="summary-header">
       <div style="font-size:38px;margin-bottom:6px;">🌿</div>
@@ -510,15 +532,22 @@
       </div>
     </div>
 
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
     <div class="soap-box" id="soapSummaryText"></div>
 
     <div class="history-panel" id="historyPanel" style="display:none;">
-      <h3>📈 歷次紀錄（本裝置）</h3>
+      <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
       <div class="history-table-wrap">
         <table class="history-table" id="historyTable"></table>
       </div>
       <div class="history-actions">
-        <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
       </div>
     </div>
 
@@ -537,13 +566,17 @@
 (function () {
   'use strict';
 
+  const BRIEF_MAX_CHARS = 150;
+  const MAX_HISTORY = 20;
+  const HISTORY_KEY = 'ot-breathing-history-v1';
+
   /* ============================================================
      1. 參數與常數
      ============================================================ */
   const PATTERNS = {
-    box: { label: '方形呼吸 (4-4-4-4)', inhale: 4, hold: 4, exhale: 4, rest: 4 },
-    '478': { label: '放鬆呼吸 (4-7-8)', inhale: 4, hold: 7, exhale: 8, rest: 0 },
-    deep: { label: '深層呼吸 (5-2-6)', inhale: 5, hold: 2, exhale: 6, rest: 0 }
+    box:   { label: '方形呼吸 (4-4-4-4)', short: '4-4-4-4', inhale: 4, hold: 4, exhale: 4, rest: 4 },
+    '478': { label: '放鬆呼吸 (4-7-8)',   short: '4-7-8',   inhale: 4, hold: 7, exhale: 8, rest: 0 },
+    deep:  { label: '深層呼吸 (5-2-6)',   short: '5-2-6',   inhale: 5, hold: 2, exhale: 6, rest: 0 }
   };
 
   const DIFFICULTY = {
@@ -562,26 +595,24 @@
   let audioCtx = null;
   let booted = false;
 
-  // 狀態
-  let runState = 'idle'; // idle | playing | finished
+  let runState = 'idle';
   let currentCycle = 0;
   let totalCycles = 5;
-  let phases = []; // 當前模式的階段陣列 [{type, duration}]
-  
+  let phases = [];
+
   let startTime = 0;
   let endTime = 0;
   let preSam = 3;
   let postSam = 3;
 
-  // 動畫與計時
   let reqAnimId = null;
   let phaseStartTime = 0;
   let currentPhaseIdx = 0;
   let isPlaying = false;
   let phaseTimeout = null;
 
-  const HISTORY_KEY = 'ot-breathing-history-v1';
-  const MAX_HISTORY = 12;
+  let lastSessionCtx = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
 
   /* ============================================================
      2. DOM 快取
@@ -618,7 +649,7 @@
     postSamScale: $('postSamScale'),
     btnStart: $('btnStart'),
     btnFinish: $('btnFinish'),
-    
+
     feedbackStrip: $('feedbackStrip'),
     btnAbort: $('btnAbort'),
 
@@ -629,6 +660,9 @@
     sumPreSam: $('sumPreSam'),
     sumPostSam: $('sumPostSam'),
     sumDelta: $('sumDelta'),
+    btnSoapBrief: $('btnSoapBrief'),
+    btnSoapDetail: $('btnSoapDetail'),
+    soapCharMeta: $('soapCharMeta'),
     soapSummaryText: $('soapSummaryText'),
     btnCopySoap: $('btnCopySoap'),
     btnRetry: $('btnRetry'),
@@ -676,7 +710,6 @@
       osc.stop(audioCtx.currentTime + dur);
     } catch (e) {}
   }
-  // 吸氣：升頻；呼氣：降頻；屏息：平穩單音
   const soundInhale = () => beep(440, 0.8, 'sine', 0.04);
   const soundExhale = () => beep(330, 1.2, 'sine', 0.04);
   const soundHold   = () => beep(550, 0.3, 'triangle', 0.02);
@@ -711,7 +744,7 @@
 
   function updatePatternSelect() {
     const p = PATTERNS[cfg.pattern];
-    let seq = [];
+    const seq = [];
     if (p.inhale > 0) seq.push({ type: 'inhale', dur: p.inhale });
     if (p.hold > 0) seq.push({ type: 'hold', dur: p.hold });
     if (p.exhale > 0) seq.push({ type: 'exhale', dur: p.exhale });
@@ -755,7 +788,7 @@
      ============================================================ */
   function startSession() {
     if (runState === 'playing') return;
-    
+
     totalCycles = DIFFICULTY[cfg.diff].cycles;
     currentCycle = 0;
     currentPhaseIdx = 0;
@@ -775,8 +808,7 @@
 
   function runNextPhase() {
     if (!isPlaying) return;
-    
-    // 如果所有循環結束
+
     if (currentCycle >= totalCycles) {
       finishSession();
       return;
@@ -784,14 +816,13 @@
 
     const phase = phases[currentPhaseIdx];
     phaseStartTime = performance.now();
-    
-    // 更新 UI 文字與顏色
+
     let text = '';
     let pillText = '';
     let bubbleClass = '';
     let ringColor = '';
     let bubbleText = '';
-    
+
     if (phase.type === 'inhale') {
       text = '吸氣... 肚子慢慢鼓起';
       pillText = '🌬️ 吸氣';
@@ -824,14 +855,12 @@
     el.breathInstruction.textContent = text;
     el.phasePill.textContent = pillText;
     el.breathBubble.className = 'breath-bubble ' + bubbleClass;
-    el.breathBubble.textContent = bubbleText; // 更新泡泡中間文字
+    el.breathBubble.textContent = bubbleText;
     el.ringFill.style.stroke = ringColor;
 
-    // 啟動動畫循環
     if (reqAnimId) cancelAnimationFrame(reqAnimId);
     reqAnimId = requestAnimationFrame(animLoop);
 
-    // 設定該階段結束的 Timer
     if (phaseTimeout) clearTimeout(phaseTimeout);
     phaseTimeout = setTimeout(() => {
       if (!isPlaying) return;
@@ -845,7 +874,6 @@
     }, phase.dur * 1000);
   }
 
-  // 呼吸動畫循環
   function animLoop() {
     if (!isPlaying) {
       reqAnimId = null;
@@ -856,8 +884,7 @@
     const phase = phases[currentPhaseIdx];
     const elapsed = now - phaseStartTime;
     const progress = Math.min(1, elapsed / (phase.dur * 1000));
-    
-    // 計算泡泡大小 (100px ~ 220px)
+
     let size = 100;
     if (phase.type === 'inhale') {
       size = 100 + (220 - 100) * easeInOutSine(progress);
@@ -871,19 +898,14 @@
 
     el.breathBubble.style.width = size + 'px';
     el.breathBubble.style.height = size + 'px';
-    
-    // 泡泡內文字（縮放時字體保持固定）
+
     const fontSize = Math.max(16, 30 - (size - 100) * 0.05);
     el.breathBubble.style.fontSize = fontSize + 'px';
 
-    // 倒數計時文字
     const timeLeft = Math.max(0, phase.dur - Math.floor(elapsed / 1000));
     el.breathTimerText.textContent = timeLeft;
 
-    // 更新進度環 (0 到 628)
     el.ringFill.style.strokeDashoffset = 628 - (628 * progress);
-
-    // 總時間更新
     el.liveTime.textContent = fmtSec(now - startTime) + 's';
 
     reqAnimId = requestAnimationFrame(animLoop);
@@ -895,7 +917,7 @@
 
   function updateProgressUI() {
     if (currentCycle >= totalCycles) {
-      el.progressText.textContent = `完成`;
+      el.progressText.textContent = '完成';
       el.progressFill.style.width = '100%';
     } else {
       el.progressText.textContent = `第 ${currentCycle + 1} / ${totalCycles} 循環`;
@@ -904,38 +926,196 @@
   }
 
   /* ============================================================
-     7. 結束與評估
+     7. 結束與 SOAP 雙版本評估
      ============================================================ */
   function finishSession(aborted = false) {
     isPlaying = false;
     runState = 'finished';
     endTime = performance.now();
-    
+
     if (reqAnimId) cancelAnimationFrame(reqAnimId);
     if (phaseTimeout) clearTimeout(phaseTimeout);
-    
+
     el.btnAbort.disabled = true;
     el.phasePill.className = 'phase-pill phase-finish';
     el.phasePill.textContent = aborted ? '🏁 提早結束' : '🏁 完成';
     el.breathInstruction.textContent = '訓練已結束';
     el.breathTimerText.textContent = '';
-    
+
     soundComplete();
     el.endOverlay.classList.add('show');
     el.feedbackStrip.textContent = '請為目前的情緒狀態評分';
     el.feedbackStrip.className = 'feedback-strip fb-watch';
   }
 
+  function getScopedRecords(current, allHistory) {
+    const curStu = current.student || cfg.student || '';
+    const scoped = curStu
+      ? allHistory.filter(function (r) { return (r.student || '') === curStu; })
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+    const pShort = (PATTERNS[ctx.pattern] && PATTERNS[ctx.pattern].short) || ctx.pattern || '';
+    const deltaStr = ctx.delta > 0 ? `+${ctx.delta}` : String(ctx.delta);
+
+    const trendPart = n > 1
+      ? `累計${n}次均變化${(records.reduce(function (s, r) { return s + (Number(r.delta) || 0); }, 0) / n) >= 0 ? '+' : ''}${(records.reduce(function (s, r) { return s + (Number(r.delta) || 0); }, 0) / n).toFixed(1)}`
+      : '首次基線';
+
+    let planPart = ctx.aborted
+      ? '先減循環數建立節律順從度'
+      : (ctx.delta > 0
+        ? '課前或激動時運用降溫調節'
+        : '引導腹式起伏並延長練習');
+
+    const stuPart = ctx.student ? `(${ctx.student})` : '';
+    let text = `【OT節律呼吸】${stuPart}${pShort}｜${ctx.cycles}/${ctx.totalCycles}循、情緒${ctx.preSam}→${ctx.postSam}(${deltaStr})。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT節律呼吸】${pShort}｜${ctx.cycles}/${ctx.totalCycles}循、情緒${ctx.preSam}→${ctx.postSam}(${deltaStr})。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：完成 ${ctx.cycles}/${ctx.totalCycles} 循環、用時 ${fmtSec(ctx.total)} 秒、主觀情緒由 ${ctx.preSam} 分至 ${ctx.postSam} 分（變化 ${ctx.delta > 0 ? '+' + ctx.delta : ctx.delta} 分）。`
+      ].join('\n');
+    }
+
+    const meanDelta = (records.reduce(function (s, r) { return s + (Number(r.delta) || 0); }, 0) / n).toFixed(1);
+    const meanComp = (records.reduce(function (s, r) {
+      const tc = Number(r.totalCycles) || 1;
+      return s + ((Number(r.cycles) || 0) / tc) * 100;
+    }, 0) / n).toFixed(0);
+    const meanPost = (records.reduce(function (s, r) { return s + (Number(r.postSam) || 3); }, 0) / n).toFixed(1);
+
+    const chronological = records.slice().reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const deltaFromFirst = ctx.delta - Number(earliest.delta || 0);
+    const postFromFirst = ctx.postSam - Number(earliest.postSam || 3);
+    const deltaFromPrev = ctx.delta - Number(previous.delta || 0);
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyDelta = earlySlice.reduce(function (s, r) { return s + Number(r.delta || 0); }, 0) / earlySlice.length;
+      const recentDelta = recentSlice.reduce(function (s, r) { return s + Number(r.delta || 0); }, 0) / recentSlice.length;
+      const earlyPost = earlySlice.reduce(function (s, r) { return s + Number(r.postSam || 3); }, 0) / earlySlice.length;
+      const recentPost = recentSlice.reduce(function (s, r) { return s + Number(r.postSam || 3); }, 0) / recentSlice.length;
+
+      if (recentDelta - earlyDelta >= 0.6 || recentPost - earlyPost >= 0.6) {
+        trendDesc = `後期平均情緒變化 ${recentDelta >= 0 ? '+' : ''}${recentDelta.toFixed(1)} 分（前期 ${earlyDelta >= 0 ? '+' : ''}${earlyDelta.toFixed(1)} 分）、訓後情緒均分 ${recentPost.toFixed(1)} 分（前期 ${earlyPost.toFixed(1)} 分），呼吸自我調節成效呈現提升`;
+      } else if (earlyDelta - recentDelta >= 0.6 || earlyPost - recentPost >= 0.6) {
+        trendDesc = `後期平均情緒變化 ${recentDelta >= 0 ? '+' : ''}${recentDelta.toFixed(1)} 分（前期 ${earlyDelta >= 0 ? '+' : ''}${earlyDelta.toFixed(1)} 分）、訓後情緒均分 ${recentPost.toFixed(1)} 分（前期 ${earlyPost.toFixed(1)} 分），可能受當日情緒基線、循環數增加或呼吸節律耐受度影響`;
+      } else {
+        trendDesc = `前後期情緒變化（${earlyDelta >= 0 ? '+' : ''}${earlyDelta.toFixed(1)} → ${recentDelta >= 0 ? '+' : ''}${recentDelta.toFixed(1)} 分）與訓後平靜度（${earlyPost.toFixed(1)} → ${recentPost.toFixed(1)} 分）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次情緒變化${deltaFromPrev >= 0 ? `提升 ${deltaFromPrev.toFixed(1)}` : `變動 ${deltaFromPrev.toFixed(1)}`} 分（前次變化 ${previous.delta > 0 ? '+' + previous.delta : previous.delta} 分）`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均完成度 ${meanComp}%、平均情緒變化 ${Number(meanDelta) >= 0 ? '+' : ''}${meanDelta} 分、平均訓後情緒 ${meanPost} 分。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（情緒變化 ${earliest.delta > 0 ? '+' + earliest.delta : earliest.delta} 分／訓後 ${earliest.postSam} 分）情緒變化${deltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(deltaFromFirst)} 分、訓後情緒${postFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(postFromFirst)} 分。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(ctx, allHistory) {
+    const { total, delta, aborted } = ctx;
+    const today = new Date().toISOString().split('T')[0];
+    const patternLabel = PATTERNS[ctx.pattern].label;
+    const diffLabel = DIFFICULTY[ctx.diff].label;
+
+    const setupLine = `訓練設定：${patternLabel}｜${diffLabel}｜預設 ${ctx.totalCycles} 循環`;
+
+    let cycleStr = `實際完成 ${ctx.cycles} 循環（完成度 ${Math.round((ctx.cycles / ctx.totalCycles) * 100)}%）`;
+    if (aborted) cycleStr += '，為提早結束';
+
+    const perfLine = `表現數據：總引導時間 ${fmtSec(total)} 秒，${cycleStr}。`;
+
+    const errLine = `錯誤與行為分析：${aborted ? '未完成完整循環，可能受注意力或身體不適中斷。' : '過程平順，無中斷紀錄。'} 主觀情緒自評由 ${ctx.preSam} 分變化至 ${ctx.postSam} 分。`;
+
+    let obs = '';
+    if (delta > 0 && ctx.cycles >= ctx.totalCycles) {
+      obs = `個案能完整跟隨節律，且主觀焦慮/緊張感下降（提升 ${delta} 分），顯示此呼吸節律對其具有實質的自我調節（Self-Regulation）效果。建議可作為日常課前或情緒激動時的降溫工具。`;
+    } else if (delta === 0 && ctx.cycles >= ctx.totalCycles) {
+      obs = `個案能完整跟隨節律，但主觀情緒未見明顯變化。可能因訓練時間過短，或個案對深呼吸技巧尚未熟練。建議延長練習時間，或引導個案將注意力更集中於腹部起伏。`;
+    } else if (delta < 0) {
+      obs = `個案情緒自評分數下降，可能與強迫深呼吸導致的過度換氣不適，或對引導節奏感到抗拒有關。建議先縮短訓練時間，或改採更自然的「4-4-4」模式，並確認個案是否有呼吸道相關不適。`;
+    } else {
+      obs = `訓練未完整完成（完成 ${ctx.cycles} 循環）。建議下次先以初階（3循環）建立成功經驗，或確認環境是否過於吵雜影響專注。`;
+    }
+
+    const obsLine = `臨床觀察：${obs}`;
+    const longitudinalBlock = `【歷次紀錄縱向整合分析】\n${analyzeAllHistory(ctx, allHistory)}`;
+    const header = `【OT 臨床訓練紀錄：感覺調節與節律呼吸 (Breathing Regulation)】`;
+    const dateLine = `日期：${today}${ctx.student ? ` ｜ 個案：${ctx.student}` : ''}`;
+
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine, '---', longitudinalBlock].join('\n');
+  }
+
+  function renderSoapOutput(ctx, allHistory) {
+    if (!ctx) return;
+    const isBrief = soapFormat === 'brief';
+    if (el.btnSoapBrief) el.btnSoapBrief.classList.toggle('active', isBrief);
+    if (el.btnSoapDetail) el.btnSoapDetail.classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(ctx, allHistory)
+      : buildDetailSoapText(ctx, allHistory);
+
+    el.soapSummaryText.textContent = text;
+    const len = text.length;
+    if (el.soapCharMeta) {
+      if (isBrief) {
+        el.soapCharMeta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+        el.soapCharMeta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+      } else {
+        el.soapCharMeta.textContent = `字數：${len} 字（詳細縱向版）`;
+        el.soapCharMeta.classList.remove('over-limit');
+      }
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+  }
+  window.switchSoapFormat = switchSoapFormat;
+
   function showReport() {
     const total = Math.max(1, endTime - startTime);
     const delta = postSam - preSam;
-    
+    const aborted = currentCycle < totalCycles;
+
     el.sumTotal.textContent = fmtSec(total) + 's';
     el.sumCycles.textContent = `${currentCycle} / ${totalCycles}`;
     el.sumPattern.textContent = PATTERNS[cfg.pattern].label;
     el.sumPreSam.textContent = preSam;
     el.sumPostSam.textContent = postSam;
-    
+
     let deltaText = '無變化';
     let deltaClass = '';
     if (delta > 0) {
@@ -948,9 +1128,19 @@
     el.sumDelta.textContent = deltaText;
     el.sumDelta.className = 'val ' + deltaClass;
 
-    el.soapSummaryText.textContent = buildSoapText({
-      total, delta, aborted: currentCycle < totalCycles
-    });
+    const ctx = {
+      student: cfg.student || '',
+      pattern: cfg.pattern,
+      diff: cfg.diff,
+      total,
+      cycles: currentCycle,
+      totalCycles,
+      preSam,
+      postSam,
+      delta,
+      aborted
+    };
+    lastSessionCtx = ctx;
 
     saveHistory({
       ts: Date.now(),
@@ -958,50 +1148,21 @@
       pattern: cfg.pattern,
       diff: cfg.diff,
       cycles: currentCycle,
-      totalCycles: totalCycles,
+      totalCycles,
       total: Math.round(total),
-      preSam, postSam, delta
+      preSam,
+      postSam,
+      delta
     });
-    
-    renderHistory();
+
+    const allHistory = loadHistory();
+    renderSoapOutput(ctx, allHistory);
+    renderHistory(allHistory);
 
     el.summaryCard.classList.add('show');
     el.arenaCard.style.display = 'none';
     el.statusStrip.style.display = 'none';
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function buildSoapText(ctx) {
-    const { total, delta, aborted } = ctx;
-    const today = new Date().toISOString().split('T')[0];
-    const patternLabel = PATTERNS[cfg.pattern].label;
-    const diffLabel = DIFFICULTY[cfg.diff].label;
-
-    const setupLine = `訓練設定：${patternLabel}｜${diffLabel}｜預設 ${totalCycles} 循環`;
-
-    let cycleStr = `實際完成 ${currentCycle} 循環（完成度 ${Math.round((currentCycle/totalCycles)*100)}%）`;
-    if (aborted) cycleStr += '，為提早結束';
-
-    const perfLine = `表現數據：總引導時間 ${fmtSec(total)} 秒，${cycleStr}。`;
-
-    const errLine = `錯誤與行為分析：${aborted ? '未完成完整循環，可能受注意力或身體不適中斷。' : '過程平順，無中斷紀錄。'} 主觀情緒自評由 ${preSam} 分變化至 ${postSam} 分。`;
-
-    let obs = '';
-    if (delta > 0 && currentCycle >= totalCycles) {
-      obs = `個案能完整跟隨節律，且主觀焦慮/緊張感下降（提升 ${delta} 分），顯示此呼吸節律對其具有實質的自我調節（Self-Regulation）效果。建議可作為日常課前或情緒激動時的降溫工具。`;
-    } else if (delta === 0 && currentCycle >= totalCycles) {
-      obs = `個案能完整跟隨節律，但主觀情緒未見明顯變化。可能因訓練時間過短，或個案對深呼吸技巧尚未熟練。建議延長練習時間，或引導個案將注意力更集中於腹部起伏。`;
-    } else if (delta < 0) {
-      obs = `個案情緒自評分數下降，可能與強迫深呼吸導致的過度換氣不適，或對引導節奏感到抗拒有關。建議先縮短訓練時間，或改採更自然的「4-4-4」模式，並確認個案是否有呼吸道相關不適。`;
-    } else {
-      obs = `訓練未完整完成（完成 ${currentCycle} 循環）。建議下次先以初階（3循環）建立成功經驗，或確認環境是否過於吵雜影響專注。`;
-    }
-
-    const obsLine = `臨床觀察：${obs}`;
-    const header = `【OT 臨床訓練紀錄：感覺調節與節律呼吸 (Breathing Regulation)】`;
-    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
-
-    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
   }
 
   /* ============================================================
@@ -1022,24 +1183,25 @@
     } catch (e) {}
   }
 
-  function renderHistory() {
-    const arr = loadHistory();
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
     if (!arr.length) {
       el.historyPanel.style.display = 'none';
       return;
     }
     el.historyPanel.style.display = 'block';
 
-    const rows = arr.slice(0, 8).map(function (h) {
+    const rows = arr.slice(0, 10).map(function (h, idx) {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' +
         String(d.getMinutes()).padStart(2, '0');
       const pLabel = PATTERNS[h.pattern] ? PATTERNS[h.pattern].label.split(' (')[0] : h.pattern;
       const deltaStr = h.delta > 0 ? `+${h.delta}` : h.delta;
-      
+      const tag = idx === 0 ? ' <strong style="color:var(--primary);">(本次)</strong>' : '';
+
       return '<tr>' +
-        '<td>' + ds + '</td>' +
+        '<td>' + ds + tag + '</td>' +
         '<td>' + pLabel + '</td>' +
         '<td>' + fmtSec(h.total) + 's</td>' +
         '<td>' + h.cycles + ' / ' + h.totalCycles + '</td>' +
@@ -1058,7 +1220,8 @@
 
   function clearHistory() {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
+    renderHistory([]);
+    renderSoapOutput(lastSessionCtx, lastSessionCtx ? [lastSessionCtx] : []);
     showToast('已清除本裝置的歷史紀錄');
   }
 
@@ -1067,23 +1230,24 @@
      ============================================================ */
   function copySoap() {
     const text = el.soapSummaryText.textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已複製 SOAP 評估紀錄至剪貼簿'),
-        () => fallbackCopy(text)
+        () => showToast(`已複製${label} SOAP 評估紀錄至剪貼簿`),
+        () => fallbackCopy(text, label)
       );
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, label);
     }
   }
-  function fallbackCopy(text) {
+  function fallbackCopy(text, label) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    try { document.execCommand('copy'); showToast(`已複製${label} SOAP 紀錄`); }
     catch (e) { showToast('複製失敗，請手動選取'); }
     document.body.removeChild(ta);
   }
@@ -1093,22 +1257,22 @@
     if (reqAnimId) cancelAnimationFrame(reqAnimId);
     if (phaseTimeout) clearTimeout(phaseTimeout);
     runState = 'idle';
-    
+
     el.summaryCard.classList.remove('show');
     el.arenaCard.style.display = 'flex';
     el.statusStrip.style.display = 'flex';
-    
+
     el.startOverlay.classList.add('show');
     el.endOverlay.classList.remove('show');
     el.btnStart.disabled = true;
     el.btnFinish.disabled = true;
     el.btnAbort.disabled = true;
-    
+
     el.phasePill.className = 'phase-pill phase-watch';
     el.phasePill.textContent = '👀 準備中…';
     el.feedbackStrip.className = 'feedback-strip fb-watch';
     el.feedbackStrip.textContent = '請先選擇情緒分數，然後點擊開始';
-    
+
     el.breathBubble.style.width = '100px';
     el.breathBubble.style.height = '100px';
     el.breathBubble.className = 'breath-bubble';
@@ -1116,7 +1280,7 @@
     el.breathInstruction.textContent = '準備好跟隨節奏';
     el.breathTimerText.textContent = '3';
     el.ringFill.style.strokeDashoffset = 628;
-    
+
     el.liveTime.textContent = '—';
     el.progressFill.style.width = '0%';
     el.progressText.textContent = `第 1 / ${DIFFICULTY[cfg.diff].cycles} 循環`;
@@ -1125,7 +1289,7 @@
     postSam = 3;
     bindSamScale(el.preSamScale, true);
     bindSamScale(el.postSamScale, false);
-    
+
     updatePatternSelect();
   }
 
@@ -1149,7 +1313,7 @@
     el.btnStart.addEventListener('click', startSession);
     el.btnFinish.addEventListener('click', showReport);
     el.btnAbort.addEventListener('click', () => finishSession(true));
-    
+
     el.btnRetry.addEventListener('click', prepareIdleState);
     el.btnCopySoap.addEventListener('click', copySoap);
     el.btnClearHistory.addEventListener('click', clearHistory);
