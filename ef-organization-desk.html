@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>書包與桌面空間整理大師：物品分類與歸位｜OT 執行功能訓練</title>
+  <style>
+    :root {
+      --bg: #07131f;
+      --panel: #0f2136;
+      --panel-dark: #060e1a;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --teal: #0d9488;
+      --accent: #10b981;
+      --warning: #facc15;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 頂部導覽 */
+    .navbar {
+      background: #040912;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .title-group h1 { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .title-group .subtitle { font-size: 11px; color: #2dd4bf; font-weight: 600; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(13, 148, 136, 0.2);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #99f6e4;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-teal {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #ffffff;
+    }
+    .btn-teal:hover { filter: brightness(1.08); }
+    .btn-accent { background: var(--accent); color: #042f2e; }
+    .btn-accent:hover { background: #34d399; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    body.student-mode .clinician-only { display: none !important; }
+
+    /* 主版面 */
+    .main-wrap {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 325px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 920px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #99f6e4;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .for-box {
+      background: rgba(13, 148, 136, 0.12);
+      border-left: 3px solid #2dd4bf;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .control-group { margin-bottom: 12px; }
+    .control-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .control-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 19px; font-weight: 800; color: #34d399; }
+    .stat-val.teal { color: #2dd4bf; }
+    .stat-val.warn { color: #fbbf24; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* 整理舞台 */
+    .stage-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-dark);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .scene-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #99f6e4;
+    }
+    .timer-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 待分類物品區 */
+    .clutter-tray {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .items-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 62px;
+    }
+    .item-chip {
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 2px solid #475569;
+      background: #13273f;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .item-chip:hover {
+      border-color: #2dd4bf;
+      transform: translateY(-1px);
+    }
+    .item-chip.selected {
+      border-color: #facc15;
+      background: rgba(250, 204, 21, 0.18);
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+    }
+    .item-chip.shake {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.22);
+      animation: chipShake 0.3s;
+    }
+    @keyframes chipShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    /* 分類歸位槽（書包層／桌面區／回收或移除區） */
+    .bins-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+    @media (max-width: 760px) {
+      .bins-grid { grid-template-columns: 1fr; }
+    }
+    .sort-bin {
+      background: var(--panel-dark);
+      border: 2px dashed #334155;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 195px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .sort-bin:hover, .sort-bin.drag-over {
+      border-color: #2dd4bf;
+      background: rgba(13, 148, 136, 0.08);
+    }
+    .bin-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bin-desc {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .bin-items {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .placed-badge {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .feedback-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(13, 148, 136, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.32);
+      color: #ccfbf1;
+    }
+
+    /* 報告彈窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .report-item {
+      background: var(--panel-dark);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .report-item .num { font-size: 19px; font-weight: 800; color: #2dd4bf; }
+    .report-item .lbl { font-size: 11px; color: var(--muted); }
+    .clinical-summary {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回活動中心</a>
+      <div class="title-group">
+        <h1>🎒 書包與桌面空間整理大師：物品分類與歸位</h1>
+        <div class="subtitle clinician-only">執行功能向度：組織與空間整理 (Organization of Materials)｜CO-OP &amp; Acquisitional FOR</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="badge-chip clinician-only" id="studentBadge">個案：未指定</span>
+      <button class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 左側設定與臨床觀察 -->
+    <aside class="side-panel">
+      <div class="card clinician-only">
+        <div class="card-header">🩺 臨床參考架構 (FOR) 說明</div>
+        <div class="for-box">
+          <strong>CO-OP &amp; Acquisitional FOR：</strong><br/>
+          1. <strong>功能性歸類 (Categorical Grouping)：</strong>依物品屬性與使用情境（如書寫／學習用品、課本／作業簿、非必要或待清理物品）建立明確分類規則。<br/>
+          2. <strong>空間配置與干擾排除 (Spatial &amp; Clutter Reduction)：</strong>將不相關或已過期物品移出工作區，減少視覺干擾與尋找耗時。<br/>
+          3. <strong>雙向操作支援：</strong>支援「點選物品 → 點選歸位槽」與滑鼠拖曳（Drag &amp; Drop），兼顧觸控平板與滑鼠操作。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">⚙️ 整理情境設定</div>
+        <div class="control-group">
+          <label for="diffSelect">難度分級（物品數量與干擾項）</label>
+          <select id="diffSelect" onchange="resetSession()">
+            <option value="easy">初階：6 件日常物品（清晰類別，2 關卡）</option>
+            <option value="medium" selected>進階：8 件書包／桌面物品（含干擾物，3 關卡）</option>
+            <option value="hard">挑戰：10 件混合學用品（高相似干擾，4 關卡）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="modeSelect">引導與計時模式</label>
+          <select id="modeSelect" onchange="resetSession()">
+            <option value="practice">引導模式（歸類錯誤提供功能性提示）</option>
+            <option value="timed">限時計時模式（記錄完成整理所需秒數）</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-teal" style="flex:1;" id="startBtn" onclick="startSession()">🎒 開始整理任務</button>
+          <button class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
+        </div>
+      </div>
+
+      <div class="card clinician-only">
+        <div class="card-header">📊 組織整理臨床指標</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val teal" id="statSorted">0 / 0</div>
+            <div class="stat-lbl">已正確歸位物品</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statAccuracy">--</div>
+            <div class="stat-lbl">首次分類準確率</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val warn" id="statMisplaced">0</div>
+            <div class="stat-lbl">誤放／干擾排除失誤</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statElapsed">0.0s</div>
+            <div class="stat-lbl">整理耗時</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側書包與桌面整理舞台 -->
+    <section class="stage-panel">
+      <div class="stage-topbar">
+        <div class="scene-title" id="sceneHeader">準備就緒｜選擇物品並歸入正確空間</div>
+        <div class="timer-pill" id="timerBadge">耗時：0.0s</div>
+      </div>
+
+      <!-- 待整理物品區 -->
+      <div class="clutter-tray">
+        <div class="tray-header">
+          <span id="trayPrompt">🧺 待整理物品區（先點選或拖曳下方物品）</span>
+          <span id="remainingCount" style="color:#2dd4bf;">剩餘 0 件</span>
+        </div>
+        <div class="items-pool" id="itemsPool">
+          <div style="color:#94a3b8; font-size:13px; padding:12px;">
+            按下左側「🎒 開始整理任務」，將散亂的學用品與生活物品依功能分類歸位！
+          </div>
+        </div>
+      </div>
+
+      <!-- 三大歸位空間槽 -->
+      <div class="bins-grid" id="binsGrid">
+        <div class="sort-bin" data-bin="books" onclick="handleBinClick('books')" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleBinDrop(event, 'books')">
+          <div class="bin-title">
+            <span id="bin0Title">📘 課本與作業區</span>
+            <span id="bin0Count" style="font-size:12px; color:#2dd4bf;">0</span>
+          </div>
+          <div class="bin-desc" id="bin0Desc">今天要使用的課本、習作或資料夾</div>
+          <div class="bin-items" id="bin0List"></div>
+        </div>
+
+        <div class="sort-bin" data-bin="tools" onclick="handleBinClick('tools')" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleBinDrop(event, 'tools')">
+          <div class="bin-title">
+            <span id="bin1Title">✏️ 文具與操作工具區</span>
+            <span id="bin1Count" style="font-size:12px; color:#2dd4bf;">0</span>
+          </div>
+          <div class="bin-desc" id="bin1Desc">鉛筆、橡皮擦、尺、剪刀等書寫工具</div>
+          <div class="bin-items" id="bin1List"></div>
+        </div>
+
+        <div class="sort-bin" data-bin="discard" onclick="handleBinClick('discard')" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleBinDrop(event, 'discard')">
+          <div class="bin-title">
+            <span id="bin2Title">🗑️ 清理／移出工作區</span>
+            <span id="bin2Count" style="font-size:12px; color:#fbbf24;">0</span>
+          </div>
+          <div class="bin-desc" id="bin2Desc">垃圾紙屑、玩具或與本任務無關物品</div>
+          <div class="bin-items" id="bin2List"></div>
+        </div>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        💡 整理口訣：「看功能、分一類、清干擾」——桌面越清爽，專注力越不容易被分散！
+      </div>
+    </section>
+  </main>
+
+  <!-- 總結報告彈窗 -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <h3 style="font-size:19px; font-weight:800; margin-bottom:6px;">🎒 組織與空間整理｜訓練評估報告</h3>
+      <div class="report-grid">
+        <div class="report-item">
+          <div class="num" id="repAcc">0%</div>
+          <div class="lbl">首次分類準確率</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repErrors">0</div>
+          <div class="lbl">誤放／干擾失誤數</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repTime">0.0s</div>
+          <div class="lbl">總整理耗時</div>
+        </div>
+      </div>
+      <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
+        <button class="btn btn-primary" onclick="closeModal(); startSession();">再進行一輪整理</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
+  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
+  if (urlParams.get('student')) {
+    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  }
+
+  const SCENES = [
+    {
+      name: '關卡 1：上學前書包整理',
+      bins: {
+        books: { title: '📘 課本與作業區', desc: '今天要帶去學校的書本與作業' },
+        tools: { title: '✏️ 文具與隨身工具區', desc: '書寫與學習會用到的文具用品' },
+        discard: { title: '🗑️ 移出書包／清理區', desc: '不該留在書包裡的玩具、垃圾或雜物' }
+      },
+      items: [
+        { id: 'i1', label: '📕 國語課本', bin: 'books', tip: '國語課本屬於今天要帶的課本。' },
+        { id: 'i2', label: '📓 數學作業簿', bin: 'books', tip: '數學作業簿是學習紙本教材。' },
+        { id: 'i3', label: '✏️ 2B 鉛筆', bin: 'tools', tip: '鉛筆是基本書寫文具。' },
+        { id: 'i4', label: '📏 15公分直尺', bin: 'tools', tip: '直尺屬於文具工具。' },
+        { id: 'i5', label: '🪀 彈力溜溜球', bin: 'discard', tip: '溜溜球是玩具，容易在書包或上課時分心。' },
+        { id: 'i6', label: '🍬 糖果包裝紙', bin: 'discard', tip: '包裝紙是垃圾，應先丟棄清理。' },
+        { id: 'i7', label: '🧼 橡皮擦', bin: 'tools', tip: '橡皮擦是搭配鉛筆使用的文具。' },
+        { id: 'i8', label: '📄 上週舊考卷', bin: 'books', tip: '需整理收進資料夾或書本區。' },
+        { id: 'i9', label: '🃏 寶可夢卡牌', bin: 'discard', tip: '卡牌屬於課外遊戲物，應移出書包。' },
+        { id: 'i10', label: '🖍️ 彩色蠟筆盒', bin: 'tools', tip: '蠟筆屬於繪畫與標註工具。' }
+      ]
+    },
+    {
+      name: '關卡 2：寫功課前書桌淨空',
+      bins: {
+        books: { title: '📗 正在寫的功課區', desc: '目前這科作業需要攤開的本子' },
+        tools: { title: '🖊️ 寫字工具區', desc: '寫作業會用到的筆、擦子與尺' },
+        discard: { title: '🗑️ 桌面干擾排除區', desc: '橡皮擦屑、零食袋或非當下所需物品' }
+      },
+      items: [
+        { id: 'i11', label: '📝 自然習作', bin: 'books', tip: '這是目前要完成的作業本。' },
+        { id: 'i12', label: '✏️ 自動鉛筆', bin: 'tools', tip: '寫字必備工具。' },
+        { id: 'i13', label: '🩹 橡皮擦屑', bin: 'discard', tip: '擦屑應先清理，保持桌面乾淨。' },
+        { id: 'i14', label: '📱 手機', bin: 'discard', tip: '寫功課時手機是高干擾物，應先移開。' },
+        { id: 'i15', label: '📐 三角板', bin: 'tools', tip: '畫圖與對齊用的文具。' },
+        { id: 'i16', label: '📖 英文單字本', bin: 'books', tip: '屬於書本與學習資料。' },
+        { id: 'i17', label: '🥤 半杯飲料罐', bin: 'discard', tip: '飲料罐放在寫字區容易打翻弄髒作業。' },
+        { id: 'i18', label: '✂️ 安全剪刀', bin: 'tools', tip: '勞作或剪貼使用的工具。' },
+        { id: 'i19', label: '🎮 遊戲手把', bin: 'discard', tip: '遊戲手把與寫功課無關，應移出工作區。' },
+        { id: 'i20', label: '📒 聯絡簿', bin: 'books', tip: '核對作業與聯絡事項的重要本子。' }
+      ]
+    },
+    {
+      name: '關卡 3：美勞課後工具歸位',
+      bins: {
+        books: { title: '🖼️ 作品與圖畫紙區', desc: '畫好的圖畫紙或作品集' },
+        tools: { title: '🎨 美勞工具區', desc: '顏料、畫筆、膠水與剪刀等工具' },
+        discard: { title: '🗑️ 廢紙與清潔區', desc: '剪剩碎紙、髒紙巾與待丟棄物' }
+      },
+      items: [
+        { id: 'i21', label: '🖌️ 水彩筆組', bin: 'tools', tip: '水彩筆是美勞繪畫工具。' },
+        { id: 'i22', label: '🖼️ 八開圖畫紙', bin: 'books', tip: '圖畫紙屬於作品與紙張區。' },
+        { id: 'i23', label: '✂️ 剪剩碎紙條', bin: 'discard', tip: '碎紙條應分類清理，避免混入作品。' },
+        { id: 'i24', label: '🧴 固體膠水', bin: 'tools', tip: '黏貼用的美勞工具。' },
+        { id: 'i25', label: '🧻 擦筆髒紙巾', bin: 'discard', tip: '使用過的髒紙巾應丟入垃圾桶。' },
+        { id: 'i26', label: '📁 作品保護夾', bin: 'books', tip: '用來收納完成的作品。' },
+        { id: 'i27', label: '🎨 調色盤', bin: 'tools', tip: '調配顏料的美勞工具。' },
+        { id: 'i28', label: '🍪 餅乾碎屑袋', bin: 'discard', tip: '食物包裝應移出美勞整理區。' },
+        { id: 'i29', label: '📏 裁紙尺', bin: 'tools', tip: '測量與輔助裁切工具。' },
+        { id: 'i30', label: '📘 勞作說明單', bin: 'books', tip: '與作品／資料相關的紙本說明。' }
+      ]
+    },
+    {
+      name: '關卡 4：放學回家書桌整理',
+      bins: {
+        books: { title: '📚 課本與參考書區', desc: '放學帶回家的書本與講義' },
+        tools: { title: '🖊️ 筆袋與文具區', desc: '日常書寫與收納文具' },
+        discard: { title: '🗑️ 清理與非學習物區', desc: '揉皺廢紙、已過期通知單或雜物' }
+      },
+      items: [
+        { id: 'i31', label: '📚 社會課本', bin: 'books', tip: '課本應歸入書本區。' },
+        { id: 'i32', label: '✏️ 紅藍原子筆', bin: 'tools', tip: '批改與筆記用筆。' },
+        { id: 'i33', label: '📄 揉皺的廢紙團', bin: 'discard', tip: '已揉皺的廢紙應清理丟棄。' },
+        { id: 'i34', label: '📌 修正帶', bin: 'tools', tip: '修正錯字的工具。' },
+        { id: 'i35', label: '📖 數學習作', bin: 'books', tip: '屬於習作與書本區。' },
+        { id: 'i36', label: '🧸 小玩偶', bin: 'discard', tip: '玩偶可放床頭或玩具箱，保持書桌清爽。' },
+        { id: 'i37', label: '📎 迴紋針與釘書機', bin: 'tools', tip: '裝訂與整理紙張的工具。' },
+        { id: 'i38', label: '🗒️ 補充講義', bin: 'books', tip: '屬於學習資料與書本區。' },
+        { id: 'i39', label: '🍬 空糖果罐', bin: 'discard', tip: '空罐應回收或清理。' },
+        { id: 'i40', label: '🖍️ 螢光筆', bin: 'tools', tip: '畫重點用的文具。' }
+      ]
+    }
+  ];
+
+  let currentStage = 0;
+  let totalStages = 3;
+  let selectedItemId = null;
+  let activeItems = [];
+  let placedBins = { books: [], tools: [], discard: [] };
+  let startTime = 0;
+  let elapsedSec = 0;
+  let timerInterval = null;
+
+  let stats = {
+    sortedTotal: 0,
+    targetTotal: 0,
+    firstTryCorrect: 0,
+    firstTryAttempts: 0,
+    misplaced: 0
+  };
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    document.getElementById('studentModeBtn').textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function updateStatsPanel() {
+    document.getElementById('statSorted').textContent = `${stats.sortedTotal} / ${stats.targetTotal}`;
+    if (stats.firstTryAttempts > 0) {
+      const acc = Math.round((stats.firstTryCorrect / stats.firstTryAttempts) * 100);
+      document.getElementById('statAccuracy').textContent = `${acc}%`;
+    } else {
+      document.getElementById('statAccuracy').textContent = '--';
+    }
+    document.getElementById('statMisplaced').textContent = stats.misplaced;
+    document.getElementById('statElapsed').textContent = `${elapsedSec.toFixed(1)}s`;
+    document.getElementById('timerBadge').textContent = `耗時：${elapsedSec.toFixed(1)}s`;
+  }
+
+  function resetSession() {
+    clearInterval(timerInterval);
+    currentStage = 0;
+    elapsedSec = 0;
+    selectedItemId = null;
+    const diff = document.getElementById('diffSelect').value;
+    totalStages = diff === 'easy' ? 2 : (diff === 'hard' ? 4 : 3);
+    const itemsPerStage = diff === 'easy' ? 6 : (diff === 'hard' ? 10 : 8);
+
+    stats = {
+      sortedTotal: 0,
+      targetTotal: totalStages * itemsPerStage,
+      firstTryCorrect: 0,
+      firstTryAttempts: 0,
+      misplaced: 0
+    };
+
+    placedBins = { books: [], tools: [], discard: [] };
+    renderBinsContent();
+    updateStatsPanel();
+
+    document.getElementById('sceneHeader').textContent = `準備就緒｜共 ${totalStages} 個整理關卡`;
+    document.getElementById('remainingCount').textContent = '剩餘 0 件';
+    document.getElementById('itemsPool').innerHTML = `
+      <div style="color:#94a3b8; font-size:13px; padding:12px;">
+        按下左側「🎒 開始整理任務」，將散亂的學用品與生活物品依功能分類歸位！
+      </div>
+    `;
+    document.getElementById('feedbackBar').textContent = '💡 整理口訣：「看功能、分一類、清干擾」——桌面越清爽，專注力越不容易被分散！';
+  }
+
+  function startSession() {
+    resetSession();
+    startTime = performance.now();
+    timerInterval = setInterval(() => {
+      elapsedSec = (performance.now() - startTime) / 1000;
+      document.getElementById('statElapsed').textContent = `${elapsedSec.toFixed(1)}s`;
+      document.getElementById('timerBadge').textContent = `耗時：${elapsedSec.toFixed(1)}s`;
+    }, 100);
+
+    currentStage = 1;
+    loadStage(currentStage);
+  }
+
+  function loadStage(stageNum) {
+    const diff = document.getElementById('diffSelect').value;
+    const count = diff === 'easy' ? 6 : (diff === 'hard' ? 10 : 8);
+    const scene = SCENES[(stageNum - 1) % SCENES.length];
+
+    selectedItemId = null;
+    placedBins = { books: [], tools: [], discard: [] };
+
+    document.getElementById('bin0Title').textContent = scene.bins.books.title;
+    document.getElementById('bin0Desc').textContent = scene.bins.books.desc;
+    document.getElementById('bin1Title').textContent = scene.bins.tools.title;
+    document.getElementById('bin1Desc').textContent = scene.bins.tools.desc;
+    document.getElementById('bin2Title').textContent = scene.bins.discard.title;
+    document.getElementById('bin2Desc').textContent = scene.bins.discard.desc;
+    renderBinsContent();
+
+    activeItems = scene.items.slice(0, count).map(it => ({ ...it, done: false })).sort(() => Math.random() - 0.5);
+    document.getElementById('sceneHeader').textContent = `${scene.name}（第 ${stageNum} / ${totalStages} 關）`;
+    document.getElementById('feedbackBar').textContent = '👉 點選上方物品，再點選下方對應的整理槽（或直接拖曳過去）。';
+    renderPool();
+  }
+
+  function renderPool() {
+    const pool = document.getElementById('itemsPool');
+    const pending = activeItems.filter(it => !it.done);
+    document.getElementById('remainingCount').textContent = `剩餘 ${pending.length} 件`;
+
+    if (pending.length === 0) {
+      pool.innerHTML = `<div style="color:#34d399; font-weight:800; font-size:13px; padding:10px;">✨ 本關卡物品已全部完成分類歸位！</div>`;
+      return;
+    }
+
+    pool.innerHTML = pending.map(it => `
+      <button type="button"
+        class="item-chip ${selectedItemId === it.id ? 'selected' : ''}"
+        id="chip-${it.id}"
+        draggable="true"
+        ondragstart="handleDragStart(event, '${it.id}')"
+        onclick="selectItem('${it.id}')">
+        ${it.label}
+      </button>
+    `).join('');
+  }
+
+  function renderBinsContent() {
+    ['books', 'tools', 'discard'].forEach((binKey, idx) => {
+      const listEl = document.getElementById(`bin${idx}List`);
+      const countEl = document.getElementById(`bin${idx}Count`);
+      const arr = placedBins[binKey];
+      countEl.textContent = arr.length;
+      listEl.innerHTML = arr.map(label => `<div class="placed-badge">✓ ${label}</div>`).join('');
+    });
+  }
+
+  function selectItem(itemId) {
+    selectedItemId = (selectedItemId === itemId) ? null : itemId;
+    renderPool();
+  }
+
+  function handleDragStart(ev, itemId) {
+    selectedItemId = itemId;
+    ev.dataTransfer.setData('text/plain', itemId);
+  }
+
+  function handleBinDrop(ev, binKey) {
+    ev.preventDefault();
+    ev.currentTarget.classList.remove('drag-over');
+    const id = ev.dataTransfer.getData('text/plain') || selectedItemId;
+    if (id) attemptPlaceItem(id, binKey);
+  }
+
+  function handleBinClick(binKey) {
+    if (!selectedItemId) {
+      document.getElementById('feedbackBar').textContent = '💡 請先在上方點選一件物品，再點選想放進去的整理槽喔！';
+      return;
+    }
+    attemptPlaceItem(selectedItemId, binKey);
+  }
+
+  function attemptPlaceItem(itemId, targetBinKey) {
+    const item = activeItems.find(it => it.id === itemId && !it.done);
+    if (!item) return;
+
+    stats.firstTryAttempts++;
+
+    if (item.bin === targetBinKey) {
+      item.done = true;
+      selectedItemId = null;
+      stats.firstTryCorrect++;
+      stats.sortedTotal++;
+      placedBins[targetBinKey].push(item.label);
+
+      renderPool();
+      renderBinsContent();
+      updateStatsPanel();
+      document.getElementById('feedbackBar').textContent = `✅ 正確！${item.label} 已歸位。`;
+
+      if (activeItems.every(x => x.done)) {
+        if (currentStage < totalStages) {
+          document.getElementById('feedbackBar').textContent = `🎉 第 ${currentStage} 關整理完成！準備進入下一關...`;
+          setTimeout(() => {
+            currentStage++;
+            loadStage(currentStage);
+          }, 850);
+        } else {
+          clearInterval(timerInterval);
+          elapsedSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+          updateStatsPanel();
+          setTimeout(finishSession, 500);
+        }
+      }
+    } else {
+      stats.misplaced++;
+      updateStatsPanel();
+      const chip = document.getElementById(`chip-${item.id}`);
+      if (chip) {
+        chip.classList.add('shake');
+        setTimeout(() => chip.classList.remove('shake'), 320);
+      }
+      document.getElementById('feedbackBar').textContent = `💡 再想一想：${item.tip}`;
+    }
+  }
+
+  function finishSession() {
+    const acc = stats.firstTryAttempts > 0
+      ? Math.round((stats.firstTryCorrect / stats.firstTryAttempts) * 100)
+      : 0;
+
+    document.getElementById('repAcc').textContent = `${acc}%`;
+    document.getElementById('repErrors').textContent = stats.misplaced;
+    document.getElementById('repTime').textContent = `${elapsedSec.toFixed(1)}s`;
+
+    let notes = [];
+    if (acc >= 85 && stats.misplaced <= 2) {
+      notes.push('• <strong>物品分類與空間整理表現優良：</strong>能清楚辨識學用品與干擾物的功能屬性，有效維持工作區整潔。');
+    } else {
+      if (stats.misplaced >= 3) {
+        notes.push('• <strong>分類規則或干擾排除需加強：</strong>在相似學用品或非必要物品（如玩具、碎屑）之間較易混淆，建議建立視覺標籤與「先清雜物再排書」步驟。');
+      }
+      if (acc < 80) {
+        notes.push('• <strong>建議搭配 CO-OP 策略引導：</strong>引導個案在放手前先自問「這個東西現在用得到嗎？它屬於哪一類？」。');
+      }
+    }
+
+    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    document.getElementById('resultModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+
+  window.addEventListener('DOMContentLoaded', resetSession);
+</script>
+</body>
+</html>
