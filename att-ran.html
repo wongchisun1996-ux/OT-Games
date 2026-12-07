@@ -348,7 +348,29 @@
     font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
   }
 
-  /* SOAP 區塊 */
+  /* SOAP 工具列與區塊 */
+  .soap-toolbar {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:8px; margin-bottom:8px;
+  }
+  .soap-mode-switch {
+    display:inline-flex; background:#e2e8f0; padding:3px;
+    border-radius:9px; gap:3px;
+  }
+  .mode-tab-btn {
+    border:none; background:transparent; color:#334155;
+    padding:5px 11px; border-radius:7px; font-size:12px;
+    font-weight:700; cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .mode-tab-btn.active {
+    background:var(--primary); color:#fff;
+  }
+  .soap-char-meta {
+    font-size:12px; font-weight:700; color:var(--muted);
+  }
+  .soap-char-meta.over-limit {
+    color:var(--danger);
+  }
   .soap-box {
     background:var(--primary-soft); border:1px solid #bae6fd;
     border-radius:12px; padding:16px 18px;
@@ -381,7 +403,10 @@
   }
   .history-table td { font-variant-numeric:tabular-nums; }
   .history-table tr:last-child td { border-bottom:none; }
-  .history-actions { margin-top:12px; text-align:right; }
+  .history-actions {
+    margin-top:12px; display:flex; justify-content:flex-end;
+    gap:8px; flex-wrap:wrap;
+  }
 
   .summary-actions {
     display:flex; justify-content:center; gap:10px; flex-wrap:wrap;
@@ -582,15 +607,23 @@
       </div>
     </div>
 
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
     <div class="soap-box" id="soapSummaryText"></div>
 
     <div class="history-panel" id="historyPanel" style="display:none;">
-      <h3>📈 歷次紀錄（本裝置）</h3>
+      <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
       <div class="history-table-wrap">
         <table class="history-table" id="historyTable"></table>
       </div>
       <div class="history-actions">
-        <button class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+        <button type="button" class="btn btn-secondary" id="btnRefreshSoap">🔄 依目前紀錄重新彙整 SOAP</button>
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
       </div>
     </div>
 
@@ -608,6 +641,9 @@
 <script>
 (function () {
   'use strict';
+
+  const BRIEF_MAX_CHARS = 150;
+  const MAX_HISTORY = 20;
 
   /* ============================================================
      1. 刺激材料
@@ -663,6 +699,12 @@
     hard:   { cols: 6, rows: 6, label: '挑戰 6×6', pool: { color: 5, digit: 5, shape: 5 }, mixedPer: 2 }
   };
 
+  const DIFF_SHORT = {
+    easy: '4×4',
+    medium: '5×5',
+    hard: '6×6'
+  };
+
   const CATEGORY_LABEL = {
     color: '顏色命名',
     digit: '數字命名',
@@ -706,7 +748,6 @@
   let recognition = null;
   let booted = false;
 
-  // 輔助使用計數
   let speakUsedCount = 0;
   let metronomeOn = false;
   let metronomeTimer = null;
@@ -714,8 +755,10 @@
   let soundEnabled = true;
   let audioCtx = null;
 
+  let lastSessionCtx = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
+
   const HISTORY_KEY = 'ot-ran-history-v2';
-  const MAX_HISTORY = 12;
 
   /* ============================================================
      4. DOM 快取
@@ -779,7 +822,11 @@
     sumFastest: $('sumFastest'),
     sumSlowest: $('sumSlowest'),
     sumCV: $('sumCV'),
+    btnSoapBrief: $('btnSoapBrief'),
+    btnSoapDetail: $('btnSoapDetail'),
+    soapCharMeta: $('soapCharMeta'),
     soapSummaryText: $('soapSummaryText'),
+    btnRefreshSoap: $('btnRefreshSoap'),
     btnCopySoap: $('btnCopySoap'),
     btnRetry: $('btnRetry'),
 
@@ -849,24 +896,21 @@
     el.soundToggleBtn.textContent = soundEnabled ? '🔊 音效：開' : '🔇 音效：關';
   }
 
-  /* ---- 節拍器 ---- */
   function startMetronome() {
-    if (metronomeOn) return;
+    if (metronomeOn && metronomeTimer) return;
     metronomeOn = true;
-    // 依難度調整節拍速度（快難度更快的節拍）
     const bpm = cfg.diff === 'hard' ? 90 : cfg.diff === 'easy' ? 50 : 70;
     const intervalMs = 60000 / bpm;
+    if (metronomeTimer) clearInterval(metronomeTimer);
     metronomeTimer = setInterval(soundMetronome, intervalMs);
   }
   function stopMetronome() {
-    metronomeOn = false;
     if (metronomeTimer) {
       clearInterval(metronomeTimer);
       metronomeTimer = null;
     }
   }
 
-  /* ---- 語音朗讀當前格 ---- */
   function speakCurrentTarget() {
     if (!('speechSynthesis' in window)) {
       showToast('此瀏覽器不支援語音合成');
@@ -1074,7 +1118,6 @@
   }
 
   function beginCountdown() {
-    // 語音模式預檢查
     if (cfg.mode === 'voice') {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
@@ -1301,7 +1344,7 @@
   }
 
   /* ============================================================
-     11. 結束與計算
+     11. 結束、統計與 SOAP 雙版本生成
      ============================================================ */
   function finishRun() {
     if (runState !== 'running' && runState !== 'countdown') return;
@@ -1310,9 +1353,6 @@
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
     stopVoice();
     stopMetronome();
-    if (metronomeOn) {
-      // 但保留 metronomeOn 的設定（下次開始仍會啟用）
-    }
 
     el.phasePill.className = 'phase-pill phase-finish';
     el.phasePill.textContent = '🏁 已完成';
@@ -1327,20 +1367,20 @@
     setTimeout(showReport, 500);
   }
 
-  function calcCV(responses) {
-    if (responses.length < 2) return null;
-    const rts = responses.map(function (r) { return r.rt; });
+  function calcCV(resps) {
+    if (resps.length < 2) return null;
+    const rts = resps.map(function (r) { return r.rt; });
     const mean = rts.reduce(function (a, b) { return a + b; }, 0) / rts.length;
     const variance = rts.reduce(function (s, v) { return s + Math.pow(v - mean, 2); }, 0) / rts.length;
     const sd = Math.sqrt(variance);
     return { mean, sd, cv: (sd / mean) * 100 };
   }
 
-  function calcFatigue(responses) {
-    if (responses.length < 6) return null;
-    const third = Math.max(1, Math.floor(responses.length / 3));
-    const early = responses.slice(0, third).map(function (r) { return r.rt; });
-    const late = responses.slice(-third).map(function (r) { return r.rt; });
+  function calcFatigue(resps) {
+    if (resps.length < 6) return null;
+    const third = Math.max(1, Math.floor(resps.length / 3));
+    const early = resps.slice(0, third).map(function (r) { return r.rt; });
+    const late = resps.slice(-third).map(function (r) { return r.rt; });
     const avg = function (arr) {
       return arr.length ? arr.reduce(function (a, b) { return a + b; }, 0) / arr.length : 0;
     };
@@ -1351,18 +1391,17 @@
     };
   }
 
-  function analyzeErrors(responses) {
-    const errors = responses.filter(function (r) { return !r.correct; });
+  function analyzeErrors(resps) {
+    const errors = resps.filter(function (r) { return !r.correct; });
     if (errors.length === 0) return null;
 
-    const total = responses.length;
+    const total = resps.length;
     const firstThird = Math.floor(total / 3);
     const lastThird = Math.floor(total * 2 / 3);
     const early = errors.filter(function (e) { return e.index < firstThird; }).length;
     const mid = errors.filter(function (e) { return e.index >= firstThird && e.index < lastThird; }).length;
     const late = errors.filter(function (e) { return e.index >= lastThird; }).length;
 
-    // 連續錯誤
     let maxConsecutive = 1;
     let cur = 1;
     for (let i = 1; i < errors.length; i++) {
@@ -1378,23 +1417,115 @@
     return { count: errors.length, early, mid, late, maxConsecutive, positions };
   }
 
-  function buildSoapText(ctx) {
+  function getScopedRecords(current, allHistory) {
+    const curStu = current.student || cfg.student || '';
+    const scoped = curStu
+      ? allHistory.filter(function (r) { return (r.student || '') === curStu; })
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+    const dShort = DIFF_SHORT[ctx.diff] || ctx.diff || '';
+    const accRate = ctx.accRate;
+    const avgMs = Math.round(ctx.avg);
+    const cvStr = ctx.cv ? ctx.cv.cv.toFixed(0) + '%' : '—';
+
+    const trendPart = n > 1
+      ? `累計${n}次均準${(records.reduce(function (s, r) { return s + (Number(r.acc) || 0); }, 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = accRate < 85
+      ? '搭朗讀提示與節拍器穩命名'
+      : (avgMs > 2000
+        ? '練基礎類別提詞自動化'
+        : '維持流暢度並升階混合類別');
+
+    const stuPart = ctx.student ? `(${ctx.student})` : '';
+    let text = `【OT快速命名】${stuPart}${dShort}｜準${accRate}%、均${avgMs}ms、CV ${cvStr}。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT快速命名】${dShort}｜準${accRate}%、均${avgMs}ms、CV ${cvStr}。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：正確率 ${ctx.accRate}%、平均每格反應 ${Math.round(ctx.avg)} ms、總完成時間 ${fmtSec(ctx.total)} 秒${ctx.cv ? `、節奏 CV ${ctx.cv.cv.toFixed(1)}%` : ''}。`
+      ].join('\n');
+    }
+
+    const meanAcc = (records.reduce(function (s, r) { return s + (Number(r.acc) || 0); }, 0) / n).toFixed(1);
+    const meanAvgMs = (records.reduce(function (s, r) { return s + (Number(r.avg) || 0); }, 0) / n).toFixed(0);
+    const cvRecs = records.filter(function (r) { return r.cv != null; });
+    const meanCv = cvRecs.length > 0
+      ? (cvRecs.reduce(function (s, r) { return s + Number(r.cv); }, 0) / cvRecs.length).toFixed(1) + '%'
+      : '—';
+
+    const chronological = records.slice().reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const accDeltaFromFirst = ctx.accRate - Number(earliest.acc || 0);
+    const accDeltaFromPrev = ctx.accRate - Number(previous.acc || 0);
+    const speedDeltaFromFirst = Math.round(ctx.avg - Number(earliest.avg || ctx.avg));
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyAcc = earlySlice.reduce(function (s, r) { return s + Number(r.acc || 0); }, 0) / earlySlice.length;
+      const recentAcc = recentSlice.reduce(function (s, r) { return s + Number(r.acc || 0); }, 0) / recentSlice.length;
+      const earlyAvg = earlySlice.reduce(function (s, r) { return s + Number(r.avg || 0); }, 0) / earlySlice.length;
+      const recentAvg = recentSlice.reduce(function (s, r) { return s + Number(r.avg || 0); }, 0) / recentSlice.length;
+
+      if (recentAcc - earlyAcc >= 5 || earlyAvg - recentAvg >= 180) {
+        trendDesc = `後期平均正確率 ${recentAcc.toFixed(0)}%（前期 ${earlyAcc.toFixed(0)}%）、平均單格 ${Math.round(recentAvg)} ms（前期 ${Math.round(earlyAvg)} ms），命名流暢度與準確度呈現進步`;
+      } else if (earlyAcc - recentAcc >= 5 || recentAvg - earlyAvg >= 250) {
+        trendDesc = `後期平均正確率 ${recentAcc.toFixed(0)}%（前期 ${earlyAcc.toFixed(0)}%）、平均單格 ${Math.round(recentAvg)} ms（前期 ${Math.round(earlyAvg)} ms），可能受難度提升或混合類別負荷增加影響`;
+      } else {
+        trendDesc = `前後期正確率（${earlyAcc.toFixed(0)}% → ${recentAcc.toFixed(0)}%）與平均反應速度（${Math.round(earlyAvg)} ms → ${Math.round(recentAvg)} ms）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次正確率${accDeltaFromPrev >= 0 ? `提升 ${accDeltaFromPrev}%` : `變動 ${accDeltaFromPrev}%`}（前次 ${previous.acc}%）`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均正確率 ${meanAcc}%、平均單格反應 ${meanAvgMs} ms、平均節奏 CV ${meanCv}。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（正確率 ${earliest.acc}%／均速 ${earliest.avg} ms）正確率${accDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(accDeltaFromFirst)}%、單格反應${speedDeltaFromFirst <= 0 ? '加快' : '放慢'} ${Math.abs(speedDeltaFromFirst)} ms。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(ctx, allHistory) {
     const {
       total, done, correct, wrong, avg, fastest, slowest,
-      cv, fatigue, errorAnalysis, d
+      cv, fatigue, errorAnalysis, d, accRate
     } = ctx;
 
     const today = new Date().toISOString().split('T')[0];
-    const catLabel = CATEGORY_LABEL[cfg.category];
+    const catLabel = CATEGORY_LABEL[ctx.category] || ctx.category;
     const diffLabel = d.label;
-    const modeLabel = MODE_LABEL[cfg.mode];
-    const timerLabel = TIMER_LABEL[cfg.timer];
+    const modeLabel = MODE_LABEL[ctx.mode] || ctx.mode;
+    const timerLabel = TIMER_LABEL[ctx.timer] || ctx.timer;
 
-    // ---- 第 3 行：訓練設定 ----
-    const setupLine = `訓練設定：${catLabel}｜${diffLabel}｜${modeLabel}｜${timerLabel}｜共 ${grid.length} 格` +
-      `（朗讀提示 ${speakUsedCount} 次｜節拍器${metronomeOn ? '開啟' : '關閉'}）`;
+    const setupLine = `訓練設定：${catLabel}｜${diffLabel}｜${modeLabel}｜${timerLabel}｜共 ${ctx.totalCells} 格` +
+      `（朗讀提示 ${ctx.speakUsed} 次｜節拍器${ctx.metronomeUsed ? '開啟' : '關閉'}）`;
 
-    // ---- 第 4 行：表現數據 ----
     const perfParts = [];
     perfParts.push(`總完成時間 ${fmtSec(total)} 秒`);
     perfParts.push(`平均每格 ${Math.round(avg)} ms`);
@@ -1402,12 +1533,11 @@
       perfParts.push(`標準差 SD = ${Math.round(cv.sd)} ms`);
       perfParts.push(`變異係數 CV = ${cv.cv.toFixed(1)}%`);
     }
-    perfParts.push(`正確率 ${(done > 0 ? Math.round((correct / done) * 100) : 0)}%（正確 ${correct}/${done} 格，錯誤 ${wrong} 次）`);
+    perfParts.push(`正確率 ${accRate}%（正確 ${correct}/${done} 格，錯誤 ${wrong} 次）`);
     perfParts.push(`最快單格 ${fastest} ms、最慢單格 ${slowest} ms`);
 
     const perfLine = `表現數據：${perfParts.join('，')}。`;
 
-    // ---- 第 5 行：錯誤與行為分析 ----
     const errParts = [];
     if (errorAnalysis) {
       const parts = [`錯誤 ${errorAnalysis.count} 次（位置：第 ${errorAnalysis.positions} 格）`];
@@ -1439,12 +1569,9 @@
 
     const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
 
-    // ---- 第 6 行：臨床觀察 ----
     let clinicalObs = '';
-    const accRate = done > 0 ? (correct / done) * 100 : 0;
-
     if (accRate === 100 && avg <= 900 && (!cv || cv.cv <= 35)) {
-      clinicalObs = `個案命名提取與視覺掃描流暢，速度與節奏穩定，屬理想表現。建議下次提升至${cfg.diff === 'easy' ? '進階 5×5' : '挑戰 6×6'}，或改用混合交替類別以增加認知彈性負荷。`;
+      clinicalObs = `個案命名提取與視覺掃描流暢，速度與節奏穩定，屬理想表現。建議下次提升至${ctx.diff === 'easy' ? '進階 5×5' : '挑戰 6×6'}，或改用混合交替類別以增加認知彈性負荷。`;
     } else if (accRate >= 85 && avg <= 1500) {
       clinicalObs = `個案速度屬中等範圍，正確率良好，可繼續以計時挑戰模式鞏固流暢度。建議觀察後段是否出現速度下降或波動增大，以排除疲勞影響。`;
     } else if (accRate < 85 && (!cv || cv.cv > 45)) {
@@ -1460,16 +1587,46 @@
     }
 
     const obsLine = `臨床觀察：${clinicalObs}`;
-
-    // ---- 組合 ----
+    const longitudinalBlock = `【歷次紀錄縱向整合分析】\n${analyzeAllHistory(ctx, allHistory)}`;
     const header = `【OT 臨床訓練紀錄：快速自動化命名 (Rapid Automatized Naming, RAN)】`;
-    const dateLine = `日期：${today}${cfg.student ? ` ｜ 個案：${cfg.student}` : ''}`;
+    const dateLine = `日期：${today}${ctx.student ? ` ｜ 個案：${ctx.student}` : ''}`;
 
-    return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine, '---', longitudinalBlock].join('\n');
   }
 
+  function renderSoapOutput(ctx, allHistory) {
+    if (!ctx) return;
+    const isBrief = soapFormat === 'brief';
+    if (el.btnSoapBrief) el.btnSoapBrief.classList.toggle('active', isBrief);
+    if (el.btnSoapDetail) el.btnSoapDetail.classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(ctx, allHistory)
+      : buildDetailSoapText(ctx, allHistory);
+
+    el.soapSummaryText.textContent = text;
+    const len = text.length;
+    if (el.soapCharMeta) {
+      if (isBrief) {
+        el.soapCharMeta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+        el.soapCharMeta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+      } else {
+        el.soapCharMeta.textContent = `字數：${len} 字（詳細縱向版）`;
+        el.soapCharMeta.classList.remove('over-limit');
+      }
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+  }
+  window.switchSoapFormat = switchSoapFormat;
+
   function showReport() {
-    const d = DIFFICULTY[cfg.diff];
+    const d = DIFFICULTY[cfg.diff] || DIFFICULTY.medium;
     const total = Math.max(0, endTime - startTime);
     const done = responses.length;
     const correct = responses.filter(function (r) { return r.correct; }).length;
@@ -1485,7 +1642,6 @@
     const fatigue = calcFatigue(responses);
     const errorAnalysis = analyzeErrors(responses);
 
-    // 更新指標卡
     el.sumTotal.textContent = fmtSec(total) + 's';
     el.sumAvg.textContent = Math.round(avg) + ' ms';
     el.sumAcc.textContent = accRate + '%';
@@ -1496,13 +1652,21 @@
     el.sumSlowest.textContent = slowest ? slowest + ' ms' : '— ms';
     el.sumCV.textContent = cv ? cv.cv.toFixed(1) + '%' : '—';
 
-    // SOAP
-    el.soapSummaryText.textContent = buildSoapText({
-      total, done, correct, wrong, avg, fastest, slowest,
-      cv, fatigue, errorAnalysis, d
-    });
+    const ctx = {
+      student: cfg.student || '',
+      category: cfg.category,
+      diff: cfg.diff,
+      mode: cfg.mode,
+      timer: cfg.timer,
+      totalCells: grid.length,
+      total, done, correct, wrong, avg, accRate, fastest, slowest,
+      cv, fatigue, errorAnalysis, d,
+      speakUsed: speakUsedCount,
+      metronomeUsed: metronomeOn
+    };
 
-    // 保存歷史
+    lastSessionCtx = ctx;
+
     saveHistory({
       ts: Date.now(),
       student: cfg.student || '',
@@ -1521,7 +1685,9 @@
       metronomeUsed: metronomeOn
     });
 
-    renderHistory();
+    const allHistory = loadHistory();
+    renderSoapOutput(ctx, allHistory);
+    renderHistory(allHistory);
 
     el.arenaCard.style.display = 'none';
     el.statusStrip.style.display = 'none';
@@ -1547,15 +1713,15 @@
     } catch (e) {}
   }
 
-  function renderHistory() {
-    const arr = loadHistory();
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
     if (!arr.length) {
       el.historyPanel.style.display = 'none';
       return;
     }
     el.historyPanel.style.display = 'block';
 
-    const rows = arr.slice(0, 8).map(function (h) {
+    const rows = arr.slice(0, 10).map(function (h, idx) {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' +
@@ -1563,15 +1729,16 @@
       const catLabel = CATEGORY_LABEL[h.category] || h.category;
       const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label : h.diff;
       const modeLabel = MODE_LABEL[h.mode] || h.mode;
+      const tag = idx === 0 ? ' <strong style="color:var(--primary);">(本次)</strong>' : '';
       return '<tr>' +
-        '<td>' + ds + '</td>' +
+        '<td>' + ds + tag + '</td>' +
         '<td>' + catLabel + '</td>' +
         '<td>' + diffLabel + '</td>' +
         '<td>' + modeLabel + '</td>' +
         '<td>' + fmtSec(h.total) + 's</td>' +
         '<td>' + h.avg + ' ms</td>' +
         '<td>' + h.acc + '%</td>' +
-        '<td>' + (h.cv == null ? '—' : h.cv.toFixed(1) + '%') + '</td>' +
+        '<td>' + (h.cv == null ? '—' : Number(h.cv).toFixed(1) + '%') + '</td>' +
         '</tr>';
     }).join('');
 
@@ -1582,9 +1749,16 @@
       '</tr></thead><tbody>' + rows + '</tbody>';
   }
 
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要');
+  }
+
   function clearHistory() {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
+    renderHistory([]);
+    renderSoapOutput(lastSessionCtx, lastSessionCtx ? [lastSessionCtx] : []);
     showToast('已清除本裝置的歷史紀錄');
   }
 
@@ -1593,23 +1767,24 @@
      ============================================================ */
   function copySoap() {
     const text = el.soapSummaryText.textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已複製 SOAP 評估紀錄至剪貼簿'),
-        () => fallbackCopy(text)
+        () => showToast(`已複製${label} SOAP 評估紀錄至剪貼簿`),
+        () => fallbackCopy(text, label)
       );
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, label);
     }
   }
-  function fallbackCopy(text) {
+  function fallbackCopy(text, label) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    try { document.execCommand('copy'); showToast(`已複製${label} SOAP 紀錄`); }
     catch (e) { showToast('複製失敗，請手動選取'); }
     document.body.removeChild(ta);
   }
@@ -1669,6 +1844,7 @@
       el.statusStrip.style.display = 'flex';
       prepareIdleState();
     });
+    if (el.btnRefreshSoap) el.btnRefreshSoap.addEventListener('click', refreshSoapFromHistory);
     el.btnCopySoap.addEventListener('click', copySoap);
     el.btnClearHistory.addEventListener('click', clearHistory);
     el.btnManualOk.addEventListener('click', () => judgeManual(true));
