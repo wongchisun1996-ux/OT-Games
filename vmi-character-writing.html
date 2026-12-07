@@ -111,7 +111,6 @@
     display:flex; flex-direction:column; gap:16px;
   }
 
-  /* 字元佇列導覽列 */
   .char-queue-card {
     background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
     padding:12px 16px; box-shadow:var(--shadow);
@@ -188,7 +187,6 @@
   .phase-pill.phase-input { background:#dcfce7; border-color:#059669; color:#065f46; }
   .phase-pill.phase-finish { background:#e0e7ff; border-color:#6366f1; color:#3730a3; }
 
-  /* 書寫畫布區域：正方形高清書寫格 */
   .writing-stage-layout {
     display:flex; justify-content:center; align-items:center; gap:20px;
     flex-wrap:wrap; margin-bottom:16px;
@@ -214,7 +212,6 @@
   #animCanvas { pointer-events:none; z-index:2; }
   #bgCanvas   { pointer-events:none; z-index:1; }
 
-  /* 側邊筆順與即時資訊面板 */
   .side-coach-panel {
     flex:1; min-width:240px; max-width:360px;
     background:#f8fafc; border:1px solid var(--border); border-radius:14px;
@@ -266,11 +263,6 @@
   .feedback-strip.fb-hit { background:var(--success-bg); border-color:var(--success); color:#065f46; }
   .feedback-strip.fb-miss { background:var(--danger-bg); border-color:var(--danger); color:#991b1b; }
 
-  .play-actions {
-    display:flex; gap:8px; justify-content:center;
-    margin-top:14px; flex-wrap:wrap;
-  }
-
   .summary-card {
     display:none; background:var(--card); border:1px solid var(--border);
     border-radius:var(--radius); box-shadow:var(--shadow); padding:24px;
@@ -303,6 +295,29 @@
     font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
   }
 
+  /* SOAP 工具列與區塊 */
+  .soap-toolbar {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:8px; margin-bottom:8px;
+  }
+  .soap-mode-switch {
+    display:inline-flex; background:#e2e8f0; padding:3px;
+    border-radius:9px; gap:3px;
+  }
+  .mode-tab-btn {
+    border:none; background:transparent; color:#334155;
+    padding:5px 11px; border-radius:7px; font-size:12px;
+    font-weight:700; cursor:pointer; font-family:inherit; transition:.15s;
+  }
+  .mode-tab-btn.active {
+    background:var(--primary); color:#fff;
+  }
+  .soap-char-meta {
+    font-size:12px; font-weight:700; color:var(--muted);
+  }
+  .soap-char-meta.over-limit {
+    color:var(--danger);
+  }
   .soap-box {
     background:var(--primary-soft); border:1px solid #bae6fd;
     border-radius:12px; padding:16px 18px;
@@ -312,16 +327,29 @@
     color:#1e293b;
   }
 
-  .integration-note {
-    background:#f8fafc; border:1px dashed #94a3b8; border-radius:12px;
-    padding:14px 16px; margin-bottom:16px; font-size:12.5px; color:#334155;
+  .history-panel {
+    background:#f8fafc; border:1px solid var(--border);
+    border-radius:12px; padding:16px 18px; margin-bottom:16px;
   }
-  .integration-note summary {
-    font-weight:800; cursor:pointer; color:var(--primary-hover);
+  .history-panel h3 {
+    font-size:14px; font-weight:800; color:var(--text);
+    margin-bottom:10px; display:flex; align-items:center; gap:6px;
   }
-  .integration-note pre {
-    margin-top:10px; background:#0f172a; color:#e2e8f0; padding:12px;
-    border-radius:8px; overflow-x:auto; font-size:11.5px; line-height:1.5;
+  .history-table-wrap { overflow-x:auto; }
+  .history-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .history-table th, .history-table td {
+    padding:8px 10px; text-align:left;
+    border-bottom:1px solid var(--border); white-space:nowrap;
+  }
+  .history-table th {
+    color:var(--muted); font-size:11px; letter-spacing:.5px;
+    font-weight:800; background:#fff;
+  }
+  .history-table td { font-variant-numeric:tabular-nums; }
+  .history-table tr:last-child td { border-bottom:none; }
+  .history-actions {
+    margin-top:12px; display:flex; justify-content:flex-end;
+    gap:8px; flex-wrap:wrap;
   }
 
   .summary-actions {
@@ -363,7 +391,6 @@
 </header>
 
 <div class="control-bar">
-  <!-- 第一排：學段預設詞庫自動生成 + 治療師自訂輸入 -->
   <div class="control-row">
     <div class="control-group">
       <span class="student-pill" id="studentBadge">個案：一般訓練</span>
@@ -397,7 +424,6 @@
     </div>
   </div>
 
-  <!-- 第二排：訓練模式、軌道難度、格線與鷹架開關 -->
   <div class="control-row">
     <div class="control-group">
       <label style="font-weight:700;">練習模式：</label>
@@ -433,7 +459,6 @@
 
 <main class="container">
 
-  <!-- 字元佇列進度條 -->
   <div class="char-queue-card">
     <div class="char-pills" id="charQueueContainer"></div>
     <div style="display:flex;gap:8px;align-items:center;">
@@ -442,7 +467,6 @@
     </div>
   </div>
 
-  <!-- 狀態指標條 -->
   <div class="status-strip" id="statusStrip">
     <div class="progress-wrap">
       <div class="progress-label">
@@ -460,7 +484,6 @@
     </div>
   </div>
 
-  <!-- 主書寫互動區 -->
   <div class="arena-card" id="arenaCard">
     <div class="task-banner">
       <div>
@@ -471,14 +494,12 @@
     </div>
 
     <div class="writing-stage-layout">
-      <!-- 書寫主畫布 -->
       <div class="canvas-square-wrap" id="canvasWrap">
         <canvas id="bgCanvas"></canvas>
         <canvas id="animCanvas"></canvas>
         <canvas id="drawCanvas"></canvas>
       </div>
 
-      <!-- 側邊臨床指導與筆順進度面板 -->
       <div class="side-coach-panel">
         <div class="char-hero">
           <div class="char-big-preview" id="charBigPreview">山</div>
@@ -508,7 +529,6 @@
     </div>
   </div>
 
-  <!-- 臨床總結與 SOAP 報告 -->
   <div class="summary-card" id="summaryCard">
     <div class="summary-header">
       <div style="font-size:38px;margin-bottom:6px;">🏆</div>
@@ -543,9 +563,25 @@
       </div>
     </div>
 
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
     <div class="soap-box" id="soapSummaryText"></div>
 
-
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
+      <div class="history-table-wrap">
+        <table class="history-table" id="historyTable"></table>
+      </div>
+      <div class="history-actions">
+        <button type="button" class="btn btn-secondary" id="btnRefreshSoap">🔄 依目前紀錄重新彙整 SOAP</button>
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除本裝置紀錄</button>
+      </div>
+    </div>
 
     <div class="summary-actions">
       <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
@@ -562,9 +598,12 @@
 (function () {
   'use strict';
 
+  const BRIEF_MAX_CHARS = 150;
+  const MAX_HISTORY = 20;
+  const HISTORY_KEY = 'ot-vmi-char-writing-history-v1';
+
   /* ============================================================
-     1. 內建離線中文字筆順向量庫（座標系 0..1000，涵蓋基礎核心漢字）
-        同時支援 Hanzi Writer CDN 動態載入任意繁體/簡體中文字！
+     1. 內建離線中文字筆順向量庫（座標系 0..1000）
      ============================================================ */
   const OFFLINE_ZH_STROKES = {
     '一': { tip: '由左至右平穩橫寫', strokes: [
@@ -668,7 +707,6 @@
 
   /* ============================================================
      2. 完整英文字母（A-Z, a-z）標準四線三格筆順向量庫（座標系 0..1000）
-        四線格基準：頂線 y=200 | 中線 y=450 | 基線 y=700 | 底線 y=900
      ============================================================ */
   function arcPts(cx, cy, rx, ry, startDeg, endDeg, steps) {
     const arr = [];
@@ -682,7 +720,6 @@
   }
 
   const EN_STROKES = {
-    // 大寫 A-Z (頂線 200 -> 基線 700)
     'A': { tip: '大寫 A：先左斜撇、再右斜捺，最後中間橫線', strokes: [
       [{x:500,y:200},{x:280,y:700}],
       [{x:500,y:200},{x:720,y:700}],
@@ -796,7 +833,6 @@
       [{x:290,y:200},{x:710,y:200},{x:290,y:700},{x:710,y:700}]
     ]},
 
-    // 小寫 a-z (中線 450 -> 基線 700，上伸至 200，下延至 900)
     'a': { tip: '小寫 a：先畫中格圓腹，再寫右側短直線', strokes: [
       arcPts(480,575,145,125,-45,-315,24),
       [{x:625,y:450},{x:625,y:700}]
@@ -902,7 +938,7 @@
   };
 
   /* ============================================================
-     3. 預設學段詞庫（支援順序與隨機抽題生成）
+     3. 預設學段詞庫
      ============================================================ */
   const PRESET_BANKS = {
     zh_k1: { label: '幼稚園 K1–K2 基礎筆畫', pool: ['一','二','三','十','人','大','小','上','下','工','土'] },
@@ -931,18 +967,17 @@
     student: '',
     charQueue: ['山', '水', '火', '木', '日', '月'],
     currentIdx: 0,
-    charModels: {},      // char -> { char, lang: 'zh'|'en', strokes: [[{x,y}...]], tip, source }
-    charResults: [],     // 每個字的統計結果
-    practiceMode: 'stroke_order', // 'stroke_order' | 'free_trace' | 'memory_write'
+    charModels: {},
+    charResults: [],
+    practiceMode: 'stroke_order',
     diff: 'medium',
     gridMode: 'auto',
     showHint: true,
     soundOn: true,
 
-    // 單字書寫狀態
     currentStrokeIdx: 0,
-    completedStrokes: [], // 已完成的筆畫路徑點陣列
-    activePoints: [],     // 正在書寫的當前筆畫
+    completedStrokes: [],
+    activePoints: [],
     isDrawing: false,
     strokeErrors: 0,
     outEvents: 0,
@@ -957,6 +992,9 @@
     animating: false,
     animRaf: null
   };
+
+  let lastSessionCtx = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
 
   /* ============================================================
      5. DOM 元素快取
@@ -1014,9 +1052,16 @@
     sumErrCount: $('sumErrCount'),
     sumAvgDev: $('sumAvgDev'),
     sumSmooth: $('sumSmooth'),
+    btnSoapBrief: $('btnSoapBrief'),
+    btnSoapDetail: $('btnSoapDetail'),
+    soapCharMeta: $('soapCharMeta'),
     soapSummaryText: $('soapSummaryText'),
+    btnRefreshSoap: $('btnRefreshSoap'),
     btnCopySoap: $('btnCopySoap'),
     btnRetryAll: $('btnRetryAll'),
+    historyPanel: $('historyPanel'),
+    historyTable: $('historyTable'),
+    btnClearHistory: $('btnClearHistory'),
     toast: $('toast')
   };
 
@@ -1067,7 +1112,7 @@
   };
 
   /* ============================================================
-     7. 字形資料解析與動態載入引擎（支援任意中文＋英文字母）
+     7. 字形資料解析與動態載入引擎
      ============================================================ */
   function resampleStroke(pts, targetCount) {
     if (!pts || pts.length < 2) return pts || [];
@@ -1100,7 +1145,6 @@
   async function loadCharacterModel(ch) {
     if (state.charModels[ch]) return state.charModels[ch];
 
-    // 1. 檢查英文字母表
     if (EN_STROKES[ch]) {
       const raw = EN_STROKES[ch];
       const strokes = raw.strokes.map(s => resampleStroke(s, 36));
@@ -1115,13 +1159,10 @@
       return model;
     }
 
-    // 2. 優先嘗試 Hanzi Writer CDN 取得精確中文字筆順中軸線（支援所有繁體/簡體漢字）
     if (window.HanziWriter && typeof window.HanziWriter.loadCharacterData === 'function') {
       try {
         const data = await window.HanziWriter.loadCharacterData(ch);
         if (data && Array.isArray(data.medians) && data.medians.length > 0) {
-          // Hanzi Writer 座標為 x: 0..1024, y: -124..900 (y 軸向上為正)
-          // 轉換為統一的 0..1000 (y 軸向下為正) 座標系
           const strokes = data.medians.map(med => {
             const mapped = med.map(pt => ({
               x: Math.min(920, Math.max(80, (pt[0] / 1024) * 840 + 80)),
@@ -1140,12 +1181,9 @@
           state.charModels[ch] = model;
           return model;
         }
-      } catch (_) {
-        // CDN 離線或冷僻字時自動降級至內建字庫
-      }
+      } catch (_) {}
     }
 
-    // 3. 檢查內建離線中文字庫
     if (OFFLINE_ZH_STROKES[ch]) {
       const raw = OFFLINE_ZH_STROKES[ch];
       const strokes = raw.strokes.map(s => resampleStroke(s, 36));
@@ -1160,7 +1198,6 @@
       return model;
     }
 
-    // 4. 若為未收錄的特殊符號或離線冷僻字，生成中心幾何框架提示
     const fallbackStrokes = [
       resampleStroke([{x:260,y:260},{x:740,y:260}], 24),
       resampleStroke([{x:500,y:260},{x:500,y:760}], 24),
@@ -1221,12 +1258,10 @@
     const inner = S - pad * 2;
 
     if (mode === 'mizige' || mode === 'tianzige') {
-      // 外框
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 2;
       ctx.strokeRect(pad, pad, inner, inner);
 
-      // 十字中線
       ctx.save();
       ctx.setLineDash([6, 6]);
       ctx.strokeStyle = 'rgba(2, 132, 199, 0.35)';
@@ -1236,7 +1271,6 @@
       ctx.moveTo(pad, S / 2); ctx.lineTo(S - pad, S / 2);
       ctx.stroke();
 
-      // 米字格斜對角線
       if (mode === 'mizige') {
         ctx.strokeStyle = 'rgba(2, 132, 199, 0.22)';
         ctx.beginPath();
@@ -1246,7 +1280,6 @@
       }
       ctx.restore();
     } else if (mode === 'fourline') {
-      // 英文四線三格：頂線 200, 中線 450, 基線 700, 底線 900
       const lines = [
         { y: 0.20 * S, color: '#94a3b8', dash: [], width: 1.8, label: '頂線' },
         { y: 0.45 * S, color: '#0284c7', dash: [6, 5], width: 1.6, label: '中線' },
@@ -1295,7 +1328,6 @@
     const angle = Math.atan2(p1.y - p0.y, p1.x - p0.x);
     const r = Math.max(11, getTrackWidthPx() * 0.42);
 
-    // 綠色起筆圓圈與數字
     ctx.save();
     ctx.beginPath();
     ctx.arc(p0.x, p0.y, r + 4, 0, Math.PI * 2);
@@ -1313,7 +1345,6 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(String(state.currentStrokeIdx + 1), p0.x, p0.y);
 
-    // 起筆方向箭頭
     const dist = r + 14;
     const ax = p0.x + Math.cos(angle) * dist;
     const ay = p0.y + Math.sin(angle) * dist;
@@ -1337,12 +1368,9 @@
     drawGrid(bgCtx, model);
     const trackW = getTrackWidthPx();
 
-    // 若非記憶默寫隱藏階段，繪製底字輪廓
     if (!state.memoryHidden) {
       model.strokes.forEach((st, idx) => {
-        // 外框導軌
         strokePathOnCtx(bgCtx, st, trackW, '#e2e8f0');
-        // 內通道底色
         let innerColor = '#f1f5f9';
         if (state.practiceMode === 'stroke_order') {
           if (idx < state.currentStrokeIdx) innerColor = '#dcfce7';
@@ -1353,7 +1381,6 @@
         strokePathOnCtx(bgCtx, st, Math.max(4, trackW - 4), innerColor);
       });
 
-      // 逐筆模式下，高亮當前筆畫中線與起筆提示
       if (state.practiceMode === 'stroke_order' && state.currentStrokeIdx < model.strokes.length) {
         const curSt = model.strokes[state.currentStrokeIdx];
         bgCtx.save();
@@ -1365,7 +1392,6 @@
           drawDirectionArrow(bgCtx, curSt);
         }
       } else if (state.practiceMode === 'free_trace' && state.showHint && model.strokes.length > 0) {
-        // 自由運筆模式標示第 1 畫起點
         const p0 = toPx(model.strokes[0][0]);
         bgCtx.beginPath();
         bgCtx.arc(p0.x, p0.y, 10, 0, Math.PI * 2);
@@ -1386,12 +1412,10 @@
   function redrawUserStrokes() {
     drawCtx.clearRect(0, 0, canvasSize, canvasSize);
 
-    // 繪製已完成的筆畫
     state.completedStrokes.forEach(stPts => {
       drawSmoothUserLine(stPts, '#0f172a', Math.max(6, getTrackWidthPx() * 0.42));
     });
 
-    // 繪製正在書寫的筆畫
     if (state.activePoints.length > 1) {
       drawSmoothUserLine(state.activePoints, '#0284c7', Math.max(6, getTrackWidthPx() * 0.42));
     }
@@ -1414,7 +1438,7 @@
   }
 
   /* ============================================================
-     9. 筆順動態示範動畫（支援任意中文字與英文字母）
+     9. 筆順動態示範動畫
      ============================================================ */
   function playStrokeAnimation(slowMode) {
     const ch = state.charQueue[state.currentIdx];
@@ -1437,7 +1461,6 @@
     const step = () => {
       animCtx.clearRect(0, 0, canvasSize, canvasSize);
 
-      // 畫已示範完成的筆畫
       for (let i = 0; i < sIdx; i++) {
         strokePathOnCtx(animCtx, model.strokes[i], trackW, 'rgba(79, 70, 229, 0.72)');
       }
@@ -1487,7 +1510,7 @@
   }
 
   /* ============================================================
-     10. 書寫觸控驗證演算法（筆順驗證 + 偏離距離計算）
+     10. 書寫觸控驗證演算法
      ============================================================ */
   function getPointerCanvasPos(e) {
     const rect = el.drawCanvas.getBoundingClientRect();
@@ -1529,7 +1552,6 @@
     state.activePoints = [pos];
     try { el.drawCanvas.setPointerCapture(e.pointerId); } catch (_) {}
 
-    // 逐筆模式起筆檢查
     if (state.practiceMode === 'stroke_order' && !state.memoryHidden) {
       const targetStroke = model.strokes[state.currentStrokeIdx];
       if (targetStroke) {
@@ -1602,7 +1624,6 @@
     if (state.practiceMode === 'stroke_order') {
       validateStrokeOrder(model);
     } else {
-      // 自由運筆或記憶默寫模式：直接保留筆畫，累計完成筆畫數
       state.completedStrokes.push([...state.activePoints]);
       state.activePoints = [];
       state.currentStrokeIdx = Math.min(model.strokes.length, state.completedStrokes.length);
@@ -1633,14 +1654,12 @@
     const startOk = Math.hypot(uStart.x - tStart.x, uStart.y - tStart.y) <= tol;
     const endOk = Math.hypot(uEnd.x - tEnd.x, uEnd.y - tEnd.y) <= tol;
 
-    // 計算整體平均貼合度
     let avgD = 0;
     uPts.forEach(p => avgD += minDistanceToStroke(p, targetStroke));
     avgD /= uPts.length;
     const shapeOk = avgD <= tol * 0.95;
 
     if (startOk && endOk && shapeOk) {
-      // 筆順與方向皆正確！
       state.completedStrokes.push([...uPts]);
       state.activePoints = [];
       state.currentStrokeIdx++;
@@ -1655,7 +1674,6 @@
         el.feedbackStrip.textContent = `✅ 第 ${state.currentStrokeIdx} 畫筆順正確！請繼續寫第 ${state.currentStrokeIdx + 1} 畫。`;
       }
     } else {
-      // 筆順錯誤或方向相反
       state.strokeErrors++;
       state.activePoints = [];
       sndError();
@@ -1676,7 +1694,6 @@
     const elapsed = state.charStartTime ? (performance.now() - state.charStartTime) : 1000;
     state.totalElapsedMs += elapsed;
 
-    // 若為記憶默寫，完成後揭曉底字對照
     if (state.practiceMode === 'memory_write') {
       state.memoryHidden = false;
       renderCurrentCharacter();
@@ -1847,7 +1864,6 @@
       list = list.slice(0, 6);
     }
 
-    // 若選到英文單字組，拆解為單字內各個字母供逐字練習
     const expandedChars = [];
     list.forEach(item => {
       for (const ch of item) {
@@ -1890,10 +1906,227 @@
   }
 
   /* ============================================================
-     13. 臨床總結報告與 SOAP 紀錄生成
+     13. 臨床總結報告與 SOAP 雙版本生成
      ============================================================ */
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function getScopedRecords(current, allHistory) {
+    const curStu = current.student || state.student || '';
+    const scoped = curStu
+      ? allHistory.filter(function (r) { return (r.student || '') === curStu; })
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+    const modeShortMap = { stroke_order: '筆順描紅', free_trace: '自由運筆', memory_write: '記憶默寫' };
+    const mShort = modeShortMap[ctx.practiceMode] || '筆順運筆';
+    const acc = ctx.strokeAcc;
+    const errs = ctx.totalErrs;
+    const smooth = ctx.smoothness;
+
+    const trendPart = n > 1
+      ? `累計${n}次均準${(records.reduce(function (s, r) { return s + (Number(r.strokeAcc) || 0); }, 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = acc < 80 || errs >= 5
+      ? '慢速看筆順並搭寬軌格線'
+      : (errs > 0
+        ? '強化起收筆與出界控制'
+        : '維持流暢度並升階窄軌默寫');
+
+    const stuPart = ctx.student ? `(${ctx.student})` : '';
+    let text = `【OT筆順運筆】${stuPart}${mShort}｜準${acc}%、錯${errs}、滑${smooth}%。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT筆順運筆】${mShort}｜準${acc}%、錯${errs}、滑${smooth}%。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(ctx, allHistory) {
+    const records = getScopedRecords(ctx, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：完成 ${ctx.doneCount}/${ctx.totalCount} 字、筆順一次正確率 ${ctx.strokeAcc}%、錯筆/出界 ${ctx.totalErrs} 次、平均偏離 ${ctx.avgDevPx.toFixed(1)} px、平滑度 ${ctx.smoothness}%。`
+      ].join('\n');
+    }
+
+    const meanAcc = (records.reduce(function (s, r) { return s + (Number(r.strokeAcc) || 0); }, 0) / n).toFixed(1);
+    const meanErr = (records.reduce(function (s, r) { return s + (Number(r.totalErrs) || 0); }, 0) / n).toFixed(1);
+    const meanSmooth = (records.reduce(function (s, r) { return s + (Number(r.smoothness) || 0); }, 0) / n).toFixed(0);
+
+    const chronological = records.slice().reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const accDeltaFromFirst = ctx.strokeAcc - Number(earliest.strokeAcc || 0);
+    const errDeltaFromFirst = ctx.totalErrs - Number(earliest.totalErrs || 0);
+    const smoothDeltaFromFirst = ctx.smoothness - Number(earliest.smoothness || 0);
+    const accDeltaFromPrev = ctx.strokeAcc - Number(previous.strokeAcc || 0);
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyAcc = earlySlice.reduce(function (s, r) { return s + Number(r.strokeAcc || 0); }, 0) / earlySlice.length;
+      const recentAcc = recentSlice.reduce(function (s, r) { return s + Number(r.strokeAcc || 0); }, 0) / recentSlice.length;
+      const earlyErr = earlySlice.reduce(function (s, r) { return s + Number(r.totalErrs || 0); }, 0) / earlySlice.length;
+      const recentErr = recentSlice.reduce(function (s, r) { return s + Number(r.totalErrs || 0); }, 0) / recentSlice.length;
+      const earlySmooth = earlySlice.reduce(function (s, r) { return s + Number(r.smoothness || 0); }, 0) / earlySlice.length;
+      const recentSmooth = recentSlice.reduce(function (s, r) { return s + Number(r.smoothness || 0); }, 0) / recentSlice.length;
+
+      if (recentAcc - earlyAcc >= 6 || earlyErr - recentErr >= 1.5 || recentSmooth - earlySmooth >= 6) {
+        trendDesc = `後期平均筆順正確率 ${recentAcc.toFixed(0)}%（前期 ${earlyAcc.toFixed(0)}%）、平均錯筆/出界 ${recentErr.toFixed(1)} 次（前期 ${earlyErr.toFixed(1)} 次）、平滑度 ${recentSmooth.toFixed(0)}%（前期 ${earlySmooth.toFixed(0)}%），筆順記憶與運筆穩定度呈現進步`;
+      } else if (earlyAcc - recentAcc >= 6 || recentErr - earlyErr >= 1.5 || earlySmooth - recentSmooth >= 8) {
+        trendDesc = `後期平均筆順正確率 ${recentAcc.toFixed(0)}%（前期 ${earlyAcc.toFixed(0)}%）、平均錯筆/出界 ${recentErr.toFixed(1)} 次（前期 ${earlyErr.toFixed(1)} 次）、平滑度 ${recentSmooth.toFixed(0)}%（前期 ${earlySmooth.toFixed(0)}%），可能受多筆畫漢字、窄軌或默寫模式負荷增加影響`;
+      } else {
+        trendDesc = `前後期筆順正確率（${earlyAcc.toFixed(0)}% → ${recentAcc.toFixed(0)}%）、錯筆/出界（${earlyErr.toFixed(1)} → ${recentErr.toFixed(1)} 次）與平滑度（${earlySmooth.toFixed(0)}% → ${recentSmooth.toFixed(0)}%）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次筆順正確率${accDeltaFromPrev >= 0 ? `提升 ${accDeltaFromPrev}%` : `變動 ${accDeltaFromPrev}%`}（前次 ${previous.strokeAcc}%）`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均筆順正確率 ${meanAcc}%、平均錯筆/出界 ${meanErr} 次、平均平滑度 ${meanSmooth}%。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（正確率 ${earliest.strokeAcc}%／錯筆出界 ${earliest.totalErrs} 次／平滑度 ${earliest.smoothness}%）正確率${accDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(accDeltaFromFirst)}%、錯筆出界${errDeltaFromFirst <= 0 ? '減少' : '增加'} ${Math.abs(errDeltaFromFirst)} 次、平滑度${smoothDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(smoothDeltaFromFirst)}%。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(ctx, allHistory) {
+    const modeMap = {
+      stroke_order: '逐筆筆順描紅',
+      free_trace: '全字自由運筆',
+      memory_write: '視覺記憶默寫'
+    };
+    const diffMap = { easy: '初階寬軌', medium: '進階標準', hard: '挑戰窄軌' };
+    const today = new Date().toISOString().split('T')[0];
+
+    let clinicalObs = '';
+    if (ctx.strokeAcc >= 90 && ctx.totalOut <= 2) {
+      clinicalObs = '個案對字形空間結構與筆順方向掌握良好，運筆穩定且能準確控制起收筆位置；建議進階至「視覺記憶默寫模式」或縮小軌道寬度以提升自動化書寫能力。';
+    } else if (ctx.totalStrokeErr > ctx.totalOut) {
+      clinicalObs = '個案在筆順先後順序或起筆位置（如由上至下、由左至右原則）較易出錯，建議配合「慢速重播筆順動畫」強化動作規劃（Motor Planning）與序列記憶。';
+    } else {
+      clinicalObs = '個案雖能理解基本筆順，但運筆過程中較易偏離字形軌道（出界），反映遠端指節精細控制與視覺回饋微調仍需加強；建議先使用寬軌與米字格／四線格中線輔助。';
+    }
+
+    const header = '【OT 臨床訓練紀錄：視動整合與書寫前奏 — 中英文字形筆順與運筆訓練】';
+    const dateLine = `日期：${today}${ctx.student ? ` ｜ 個案：${ctx.student}` : ''}`;
+    const setupLine = `訓練設定：字組「${ctx.charListStr}」（共 ${ctx.totalCount} 字）｜模式：${modeMap[ctx.practiceMode]}｜難度：${diffMap[ctx.diff]}`;
+    const perfLine = `表現數據：完成 ${ctx.doneCount}/${ctx.totalCount} 字，總書寫時間 ${ctx.totalTimeSec} 秒，筆順一次正確率 ${ctx.strokeAcc}%，錯筆/出界共 ${ctx.totalErrs} 次，平均軌跡偏離 ${ctx.avgDevPx.toFixed(1)} px，運筆流暢平滑度 ${ctx.smoothness}%。`;
+    const errLine = `錯誤型態分析：${ctx.errorChars.length > 0 ? '較需協助字形為 ' + ctx.errorChars.join('、') : '所有練習字形皆平穩完成，無顯著筆順錯誤或出界'}。`;
+    const obsLine = `臨床觀察與建議：${clinicalObs}`;
+    const longitudinalBlock = `【歷次紀錄縱向整合分析】\n${analyzeAllHistory(ctx, allHistory)}`;
+
+    return [header, dateLine, setupLine, perfLine, errLine, obsLine, '---', longitudinalBlock].join('\n');
+  }
+
+  function renderSoapOutput(ctx, allHistory) {
+    if (!ctx) return;
+    const isBrief = soapFormat === 'brief';
+    if (el.btnSoapBrief) el.btnSoapBrief.classList.toggle('active', isBrief);
+    if (el.btnSoapDetail) el.btnSoapDetail.classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(ctx, allHistory)
+      : buildDetailSoapText(ctx, allHistory);
+
+    el.soapSummaryText.textContent = text;
+    const len = text.length;
+    if (el.soapCharMeta) {
+      if (isBrief) {
+        el.soapCharMeta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+        el.soapCharMeta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+      } else {
+        el.soapCharMeta.textContent = `字數：${len} 字（詳細縱向版）`;
+        el.soapCharMeta.classList.remove('over-limit');
+      }
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+  }
+  window.switchSoapFormat = switchSoapFormat;
+
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    if (!arr.length) {
+      el.historyPanel.style.display = 'none';
+      return;
+    }
+    el.historyPanel.style.display = 'block';
+
+    const modeShortMap = { stroke_order: '筆順描紅', free_trace: '自由運筆', memory_write: '記憶默寫' };
+    const rows = arr.slice(0, 10).map(function (h, idx) {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' +
+        String(d.getMinutes()).padStart(2, '0');
+      const mLabel = modeShortMap[h.practiceMode] || h.practiceMode;
+      const tag = idx === 0 ? ' <strong style="color:var(--primary);">(本次)</strong>' : '';
+      return '<tr>' +
+        '<td>' + ds + tag + '</td>' +
+        '<td>' + mLabel + '</td>' +
+        '<td>' + h.doneCount + '/' + h.totalCount + '</td>' +
+        '<td>' + h.totalTimeSec + 's</td>' +
+        '<td>' + h.strokeAcc + '%</td>' +
+        '<td>' + h.totalErrs + '</td>' +
+        '<td>' + h.smoothness + '%</td>' +
+        '</tr>';
+    }).join('');
+
+    el.historyTable.innerHTML =
+      '<thead><tr>' +
+      '<th>時間</th><th>模式</th><th>完成</th><th>時間</th>' +
+      '<th>筆順率</th><th>錯筆/出界</th><th>平滑度</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    renderSoapOutput(lastSessionCtx, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要');
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory([]);
+    renderSoapOutput(lastSessionCtx, lastSessionCtx ? [lastSessionCtx] : []);
+    showToast('已清除本裝置的歷史紀錄');
+  }
+
   function generateClinicalReport() {
-    // 結算尚未儲存的當前字
     const curCh = state.charQueue[state.currentIdx];
     const curModel = state.charModels[curCh];
     if (!state.charResults[state.currentIdx] && curModel && state.completedStrokes.length > 0) {
@@ -1932,44 +2165,55 @@
       : 100;
     const avgDevPx = devCnt > 0 ? (devSumAll / devCnt) : 0;
     const smoothness = Math.max(45, Math.min(100, Math.round(100 - avgDevPx * 1.1 - totalOut * 2.5)));
+    const totalErrs = totalStrokeErr + totalOut;
 
     el.sumChars.textContent = `${doneCount} / ${totalCount}`;
     el.sumTime.textContent = `${totalTimeSec}s`;
     el.sumStrokeAcc.textContent = `${strokeAcc}%`;
-    el.sumErrCount.textContent = `${totalStrokeErr + totalOut}`;
+    el.sumErrCount.textContent = `${totalErrs}`;
     el.sumAvgDev.textContent = `${avgDevPx.toFixed(1)} px`;
     el.sumSmooth.textContent = `${smoothness}%`;
 
-    const modeMap = {
-      stroke_order: '逐筆筆順描紅',
-      free_trace: '全字自由運筆',
-      memory_write: '視覺記憶默寫'
-    };
-    const diffMap = { easy: '初階寬軌', medium: '進階標準', hard: '挑戰窄軌' };
-    const today = new Date().toISOString().split('T')[0];
-
     const charListStr = state.charQueue.join('、');
-    const errorChars = valid.filter(r => (r.strokeErrors + r.outEvents) > 0).map(r => `${r.char}(錯筆/出界 ${r.strokeErrors + r.outEvents} 次)`);
+    const errorChars = valid
+      .filter(r => (r.strokeErrors + r.outEvents) > 0)
+      .map(r => `${r.char}(錯筆/出界 ${r.strokeErrors + r.outEvents} 次)`);
 
-    let clinicalObs = '';
-    if (strokeAcc >= 90 && totalOut <= 2) {
-      clinicalObs = '個案對字形空間結構與筆順方向掌握良好，運筆穩定且能準確控制起收筆位置；建議進階至「視覺記憶默寫模式」或縮小軌道寬度以提升自動化書寫能力。';
-    } else if (totalStrokeErr > totalOut) {
-      clinicalObs = '個案在筆順先後順序或起筆位置（如由上至下、由左至右原則）較易出錯，建議配合「慢速重播筆順動畫」強化動作規劃（Motor Planning）與序列記憶。';
-    } else {
-      clinicalObs = '個案雖能理解基本筆順，但運筆過程中較易偏離字形軌道（出界），反映遠端指節精細控制與視覺回饋微調仍需加強；建議先使用寬軌與米字格／四線格中線輔助。';
-    }
+    const ctx = {
+      student: state.student || '',
+      charListStr,
+      totalCount,
+      doneCount,
+      totalTimeSec,
+      practiceMode: state.practiceMode,
+      diff: state.diff,
+      strokeAcc,
+      totalStrokeErr,
+      totalOut,
+      totalErrs,
+      avgDevPx,
+      smoothness,
+      errorChars
+    };
+    lastSessionCtx = ctx;
 
-    const soap = [
-      `【OT 臨床訓練紀錄：視動整合與書寫前奏 — 中英文字形筆順與運筆訓練】`,
-      `日期：${today}${state.student ? ` ｜ 個案：${state.student}` : ''}`,
-      `訓練設定：字組「${charListStr}」（共 ${totalCount} 字）｜模式：${modeMap[state.practiceMode]}｜難度：${diffMap[state.diff]}`,
-      `表現數據：完成 ${doneCount}/${totalCount} 字，總書寫時間 ${totalTimeSec} 秒，筆順一次正確率 ${strokeAcc}%，錯筆/出界共 ${totalStrokeErr + totalOut} 次，平均軌跡偏離 ${avgDevPx.toFixed(1)} px，運筆流暢平滑度 ${smoothness}%。`,
-      `錯誤型態分析：${errorChars.length > 0 ? '較需協助字形為 ' + errorChars.join('、') : '所有練習字形皆平穩完成，無顯著筆順錯誤或出界'}。`,
-      `臨床觀察與建議：${clinicalObs}`
-    ].join('\n');
+    saveHistory({
+      ts: Date.now(),
+      student: state.student || '',
+      practiceMode: state.practiceMode,
+      diff: state.diff,
+      doneCount,
+      totalCount,
+      totalTimeSec,
+      strokeAcc,
+      totalErrs,
+      smoothness
+    });
 
-    el.soapSummaryText.textContent = soap;
+    const allHistory = loadHistory();
+    renderSoapOutput(ctx, allHistory);
+    renderHistory(allHistory);
+
     el.arenaCard.style.display = 'none';
     el.statusStrip.style.display = 'none';
     el.summaryCard.classList.add('show');
@@ -2035,10 +2279,14 @@
     });
     el.btnRetryAll.addEventListener('click', () => startNewQueue(state.charQueue));
 
+    if (el.btnRefreshSoap) el.btnRefreshSoap.addEventListener('click', refreshSoapFromHistory);
+    if (el.btnClearHistory) el.btnClearHistory.addEventListener('click', clearHistory);
+
     el.btnCopySoap.addEventListener('click', () => {
       const txt = el.soapSummaryText.textContent;
+      const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => showToast('已複製 SOAP 評估紀錄至剪貼簿'));
+        navigator.clipboard.writeText(txt).then(() => showToast(`已複製${label} SOAP 評估紀錄至剪貼簿`));
       }
     });
 
