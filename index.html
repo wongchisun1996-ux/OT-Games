@@ -380,6 +380,15 @@
       background: #f1f5f9;
       color: var(--muted);
     }
+    .for-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
 
     .card-title {
       font-size: 17px;
@@ -490,7 +499,7 @@
     .modal-box {
       background: #ffffff;
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
@@ -527,6 +536,7 @@
       font-size: 13px;
       margin-bottom: 16px;
       color: var(--text);
+      line-height: 1.55;
     }
     .modal-actions {
       display: flex;
@@ -587,7 +597,7 @@
         <option value="all">-- 快速依 IEP 訓練目標篩選 --</option>
         <option value="vp">目標：提升視覺區辨、形狀恆常與空間關係</option>
         <option value="wm">目標：強化工作記憶容量與多步驟指令保留</option>
-        <option value="ef">目標：改善衝動抑制、規則轉換與邏輯計劃</option>
+        <option value="ef">目標：全面執行功能訓練（Dawson &amp; Guare 11項核心能力）</option>
         <option value="att">目標：延長持續性注意力與提升視覺搜尋速度</option>
         <option value="vmi">目標：促進視動整合、運筆控制與空間佈局</option>
         <option value="sr">目標：建立自我調節節奏與社交情緒辨識</option>
@@ -601,10 +611,10 @@
   <!-- 3. 主視覺橫幅與即時搜尋 -->
   <section class="hero">
     <h1>職業治療臨床訓練遊戲與活動中心</h1>
-    <p id="heroSubtitle">依訓練目標分類選擇互動治療活動，支援難度分級調整與平板觸控操作</p>
+    <p id="heroSubtitle">依臨床參考架構（Frame of Reference）與訓練目標分類，支援難度分級與平板觸控操作</p>
     <div class="search-wrap">
       <span class="search-icon">🔍</span>
-      <input type="text" id="searchInput" placeholder="搜尋訓練活動名稱、認知功能（如：工作記憶、抑制、形狀恆常...）" oninput="renderActivities()" />
+      <input type="text" id="searchInput" placeholder="搜尋活動名稱、執行功能向度（如：反應抑制、工作記憶、任務啟動、後設認知...）" oninput="renderActivities()" />
     </div>
   </section>
 
@@ -707,11 +717,11 @@
     },
     {
       id: 'ef',
-      name: '執行功能與邏輯推理',
+      name: '執行功能與後設認知介入 (Executive Function)',
       shortName: '執行功能',
       icon: '⚡',
       themeClass: 'theme-ef',
-      desc: '針對反應抑制（Go/No-Go）、認知彈性轉換、步驟計劃與布林邏輯分類'
+      desc: '基於 CO-OP、認知神經康復與 Dawson & Guare 執行功能架構，涵蓋專注力、抑制、工作記憶、彈性、情緒調節、啟動、時間管理、規劃、組織、堅持力與後設認知'
     },
     {
       id: 'att',
@@ -739,7 +749,7 @@
     }
   ];
 
-  // 2. 臨床訓練遊戲／活動資料庫（未來新增子網頁時，只需在此陣列加入物件並對應 file 檔名）
+  // 2. 臨床訓練遊戲／活動資料庫
   const ACTIVITIES = [
     // --- 視覺知覺與空間認知 ---
     {
@@ -749,6 +759,7 @@
       icon: '🔷',
       ages: ['kinder', 'junior', 'senior'],
       ageLabel: '幼稚園 – 中學',
+      forRef: 'Visual Perceptual FOR',
       skills: ['形狀恆常 (Form Constancy)', '視覺區辨', '角度旋轉辨識'],
       desc: '在大小縮放、旋轉角度及不同底紋干擾下，找出與目標幾何圖形或部件一致的圖案。',
       rationale: '改善兒童因字體大小或角度改變而無法辨識相似字形（如閱讀跳字、抄寫認字困難）的視覺知覺問題。',
@@ -761,6 +772,7 @@
       icon: '🔎',
       ages: ['kinder', 'junior'],
       ageLabel: '幼稚園 – 初小',
+      forRef: 'Visual Perceptual FOR',
       skills: ['主題背景 (Figure-Ground)', '視覺篩選'],
       desc: '從線條交錯或色彩豐富的背景圖層中，精準找出隱藏的指定物件輪廓。',
       rationale: '訓練兒童在複雜黑板板書或密集課本頁面中鎖定重點資訊、排除背景視覺干擾的能力。',
@@ -773,6 +785,7 @@
       icon: '🧊',
       ages: ['junior', 'senior'],
       ageLabel: '初小 – 中學',
+      forRef: 'Visual Perceptual FOR',
       skills: ['空間關係 (Spatial Relations)', '心理旋轉'],
       desc: '觀察左側範本的色塊與方位排列，在右側網格點選複製出相同或鏡像對稱的空間組合。',
       rationale: '建立上下左右方位概念與空間結構分析，改善書寫部件左右顛倒及行距不齊。',
@@ -787,6 +800,7 @@
       icon: '✨',
       ages: ['kinder', 'junior', 'senior'],
       ageLabel: '幼稚園 – 中學',
+      forRef: 'Cognitive-Perceptual FOR',
       skills: ['視覺空間記憶', '序列記憶 (Sequential Memory)'],
       desc: '觀察網格中依序閃爍的星光位置，等待提示音後按「正向」或「逆向」順序點擊還原。',
       rationale: '擴展視覺空間工作記憶廣度，支援抄寫黑板時單次記憶更多筆劃或詞彙，減少抬頭次數。',
@@ -799,13 +813,27 @@
       icon: '🚆',
       ages: ['junior', 'senior'],
       ageLabel: '初小 – 中學',
+      forRef: 'Cognitive Rehabilitation FOR',
       skills: ['工作記憶更新 (Updating)', '持續專注'],
       desc: '連續觀察出現的圖卡，判斷當前圖案是否與「前 1 張」或「前 2 張」出現的圖案相同。',
       rationale: '訓練動態資訊更新與保留能力，改善做多步驟數學題或執行多項課室指令時「做後面忘前面」的情況。',
       file: 'wm-nback.html'
     },
 
-    // --- 執行功能與邏輯推理 ---
+    // --- 執行功能與後設認知介入 (完整涵蓋 11 項執行功能向度與臨床 FOR) ---
+    {
+      id: 'ef-attention-radar',
+      category: 'ef',
+      title: '深海聲納哨兵：雙重持續與選擇性專注',
+      icon: '📡',
+      ages: ['kinder', 'junior', 'senior'],
+      ageLabel: '幼稚園 – 中學',
+      forRef: 'Cognitive Rehabilitation FOR (Sohlberg & Mateer)',
+      skills: ['專注力 (Attention)', '持續性與交替性注意', '抗干擾篩選'],
+      desc: '監測聲納螢幕上的目標船隻訊號，在背景雜訊與閃爍干擾下維持警覺，並依指令切換追蹤頻率。',
+      rationale: '基於 Sohlberg & Mateer 注意力階層模型（持續性、選擇性、交替性注意），強化課堂長時段專注穩定度與抗分心能力。',
+      file: 'ef-attention-radar.html'
+    },
     {
       id: 'ef-gonogo',
       category: 'ef',
@@ -813,34 +841,11 @@
       icon: '🚦',
       ages: ['kinder', 'junior', 'senior'],
       ageLabel: '幼稚園 – 中學',
-      skills: ['反應抑制 (Inhibition)', '衝動控制'],
-      desc: '看到「綠色通行訊號」立即點擊發射；遇到「紅色警戒或特殊干擾物」必須忍住不按。',
-      rationale: '針對過動／衝動傾向兒童，訓練動作前停頓思考與抑制自動化優勢反應。',
+      forRef: 'Neurodevelopmental & Cognitive-Behavioral FOR',
+      skills: ['反應抑制 (Response Inhibition)', '衝動控制', '動作前停頓'],
+      desc: '看到「綠色通行訊號」立即點擊發射；遇到「紅色警戒或特殊干擾物」必須忍住不按（Go/No-Go 與 Stop-Signal）。',
+      rationale: '針對前額葉抑制控制迴路，訓練動作前停頓思考（Stop-Think-Act）與抑制自動化優勢反應，減少衝動搶答與粗心。',
       file: 'ef-gonogo.html'
-    },
-    {
-      id: 'ef-logic',
-      category: 'ef',
-      title: '雙重條件邏輯分類機',
-      icon: '⚙️',
-      ages: ['junior', 'senior'],
-      ageLabel: '初小 – 中學',
-      skills: ['布林邏輯 (AND / OR / NOT)', '認知彈性轉換'],
-      desc: '依據畫面頂端的雙重條件規則（例如：「是藍色 且 不是圓形」），快速將物件分流並適應規則突變。',
-      rationale: '強化高階概念分類、條件判斷與規則切換（Set-Shifting）的認知彈性。',
-      file: 'ef-logic.html'
-    },
-    {
-      id: 'ef-planning',
-      category: 'ef',
-      title: '任務步驟規劃師',
-      icon: '🗺️',
-      ages: ['junior', 'senior'],
-      ageLabel: '初小 – 中學',
-      skills: ['計劃與組織 (Planning)', '問題解決'],
-      desc: '在有限步數內規劃路線收集指定物品並抵達終點，需預先評估先後順序與避開死路。',
-      rationale: '培養做事前先預想後果與安排步驟優先順序的執行計劃能力。',
-      file: 'ef-planning.html'
     },
     {
       id: 'ef-vm',
@@ -849,10 +854,115 @@
       icon: '🧠',
       ages: ['kinder', 'junior', 'senior'],
       ageLabel: '幼稚園 – 中學',
-      skills: ['工作記憶廣度 (Working Memory Span)', '逆向序列操作', '規則更新排序'],
+      forRef: 'Cognitive Rehabilitation FOR (Baddeley Model)',
+      skills: ['工作記憶 (Working Memory)', '逆向序列操作', '中央執行系統更新'],
       desc: '觀察網格亮起順序或數字位置，完成「順向重現」、「逆向倒序」或「由小到大排序」序列解鎖挑戰。',
-      rationale: '針對工作記憶容量與心智操作（Mental Manipulation），訓練在保留序列位置的同時進行倒序或排序重組。',
+      rationale: '依據 Baddeley 工作記憶模型訓練中央執行系統（Central Executive），在暫存資訊的同時進行心智倒序與重組操作。',
       file: 'ef-vm.html'
+    },
+    {
+      id: 'ef-logic',
+      category: 'ef',
+      title: '雙重條件邏輯分類機：規則突變挑戰',
+      icon: '⚙️',
+      ages: ['junior', 'senior'],
+      ageLabel: '初小 – 中學',
+      forRef: 'Cognitive-Perceptual & Dynamic Interactional FOR',
+      skills: ['認知靈活性／認知彈性 (Cognitive Flexibility)', '規則轉換 (Set-Shifting)', '布林邏輯'],
+      desc: '依據畫面頂端的雙重條件規則（如：「藍色 且 非圓形」）分流物件，並在規則突然反轉時迅速調整策略。',
+      rationale: '參考威斯康辛卡片分類（WCST）與動態互動架構，克服固著思維（Perseveration），提升面對環境或規則改變時的認知彈性。',
+      file: 'ef-logic.html'
+    },
+    {
+      id: 'ef-emotion-thermometer',
+      category: 'ef',
+      title: '情緒溫度計與挫折煞車站',
+      icon: '🌡️',
+      ages: ['kinder', 'junior', 'senior'],
+      ageLabel: '幼稚園 – 中學',
+      forRef: 'Cognitive-Behavioral FOR & Zones of Regulation',
+      skills: ['情緒控制 (Emotional Control)', '挫折容忍度調節', '認知重評策略'],
+      desc: '模擬限時突發干擾、任務受阻與規則變動情境，引導辨識當下情緒警醒度區域並配對冷靜應對策略。',
+      rationale: '結合認知行為參考架構（CBT FOR）與情緒調節區域理論，建立「察覺生理訊號—暫停降溫—問題解決」的情緒煞車迴路。',
+      file: 'ef-emotion-thermometer.html'
+    },
+    {
+      id: 'ef-task-initiation',
+      category: 'ef',
+      title: '火箭點火倒數：5秒啟動任務艙',
+      icon: '🚀',
+      ages: ['junior', 'senior'],
+      ageLabel: '初小 – 中學',
+      forRef: 'Acquisitional & Behavioral FOR',
+      skills: ['展開工序 (Task Initiation)', '克服拖延啟動門檻', '微步驟拆解'],
+      desc: '面對看似龐雜的作業任務，練習「先辨識第一步最小動作」、「啟動 5 秒倒數點火」並立即完成首個微步驟。',
+      rationale: '針對執行功能中的「啟動困難（Initiation Deficit）」，透過行為塑造與微小起步提示降低焦慮抗拒，建立即時動手習慣。',
+      file: 'ef-task-initiation.html'
+    },
+    {
+      id: 'ef-time-estimation',
+      category: 'ef',
+      title: '時間沙漏領航員：節奏估算與分配',
+      icon: '⏳',
+      ages: ['junior', 'senior'],
+      ageLabel: '初小 – 中學',
+      forRef: 'Cognitive Rehabilitation & Temporal Adaptation FOR',
+      skills: ['時間管理 (Time Management)', '主觀時間感校準', '多任務時間分配'],
+      desc: '包含「無鐘面盲測時間估算（如感受 10 秒/30 秒）」與「限時 3 分鐘內分配多項作業比重」的雙階段挑戰。',
+      rationale: '改善兒童對時間流逝缺乏內在參照（Time Blindness）的問題，建立預估任務所需時間與動態調整作業速度的能力。',
+      file: 'ef-time-estimation.html'
+    },
+    {
+      id: 'ef-planning',
+      category: 'ef',
+      title: '任務步驟規劃師：優先次序決策局',
+      icon: '🗺️',
+      ages: ['junior', 'senior'],
+      ageLabel: '初小 – 中學',
+      forRef: 'CO-OP Approach (Goal-Plan-Do-Check)',
+      skills: ['規劃及安排 (Planning & Prioritization)', '路徑與步驟排序', '資源與優先級評估'],
+      desc: '在有限步數與時間預算內，判斷任務緊急與重要程度，預先規劃最佳行動順序以收集關鍵物品並抵達終點。',
+      rationale: '運用 CO-OP（Cognitive Orientation to daily Occupational Performance）架構，訓練行動前先擬定步驟藍圖與區分輕重緩急。',
+      file: 'ef-planning.html'
+    },
+    {
+      id: 'ef-organization-desk',
+      category: 'ef',
+      title: '書包與桌面空間整理大師',
+      icon: '🎒',
+      ages: ['kinder', 'junior', 'senior'],
+      ageLabel: '幼稚園 – 中學',
+      forRef: 'Person-Environment-Occupation (PEO) & Cognitive FOR',
+      skills: ['組織及處理 (Organization)', '物件分類歸位', '資訊與空間系統化'],
+      desc: '根據課表科目、物品屬性與使用頻率，將散亂的文具、課本與資料夾分類收納至對應分區並建立檢查清單。',
+      rationale: '基於 PEO 人-環境-職能模式，透過外部視覺結構化與分類邏輯，改善漏帶功課、書包混亂及找不到物品的組織困難。',
+      file: 'ef-organization-desk.html'
+    },
+    {
+      id: 'ef-persistence-expedition',
+      category: 'ef',
+      title: '極地攀峰遠征隊：目標堅持與抗干擾',
+      icon: '🏔️',
+      ages: ['junior', 'senior'],
+      ageLabel: '初小 – 中學',
+      forRef: 'Motivational & Self-Determination / Behavioral FOR',
+      skills: ['堅持力 (Goal-Directed Persistence)', '延遲滿足', '抗誘惑持續完成'],
+      desc: '設定階段性登頂里程碑，在多回合累積進度中抗拒即時小獎勵誘惑與疲勞干擾，持續推進直至達成最終目標。',
+      rationale: '強化目標導向堅持力（Goal-Directed Persistence），透過可視化進度條與分段自我激勵，克服半途而廢與三分鐘熱度。',
+      file: 'ef-persistence-expedition.html'
+    },
+    {
+      id: 'ef-metacognition-detective',
+      category: 'ef',
+      title: '思維放大鏡：後設認知自我監控站',
+      icon: '🪞',
+      ages: ['junior', 'senior'],
+      ageLabel: '初小 – 中學',
+      forRef: 'CO-OP & Dynamic Interactional FOR (Toglia)',
+      skills: ['後設認知 (Metacognition)', '自我監控與檢核', '策略效能評估'],
+      desc: '在任務前預測難度與信心分數、任務中進行「暫停自我檢查」找出隱藏錯誤、任務後反思最有效的解題策略。',
+      rationale: '基於 Toglia 動態互動架構與 CO-OP「目標-計劃-執行-檢查（Goal-Plan-Do-Check）」，培養高階自我覺察與主動糾錯能力。',
+      file: 'ef-metacognition-detective.html'
     },
 
     // --- 注意力與處理速度 ---
@@ -863,6 +973,7 @@
       icon: '⏱️',
       ages: ['kinder', 'junior', 'senior'],
       ageLabel: '幼稚園 – 中學',
+      forRef: 'Cognitive-Perceptual FOR',
       skills: ['快速自動化命名 (RAN)', '視覺-語音提取速度'],
       desc: '依由左至右、由上至下的閱讀方向，快速點選並唸出陣列中的顏色、數字或日常符號。',
       rationale: '訓練視覺符號轉譯與處理速度，改善閱讀流暢度慢及抄寫速度落後。',
@@ -875,6 +986,7 @@
       icon: '📋',
       ages: ['kinder', 'junior', 'senior'],
       ageLabel: '幼稚園 – 中學',
+      forRef: 'Visual Perceptual & Cognitive Rehab FOR',
       skills: ['選擇性注意力', '系統化視覺搜尋'],
       desc: '在密集排列的相似符號陣列中，有系統地掃描並點選所有指定目標符號，避免漏看或重複。',
       rationale: '建立有組織的由左至右掃描策略，減少做功課與考試時漏題、看錯符號的粗心錯誤。',
@@ -889,6 +1001,7 @@
       icon: '🖊️',
       ages: ['kinder', 'junior'],
       ageLabel: '幼稚園 – 初小',
+      forRef: 'Motor Control & Visual-Motor Integration FOR',
       skills: ['手眼協調', '運筆穩定度', '視覺動作整合'],
       desc: '使用觸控筆或手指沿著漸窄的直線、波浪與折線軌道滑行，維持在邊界內穩定前進。',
       rationale: '訓練手腕與手指遠端精細動作控制與視覺回饋微調，為運筆寫字奠定穩定度。',
@@ -901,6 +1014,7 @@
       icon: '🀄',
       ages: ['junior', 'senior'],
       ageLabel: '初小 – 中學',
+      forRef: 'Visual-Motor & Cognitive-Perceptual FOR',
       skills: ['中文字形空間結構', '部件比例配置'],
       desc: '觀察目標中文字的左右、上下或包圍結構，將偏旁與部件拖曳至九宮格正確比例位置。',
       rationale: '改善中文字體鬆散、部件比例失衡或超出格線的書寫空間佈局問題。',
@@ -912,7 +1026,8 @@
       title: '中英文字形筆順與運筆訓練',
       icon: '🖌️',
       ages: ['junior', 'senior'],
-      ageLabel: '小學-中學',
+      ageLabel: '小學至高中',
+      forRef: 'Motor Learning & Visual-Motor Integration FOR',
       skills: ['中英文筆順動作規劃', '運筆軌跡控制', '視動空間佈局'],
       desc: '支援繁體中文與英文字母筆順動畫示範、逐筆描紅、自由運筆及治療師自訂字詞自動生成練習。',
       rationale: '透過筆順序列化提示與米字格／四線格視覺鷹架，改善中英文字形筆順倒置、運筆偏離與空間配置失衡問題。',
@@ -927,6 +1042,7 @@
       icon: '🫧',
       ages: ['kinder', 'junior', 'senior'],
       ageLabel: '幼稚園 – 中學',
+      forRef: 'Sensory Integration & Self-Regulation FOR',
       skills: ['警醒度調節', '深呼吸自律放鬆'],
       desc: '跟隨畫面光球緩慢擴張吸氣、停頓、收縮吐氣的視覺節律，幫助高張力情緒降溫。',
       rationale: '作為課室轉銜或情緒激動時的自我調節（Self-Regulation）工具，協助恢復專注學習狀態。',
@@ -957,7 +1073,7 @@
       showToast('已切換為學生互動模式，專業術語已隱藏');
     } else {
       btn.textContent = '🧒 切換為學生互動模式（隱藏專業標籤）';
-      sub.textContent = '依訓練目標分類選擇互動治療活動，支援難度分級調整與平板觸控操作';
+      sub.textContent = '依臨床參考架構（Frame of Reference）與訓練目標分類，支援難度分級與平板觸控操作';
     }
   }
 
@@ -1019,6 +1135,7 @@
       const matchKw = !keyword ||
         act.title.toLowerCase().includes(keyword) ||
         act.desc.toLowerCase().includes(keyword) ||
+        (act.forRef && act.forRef.toLowerCase().includes(keyword)) ||
         act.skills.some(s => s.toLowerCase().includes(keyword));
       return matchCat && matchAge && matchKw;
     });
@@ -1060,6 +1177,7 @@
                 <div class="badges-right">
                   <span class="domain-badge ${cat.themeClass}">${cat.shortName}</span>
                   <span class="age-badge clinician-only">${act.ageLabel}</span>
+                  ${act.forRef ? `<span class="for-badge clinician-only">${act.forRef}</span>` : ''}
                 </div>
               </div>
               <h3 class="card-title">${act.title}</h3>
@@ -1147,8 +1265,9 @@
     pendingLaunchActivity = act;
 
     document.getElementById('modalActivityTitle').textContent = `${act.icon} ${act.title}`;
+    const forHtml = act.forRef ? `<div style="margin-bottom:6px;"><strong>參考架構 (FOR)：</strong>${act.forRef}</div>` : '';
     document.getElementById('modalClinicalRationale').innerHTML =
-      `<strong>臨床介入機轉：</strong>${act.rationale}`;
+      `${forHtml}<strong>臨床介入機轉：</strong>${act.rationale}`;
     document.getElementById('modalTargetFile').value = act.file;
     document.getElementById('launchModal').classList.add('open');
   }
@@ -1172,7 +1291,6 @@
     const targetUrl = `${pendingLaunchActivity.file}?${params.toString()}`;
     closeLaunchModal();
 
-    // 跳轉至對應子遊戲頁面（若尚未建立該子頁面，可先建立同名 html 檔即可無縫銜接）
     window.location.href = targetUrl;
   }
 
