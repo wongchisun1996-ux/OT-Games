@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>耐力攀登遠征隊：持續投入與抗干擾耐力｜OT 執行功能訓練</title>
+  <style>
+    :root {
+      --bg: #07121e;
+      --panel: #0f2033;
+      --panel-dark: #060d17;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.35);
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 頂部導覽 */
+    .navbar {
+      background: #040810;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .title-group h1 { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .title-group .subtitle { font-size: 11px; color: #fbbf24; font-weight: 600; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-amber {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--amber-glow);
+    }
+    .btn-amber:hover { filter: brightness(1.08); }
+    .btn-accent { background: var(--accent); color: #042f2e; }
+    .btn-accent:hover { background: #34d399; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    body.student-mode .clinician-only { display: none !important; }
+
+    /* 主版面 */
+    .main-wrap {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 325px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 920px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .for-box {
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 3px solid #f59e0b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .control-group { margin-bottom: 12px; }
+    .control-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .control-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 19px; font-weight: 800; color: #34d399; }
+    .stat-val.amber { color: #fbbf24; }
+    .stat-val.warn { color: #fb923c; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* 遠征攀登舞台 */
+    .stage-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .stage-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-dark);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .expedition-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .altitude-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .climb-layout {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 16px;
+      align-items: stretch;
+      flex: 1;
+    }
+    @media (max-width: 720px) {
+      .climb-layout { grid-template-columns: 1fr; }
+    }
+
+    /* 左側高山攀登高度計 */
+    .mountain-track {
+      background: linear-gradient(180deg, #172554 0%, #0f172a 60%, #1e293b 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 320px;
+      position: relative;
+    }
+    .peak-flag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .track-rail {
+      width: 10px;
+      flex: 1;
+      margin: 10px 0;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      position: relative;
+      overflow: visible;
+    }
+    .track-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, #34d399, #f59e0b);
+      border-radius: 999px;
+      transition: height 0.3s ease;
+    }
+    .climber-avatar {
+      position: absolute;
+      left: 50%;
+      bottom: 0%;
+      transform: translate(-50%, 50%);
+      font-size: 28px;
+      transition: bottom 0.3s ease;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6));
+    }
+    .base-camp {
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    /* 右側持續任務與干擾抵禦區 */
+    .work-arena {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+    .rule-banner {
+      background: rgba(2, 132, 199, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rule-text {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .stamina-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fde68a;
+    }
+
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 8px 0 14px 0;
+    }
+    @media (max-width: 540px) {
+      .token-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .climb-token {
+      padding: 14px 8px;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #0f2033;
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .climb-token:hover { border-color: #38bdf8; }
+    .climb-token.done {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #6ee7b7;
+      pointer-events: none;
+    }
+    .climb-token.slip {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    /* 干擾彈窗（Distractor Pop-up） */
+    .distractor-toast {
+      display: none;
+      background: #1e293b;
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      animation: popIn 0.2s ease;
+    }
+    .distractor-toast.show { display: flex; }
+    @keyframes popIn {
+      from { transform: translateY(-6px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .feedback-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fef3c7;
+    }
+
+    /* 總結彈窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .report-item {
+      background: var(--panel-dark);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .report-item .num { font-size: 19px; font-weight: 800; color: #fbbf24; }
+    .report-item .lbl { font-size: 11px; color: var(--muted); }
+    .clinical-summary {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回活動中心</a>
+      <div class="title-group">
+        <h1>⛰️ 耐力攀登遠征隊：持續投入與抗干擾耐力</h1>
+        <div class="subtitle clinician-only">執行功能向度：持續專注與工作耐力 (Sustained Attention &amp; Persistence)｜Behavioral &amp; Acquisitional FOR</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="badge-chip clinician-only" id="studentBadge">個案：未指定</span>
+      <button class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 左側設定與臨床觀察 -->
+    <aside class="side-panel">
+      <div class="card clinician-only">
+        <div class="card-header">🩺 臨床參考架構 (FOR) 說明</div>
+        <div class="for-box">
+          <strong>Behavioral &amp; Acquisitional FOR：</strong><br/>
+          1. <strong>持續投入與抗干擾 (Sustained Task Persistence)：</strong>在連續多步任務與干擾刺激出現時，維持目標導向行為而不輕易分心或中斷。<br/>
+          2. <strong>階段性里程碑 (Milestone Pacing)：</strong>將長程攀登切分為數個營地階段，累積階段成就感，降低疲勞放棄率。<br/>
+          3. <strong>干擾抑制觀察 (Distractor Resistance)：</strong>記錄面對誘惑性干擾訊息時，能否忽略干擾並回到主任務。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">⚙️ 遠征難度設定</div>
+        <div class="control-group">
+          <label for="diffSelect">難度分級（攀登步數與干擾頻率）</label>
+          <select id="diffSelect" onchange="resetSession()">
+            <option value="easy">初階：每階段 6 步，低頻干擾（2 營地）</option>
+            <option value="medium" selected>進階：每階段 8 步，中頻干擾（3 營地）</option>
+            <option value="hard">挑戰：每階段 12 步，高頻干擾＋規則切換（3 營地）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="modeSelect">耐力訓練模式</label>
+          <select id="modeSelect" onchange="resetSession()">
+            <option value="practice">引導模式（含抗干擾提醒與階段鼓勵）</option>
+            <option value="timed">耐力計時模式（追蹤連續投入時長與分心次數）</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-amber" style="flex:1;" id="startBtn" onclick="startSession()">⛰️ 開始攀登遠征</button>
+          <button class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
+        </div>
+      </div>
+
+      <div class="card clinician-only">
+        <div class="card-header">📊 持續投入臨床指標</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val amber" id="statSteps">0 / 0</div>
+            <div class="stat-lbl">完成攀登步數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statResistance">--</div>
+            <div class="stat-lbl">抗干擾成功率</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val warn" id="statDistracted">0</div>
+            <div class="stat-lbl">受干擾點擊次數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statDuration">0.0s</div>
+            <div class="stat-lbl">持續投入時長</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側高山攀登與持續任務區 -->
+    <section class="stage-panel">
+      <div class="stage-topbar">
+        <div class="expedition-title" id="expeditionHeader">準備出發｜從基地營向山頂營地攀登</div>
+        <div class="altitude-badge" id="altitudeBadge">海拔高度：0 m</div>
+      </div>
+
+      <div class="climb-layout">
+        <!-- 左側高度進度條 -->
+        <div class="mountain-track">
+          <div class="peak-flag">🏔️ 頂峰營地</div>
+          <div class="track-rail">
+            <div class="track-fill" id="trackFill"></div>
+            <div class="climber-avatar" id="climberAvatar">🧗</div>
+          </div>
+          <div class="base-camp">⛺ 基地營</div>
+        </div>
+
+        <!-- 右側工作區 -->
+        <div class="work-arena" id="workArena">
+          <div style="text-align:center; padding:34px 14px;">
+            <div style="font-size:42px; margin-bottom:10px;">⛰️</div>
+            <h2 style="font-size:18px; margin-bottom:8px;">耐力攀登遠征隊：不被干擾打斷，一步步登頂！</h2>
+            <p style="font-size:13px; color:#cbd5e1; max-width:450px; margin:0 auto 18px auto; line-height:1.6;">
+              寫長篇作業或連續練習時，中途常會冒出想玩、想看旁邊的念頭。<br/>
+              依序完成每一個攀登岩點，<strong>無視干擾提示</strong>，穩穩爬向最高峰！
+            </p>
+            <button class="btn btn-amber" style="padding:11px 22px; font-size:15px;" onclick="startSession()">🧗 出發前往第 1 營地</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        💡 抗干擾策略：看到干擾提示時，心裡默念「現在先完成這一步」，再繼續點選目標岩點！
+      </div>
+    </section>
+  </main>
+
+  <!-- 總結報告彈窗 -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <h3 style="font-size:19px; font-weight:800; margin-bottom:6px;">⛰️ 持續專注與工作耐力｜訓練評估報告</h3>
+      <div class="report-grid">
+        <div class="report-item">
+          <div class="num" id="repCompletion">0%</div>
+          <div class="lbl">遠征完成率</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repResist">0%</div>
+          <div class="lbl">抗干擾成功率</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repTime">0.0s</div>
+          <div class="lbl">總投入時長</div>
+        </div>
+      </div>
+      <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
+        <button class="btn btn-primary" onclick="closeModal(); startSession();">再挑戰一次遠征</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
+  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
+  if (urlParams.get('student')) {
+    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  }
+
+  const DISTRACTORS = [
+    '🎮 朋友揪你現在去打一場遊戲，要不要停下來？',
+    '🍪 桌上好像有餅乾，先去拿一塊再說吧！',
+    '📱 通知叮咚一聲！是不是有新訊息？',
+    '🌀 這幾格好像有點重複，先休息一下好了？'
+  ];
+
+  let totalStages = 3;
+  let stepsPerStage = 8;
+  let currentStage = 0;
+  let currentStepInStage = 1;
+  let totalCompletedSteps = 0;
+  let grandTotalSteps = 24;
+
+  let distractorShownCount = 0;
+  let distractorClickedCount = 0;
+  let slipErrors = 0;
+  let startTime = 0;
+  let elapsedSec = 0;
+  let timerInterval = null;
+  let distractorTimer = null;
+  let isActive = false;
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    document.getElementById('studentModeBtn').textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function updateAltitudeUI() {
+    const ratio = grandTotalSteps > 0 ? Math.min(1, totalCompletedSteps / grandTotalSteps) : 0;
+    const pct = Math.round(ratio * 100);
+    const altitudeM = Math.round(ratio * 3000);
+
+    document.getElementById('trackFill').style.height = `${pct}%`;
+    document.getElementById('climberAvatar').style.bottom = `${pct}%`;
+    document.getElementById('altitudeBadge').textContent = `海拔高度：${altitudeM} m (${pct}%)`;
+  }
+
+  function updateStatsPanel() {
+    document.getElementById('statSteps').textContent = `${totalCompletedSteps} / ${grandTotalSteps}`;
+    if (distractorShownCount > 0) {
+      const resisted = Math.max(0, distractorShownCount - distractorClickedCount);
+      const resRate = Math.round((resisted / distractorShownCount) * 100);
+      document.getElementById('statResistance').textContent = `${resRate}%`;
+    } else {
+      document.getElementById('statResistance').textContent = '--';
+    }
+    document.getElementById('statDistracted').textContent = distractorClickedCount;
+    document.getElementById('statDuration').textContent = `${elapsedSec.toFixed(1)}s`;
+    updateAltitudeUI();
+  }
+
+  function resetSession() {
+    clearInterval(timerInterval);
+    clearInterval(distractorTimer);
+    isActive = false;
+
+    const diff = document.getElementById('diffSelect').value;
+    totalStages = diff === 'easy' ? 2 : 3;
+    stepsPerStage = diff === 'easy' ? 6 : (diff === 'hard' ? 12 : 8);
+    grandTotalSteps = totalStages * stepsPerStage;
+
+    currentStage = 0;
+    currentStepInStage = 1;
+    totalCompletedSteps = 0;
+    distractorShownCount = 0;
+    distractorClickedCount = 0;
+    slipErrors = 0;
+    elapsedSec = 0;
+
+    updateStatsPanel();
+    document.getElementById('expeditionHeader').textContent = `準備出發｜共 ${totalStages} 個攀登營地`;
+    document.getElementById('feedbackBar').textContent = '💡 抗干擾策略：看到干擾提示時，心裡默念「現在先完成這一步」，再繼續點選目標岩點！';
+  }
+
+  function startSession() {
+    resetSession();
+    isActive = true;
+    startTime = performance.now();
+
+    timerInterval = setInterval(() => {
+      if (!isActive) return;
+      elapsedSec = (performance.now() - startTime) / 1000;
+      document.getElementById('statDuration').textContent = `${elapsedSec.toFixed(1)}s`;
+    }, 100);
+
+    const diff = document.getElementById('diffSelect').value;
+    const intervalMs = diff === 'easy' ? 4800 : (diff === 'hard' ? 2600 : 3600);
+    distractorTimer = setInterval(() => {
+      if (isActive) triggerDistractorToast();
+    }, intervalMs);
+
+    currentStage = 1;
+    renderStage(currentStage);
+  }
+
+  function renderStage(stageIdx) {
+    currentStepInStage = 1;
+    const diff = document.getElementById('diffSelect').value;
+    const reverseOrder = (diff === 'hard' && stageIdx === 2);
+
+    const seq = Array.from({ length: stepsPerStage }, (_, i) => i + 1);
+    const displaySeq = reverseOrder ? [...seq].reverse() : seq.sort(() => Math.random() - 0.5);
+
+    document.getElementById('expeditionHeader').textContent = `營地 ${stageIdx} / ${totalStages}｜${reverseOrder ? '反向倒數岩點（由大到小）' : '依序攀登岩點（由小到大）'}`;
+
+    const arena = document.getElementById('workArena');
+    arena.innerHTML = `
+      <div>
+        <div class="distractor-toast" id="distractorToast" onclick="handleDistractorClick()">
+          <span id="distractorMsg" style="font-size:12.5px; font-weight:700; color:#fde68a;"></span>
+          <span style="font-size:11px; color:#94a3b8; white-space:nowrap;">（別被吸走，繼續點岩點！）</span>
+        </div>
+
+        <div class="rule-banner">
+          <div class="rule-text" id="stageRuleText">
+            ${reverseOrder ? `請從 ${stepsPerStage} 依序點到 1` : `請從 1 依序點到 ${stepsPerStage}`}
+          </div>
+          <div class="stamina-pill" id="nextTargetBadge">下一岩點：${reverseOrder ? stepsPerStage : 1}</div>
+        </div>
+
+        <div class="token-grid" id="tokenGrid">
+          ${displaySeq.map(num => `
+            <button type="button" class="climb-token" data-val="${num}" onclick="handleTokenClick(${num}, this)">
+              <span style="font-size:18px;">🪨 ${num}</span>
+              <span style="font-size:10.5px; color:#94a3b8;">岩點</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:#94a3b8; text-align:center;">
+        持續專注完成本營地全部 ${stepsPerStage} 個岩點，即可前往下一高度營地！
+      </div>
+    `;
+  }
+
+  function triggerDistractorToast() {
+    const toast = document.getElementById('distractorToast');
+    const msgEl = document.getElementById('distractorMsg');
+    if (!toast || !msgEl) return;
+
+    distractorShownCount++;
+    msgEl.textContent = DISTRACTORS[distractorShownCount % DISTRACTORS.length];
+    toast.classList.add('show');
+    updateStatsPanel();
+
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2200);
+  }
+
+  function handleDistractorClick() {
+    distractorClickedCount++;
+    slipErrors++;
+    updateStatsPanel();
+    document.getElementById('feedbackBar').textContent = '⚠️ 差一點被干擾帶走囉！深呼吸一下，回到主任務岩點繼續前進。';
+  }
+
+  function handleTokenClick(num, btnEl) {
+    if (!isActive) return;
+    const diff = document.getElementById('diffSelect').value;
+    const reverseOrder = (diff === 'hard' && currentStage === 2);
+    const expectedNum = reverseOrder ? (stepsPerStage - currentStepInStage + 1) : currentStepInStage;
+
+    if (num !== expectedNum) {
+      slipErrors++;
+      btnEl.classList.add('slip');
+      setTimeout(() => btnEl.classList.remove('slip'), 280);
+      document.getElementById('feedbackBar').textContent = `💡 留意順序喔！目前目標岩點是「${expectedNum}」。`;
+      return;
+    }
+
+    btnEl.classList.add('done');
+    currentStepInStage++;
+    totalCompletedSteps++;
+    updateStatsPanel();
+
+    const nextExpected = reverseOrder ? (stepsPerStage - currentStepInStage + 1) : currentStepInStage;
+    const badge = document.getElementById('nextTargetBadge');
+    if (badge && currentStepInStage <= stepsPerStage) {
+      badge.textContent = `下一岩點：${nextExpected}`;
+    }
+
+    if (currentStepInStage > stepsPerStage) {
+      if (currentStage < totalStages) {
+        document.getElementById('feedbackBar').textContent = `⛺ 抵達營地 ${currentStage}！耐力穩健，準備向上攀登...`;
+        setTimeout(() => {
+          currentStage++;
+          renderStage(currentStage);
+        }, 700);
+      } else {
+        isActive = false;
+        clearInterval(timerInterval);
+        clearInterval(distractorTimer);
+        elapsedSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+        updateStatsPanel();
+        document.getElementById('feedbackBar').textContent = '🏔️ 恭喜登頂！你展現了優秀的持續專注與抗干擾耐力！';
+        setTimeout(finishSession, 600);
+      }
+    }
+  }
+
+  function finishSession() {
+    const completionRate = grandTotalSteps > 0 ? Math.round((totalCompletedSteps / grandTotalSteps) * 100) : 0;
+    const resisted = Math.max(0, distractorShownCount - distractorClickedCount);
+    const resistRate = distractorShownCount > 0 ? Math.round((resisted / distractorShownCount) * 100) : 100;
+
+    document.getElementById('repCompletion').textContent = `${completionRate}%`;
+    document.getElementById('repResist').textContent = `${resistRate}%`;
+    document.getElementById('repTime').textContent = `${elapsedSec.toFixed(1)}s`;
+
+    let notes = [];
+    if (completionRate === 100 && resistRate >= 75) {
+      notes.push('• <strong>持續專注與抗干擾耐力表現優良：</strong>能完成多階段連續任務並在干擾出現時維持目標導向，工作耐力穩定。');
+    } else {
+      if (resistRate < 75) {
+        notes.push('• <strong>抗干擾抑制需加強：</strong>面對外部干擾提示較易中斷主任務，建議在真實學習環境減少桌面干擾物並設定「分段小目標」。');
+      }
+      if (slipErrors >= 4) {
+        notes.push('• <strong>中後期注意力波動較明顯：</strong>隨任務長度增加出現順序失誤，建議搭配階段性微休息（Micro-Break）與自我監控檢核。');
+      }
+      if (notes.length === 0) {
+        notes.push('• <strong>具良好基礎耐力：</strong>可逐步增加每階段步數或干擾頻率，提升長時間學業任務的續航力。');
+      }
+    }
+
+    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    document.getElementById('resultModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+
+  window.addEventListener('DOMContentLoaded', resetSession);
+</script>
+</body>
+</html>
