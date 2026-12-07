@@ -995,28 +995,28 @@
   }
 
   async function callGasApi(payload) {
-    const url = getGasUrl();
-    if (!url) throw new Error('尚未設定 Google Apps Script 網址');
-    const session = getAuthSession();
-    const body = Object.assign({}, payload, { token: session ? session.token : '' });
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body)
-    });
-    
-    if (!resp.ok) throw new Error('網路請求失敗，狀態碼：' + resp.status);
-    
-    const json = await resp.json();
-    if (!json.ok) {
-      if (json.error && (json.error.includes('未登入') || json.error.includes('過期'))) {
-        clearAuthSession();
-        renderAuthUI();
-      }
-      throw new Error(json.error || '後端請求失敗');
+  const url = getGasUrl();
+  if (!url) throw new Error('尚未設定 Google Apps Script 網址');
+  const session = getAuthSession();
+  const body = Object.assign({}, payload, { token: session ? session.token : '' });
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+
+  if (!resp.ok) throw new Error('網路請求失敗，狀態碼：' + resp.status);
+
+  const json = await resp.json();
+  if (!json.ok) {
+    if (json.authExpired) {
+      clearAuthSession();
+      renderAuthUI();
     }
-    return json;
+    throw new Error(json.error || '後端請求失敗');
   }
+  return json;
+}
 
   function renderAuthUI() {
     const session = getAuthSession();
