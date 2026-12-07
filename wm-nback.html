@@ -99,8 +99,17 @@
       gap: 6px;
       transition: 0.15s;
       text-decoration: none;
+      font-family: inherit;
     }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .btn-ghost-light:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-success { background: var(--success); color: #ffffff; }
@@ -150,6 +159,7 @@
       font-weight: 600;
       color: var(--text);
       outline: none;
+      font-family: inherit;
     }
     .student-pill {
       background: var(--primary-light);
@@ -220,7 +230,7 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .stat-chip span { color: var(--primary); }
+    .stat-chip span { color: var(--primary); font-variant-numeric: tabular-nums; }
 
     /* 4. 列車操作舞台 */
     .arena-card {
@@ -501,6 +511,7 @@
       gap: 4px;
       transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
       user-select: none;
+      font-family: inherit;
     }
     .resp-btn:active:not(:disabled) { transform: scale(0.96); }
     .resp-btn:disabled { opacity: 0.38; cursor: not-allowed; }
@@ -532,7 +543,7 @@
     }
     .warmup-action-wrap.visible { display: flex; }
 
-    /* 5. 結算與臨床報告卡片 */
+    /* 5. 結算與臨床報告卡片（對齊標準版式） */
     .summary-card {
       display: none;
       background: var(--card);
@@ -541,7 +552,11 @@
       box-shadow: var(--shadow);
       padding: 24px;
     }
-    .summary-card.show { display: block; }
+    .summary-card.show { display: block; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .summary-header {
       text-align: center;
       margin-bottom: 20px;
@@ -552,7 +567,7 @@
     }
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -567,6 +582,7 @@
       font-size: 24px;
       font-weight: 800;
       color: var(--primary);
+      font-variant-numeric: tabular-nums;
     }
     .metric-box .lbl {
       font-size: 12px;
@@ -580,10 +596,52 @@
       border-radius: 12px;
       padding: 14px 16px;
       font-size: 13px;
-      line-height: 1.65;
+      line-height: 1.85;
       white-space: pre-wrap;
       margin-bottom: 16px;
+      color: #1e293b;
     }
+
+    /* 內嵌歷次紀錄表格面板 */
+    .history-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .history-panel h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .history-table th, .history-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+    .history-table td { font-variant-numeric: tabular-nums; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-actions { margin-top: 12px; text-align: right; }
+
     .summary-actions {
       display: flex;
       justify-content: center;
@@ -608,6 +666,11 @@
       z-index: 999;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 520px) {
+      .metric-box .val { font-size: 20px; }
+      .summary-card { padding: 18px; }
+    }
   </style>
 </head>
 <body>
@@ -619,8 +682,8 @@
       <div class="module-title">🚆 列車車廂記憶追蹤 (N-Back)</div>
     </div>
     <div class="nav-right">
-      <button class="btn btn-secondary" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
-      <button class="btn btn-outline" onclick="restartSession()">🔄 重新開始</button>
+      <button type="button" class="btn btn-ghost-light" id="soundToggleBtn" onclick="toggleSound()">🔊 音效：開</button>
+      <button type="button" class="btn btn-ghost-light" onclick="restartSession()">🔄 重新開始</button>
     </div>
   </header>
 
@@ -648,10 +711,16 @@
         <option value="medium" selected>進階（20 判斷題｜含鄰近誘餌干擾）</option>
         <option value="hard">挑戰（25 判斷題｜高誘餌干擾｜快速節奏）</option>
       </select>
+
+      <label style="font-weight:700;">模式：</label>
+      <select id="modeSelect" class="control-select" onchange="restartSession()">
+        <option value="practice" selected>練習模式</option>
+        <option value="timed">計時挑戰</option>
+      </select>
     </div>
 
     <div class="control-group">
-      <button class="btn btn-hint" id="hintBtn" onclick="peekPastCarriages()">💡 提示：偷看前車 2.5 秒</button>
+      <button type="button" class="btn btn-hint" id="hintBtn" onclick="peekPastCarriages()">💡 提示：偷看前車 2.5 秒</button>
     </div>
   </div>
 
@@ -662,7 +731,7 @@
       <div class="progress-wrap">
         <div class="progress-label">
           <span id="roundProgressText">準備開始</span>
-          <span id="modeBadgeText">練習模式</span>
+          <span id="modeBadgeText">🚆 練習模式</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="progressFill"></div>
@@ -704,18 +773,18 @@
 
       <!-- 暖身車廂前進按鈕 -->
       <div class="warmup-action-wrap" id="warmupActionWrap">
-        <button class="btn btn-primary" style="padding:12px 26px; font-size:15px;" onclick="advanceWarmupStep()">
+        <button type="button" class="btn btn-primary" style="padding:12px 26px; font-size:15px;" onclick="advanceWarmupStep()">
           ✅ 我記住了，開出下一節車廂 ➔
         </button>
       </div>
 
       <!-- 雙鍵作答區 -->
       <div class="response-pad" id="responsePad">
-        <button class="resp-btn btn-match" id="btnMatch" onclick="submitJudgment(true)">
+        <button type="button" class="resp-btn btn-match" id="btnMatch" onclick="submitJudgment(true)">
           <span>✅ 相同！(Match)</span>
           <span class="resp-sub" id="matchSubLabel">與前 2 節一樣</span>
         </button>
-        <button class="resp-btn btn-nonmatch" id="btnNonMatch" onclick="submitJudgment(false)">
+        <button type="button" class="resp-btn btn-nonmatch" id="btnNonMatch" onclick="submitJudgment(false)">
           <span>❌ 不同 (No Match)</span>
           <span class="resp-sub" id="nonMatchSubLabel">與前 2 節不一樣</span>
         </button>
@@ -747,13 +816,28 @@
           <div class="val" id="sumMeanRt">--s</div>
           <div class="lbl">平均判斷反應時間</div>
         </div>
+        <div class="metric-box">
+          <div class="val" id="sumHintsUsed">0 次</div>
+          <div class="lbl">偷看提示次數</div>
+        </div>
       </div>
 
       <div class="soap-box" id="soapSummaryText"></div>
 
+      <!-- 歷次紀錄（本裝置） -->
+      <div class="history-panel" id="historyPanel" style="display:none;">
+        <h3>📈 歷次紀錄（本裝置）</h3>
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable"></table>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn btn-secondary" onclick="clearHistory()">清除本裝置紀錄</button>
+        </div>
+      </div>
+
       <div class="summary-actions">
-        <button class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
-        <button class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
+        <button type="button" class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button type="button" class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
     </div>
@@ -872,6 +956,9 @@
     svg: `<div class="digit-stimulus">${d}</div>`
   }));
 
+  const HISTORY_KEY = 'ot-nback-train-history-v1';
+  const MAX_HISTORY = 12;
+
   let soundEnabled = true;
   let audioCtx = null;
   let timerMode = 'practice';
@@ -904,6 +991,7 @@
     if (!soundEnabled) return;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.connect(gain);
@@ -955,7 +1043,8 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2500);
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
   }
 
   function initFromUrl() {
@@ -970,13 +1059,12 @@
     }
     if (mode === 'timed' || mode === 'practice') {
       timerMode = mode;
+      document.getElementById('modeSelect').value = mode;
     }
     if (student) {
-      studentLabel = student;
-      document.getElementById('studentBadge').textContent = `個案：${student}`;
+      studentLabel = decodeURIComponent(student).slice(0, 24);
+      document.getElementById('studentBadge').textContent = `個案：${studentLabel}`;
     }
-    document.getElementById('modeBadgeText').textContent =
-      timerMode === 'timed' ? '⏱️ 計時挑戰模式' : '🚆 練習模式';
   }
 
   function getDiffConfig() {
@@ -1043,6 +1131,10 @@
     clearTimeout(peekTimerId);
 
     nLevel = Number(document.getElementById('nLevelSelect').value) || 2;
+    timerMode = document.getElementById('modeSelect').value || 'practice';
+    document.getElementById('modeBadgeText').textContent =
+      timerMode === 'timed' ? '⏱️ 計時挑戰' : '🚆 練習模式';
+
     const cfg = getDiffConfig();
     totalJudgments = cfg.judgments;
     const bank = getActiveBank();
@@ -1339,7 +1431,7 @@
     peekActive = true;
     document.getElementById('hintBtn').classList.remove('pulse-hint');
     renderCarriages();
-    showToast('已掀開前車遮罩 2.5 秒，請觀察記憶視窗！');
+    showToast(`已掀開前車遮罩 2.5 秒（累計提示 ${hintsUsedCount} 次）`);
 
     clearTimeout(peekTimerId);
     peekTimerId = setTimeout(() => {
@@ -1364,32 +1456,170 @@
     document.getElementById('sumHitRate').textContent = `${hitRate}%`;
     document.getElementById('sumLureErr').textContent = `${lureFalseAlarms} 次`;
     document.getElementById('sumMeanRt').textContent = `${meanRtSec}s`;
+    document.getElementById('sumHintsUsed').textContent = `${hintsUsedCount} 次`;
 
-    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
-    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
-    const modeLabel = timerMode === 'timed' ? '計時挑戰模式' : '練習模式';
-    const today = new Date().toISOString().split('T')[0];
+    const history = loadHistory();
+    const prevRecord = history.length > 0 ? history[0] : null;
 
-    const clinicalNote = [
-      `【視覺與工作記憶訓練紀錄：列車車廂記憶追蹤 (${nLevel}-Back Updating)】`,
-      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
-      `訓練設定：${nLevel}-Back｜${bankLabel}｜${diffLabel}（${modeLabel}）｜共 ${totalJudgments} 題判斷（偷看前車提示 ${hintsUsedCount} 次）`,
-      `表現數據：總體正確率 ${overallAcc}%（${correctCount}/${totalJudgments} 題），目標相同命中率 ${hitRate}%（${targetMatchHits}/${targetMatchTrials} 題），平均反應時間 ${meanRtSec} 秒。`,
-      `錯誤型態分析：鄰近誘餌誤報（時序干擾） ${lureFalseAlarms} 次；一般誤報 ${generalFalseAlarms} 次；漏報／逾時未反應 ${missTimeouts} 次。`,
-      `臨床觀察：${overallAcc >= 80 && lureFalseAlarms <= 1 ? `個案在 ${nLevel}-Back 任務中能穩定進行動態資訊更新並抑制鄰近項目干擾，工作記憶更新功能表現良好。` : `個案在持續更新記憶視窗時易受鄰近項目干擾（誘餌誤報）或出現漏報，建議引導個案採用「低聲複誦更新口訣（丟掉最舊、唸出最新兩個）」策略輔助資訊維持。`}`
-    ].join('\n');
+    document.getElementById('soapSummaryText').textContent = buildSoapText({
+      overallAcc,
+      hitRate,
+      meanRtSec,
+      prevRecord
+    });
 
-    document.getElementById('soapSummaryText').textContent = clinicalNote;
+    saveHistory({
+      ts: Date.now(),
+      student: studentLabel,
+      nLevel,
+      bank: document.getElementById('bankSelect').value,
+      diff: document.getElementById('diffSelect').value,
+      mode: timerMode,
+      overallAcc,
+      hitRate,
+      lureErr: lureFalseAlarms,
+      meanRt: parseFloat(meanRtSec),
+      hintsUsed: hintsUsedCount
+    });
+
+    renderHistory();
+
     document.getElementById('arenaCard').style.display = 'none';
     document.getElementById('statusStrip').style.display = 'none';
     document.getElementById('summaryCard').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function buildSoapText(ctx) {
+    const { overallAcc, hitRate, meanRtSec, prevRecord } = ctx;
+    const today = new Date().toISOString().split('T')[0];
+    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const modeLabel = timerMode === 'timed' ? '計時挑戰模式' : '練習模式';
+
+    const setupLine = `訓練設定：${nLevel}-Back｜${bankLabel}｜${diffLabel}｜${modeLabel}｜共 ${totalJudgments} 題判斷（偷看前車提示 ${hintsUsedCount} 次）`;
+    const perfLine = `表現數據：總體判斷正確率 ${overallAcc}%（${correctCount}/${totalJudgments} 題），目標相同命中率 ${hitRate}%（${targetMatchHits}/${targetMatchTrials} 題），平均判斷反應時間 ${meanRtSec} 秒。`;
+
+    let historyNote = '這是本裝置的首次訓練紀錄。';
+    if (prevRecord) {
+      const accDiff = overallAcc - prevRecord.overallAcc;
+      const rtDiff = (parseFloat(meanRtSec) - prevRecord.meanRt).toFixed(2);
+      const nNote = prevRecord.nLevel !== nLevel ? `（上次為 ${prevRecord.nLevel}-Back）` : '';
+
+      if (accDiff > 0) {
+        historyNote = `與上次相比${nNote}，總體正確率提升 ${accDiff}%（上次 ${prevRecord.overallAcc}%），且平均反應時間${parseFloat(rtDiff) < 0 ? '縮短' : '增加'}了 ${Math.abs(parseFloat(rtDiff)).toFixed(2)} 秒，顯示工作記憶更新穩定度與處理效率皆有進步。`;
+      } else if (accDiff < 0) {
+        historyNote = `與上次相比${nNote}，總體正確率下降 ${Math.abs(accDiff)}%（上次 ${prevRecord.overallAcc}%），可能受到記憶跨度提升、誘餌干擾比例增加或注意力疲勞影響。`;
+      } else {
+        historyNote = `與上次相比${nNote}，總體正確率持平（${overallAcc}%），平均反應時間${parseFloat(rtDiff) < 0 ? '縮短' : '增加'}了 ${Math.abs(parseFloat(rtDiff)).toFixed(2)} 秒。`;
+      }
+    }
+
+    const errParts = [];
+    if (lureFalseAlarms > 0) {
+      errParts.push(`出現 ${lureFalseAlarms} 次「鄰近誘餌誤報」，顯示受鄰近時序干擾影響，將剛出現過（如前 1 節或前 ${nLevel + 1} 節）的項目誤判為比較目標`);
+    }
+    if (generalFalseAlarms > 0) {
+      errParts.push(`出現 ${generalFalseAlarms} 次一般誤報`);
+    }
+    if (missTimeouts > 0) {
+      errParts.push(`出現 ${missTimeouts} 次漏報／逾時未反應，反映記憶視窗維持漏失或反應速度跟不上呈現節奏`);
+    }
+    const errLine = `錯誤與行為分析：${errParts.length > 0 ? errParts.join('；') + '。' : '無明顯時序誘餌干擾或漏報現象，記憶視窗更新精準。'}${hintsUsedCount > 0 ? `操作期間主動使用 ${hintsUsedCount} 次掀開前車提示。` : ''}`;
+
+    const planTip = overallAcc >= 80 && lureFalseAlarms <= 1 && hintsUsedCount <= 1
+      ? `建議後續訓練時，若在當前 ${nLevel}-Back 穩定維持 80% 以上正確率，可逐步調高記憶跨度（${nLevel < 3 ? `${nLevel}-Back → ${nLevel + 1}-Back` : '維持 3-Back 高誘餌干擾'}）、切換至抽象幾何題庫或開啟「計時挑戰模式」以強化前額葉執行控制彈性。`
+      : `建議引導個案採用「低聲複誦更新口訣（丟掉最舊、唸出最新${nLevel}個）」或視覺指認策略輔助記憶視窗滑動更新，待誘餌誤報減少後再逐步調升難度。`;
+
+    const obsLine = `臨床觀察：${historyNote} ${planTip}`;
+
+    return [
+      `【OT 臨床訓練紀錄：工作記憶動態更新 (${nLevel}-Back Updating)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      setupLine,
+      perfLine,
+      errLine,
+      obsLine
+    ].join('\n');
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    const panel = document.getElementById('historyPanel');
+    if (!arr.length) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+
+    const rows = arr.slice(0, 8).map(h => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const bLabel = { 'cargo': '貨物', 'shapes': '幾何', 'numbers': '數字' }[h.bank] || h.bank;
+      return `<tr>
+        <td>${ds}</td>
+        <td>${h.nLevel}-Back（${bLabel}）</td>
+        <td>${h.overallAcc}%</td>
+        <td>${h.hitRate}%</td>
+        <td>${h.meanRt.toFixed(2)}s</td>
+        <td>${h.lureErr}</td>
+        <td>${h.hintsUsed || 0}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('historyTable').innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>跨度／題庫</th><th>總正確率</th><th>命中率</th><th>平均反應</th><th>誘餌誤報</th><th>提示</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除歷史紀錄');
   }
 
   function copySoapNote() {
     const text = document.getElementById('soapSummaryText').textContent;
-    navigator.clipboard.writeText(text).then(() => {
-      showToast('已複製 N-Back 工作記憶訓練 SOAP 摘要至剪貼簿！');
-    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast('已複製 N-Back 工作記憶訓練 SOAP 摘要至剪貼簿！'),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
   }
 
   window.addEventListener('DOMContentLoaded', () => {
