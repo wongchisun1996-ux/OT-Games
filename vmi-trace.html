@@ -80,9 +80,14 @@
     background:var(--primary-light); color:var(--primary-hover);
     padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px;
   }
+  .stage-badge {
+    background:var(--indigo-bg); color:var(--indigo);
+    padding:4px 10px; border-radius:999px; font-weight:800; font-size:12px;
+    border:1px solid #c7d2fe;
+  }
 
   .container {
-    max-width:900px; width:100%; margin:18px auto 0 auto; padding:0 16px;
+    max-width:920px; width:100%; margin:18px auto 0 auto; padding:0 16px;
     display:flex; flex-direction:column; gap:16px;
   }
 
@@ -155,7 +160,7 @@
 
   .start-overlay {
     position:absolute; inset:0;
-    background:rgba(15,23,42,.78);
+    background:rgba(15,23,42,.80);
     backdrop-filter:blur(3px);
     display:none; align-items:center; justify-content:center;
     flex-direction:column; gap:14px;
@@ -163,7 +168,7 @@
   }
   .start-overlay.show { display:flex; }
   .start-overlay h3 { color:#fff; font-size:20px; }
-  .start-overlay p { color:#cbd5e1; font-size:13px; line-height:1.7; max-width:520px; }
+  .start-overlay p { color:#cbd5e1; font-size:13px; line-height:1.7; max-width:540px; }
 
   .countdown-mask {
     position:absolute; inset:0; background:rgba(15,23,42,.74);
@@ -298,7 +303,7 @@
 <header class="navbar">
   <div class="nav-left">
     <a href="index.html" class="back-btn">← 返回訓練總覽</a>
-    <div class="module-title">✍️ 精準軌跡運筆迷宮</div>
+    <div class="module-title">✍️ 精準軌跡運筆迷宮（幼稚園至高中全學段）</div>
   </div>
   <div class="nav-right">
     <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
@@ -309,14 +314,31 @@
 <div class="control-bar">
   <div class="control-group">
     <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+    <span class="stage-badge" id="stageBadge">小學低年級 (P1–P3)</span>
 
-    <label style="font-weight:700;">軌跡類型：</label>
+    <label style="font-weight:700;">軌跡類型（依學段分級）：</label>
     <select id="pathSelect" class="control-select">
-      <option value="straight">直線（水平）</option>
-      <option value="wave" selected>波浪線</option>
-      <option value="zigzag">折線</option>
-      <option value="circle">圓弧（3/4 圈）</option>
-      <option value="spiral">螺旋（1.5 圈）</option>
+      <optgroup label="🧸 幼稚園階段 (K1–K3)：大動作與基礎方向控制">
+        <option value="straight">K1 水平直線橋樑（基礎穩定）</option>
+        <option value="wave">K2 溫和波浪線（連續弧線）</option>
+        <option value="zigzag">K3 山峰折線（停頓與轉向）</option>
+      </optgroup>
+      <optgroup label="🎒 小學低年級 (P1–P3)：筆畫轉折與連續弧度">
+        <option value="circle" selected>P1 圓弧軌道（3/4 圈腕部旋轉）</option>
+        <option value="castle">P2 城牆方波（90° 直角煞車轉向）</option>
+        <option value="figure8">P3 橫向無限 ∞ 字（中線交叉與流暢度）</option>
+      </optgroup>
+      <optgroup label="📚 小學高年級 (P4–P6)：空間整合與多圈控制">
+        <option value="spiral">P4 雙圈內旋螺旋（半徑漸縮控制）</option>
+        <option value="clover">P5 四葉幸運草（多向對稱花瓣弧線）</option>
+        <option value="keymaze">P6 迴紋針直角迷宮（長距離交替轉向）</option>
+      </optgroup>
+      <optgroup label="🎓 中學至高中 (S1–S6)：高階精細動作與抑制控制">
+        <option value="tight_spiral">S1–S3 密集三圈螺旋（高負荷微調穩定）</option>
+        <option value="star_polygon">S1–S3 六芒星銳角折線（急煞與精準瞄準）</option>
+        <option value="lissajous">S4–S6 李薩如雙頻交織軌（高階視動追蹤）</option>
+        <option value="circuit_labyrinth">S4–S6 精密微電路迷宮（複合急彎與窄道）</option>
+      </optgroup>
     </select>
 
     <label style="font-weight:700;">難度：</label>
@@ -324,6 +346,7 @@
       <option value="easy">初階（寬軌）</option>
       <option value="medium" selected>進階（標準）</option>
       <option value="hard">挑戰（窄軌）</option>
+      <option value="master">專家（極窄高精準）</option>
     </select>
 
     <label style="font-weight:700;">模式：</label>
@@ -335,6 +358,7 @@
 
   <div class="control-group">
     <button class="btn btn-hint active-scaffold" id="btnCenterLine">📏 中線引導：開</button>
+    <button class="btn btn-hint active-scaffold" id="btnTurnMarkers">📍 轉折節點：開</button>
   </div>
 </div>
 
@@ -361,7 +385,7 @@
     <div class="task-banner" id="taskBanner">
       <div>
         <div class="task-title" id="taskTitle">🎯 任務規則：從綠色起點沿軌跡滑動至橙色終點</div>
-        <div class="task-desc" id="taskDesc">保持筆尖（手指／滑鼠）在軌跡範圍內，避免超出邊界；穩定、準確、連貫地完成整段軌跡。</div>
+        <div class="task-desc" id="taskDesc">保持筆尖（觸控筆／手指／滑鼠）在軌跡範圍內，避免超出邊界；遇交叉路徑時請依序沿線前進。</div>
       </div>
       <div class="phase-pill phase-watch" id="phasePill">👀 準備中…</div>
     </div>
@@ -371,8 +395,8 @@
       <canvas id="drawCanvas"></canvas>
 
       <div class="start-overlay show" id="startOverlay">
-        <h3>準備開始精準軌跡追蹤</h3>
-        <p>請從綠色起點按下，沿軌跡滑動至橙色終點。<br>過程中保持筆尖在軌跡範圍內，系統會即時顯示偏離情形。</p>
+        <h3 id="overlayTitle">準備開始精準軌跡追蹤</h3>
+        <p id="overlayDesc">請從綠色起點按下，沿軌跡滑動至橙色終點。<br>過程中保持筆尖在軌跡範圍內，系統會即時偵測偏離距離與順序進度。</p>
         <button class="btn btn-primary btn-lg" id="btnStart">🚀 開始訓練</button>
       </div>
 
@@ -395,7 +419,7 @@
     <div class="summary-header">
       <div style="font-size:38px;margin-bottom:6px;">🏆</div>
       <h2>精準軌跡運筆訓練完成！</h2>
-      <p style="color:var(--muted);font-size:14px;">以下為軌跡精準度、出界型態與平滑度分析</p>
+      <p style="color:var(--muted);font-size:14px;">以下為軌跡精準度、出界型態與速度平滑度分析</p>
     </div>
 
     <div class="metrics-grid">
@@ -461,20 +485,98 @@
   'use strict';
 
   /* ============================================================
-     1. 設定常數
+     1. 全學段軌跡與難度設定常數
      ============================================================ */
-  const PATH_LABEL = {
-    straight: '直線',
-    wave: '波浪線',
-    zigzag: '折線',
-    circle: '圓弧',
-    spiral: '螺旋'
+  const PATH_META = {
+    // 幼稚園 K1–K3
+    straight: {
+      label: 'K1 水平直線橋樑',
+      stage: '幼稚園 (K1–K3)',
+      samples: 220,
+      focus: '肩肘穩定與基礎水平運筆方向感'
+    },
+    wave: {
+      label: 'K2 溫和波浪線',
+      stage: '幼稚園 (K1–K3)',
+      samples: 260,
+      focus: '連續平滑弧線與前臂協同控制'
+    },
+    zigzag: {
+      label: 'K3 山峰折線',
+      stage: '幼稚園 (K1–K3)',
+      samples: 260,
+      focus: '斜線視覺導引、頂點煞車與方向轉換'
+    },
+    // 小學低年級 P1–P3
+    circle: {
+      label: 'P1 圓弧軌道（3/4 圈）',
+      stage: '小學低年級 (P1–P3)',
+      samples: 260,
+      focus: '手腕連續旋轉與圓弧書寫筆畫控制'
+    },
+    castle: {
+      label: 'P2 城牆方波直角',
+      stage: '小學低年級 (P1–P3)',
+      samples: 320,
+      focus: '水平與垂直筆畫切換及 90 度直角精準轉向'
+    },
+    figure8: {
+      label: 'P3 橫向無限 ∞ 字',
+      stage: '小學低年級 (P1–P3)',
+      samples: 360,
+      focus: '跨越身體中線、連續正反弧度切換與視動流暢性'
+    },
+    // 小學高年級 P4–P6
+    spiral: {
+      label: 'P4 雙圈內旋螺旋',
+      stage: '小學高年級 (P4–P6)',
+      samples: 380,
+      focus: '曲率半徑漸縮時的遠端手指精細微調能力'
+    },
+    clover: {
+      label: 'P5 四葉幸運草弧線',
+      stage: '小學高年級 (P4–P6)',
+      samples: 420,
+      focus: '多象限對稱花瓣弧度與中心點折返抑制控制'
+    },
+    keymaze: {
+      label: 'P6 迴紋針直角迷宮',
+      stage: '小學高年級 (P4–P6)',
+      samples: 440,
+      focus: '長距離平行通道維持與頻繁直角轉向耐力'
+    },
+    // 中學至高中 S1–S6
+    tight_spiral: {
+      label: 'S1–S3 密集三圈螺旋',
+      stage: '初中 (S1–S3)',
+      samples: 520,
+      focus: '高負荷持續注意力與高曲率遠端指節穩定度'
+    },
+    star_polygon: {
+      label: 'S1–S3 六芒星銳角折線',
+      stage: '初中 (S1–S3)',
+      samples: 480,
+      focus: '大跨距斜向瞄準（Ballistic Aiming）與銳角急煞抑制'
+    },
+    lissajous: {
+      label: 'S4–S6 李薩如雙頻交織軌',
+      stage: '高中 (S4–S6)',
+      samples: 560,
+      focus: '複雜多交叉路徑之動態視動追蹤與前饋規劃'
+    },
+    circuit_labyrinth: {
+      label: 'S4–S6 精密微電路迷宮',
+      stage: '高中 (S4–S6)',
+      samples: 600,
+      focus: '高密度連續多向直角轉折與極限精細動作抑制控制'
+    }
   };
 
   const DIFFICULTY = {
-    easy:   { label: '初階（寬軌）',   widthRatio: 0.100 },
-    medium: { label: '進階（標準）',   widthRatio: 0.075 },
-    hard:   { label: '挑戰（窄軌）',   widthRatio: 0.055 }
+    easy:   { label: '初階（寬軌）',       widthRatio: 0.095 },
+    medium: { label: '進階（標準）',       widthRatio: 0.068 },
+    hard:   { label: '挑戰（窄軌）',       widthRatio: 0.048 },
+    master: { label: '專家（極窄高精準）', widthRatio: 0.035 }
   };
 
   const MODE_LABEL = {
@@ -483,13 +585,13 @@
   };
 
   const OUT_LIMIT_ASSESSMENT = 3;
-  const SAMPLING_INTERVAL_MS = 40;
+  const SAMPLING_INTERVAL_MS = 35;
 
   /* ============================================================
      2. 狀態
      ============================================================ */
   const cfg = {
-    path: 'wave',
+    path: 'circle',
     diff: 'medium',
     mode: 'training',
     student: ''
@@ -497,12 +599,14 @@
 
   let runState = 'idle';
   let showCenterLine = true;
+  let showTurnMarkers = true;
   let soundEnabled = true;
   let audioCtx = null;
   let booted = false;
   let reportTimer = null;
 
   let pathPoints = [];
+  let turnNodeIndices = []; // 關鍵轉折點索引（供視覺鷹架標示）
   let pathPx = [];
   let idealLengthPx = 0;
   let pathWidthPx = 0;
@@ -512,6 +616,7 @@
   let tracing = false;
   let pausedByUp = false;
   let samples = [];
+  let maxProgressIdx = 0;   // 序列進度追蹤（防止自我交叉路徑跳躍誤判）
   let startTime = 0;
   let endTime = 0;
   let outEvents = 0;
@@ -526,7 +631,7 @@
   let pausedTimer = null;
   let traceRafId = null;
 
-  const HISTORY_KEY = 'ot-vmi-trace-history-v1';
+  const HISTORY_KEY = 'ot-vmi-trace-history-v2';
   const MAX_HISTORY = 12;
 
   /* ============================================================
@@ -536,10 +641,12 @@
 
   const el = {
     studentBadge: $('studentBadge'),
+    stageBadge: $('stageBadge'),
     pathSelect: $('pathSelect'),
     diffSelect: $('diffSelect'),
     modeSelect: $('modeSelect'),
     btnCenterLine: $('btnCenterLine'),
+    btnTurnMarkers: $('btnTurnMarkers'),
     soundToggleBtn: $('soundToggleBtn'),
     btnRestartTop: $('btnRestartTop'),
 
@@ -561,6 +668,8 @@
     bgCanvas: $('bgCanvas'),
     drawCanvas: $('drawCanvas'),
     startOverlay: $('startOverlay'),
+    overlayTitle: $('overlayTitle'),
+    overlayDesc: $('overlayDesc'),
     btnStart: $('btnStart'),
     countdownMask: $('countdownMask'),
     countdownNum: $('countdownNum'),
@@ -655,15 +764,17 @@
   }
 
   /* ============================================================
-     5. URL 參數
+     5. URL 參數與 UI 同步
      ============================================================ */
   function initFromURL() {
     const p = new URLSearchParams(window.location.search);
     const diff = p.get('diff');
     const mode = p.get('mode');
+    const path = p.get('path');
     const student = p.get('student');
 
     if (diff && DIFFICULTY[diff]) cfg.diff = diff;
+    if (path && PATH_META[path]) cfg.path = path;
 
     if (mode) {
       if (mode === 'training' || mode === 'assessment') cfg.mode = mode;
@@ -680,61 +791,216 @@
     el.modeSelect.value = cfg.mode;
     el.studentBadge.textContent = '個案：' + (cfg.student || '一般訓練');
     el.modeBadgeText.textContent = MODE_LABEL[cfg.mode];
+    updateStageInfo();
+  }
+
+  function updateStageInfo() {
+    const meta = PATH_META[cfg.path] || PATH_META.circle;
+    el.stageBadge.textContent = meta.stage;
+    el.overlayTitle.textContent = `準備開始：${meta.label}`;
+    el.overlayDesc.innerHTML =
+      `適用學段：<strong>${meta.stage}</strong>｜訓練重點：${meta.focus}<br>` +
+      `請從綠色起點按下，沿軌跡穩定滑動至橙色終點。`;
   }
 
   /* ============================================================
-     6. 路徑生成
+     6. 多折線均勻重採樣工具 & 幼稚園至高中 13 種軌跡生成器
      ============================================================ */
-  function generatePath(type, N) {
+  function resamplePolyline(vertices, totalSamples) {
+    const segLens = [];
+    let totalLen = 0;
+    for (let i = 1; i < vertices.length; i++) {
+      const dx = vertices[i].x - vertices[i - 1].x;
+      const dy = vertices[i].y - vertices[i - 1].y;
+      const len = Math.hypot(dx, dy);
+      segLens.push(len);
+      totalLen += len;
+    }
+
     const pts = [];
+    const vertexIndices = [];
+    let cumLen = 0;
+    let segIdx = 0;
+
+    // 記錄每個頂點在重採樣陣列中的最近索引
+    let runningLen = 0;
+    vertices.forEach((v, vIdx) => {
+      if (vIdx > 0) runningLen += segLens[vIdx - 1];
+      if (vIdx > 0 && vIdx < vertices.length - 1) {
+        const approxIdx = Math.round((runningLen / totalLen) * (totalSamples - 1));
+        vertexIndices.push(approxIdx);
+      }
+    });
+
+    for (let s = 0; s < totalSamples; s++) {
+      const targetDist = (s / (totalSamples - 1)) * totalLen;
+      while (segIdx < segLens.length - 1 && cumLen + segLens[segIdx] < targetDist) {
+        cumLen += segLens[segIdx];
+        segIdx++;
+      }
+      const segLen = segLens[segIdx] || 1e-6;
+      const localT = Math.min(1, Math.max(0, (targetDist - cumLen) / segLen));
+      const p0 = vertices[segIdx];
+      const p1 = vertices[segIdx + 1] || p0;
+      pts.push({
+        x: p0.x + (p1.x - p0.x) * localT,
+        y: p0.y + (p1.y - p0.y) * localT
+      });
+    }
+    return { pts, turnNodes: vertexIndices };
+  }
+
+  function generatePath(type) {
+    const meta = PATH_META[type] || PATH_META.circle;
+    const N = meta.samples;
+    const pts = [];
+    let turnNodes = [];
+
     if (type === 'straight') {
+      // K1: 水平直線橋樑
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
-        pts.push({ x: 0.10 + t * 0.80, y: 0.5 });
+        pts.push({ x: 0.10 + t * 0.80, y: 0.50 });
       }
     } else if (type === 'wave') {
+      // K2: 溫和波浪線
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         pts.push({
           x: 0.10 + t * 0.80,
-          y: 0.5 + 0.26 * Math.sin(t * Math.PI * 4)
+          y: 0.50 + 0.24 * Math.sin(t * Math.PI * 4)
         });
       }
     } else if (type === 'zigzag') {
-      const segments = 4;
-      for (let i = 0; i < N; i++) {
-        const t = i / (N - 1);
-        const segT = t * segments;
-        const seg = Math.floor(segT);
-        const localT = segT - seg;
-        let y;
-        if (seg === 0)      y = 0.5 - localT * 0.26;
-        else if (seg === 1) y = 0.5 - 0.26 + localT * 0.26;
-        else if (seg === 2) y = 0.5 - localT * 0.26;
-        else                y = 0.5 - 0.26 + localT * 0.26;
-        pts.push({ x: 0.10 + t * 0.80, y });
-      }
+      // K3: 山峰折線
+      const vertices = [
+        { x: 0.10, y: 0.62 },
+        { x: 0.30, y: 0.32 },
+        { x: 0.50, y: 0.62 },
+        { x: 0.70, y: 0.32 },
+        { x: 0.90, y: 0.62 }
+      ];
+      return resamplePolyline(vertices, N);
     } else if (type === 'circle') {
+      // P1: 圓弧軌道（3/4 圈）
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
         const angle = -Math.PI / 2 + t * 1.5 * Math.PI;
         pts.push({
-          x: 0.5 + 0.32 * Math.cos(angle),
-          y: 0.5 + 0.32 * Math.sin(angle)
+          x: 0.50 + 0.31 * Math.cos(angle),
+          y: 0.50 + 0.31 * Math.sin(angle)
         });
       }
-    } else if (type === 'spiral') {
+    } else if (type === 'castle') {
+      // P2: 城牆方波直角（水平與垂直 90° 交替）
+      const vertices = [
+        { x: 0.10, y: 0.68 },
+        { x: 0.24, y: 0.68 },
+        { x: 0.24, y: 0.30 },
+        { x: 0.42, y: 0.30 },
+        { x: 0.42, y: 0.68 },
+        { x: 0.58, y: 0.68 },
+        { x: 0.58, y: 0.30 },
+        { x: 0.76, y: 0.30 },
+        { x: 0.76, y: 0.68 },
+        { x: 0.90, y: 0.68 }
+      ];
+      return resamplePolyline(vertices, N);
+    } else if (type === 'figure8') {
+      // P3: 橫向無限 ∞ 字（Lemniscate 雙紐線，起點於左側端點）
       for (let i = 0; i < N; i++) {
         const t = i / (N - 1);
-        const angle = -Math.PI / 2 + t * 3 * Math.PI;
-        const r = 0.34 * (1 - t * 0.78);
+        const theta = Math.PI + t * Math.PI * 2;
+        const denom = 1 + Math.pow(Math.sin(theta), 2);
+        const x = 0.50 + (0.37 * Math.cos(theta)) / denom;
+        const y = 0.50 + (0.44 * Math.sin(theta) * Math.cos(theta)) / denom;
+        pts.push({ x, y });
+      }
+    } else if (type === 'spiral') {
+      // P4: 雙圈內旋螺旋
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        const angle = -Math.PI / 2 + t * 4 * Math.PI;
+        const r = 0.36 * (1 - t * 0.78);
         pts.push({
-          x: 0.5 + r * Math.cos(angle),
-          y: 0.5 + r * Math.sin(angle)
+          x: 0.50 + r * Math.cos(angle),
+          y: 0.50 + r * Math.sin(angle)
         });
       }
+    } else if (type === 'clover') {
+      // P5: 四葉幸運草（4 瓣玫瑰線，自頂端起點繞行四葉）
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        const theta = -Math.PI / 2 + t * Math.PI * 2;
+        const r = 0.08 + 0.30 * Math.abs(Math.cos(2 * theta));
+        pts.push({
+          x: 0.50 + r * Math.cos(theta),
+          y: 0.50 + r * Math.sin(theta)
+        });
+      }
+    } else if (type === 'keymaze') {
+      // P6: 迴紋針直角迷宮（長距離蛇形來回折返）
+      const vertices = [
+        { x: 0.12, y: 0.18 },
+        { x: 0.88, y: 0.18 },
+        { x: 0.88, y: 0.39 },
+        { x: 0.12, y: 0.39 },
+        { x: 0.12, y: 0.61 },
+        { x: 0.88, y: 0.61 },
+        { x: 0.88, y: 0.82 },
+        { x: 0.12, y: 0.82 }
+      ];
+      return resamplePolyline(vertices, N);
+    } else if (type === 'tight_spiral') {
+      // S1–S3: 密集三圈螺旋（高負荷精細控制）
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        const angle = -Math.PI / 2 + t * 6 * Math.PI;
+        const r = 0.38 * (1 - t * 0.84);
+        pts.push({
+          x: 0.50 + r * Math.cos(angle),
+          y: 0.50 + r * Math.sin(angle)
+        });
+      }
+    } else if (type === 'star_polygon') {
+      // S1–S3: 六芒星銳角折線（正三角 + 倒三角連續銳角急轉）
+      const cx = 0.50, cy = 0.50, rx = 0.33, ry = 0.38;
+      const pTop = { x: cx, y: cy - ry };
+      const pBotR = { x: cx + rx * 0.866, y: cy + ry * 0.5 };
+      const pBotL = { x: cx - rx * 0.866, y: cy + ry * 0.5 };
+      const pBot = { x: cx, y: cy + ry };
+      const pTopL = { x: cx - rx * 0.866, y: cy - ry * 0.5 };
+      const pTopR = { x: cx + rx * 0.866, y: cy - ry * 0.5 };
+      const vertices = [pTop, pBotR, pBotL, pTop, pTopR, pBot, pTopL, pTopR];
+      return resamplePolyline(vertices, N);
+    } else if (type === 'lissajous') {
+      // S4–S6: 李薩如雙頻交織軌 (3:2 頻率比，開放端點防誤判)
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        const u = t * Math.PI * 1.92;
+        pts.push({
+          x: 0.50 + 0.38 * Math.sin(3 * u + Math.PI / 2),
+          y: 0.50 + 0.36 * Math.sin(2 * u)
+        });
+      }
+    } else if (type === 'circuit_labyrinth') {
+      // S4–S6: 精密微電路迷宮（高密度多向直角轉折與外圍至核心路徑）
+      const vertices = [
+        { x: 0.10, y: 0.14 },
+        { x: 0.90, y: 0.14 },
+        { x: 0.90, y: 0.86 },
+        { x: 0.10, y: 0.86 },
+        { x: 0.10, y: 0.32 },
+        { x: 0.72, y: 0.32 },
+        { x: 0.72, y: 0.68 },
+        { x: 0.28, y: 0.68 },
+        { x: 0.28, y: 0.50 },
+        { x: 0.54, y: 0.50 }
+      ];
+      return resamplePolyline(vertices, N);
     }
-    return pts;
+
+    return { pts, turnNodes };
   }
 
   function computePathPx() {
@@ -785,56 +1051,95 @@
 
     if (pathPx.length < 2) return;
 
+    // 外軌邊界
     bgCtx.beginPath();
     pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
     bgCtx.lineWidth = pathWidthPx * 2;
     bgCtx.lineCap = 'round';
     bgCtx.lineJoin = 'round';
-    bgCtx.strokeStyle = '#e2e8f0';
+    bgCtx.strokeStyle = '#cbd5e1';
     bgCtx.stroke();
 
+    // 內軌通道
     bgCtx.beginPath();
     pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
     bgCtx.lineWidth = Math.max(4, pathWidthPx * 2 - 4);
-    bgCtx.strokeStyle = 'rgba(2,132,199,0.10)';
+    bgCtx.strokeStyle = '#f0f9ff';
     bgCtx.stroke();
 
+    // 中線引導
     if (showCenterLine) {
-      bgCtx.setLineDash([8, 8]);
+      bgCtx.setLineDash([7, 7]);
       bgCtx.beginPath();
       pathPx.forEach((p, i) => i === 0 ? bgCtx.moveTo(p.x, p.y) : bgCtx.lineTo(p.x, p.y));
       bgCtx.lineWidth = 2;
-      bgCtx.strokeStyle = 'rgba(100,116,139,0.45)';
+      bgCtx.strokeStyle = 'rgba(2,132,199,0.45)';
       bgCtx.stroke();
       bgCtx.setLineDash([]);
     }
 
-    const start = pathPx[0];
-    bgCtx.beginPath();
-    bgCtx.arc(start.x, start.y, pathWidthPx + 8, 0, 2 * Math.PI);
-    bgCtx.fillStyle = 'rgba(5,150,105,0.15)';
-    bgCtx.fill();
-    bgCtx.beginPath();
-    bgCtx.arc(start.x, start.y, pathWidthPx, 0, 2 * Math.PI);
-    bgCtx.fillStyle = '#059669';
-    bgCtx.fill();
-    bgCtx.fillStyle = '#fff';
-    bgCtx.font = 'bold 14px -apple-system, sans-serif';
-    bgCtx.textAlign = 'center';
-    bgCtx.textBaseline = 'middle';
-    bgCtx.fillText('起', start.x, start.y);
+    // 轉折節點與方向小箭頭提示（協助高難度轉角煞車與方向規劃）
+    if (showTurnMarkers) {
+      // 1) 頂點轉折黃點
+      turnNodeIndices.forEach((idx, order) => {
+        const pt = pathPx[idx];
+        if (!pt) return;
+        bgCtx.beginPath();
+        bgCtx.arc(pt.x, pt.y, Math.max(4, pathWidthPx * 0.28), 0, Math.PI * 2);
+        bgCtx.fillStyle = 'rgba(245, 158, 11, 0.85)';
+        bgCtx.fill();
+      });
 
+      // 2) 沿途方向小箭頭（每 22% 進度繪製一個）
+      [0.2, 0.45, 0.7, 0.88].forEach(ratio => {
+        const idx = Math.min(pathPx.length - 2, Math.max(1, Math.floor(ratio * (pathPx.length - 1))));
+        const p0 = pathPx[idx];
+        const p1 = pathPx[idx + 1];
+        const angle = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+        const arrowLen = Math.max(7, Math.min(12, pathWidthPx * 0.45));
+        bgCtx.save();
+        bgCtx.translate(p0.x, p0.y);
+        bgCtx.rotate(angle);
+        bgCtx.beginPath();
+        bgCtx.moveTo(arrowLen * 0.6, 0);
+        bgCtx.lineTo(-arrowLen * 0.5, -arrowLen * 0.45);
+        bgCtx.lineTo(-arrowLen * 0.5, arrowLen * 0.45);
+        bgCtx.closePath();
+        bgCtx.fillStyle = 'rgba(2, 132, 199, 0.55)';
+        bgCtx.fill();
+        bgCtx.restore();
+      });
+    }
+
+    // 終點（先畫終點，確保起點與終點鄰近時起點在最上層可見）
     const end = pathPx[pathPx.length - 1];
+    const markerR = Math.max(13, pathWidthPx * 0.95);
     bgCtx.beginPath();
-    bgCtx.arc(end.x, end.y, pathWidthPx + 8, 0, 2 * Math.PI);
-    bgCtx.fillStyle = 'rgba(217,119,6,0.15)';
+    bgCtx.arc(end.x, end.y, markerR + 6, 0, 2 * Math.PI);
+    bgCtx.fillStyle = 'rgba(217,119,6,0.18)';
     bgCtx.fill();
     bgCtx.beginPath();
-    bgCtx.arc(end.x, end.y, pathWidthPx, 0, 2 * Math.PI);
+    bgCtx.arc(end.x, end.y, markerR, 0, 2 * Math.PI);
     bgCtx.fillStyle = '#d97706';
     bgCtx.fill();
     bgCtx.fillStyle = '#fff';
+    bgCtx.font = 'bold 13px -apple-system, sans-serif';
+    bgCtx.textAlign = 'center';
+    bgCtx.textBaseline = 'middle';
     bgCtx.fillText('終', end.x, end.y);
+
+    // 起點
+    const start = pathPx[0];
+    bgCtx.beginPath();
+    bgCtx.arc(start.x, start.y, markerR + 6, 0, 2 * Math.PI);
+    bgCtx.fillStyle = 'rgba(5,150,105,0.18)';
+    bgCtx.fill();
+    bgCtx.beginPath();
+    bgCtx.arc(start.x, start.y, markerR, 0, 2 * Math.PI);
+    bgCtx.fillStyle = '#059669';
+    bgCtx.fill();
+    bgCtx.fillStyle = '#fff';
+    bgCtx.fillText('起', start.x, start.y);
   }
 
   function drawUserTrace(currentPos, currentInBounds) {
@@ -853,7 +1158,7 @@
       drawCtx.beginPath();
       drawCtx.moveTo(s0.nx * W, s0.ny * H);
       drawCtx.lineTo(s1.nx * W, s1.ny * H);
-      drawCtx.strokeStyle = inBounds ? 'rgba(2,132,199,0.85)' : 'rgba(220,38,38,0.85)';
+      drawCtx.strokeStyle = inBounds ? 'rgba(2,132,199,0.88)' : 'rgba(220,38,38,0.88)';
       drawCtx.lineWidth = 4;
       drawCtx.lineCap = 'round';
       drawCtx.lineJoin = 'round';
@@ -865,38 +1170,64 @@
 
   function drawCursor(x, y, inBounds) {
     drawCtx.beginPath();
-    drawCtx.arc(x, y, 14, 0, 2 * Math.PI);
-    drawCtx.fillStyle = inBounds ? 'rgba(2,132,199,0.2)' : 'rgba(220,38,38,0.25)';
+    drawCtx.arc(x, y, 13, 0, 2 * Math.PI);
+    drawCtx.fillStyle = inBounds ? 'rgba(2,132,199,0.22)' : 'rgba(220,38,38,0.26)';
     drawCtx.fill();
     drawCtx.beginPath();
-    drawCtx.arc(x, y, 7, 0, 2 * Math.PI);
+    drawCtx.arc(x, y, 6.5, 0, 2 * Math.PI);
     drawCtx.fillStyle = inBounds ? '#0284c7' : '#dc2626';
     drawCtx.fill();
     drawCtx.beginPath();
-    drawCtx.arc(x, y, 3, 0, 2 * Math.PI);
+    drawCtx.arc(x, y, 2.5, 0, 2 * Math.PI);
     drawCtx.fillStyle = '#fff';
     drawCtx.fill();
   }
 
   /* ============================================================
-     8. 追蹤核心
+     8. 序列窗口追蹤核心（支援 ∞ 字、幸運草、六芒星、李薩如交叉路徑）
      ============================================================ */
-  function findNearestDist(x, y) {
-    let minDist = Infinity;
-    let nearestIdx = 0;
-    for (let i = 0; i < pathPx.length; i++) {
+  function findNearestDistSequential(x, y) {
+    // 優先在目前序列進度附近窗口搜尋，避免交叉路口或鄰近軌道跳號誤判完成
+    const windowRadius = Math.max(35, Math.round(pathPx.length * 0.16));
+    const searchStart = Math.max(0, maxProgressIdx - Math.round(windowRadius * 0.4));
+    const searchEnd = Math.min(pathPx.length - 1, maxProgressIdx + windowRadius);
+
+    let minWindowDist = Infinity;
+    let bestWindowIdx = maxProgressIdx;
+    for (let i = searchStart; i <= searchEnd; i++) {
       const dx = pathPx[i].x - x;
       const dy = pathPx[i].y - y;
-      const d = Math.sqrt(dx * dx + dy * dy);
-      if (d < minDist) { minDist = d; nearestIdx = i; }
+      const d = Math.hypot(dx, dy);
+      if (d < minWindowDist) {
+        minWindowDist = d;
+        bestWindowIdx = i;
+      }
     }
-    return { dist: minDist, idx: nearestIdx };
+
+    // 同時計算全路徑最近距離作為出界容錯備援
+    let minGlobalDist = minWindowDist;
+    for (let i = 0; i < pathPx.length; i++) {
+      if (i >= searchStart && i <= searchEnd) continue;
+      const dx = pathPx[i].x - x;
+      const dy = pathPx[i].y - y;
+      const d = Math.hypot(dx, dy);
+      if (d < minGlobalDist) minGlobalDist = d;
+    }
+
+    // 若在序列窗口內合理距離，推進 maxProgressIdx
+    if (minWindowDist <= pathWidthPx * 2.5 && bestWindowIdx >= maxProgressIdx) {
+      maxProgressIdx = bestWindowIdx;
+    }
+
+    return {
+      dist: Math.min(minWindowDist, minGlobalDist),
+      idx: maxProgressIdx
+    };
   }
 
   function computeCurrentCompletion() {
     if (samples.length === 0 || pathPx.length < 2) return 0;
-    const last = samples[samples.length - 1];
-    const ratio = last.nearestIdx / (pathPx.length - 1);
+    const ratio = maxProgressIdx / (pathPx.length - 1);
     return Math.min(100, Math.max(0, Math.round(ratio * 100)));
   }
 
@@ -906,7 +1237,7 @@
     const now = performance.now();
     const t = now - startTime;
 
-    const near = findNearestDist(x, y);
+    const near = findNearestDistSequential(x, y);
     const minDist = near.dist;
     const nearestIdx = near.idx;
     const isInBounds = minDist <= pathWidthPx;
@@ -943,10 +1274,13 @@
       lastSampleT = t;
     }
 
+    // 必須序列進度已達 85% 以上且接近終點才判定到達終點（避免起終點鄰近形狀誤觸完成）
     const endP = pathPx[pathPx.length - 1];
-    const dxE = x - endP.x;
-    const dyE = y - endP.y;
-    if (Math.sqrt(dxE * dxE + dyE * dyE) <= pathWidthPx * 1.6) {
+    const distToEnd = Math.hypot(x - endP.x, y - endP.y);
+    const progressRatio = maxProgressIdx / Math.max(1, pathPx.length - 1);
+
+    if (progressRatio >= 0.85 && distToEnd <= Math.max(16, pathWidthPx * 1.4)) {
+      maxProgressIdx = pathPx.length - 1;
       tracing = false;
       if (outStartTime > 0) { outDuration += Math.max(0, t - outStartTime); outStartTime = 0; }
       drawUserTrace({ x, y }, isInBounds);
@@ -964,18 +1298,18 @@
     }
 
     drawUserTrace({ x, y }, isInBounds);
-    updateHUD(minDist, isInBounds);
+    updateHUD();
 
     if (!isInBounds) {
       el.feedbackStrip.className = 'feedback-strip fb-miss';
       el.feedbackStrip.textContent = '⚠️ 超出軌跡！請回到軌跡內（偏離 ' + Math.round(minDist) + ' px）';
     } else {
       el.feedbackStrip.className = 'feedback-strip';
-      el.feedbackStrip.textContent = '保持穩定，沿軌跡前進（偏離 ' + Math.round(minDist) + ' px）';
+      el.feedbackStrip.textContent = '保持穩定，沿軌跡前進（偏離 ' + Math.round(minDist) + ' px｜進度 ' + computeCurrentCompletion() + '%）';
     }
   }
 
-  function updateHUD(currentDist, inBounds) {
+  function updateHUD() {
     if (runState !== 'running') return;
     const elapsed = performance.now() - startTime;
     el.liveTime.textContent = fmtSec(elapsed) + 's';
@@ -1054,6 +1388,7 @@
     runState = 'idle';
 
     samples = [];
+    maxProgressIdx = 0;
     outEvents = 0;
     outDuration = 0;
     outStartTime = 0;
@@ -1067,7 +1402,10 @@
     lastPointerPos = null;
     pausedByUp = false;
 
-    pathPoints = generatePath(cfg.path, 200);
+    const gen = generatePath(cfg.path);
+    pathPoints = gen.pts;
+    turnNodeIndices = gen.turnNodes || [];
+    updateStageInfo();
     computePathPx();
     drawBackground();
     drawCtx.clearRect(0, 0, canvasSize.w, canvasSize.h);
@@ -1092,6 +1430,7 @@
     if (runState === 'countdown') return;
 
     samples = [];
+    maxProgressIdx = 0;
     outEvents = 0;
     outDuration = 0;
     outStartTime = 0;
@@ -1179,7 +1518,7 @@
     soundComplete();
 
     clearReportTimer();
-    reportTimer = setTimeout(showReport, 500);
+    reportTimer = setTimeout(() => showReport(reachedEnd), 500);
   }
 
   function stopTracing() {
@@ -1230,7 +1569,7 @@
       const start = pathPx[0];
       const dx = x - start.x;
       const dy = y - start.y;
-      if (Math.sqrt(dx * dx + dy * dy) > pathWidthPx * 2.2) {
+      if (Math.sqrt(dx * dx + dy * dy) > Math.max(24, pathWidthPx * 2.2)) {
         showToast('請從綠色起點開始');
         el.feedbackStrip.className = 'feedback-strip fb-miss';
         el.feedbackStrip.textContent = '⚠️ 請從綠色起點按下開始滑動';
@@ -1286,7 +1625,7 @@
   }
 
   /* ============================================================
-     12. 報告與 SOAP
+     12. 報告與 SOAP（納入學段與核心訓練目標）
      ============================================================ */
   function buildSoapText(ctx) {
     const {
@@ -1295,12 +1634,12 @@
     } = ctx;
 
     const today = new Date().toISOString().split('T')[0];
-    const pathLabel = PATH_LABEL[cfg.path];
+    const meta = PATH_META[cfg.path] || PATH_META.circle;
     const diffLabel = DIFFICULTY[cfg.diff].label;
     const modeLabel = MODE_LABEL[cfg.mode];
 
-    const setupLine = `訓練設定：${pathLabel}｜${diffLabel}｜${modeLabel}｜` +
-      `軌跡寬度 ${Math.round(pathWidthPx * 2)} px（中線引導${showCenterLine ? '開啟' : '關閉'}）`;
+    const setupLine = `訓練設定：${meta.label}（適用學段：${meta.stage}）｜${diffLabel}｜${modeLabel}｜` +
+      `軌跡寬度 ${Math.round(pathWidthPx * 2)} px（中線引導${showCenterLine ? '開啟' : '關閉'}｜轉折節點${showTurnMarkers ? '開啟' : '關閉'}）`;
 
     const perfParts = [];
     perfParts.push(`總完成時間 ${fmtSec(total)} 秒（完成度 ${completion}%${reachedEnd ? '，已達終點' : '，未達終點'}）`);
@@ -1325,9 +1664,9 @@
       const maxSeg = Math.max(outDist.early, outDist.mid, outDist.late);
       if (maxSeg >= Math.ceil(outEvents / 2) && outEvents >= 2) {
         const seg = outDist.early === maxSeg ? '前段'
-                  : outDist.mid === maxSeg   ? '中段（多為轉折處）'
+                  : outDist.mid === maxSeg   ? '中段（多為高曲率或轉折交叉處）'
                   : '後段';
-        errParts.push(`出界集中於${seg}，反映該段軌跡的控制難度較高`);
+        errParts.push(`出界集中於${seg}，反映該段軌跡的視動控制負荷較高`);
       } else {
         errParts.push('出界分布相對分散');
       }
@@ -1335,31 +1674,31 @@
 
     if (fatigue) {
       if (fatigue.change < -20) {
-        errParts.push(`速度前段 ${Math.round(fatigue.earlyAvg)} px/s → 後段 ${Math.round(fatigue.lateAvg)} px/s（下降 ${Math.round(-fatigue.change)} px/s，可能為疲勞或小心度提升）`);
+        errParts.push(`速度前段 ${Math.round(fatigue.earlyAvg)} px/s → 後段 ${Math.round(fatigue.lateAvg)} px/s（下降 ${Math.round(-fatigue.change)} px/s，可能為遠端肌肉疲勞或高難度區段放慢微調）`);
       } else if (fatigue.change > 20) {
-        errParts.push(`速度前段 ${Math.round(fatigue.earlyAvg)} px/s → 後段 ${Math.round(fatigue.lateAvg)} px/s（上升 ${Math.round(fatigue.change)} px/s，可能為練習效應或末段加速）`);
+        errParts.push(`速度前段 ${Math.round(fatigue.earlyAvg)} px/s → 後段 ${Math.round(fatigue.lateAvg)} px/s（上升 ${Math.round(fatigue.change)} px/s，可能為練習效應或末段衝動加速）`);
       } else {
         errParts.push(`前後段速度穩定（${Math.round(fatigue.earlyAvg)} → ${Math.round(fatigue.lateAvg)} px/s）`);
       }
     }
 
     if (speedCv > 50) {
-      errParts.push(`速度變異係數 ${speedCv.toFixed(0)}% 偏高，反映運筆節奏不穩定，可能涉及速度控制或視覺回饋調整困難`);
+      errParts.push(`速度變異係數 ${speedCv.toFixed(0)}% 偏高，反映運筆節奏不穩定，可能涉及速度調節或轉角煞車困難`);
     }
 
     const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
 
     let obs = '';
     if (completion >= 95 && outEvents === 0 && smoothness >= 85) {
-      obs = `個案運筆控制精準穩定，全程維持於軌跡內且路徑平滑，屬理想表現。建議進階至${cfg.diff === 'hard' ? '其他軌跡類型' : '挑戰窄軌或更複雜路徑'}以維持挑戰性。`;
+      obs = `個案在「${meta.focus}」任務中表現精準穩定，全程維持於軌跡內且路徑平滑。建議進階至${cfg.diff === 'master' ? '更高學段之複合交織或微電路軌跡' : '更窄軌道（挑戰／專家級）或關閉中線／轉折引導'}以持續提升精細動作抑制控制。`;
     } else if (completion >= 90 && outEvents <= 2) {
-      obs = `個案能穩定完成整段軌跡，僅在少數位置短暫偏離，反映手眼協調與視覺回饋微調能力良好。建議持續練習並觀察不同軌跡類型的表現差異。`;
+      obs = `個案能穩定完成整段軌跡，僅在少數轉折位置短暫偏離，顯示手眼協調與視覺回饋微調能力良好。建議針對轉折處練習「預先減速再轉向」策略。`;
     } else if (outEvents >= 5 && completion >= 70) {
-      obs = `個案雖完成度良好，但出界次數偏多，反映精細動作控制與即時修正能力尚待加強。建議搭配「慢速分段追蹤」（每段間停頓）與「視覺提示預告轉折」練習，並可先降階至初階拓寬軌跡以建立信心。`;
+      obs = `個案雖完成度達標，但出界次數偏多，反映精細動作煞車與即時修正能力尚待加強。建議開啟「轉折節點」提示進行分段停頓練習，或先調寬一級軌道建立動作控制信心。`;
     } else if (completion < 70) {
-      obs = `個案未能完成整段軌跡，可能反映持續注意力、精細動作耐力或視動協調不足。建議縮短軌跡長度、使用初階寬軌，並於訓練中加入中場休息，避免疲勞累積。`;
+      obs = `個案未能完成整段軌跡，可能反映持續注意力、遠端精細耐力或高難度軌跡負荷過高。建議調降一級學段軌跡或切換至初階寬軌，並於訓練中加入中場休息。`;
     } else {
-      obs = `個案表現屬可接受範圍，建議持續以中階軌跡練習，並可在穩定後搭配「不顯示中線引導」挑戰自主控制能力。`;
+      obs = `個案表現屬可接受範圍，建議持續練習當前學段軌跡，待穩定零出界後再逐步褪除中線與轉折節點鷹架。`;
     }
 
     const obsLine = `臨床觀察：${obs}`;
@@ -1369,18 +1708,11 @@
     return [header, dateLine, setupLine, perfLine, errLine, obsLine].join('\n');
   }
 
-  function showReport() {
+  function showReport(reachedEndFlag) {
     clearReportTimer();
 
     const total = Math.max(1, endTime - startTime);
-    const reachedEnd = samples.length > 0 && (() => {
-      const endP = pathPx[pathPx.length - 1];
-      const last = samples[samples.length - 1];
-      const dx = last.nx * canvasSize.w - endP.x;
-      const dy = last.ny * canvasSize.h - endP.y;
-      return Math.sqrt(dx * dx + dy * dy) <= pathWidthPx * 1.6;
-    })();
-    const completion = computeCurrentCompletion();
+    const completion = reachedEndFlag ? 100 : computeCurrentCompletion();
     const n = samples.length;
 
     const avgDist = n > 0 ? sumDistPx / n : 0;
@@ -1399,7 +1731,7 @@
     if (userPathLenPx > 0 && idealLengthPx > 0) {
       const ratio = userPathLenPx / idealLengthPx;
       if (ratio >= 1) {
-        smoothness = Math.max(0, Math.min(100, 100 - (ratio - 1) * 60));
+        smoothness = Math.max(0, Math.min(100, 100 - (ratio - 1) * 55));
       } else {
         smoothness = Math.max(0, Math.min(100, ratio * 100));
       }
@@ -1421,7 +1753,7 @@
       total: total,
       completion: completion,
       avgDist: avgDist,
-      maxDist: maxDistPx,   // 修正：傳入 maxDistPx
+      maxDist: maxDistPx,
       outEvents: outEvents,
       outDuration: outDuration,
       speedAvg: speedStats.avg,
@@ -1429,7 +1761,7 @@
       fatigue: fatigue,
       outDist: outDist,
       smoothness: smoothness,
-      reachedEnd: reachedEnd,
+      reachedEnd: reachedEndFlag,
       distSD: distSD
     });
 
@@ -1448,7 +1780,7 @@
       speed: Math.round(speedStats.avg),
       smoothness,
       widthPx: Math.round(pathWidthPx * 2),
-      reachedEnd
+      reachedEnd: reachedEndFlag
     });
 
     renderHistory();
@@ -1490,7 +1822,7 @@
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' +
         String(d.getMinutes()).padStart(2, '0');
-      const pathLabel = PATH_LABEL[h.path] || h.path;
+      const pathLabel = PATH_META[h.path] ? PATH_META[h.path].label : h.path;
       const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label.split('（')[0] : h.diff;
       return '<tr>' +
         '<td>' + ds + '</td>' +
@@ -1506,7 +1838,7 @@
 
     el.historyTable.innerHTML =
       '<thead><tr>' +
-      '<th>時間</th><th>軌跡</th><th>難度</th><th>時間</th>' +
+      '<th>時間</th><th>軌跡（學段）</th><th>難度</th><th>時間</th>' +
       '<th>完成度</th><th>出界</th><th>平均偏離</th><th>平滑度</th>' +
       '</tr></thead><tbody>' + rows + '</tbody>';
   }
@@ -1568,6 +1900,17 @@
       } else {
         el.btnCenterLine.classList.remove('active-scaffold');
         el.btnCenterLine.textContent = '📏 中線引導：關';
+      }
+      drawBackground();
+    });
+    el.btnTurnMarkers.addEventListener('click', () => {
+      showTurnMarkers = !showTurnMarkers;
+      if (showTurnMarkers) {
+        el.btnTurnMarkers.classList.add('active-scaffold');
+        el.btnTurnMarkers.textContent = '📍 轉折節點：開';
+      } else {
+        el.btnTurnMarkers.classList.remove('active-scaffold');
+        el.btnTurnMarkers.textContent = '📍 轉折節點：關';
       }
       drawBackground();
     });
