@@ -12,6 +12,14 @@
       --primary-light: #e0f2fe;
       --primary-soft: #f0f9ff;
       --accent: #0d9488;
+      --indigo: #4f46e5;
+      --indigo-bg: #eef2ff;
+      --success: #059669;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #1e293b;
@@ -124,11 +132,16 @@
       gap: 6px;
       transition: 0.15s;
       text-decoration: none;
+      font-family: inherit;
     }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-indigo { background: var(--indigo); color: #ffffff; }
+    .btn-indigo:hover { background: #4338ca; }
     .btn-accent { background: var(--accent); color: #ffffff; }
     .btn-accent:hover { background: #0f766e; }
+    .btn-success { background: var(--success); color: #ffffff; }
+    .btn-success:hover { background: #047857; }
     .btn-outline { background: #ffffff; color: var(--primary); border: 1px solid var(--primary); }
     .btn-outline:hover { background: var(--primary-soft); }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
@@ -437,6 +450,145 @@
     .theme-vmi { background: #fce7f3; color: #be185d; }
     .theme-sr { background: #ccfbf1; color: #0f766e; }
 
+    /* 全站歷次紀錄整合日報面板 */
+    .daily-hub-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      margin-bottom: 24px;
+    }
+    .daily-hub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .daily-hub-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .daily-hub-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .daily-hub-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .hub-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .hub-kpi {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .hub-kpi .k-val {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--primary-hover);
+      font-variant-numeric: tabular-nums;
+    }
+    .hub-kpi .k-lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .report-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .report-mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: #334155;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .report-char-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .report-char-meta.over-limit {
+      color: var(--danger);
+    }
+    .daily-report-box {
+      background: var(--primary-soft);
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 15px 18px;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      color: #1e293b;
+      margin-bottom: 14px;
+    }
+    .hub-records-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    .hub-records-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .hub-records-table th, .hub-records-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .hub-records-table th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: 11px;
+    }
+    .hub-records-table tr:last-child td { border-bottom: none; }
+
     /* 6. 底部今日訓練排程列 */
     .playlist-bar {
       position: fixed;
@@ -582,6 +734,9 @@
       <span>OT 臨床治療介入互動平台</span>
     </a>
     <div class="nav-controls">
+      <button class="btn btn-indigo clinician-only" onclick="scrollToDailyHub()">
+        📊 整合日報
+      </button>
       <button class="btn btn-student-toggle" id="modeToggleBtn" onclick="toggleStudentMode()">
         🧒 切換為學生互動模式（隱藏專業標籤）
       </button>
@@ -592,7 +747,7 @@
   <div class="toolbar-bar clinician-only">
     <div class="session-meta">
       <span>🎯 <strong>本節訓練備註：</strong></span>
-      <input type="text" id="studentTagInput" class="session-input" placeholder="個案代號／年級（選填，啟動活動時自動帶入）" />
+      <input type="text" id="studentTagInput" class="session-input" placeholder="個案代號／年級（選填，啟動活動時自動帶入）" oninput="onStudentTagChange()" />
       <select id="sessionGoalSelect" class="session-input" onchange="quickFilterByGoal(this.value)">
         <option value="all">-- 快速依 IEP 訓練目標篩選 --</option>
         <option value="vp">目標：提升視覺區辨、形狀恆常與空間關係</option>
@@ -643,6 +798,69 @@
 
     <!-- 活動分類展示區 -->
     <div id="activitiesContainer"></div>
+
+    <!-- 全站跨分頁歷次紀錄整合日報 -->
+    <section class="daily-hub-panel clinician-only" id="dailyHubSection">
+      <div class="daily-hub-header">
+        <div>
+          <h2 class="daily-hub-title">📋 全站跨分頁歷次紀錄整合日報</h2>
+          <p class="daily-hub-sub">自動彙整本裝置各訓練模組歷史紀錄，整合為單一臨床日報（提供簡短版 ≤150 字與詳細版，兩者皆附臨床建議）</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="refreshDailyHub()">🔄 重新掃描紀錄</button>
+          <button type="button" class="btn btn-primary" onclick="copyDailyReport()">📋 複製日報</button>
+        </div>
+      </div>
+
+      <div class="daily-hub-controls">
+        <label style="font-size:12.5px;font-weight:700;">日期範圍：</label>
+        <select id="hubDateRangeSelect" class="session-input" onchange="refreshDailyHub()">
+          <option value="today" selected>今日紀錄</option>
+          <option value="7d">近 7 天</option>
+          <option value="all">全部歷次紀錄</option>
+        </select>
+
+        <label style="font-size:12.5px;font-weight:700;">個案篩選：</label>
+        <select id="hubStudentFilter" class="session-input" onchange="refreshDailyHub()">
+          <option value="__ALL__">全部個案／未填寫</option>
+        </select>
+
+        <button type="button" class="btn btn-secondary" onclick="toggleHubDetailRows()" id="btnToggleHubTable">👁️ 展開明細列表</button>
+      </div>
+
+      <div class="hub-summary-strip">
+        <div class="hub-kpi">
+          <div class="k-val" id="hubTotalSessions">0</div>
+          <div class="k-lbl">整合紀錄筆數</div>
+        </div>
+        <div class="hub-kpi">
+          <div class="k-val" id="hubModuleCount">0</div>
+          <div class="k-lbl">涵蓋訓練模組</div>
+        </div>
+        <div class="hub-kpi">
+          <div class="k-val" id="hubAvgAcc">—</div>
+          <div class="k-lbl">平均正確／完成度</div>
+        </div>
+        <div class="hub-kpi">
+          <div class="k-val" id="hubTotalTime">0.0s</div>
+          <div class="k-lbl">累計訓練時長</div>
+        </div>
+      </div>
+
+      <div class="report-toolbar">
+        <div class="report-mode-switch" role="group" aria-label="整合日報版本切換">
+          <button type="button" class="mode-tab-btn active" id="btnHubBrief" onclick="switchHubFormat('brief')">📝 簡短版（≤150字，含建議）</button>
+          <button type="button" class="mode-tab-btn" id="btnHubDetail" onclick="switchHubFormat('detail')">📄 詳細版（跨模組分析＋建議）</button>
+        </div>
+        <span class="report-char-meta" id="hubCharMeta">字數：0 / 150 字</span>
+      </div>
+
+      <div class="daily-report-box" id="dailyReportText"></div>
+
+      <div id="hubRecordsTableWrap" class="hub-records-table-wrap" style="display:none;">
+        <table class="hub-records-table" id="hubRecordsTable"></table>
+      </div>
+    </section>
   </main>
 
   <!-- 5. 底部今日訓練排程列 -->
@@ -697,6 +915,8 @@
   <div class="toast" id="toast"></div>
 
 <script>
+  const BRIEF_MAX_CHARS = 150;
+
   // 1. 六大職業治療訓練目標分類定義
   const CATEGORIES = [
     {
@@ -751,7 +971,6 @@
 
   // 2. 臨床訓練遊戲／活動資料庫
   const ACTIVITIES = [
-    // --- 視覺知覺與空間認知 ---
     {
       id: 'vp-constancy',
       category: 'vp',
@@ -791,8 +1010,6 @@
       rationale: '建立上下左右方位概念與空間結構分析，改善書寫部件左右顛倒及行距不齊。',
       file: 'vp-spatial.html'
     },
-
-    // --- 視覺與工作記憶 ---
     {
       id: 'wm-matrix',
       category: 'wm',
@@ -819,8 +1036,6 @@
       rationale: '訓練動態資訊更新與保留能力，改善做多步驟數學題或執行多項課室指令時「做後面忘前面」的情況。',
       file: 'wm-nback.html'
     },
-
-    // --- 執行功能與後設認知介入 (完整涵蓋 11 項執行功能向度與臨床 FOR) ---
     {
       id: 'ef-attention-radar',
       category: 'ef',
@@ -964,8 +1179,6 @@
       rationale: '基於 Toglia 動態互動架構與 CO-OP「目標-計劃-執行-檢查（Goal-Plan-Do-Check）」，培養高階自我覺察與主動糾錯能力。',
       file: 'ef-metacognition-detective.html'
     },
-
-    // --- 注意力與處理速度 ---
     {
       id: 'att-ran',
       category: 'att',
@@ -992,8 +1205,6 @@
       rationale: '建立有組織的由左至右掃描策略，減少做功課與考試時漏題、看錯符號的粗心錯誤。',
       file: 'att-cancel.html'
     },
-
-    // --- 視動整合與書寫前奏 ---
     {
       id: 'vmi-trace',
       category: 'vmi',
@@ -1033,8 +1244,6 @@
       rationale: '透過筆順序列化提示與米字格／四線格視覺鷹架，改善中英文字形筆順倒置、運筆偏離與空間配置失衡問題。',
       file: 'vmi-character-writing.html'
     },
-
-    // --- 感覺調節與社交情緒 ---
     {
       id: 'sr-breathing',
       category: 'sr',
@@ -1050,16 +1259,39 @@
     }
   ];
 
+  // 已知分頁歷史紀錄鍵名與模組對照
+  const KNOWN_HISTORY_SOURCES = [
+    { key: 'ot-vmi-char-writing-history-v1', moduleName: '中英文字形筆順與運筆訓練', domain: 'vmi', domainShort: '視動與書寫' },
+    { key: 'ot-breathing-history-v1', moduleName: '潮汐泡泡節律呼吸', domain: 'sr', domainShort: '情緒與調節' }
+  ];
+
   let selectedCategory = 'all';
   let selectedAge = 'all';
   let playlist = [];
   let pendingLaunchActivity = null;
+  let hubFormat = 'brief'; // 'brief' | 'detail'
+  let showHubTable = false;
 
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2600);
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function scrollToDailyHub() {
+    const sec = document.getElementById('dailyHubSection');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function onStudentTagChange() {
+    const val = document.getElementById('studentTagInput').value.trim();
+    const sel = document.getElementById('hubStudentFilter');
+    if (val && sel && Array.from(sel.options).some(o => o.value === val)) {
+      sel.value = val;
+    }
+    refreshDailyHub();
   }
 
   function toggleStudentMode() {
@@ -1294,9 +1526,391 @@
     window.location.href = targetUrl;
   }
 
+  /* ============================================================
+     跨分頁歷次紀錄掃描、正規化與整合日報生成
+     ============================================================ */
+  function safeReadArray(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function normalizeRecord(rawItem, sourceMeta) {
+    if (!rawItem || typeof rawItem !== 'object') return null;
+    const ts = Number(rawItem.ts || rawItem.timestamp || Date.now());
+    const student = String(rawItem.student || '').trim();
+    const key = sourceMeta.key;
+
+    if (key === 'ot-vmi-char-writing-history-v1') {
+      const acc = Number(rawItem.strokeAcc ?? rawItem.accuracy ?? 100);
+      const errs = Number(rawItem.totalErrs ?? 0);
+      const smooth = Number(rawItem.smoothness ?? 95);
+      const timeSec = Number(rawItem.totalTimeSec ?? 0);
+      const done = Number(rawItem.doneCount ?? 0);
+      const total = Number(rawItem.totalCount ?? 0);
+      const modeMap = { stroke_order: '筆順描紅', free_trace: '自由運筆', memory_write: '記憶默寫' };
+      const mLabel = modeMap[rawItem.practiceMode] || rawItem.practiceMode || '筆順運筆';
+      return {
+        ts,
+        student,
+        moduleName: sourceMeta.moduleName,
+        domainShort: sourceMeta.domainShort,
+        metricScore: acc,
+        metricLabel: `筆順準${acc}%`,
+        detailText: `${mLabel}｜完成${done}/${total}字、錯/出界${errs}次、平滑${smooth}%`,
+        timeSec: isFinite(timeSec) ? timeSec : 0,
+        errs,
+        deltaSam: null,
+        raw: rawItem
+      };
+    }
+
+    if (key === 'ot-breathing-history-v1') {
+      const cycles = Number(rawItem.cycles ?? 0);
+      const totalCycles = Math.max(1, Number(rawItem.totalCycles ?? 1));
+      const compPct = Math.min(100, Math.round((cycles / totalCycles) * 100));
+      const timeSec = Number((Number(rawItem.total ?? 0) / 1000).toFixed(1));
+      const delta = Number(rawItem.delta ?? 0);
+      const deltaStr = delta > 0 ? `+${delta}` : String(delta);
+      const pLabel = rawItem.pattern === '478' ? '4-7-8' : (rawItem.pattern === 'deep' ? '5-2-6' : '4-4-4-4');
+      return {
+        ts,
+        student,
+        moduleName: sourceMeta.moduleName,
+        domainShort: sourceMeta.domainShort,
+        metricScore: compPct,
+        metricLabel: `完成${compPct}%`,
+        detailText: `${pLabel}｜${cycles}/${totalCycles}循、情緒${rawItem.preSam ?? '-'}→${rawItem.postSam ?? '-'}(${deltaStr})`,
+        timeSec: isFinite(timeSec) ? timeSec : 0,
+        errs: 0,
+        deltaSam: delta,
+        raw: rawItem
+      };
+    }
+
+    const score = Number(rawItem.accuracy ?? rawItem.scorePct ?? rawItem.strokeAcc ?? 85);
+    const timeSec = Number(rawItem.totalTimeSec ?? (rawItem.total ? Number(rawItem.total) / 1000 : 0));
+    return {
+      ts,
+      student,
+      moduleName: sourceMeta.moduleName,
+      domainShort: sourceMeta.domainShort,
+      metricScore: isFinite(score) ? score : 80,
+      metricLabel: `${isFinite(score) ? score : 80}%`,
+      detailText: rawItem.summary || '已完成訓練回合',
+      timeSec: isFinite(timeSec) ? timeSec : 0,
+      errs: Number(rawItem.totalErrs ?? rawItem.errors ?? 0),
+      deltaSam: null,
+      raw: rawItem
+    };
+  }
+
+  function collectAllCrossPageRecords() {
+    const discoveredKeys = new Map();
+    KNOWN_HISTORY_SOURCES.forEach(s => discoveredKeys.set(s.key, s));
+
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('ot-') && k.includes('history') && !discoveredKeys.has(k)) {
+          const slug = k.replace(/^ot-/, '').replace(/-history.*$/, '');
+          discoveredKeys.set(k, {
+            key: k,
+            moduleName: slug || '訓練模組',
+            domain: 'general',
+            domainShort: '臨床訓練'
+          });
+        }
+      }
+    } catch (e) {}
+
+    const all = [];
+    discoveredKeys.forEach((meta, key) => {
+      const list = safeReadArray(key);
+      list.forEach(item => {
+        const norm = normalizeRecord(item, meta);
+        if (norm) all.push(norm);
+      });
+    });
+
+    all.sort((a, b) => b.ts - a.ts);
+    return all;
+  }
+
+  function filterRecordsByControls(allRecords) {
+    const rangeSel = document.getElementById('hubDateRangeSelect');
+    const stuSel = document.getElementById('hubStudentFilter');
+    const range = rangeSel ? rangeSel.value : 'today';
+    const stuVal = stuSel ? stuSel.value : '__ALL__';
+
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+
+    return allRecords.filter(r => {
+      if (range === 'today' && r.ts < startOfToday) return false;
+      if (range === '7d' && r.ts < sevenDaysAgo) return false;
+      if (stuVal && stuVal !== '__ALL__' && (r.student || '未填寫') !== stuVal) return false;
+      return true;
+    });
+  }
+
+  function syncStudentFilterOptions(allRecords) {
+    const sel = document.getElementById('hubStudentFilter');
+    const tagInput = document.getElementById('studentTagInput');
+    if (!sel) return;
+
+    const prevVal = sel.value;
+    const names = new Set();
+    allRecords.forEach(r => names.add(r.student || '未填寫'));
+    const typedTag = tagInput ? tagInput.value.trim() : '';
+    if (typedTag) names.add(typedTag);
+
+    const opts = ['<option value="__ALL__">全部個案／未填寫</option>'];
+    Array.from(names).sort().forEach(n => {
+      opts.push(`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`);
+    });
+    sel.innerHTML = opts.join('');
+
+    if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+      sel.value = prevVal;
+    } else if (typedTag && Array.from(sel.options).some(o => o.value === typedTag)) {
+      sel.value = typedTag;
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function buildClinicalAdvice(records, avgScore, totalErrs, samDeltas) {
+    if (!records.length) {
+      return '建議先完成 1～2 項訓練活動並建立基線，再依個案專注與動作表現調整難度與視覺鷹架。';
+    }
+    const advices = [];
+    if (avgScore < 75 || totalErrs >= 4) {
+      advices.push('目前整體準確率或出界/錯筆次數偏高，建議先下調難度、增加視覺提示與分步鷹架，優先建立成功經驗。');
+    } else if (avgScore >= 90 && totalErrs === 0) {
+      advices.push('整體表現穩定度佳，建議適度升階難度、縮減提示或加入干擾／默寫情境以促進類化。');
+    } else {
+      advices.push('維持現行訓練節奏與視覺鷹架，針對易出錯步驟加強動作前停頓與慢速示範。');
+    }
+
+    if (samDeltas.length > 0) {
+      const avgSamDelta = samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length;
+      if (avgSamDelta > 0) {
+        advices.push('節律呼吸後主觀情緒呈正向放鬆，可作為課堂轉銜或情緒升溫前的自我調節策略。');
+      } else if (avgSamDelta < 0) {
+        advices.push('呼吸後情緒分數略降，建議縮短循環數或改採自然節律並留意身體舒適度。');
+      }
+    }
+    return advices.join(' ');
+  }
+
+  function buildBriefAdviceTag(records, avgScore, totalErrs, samDeltas) {
+    if (!records.length) return '先完成訓練建立基線';
+    if (avgScore < 75 || totalErrs >= 4) return '降難度加提示、重穩固';
+    if (samDeltas.length > 0 && samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length > 0) {
+      return '升階挑戰並續用呼吸調節';
+    }
+    if (avgScore >= 90 && totalErrs === 0) return '升階難度或減提示促類化';
+    return '維持鷹架並強調整理與檢核';
+  }
+
+  function formatDailyReport(filtered, allRecords) {
+    const rangeSel = document.getElementById('hubDateRangeSelect');
+    const stuSel = document.getElementById('hubStudentFilter');
+    const rangeLabel = rangeSel && rangeSel.value === 'today' ? '今日'
+      : (rangeSel && rangeSel.value === '7d' ? '近7日' : '累計');
+    const stuFilter = stuSel ? stuSel.value : '__ALL__';
+    const stuText = stuFilter && stuFilter !== '__ALL__' ? `個案:${stuFilter}` : '';
+
+    const uniqueMods = Array.from(new Set(filtered.map(r => r.moduleName)));
+    const avgScore = filtered.length
+      ? Math.round(filtered.reduce((s, r) => s + r.metricScore, 0) / filtered.length)
+      : 0;
+    const totalTimeSec = filtered.reduce((s, r) => s + r.timeSec, 0).toFixed(1);
+    const totalErrs = filtered.reduce((s, r) => s + r.errs, 0);
+    const samDeltas = filtered.map(r => r.deltaSam).filter(v => typeof v === 'number' && !isNaN(v));
+
+    const detailAdvice = buildClinicalAdvice(filtered, avgScore, totalErrs, samDeltas);
+    const briefAdvice = buildBriefAdviceTag(filtered, avgScore, totalErrs, samDeltas);
+
+    if (hubFormat === 'brief') {
+      if (!filtered.length) {
+        const msg = `【OT整合日報】${rangeLabel}尚無紀錄${stuText ? `(${stuText})` : ''}。建議：${briefAdvice}。`;
+        return msg.slice(0, BRIEF_MAX_CHARS);
+      }
+      const modCount = uniqueMods.length;
+      const errPart = totalErrs > 0 ? `、錯/出界${totalErrs}` : '';
+      let brief = `【OT整合日報】${stuText ? stuText + '｜' : ''}${rangeLabel}${filtered.length}筆(${modCount}模組)均${avgScore}%${errPart}。建議：${briefAdvice}。`;
+      if (brief.length > BRIEF_MAX_CHARS) {
+        brief = `【OT整合日報】${rangeLabel}${filtered.length}筆(${modCount}模組)均${avgScore}%。建議：${briefAdvice}。`;
+      }
+      if (brief.length > BRIEF_MAX_CHARS) {
+        brief = brief.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+      }
+      return brief;
+    }
+
+    // 詳細版整合日報（含跨模組明細與臨床建議）
+    const todayStr = new Date().toISOString().split('T')[0];
+    if (!filtered.length) {
+      return [
+        `【OT 全站跨分頁整合日報（詳細版）】`,
+        `日期：${todayStr} ｜ 範圍：${rangeLabel}${stuText ? ` ｜ ${stuText}` : ''}（全裝置累計 ${allRecords.length} 筆）`,
+        `目前篩選區間內尚無已完成之訓練紀錄。`,
+        `臨床建議：${detailAdvice}`
+      ].join('\n');
+    }
+
+    const lines = filtered.slice(0, 12).map((r, idx) => {
+      const d = new Date(r.ts);
+      const tStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const sTag = r.student ? `[${r.student}] ` : '';
+      return `${idx + 1}. ${tStr} ${sTag}【${r.domainShort}｜${r.moduleName}】${r.metricLabel}（${r.detailText}，${r.timeSec}s）`;
+    });
+
+    return [
+      `【OT 全站跨分頁整合日報（詳細版）】`,
+      `日期：${todayStr} ｜ 範圍：${rangeLabel}${stuText ? ` ｜ ${stuText}` : ''}`,
+      `整合摘要：共 ${filtered.length} 筆紀錄，涵蓋 ${uniqueMods.length} 項模組（${uniqueMods.join('、')}），平均指標 ${avgScore}%，累計時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計錯/出界 ${totalErrs} 次` : ''}。`,
+      `分項訓練紀錄：\n${lines.join('\n')}`,
+      `臨床建議：${detailAdvice}`
+    ].join('\n');
+  }
+
+  function renderHubTable(filtered) {
+    const tbl = document.getElementById('hubRecordsTable');
+    if (!tbl) return;
+    if (!filtered.length) {
+      tbl.innerHTML = '<tbody><tr><td style="padding:14px;color:var(--muted);">目前篩選區間無紀錄</td></tr></tbody>';
+      return;
+    }
+    const rows = filtered.slice(0, 20).map(r => {
+      const d = new Date(r.ts);
+      const ds = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      return `<tr>
+        <td>${ds}</td>
+        <td>${escapeHtml(r.student || '未填寫')}</td>
+        <td>${escapeHtml(r.moduleName)}</td>
+        <td><strong>${escapeHtml(r.metricLabel)}</strong></td>
+        <td>${escapeHtml(r.detailText)}</td>
+        <td>${r.timeSec}s</td>
+      </tr>`;
+    }).join('');
+    tbl.innerHTML = `<thead><tr>
+      <th>時間</th><th>個案</th><th>模組</th><th>核心指標</th><th>細項</th><th>時長</th>
+    </tr></thead><tbody>${rows}</tbody>`;
+  }
+
+  function refreshDailyHub() {
+    const allRecords = collectAllCrossPageRecords();
+    syncStudentFilterOptions(allRecords);
+    const filtered = filterRecordsByControls(allRecords);
+
+    const uniqueMods = new Set(filtered.map(r => r.moduleName));
+    const avgScore = filtered.length
+      ? Math.round(filtered.reduce((s, r) => s + r.metricScore, 0) / filtered.length) + '%'
+      : '—';
+    const totalTimeSec = filtered.reduce((s, r) => s + r.timeSec, 0).toFixed(1) + 's';
+
+    const elTotal = document.getElementById('hubTotalSessions');
+    const elMods = document.getElementById('hubModuleCount');
+    const elAvg = document.getElementById('hubAvgAcc');
+    const elTime = document.getElementById('hubTotalTime');
+    if (elTotal) elTotal.textContent = filtered.length;
+    if (elMods) elMods.textContent = uniqueMods.size;
+    if (elAvg) elAvg.textContent = avgScore;
+    if (elTime) elTime.textContent = totalTimeSec;
+
+    const isBrief = hubFormat === 'brief';
+    const btnB = document.getElementById('btnHubBrief');
+    const btnD = document.getElementById('btnHubDetail');
+    if (btnB) btnB.classList.toggle('active', isBrief);
+    if (btnD) btnD.classList.toggle('active', !isBrief);
+
+    const reportText = formatDailyReport(filtered, allRecords);
+    const box = document.getElementById('dailyReportText');
+    if (box) box.textContent = reportText;
+
+    const meta = document.getElementById('hubCharMeta');
+    if (meta) {
+      if (isBrief) {
+        meta.textContent = `字數：${reportText.length} / ${BRIEF_MAX_CHARS} 字`;
+        meta.classList.toggle('over-limit', reportText.length > BRIEF_MAX_CHARS);
+      } else {
+        meta.textContent = `字數：${reportText.length} 字（詳細整合版）`;
+        meta.classList.remove('over-limit');
+      }
+    }
+
+    renderHubTable(filtered);
+  }
+
+  function switchHubFormat(fmt) {
+    if (fmt !== 'brief' && fmt !== 'detail') return;
+    hubFormat = fmt;
+    refreshDailyHub();
+  }
+  window.switchHubFormat = switchHubFormat;
+
+  function toggleHubDetailRows() {
+    showHubTable = !showHubTable;
+    const wrap = document.getElementById('hubRecordsTableWrap');
+    const btn = document.getElementById('btnToggleHubTable');
+    if (wrap) wrap.style.display = showHubTable ? 'block' : 'none';
+    if (btn) btn.textContent = showHubTable ? '🙈 收合明細列表' : '👁️ 展開明細列表';
+  }
+  window.toggleHubDetailRows = toggleHubDetailRows;
+
+  function copyDailyReport() {
+    const box = document.getElementById('dailyReportText');
+    if (!box) return;
+    const txt = box.textContent;
+    const label = hubFormat === 'brief' ? '簡短版' : '詳細版';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(
+        () => showToast(`已複製整合日報（${label}）至剪貼簿`),
+        () => fallbackCopyHub(txt, label)
+      );
+    } else {
+      fallbackCopyHub(txt, label);
+    }
+  }
+  function fallbackCopyHub(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(`已複製整合日報（${label}）`); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
+  }
+  window.refreshDailyHub = refreshDailyHub;
+  window.copyDailyReport = copyDailyReport;
+  window.scrollToDailyHub = scrollToDailyHub;
+  window.onStudentTagChange = onStudentTagChange;
+
   window.addEventListener('DOMContentLoaded', () => {
     renderCategoryPills();
     renderActivities();
+    refreshDailyHub();
+  });
+
+  window.addEventListener('focus', () => {
+    refreshDailyHub();
   });
 </script>
 </body>
