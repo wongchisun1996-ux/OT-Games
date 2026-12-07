@@ -977,8 +977,20 @@
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body)
     });
+    
+    if (!resp.ok) {
+      throw new Error('網路請求失敗，狀態碼：' + resp.status);
+    }
+    
     const json = await resp.json();
-    if (!json.ok) throw new Error(json.error || '後端請求失敗');
+    if (!json.ok) {
+      // 如果後端回傳未登入錯誤，清除本機 session 並提示
+      if (json.error && (json.error.includes('未登入') || json.error.includes('過期'))) {
+        clearAuthSession();
+        renderAuthUI();
+      }
+      throw new Error(json.error || '後端請求失敗');
+    }
     return json;
   }
 
@@ -1024,6 +1036,14 @@
   async function submitLogin() {
     const email = document.getElementById('loginEmailInput').value.trim();
     const password = document.getElementById('loginPasswordInput').value;
+    const btn = document.querySelector('#loginFormArea .btn-primary');
+    
+    if (!email || !password) {
+      showToast('請輸入帳號與密碼');
+      return;
+    }
+    if (btn) btn.disabled = true;
+
     try {
       const res = await callGasApi({ action: 'login', email, password });
       saveAuthSession({
@@ -1037,6 +1057,8 @@
       await syncAllRecordsNow();
     } catch (err) {
       showToast('登入失敗：' + err.message);
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -1357,14 +1379,30 @@
 
     if (!getGasUrl() || !getAuthSession()) {
       refreshDailyHub();
-      showToast('已重新掃描本機歷次紀錄（逾 1 年已自動清理）');
+      showToast('尚未登入或未設定 GAS 網址，僅重新整理本機紀錄');
       return;
     }
 
     try {
       for (let i = 0; i < localRecords.length; i++) {
-        await callGasApi({ action: 'saveRecord', record: localRecords[i] });
+        const r = localRecords[i];
+        await callGasApi({ 
+          action: 'saveRecord', 
+          ts: r.ts,
+          student: r.student,
+          moduleKey: r.moduleKey,
+          moduleName: r.moduleName,
+          domainShort: r.domainShort,
+          metricScore: r.metricScore,
+          metricLabel: r.metricLabel,
+          detailText: r.detailText,
+          timeSec: r.timeSec,
+          errs: r.errs,
+          deltaSam: r.deltaSam,
+          raw: r.raw 
+        });
       }
+
       const caseRes = await callGasApi({ action: 'listCases' });
       if (Array.isArray(caseRes.cases)) {
         const mergedCases = loadLocalCases();
@@ -1383,7 +1421,7 @@
         mergeCloudIntoLocalCaches(recRes.records);
       }
       refreshDailyHub();
-      showToast('已完成 Google Sheets 雙向同步（已自動清理逾 1 年紀錄）');
+      showToast('已完成 Google Sheets 雙向同步');
     } catch (err) {
       refreshDailyHub();
       showToast('雲端同步提示：' + err.message);
@@ -1601,7 +1639,6 @@
       student: r.student || ''
     }));
 
-    // 依 sourceKey 分組並刪除本機 localStorage 紀錄
     const allKeys = getAllHistoryStorageKeys();
     allKeys.forEach(k => {
       const arr = safeReadArray(k);
