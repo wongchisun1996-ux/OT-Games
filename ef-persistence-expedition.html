@@ -87,6 +87,7 @@
       justify-content: center;
       gap: 6px;
       transition: 0.15s;
+      font-family: inherit;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -164,6 +165,7 @@
       border: 1px solid #334155;
       font-size: 13px;
       font-weight: 600;
+      font-family: inherit;
     }
 
     .stats-grid {
@@ -348,6 +350,7 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      font-family: inherit;
     }
     .climb-token:hover { border-color: #38bdf8; }
     .climb-token.done {
@@ -396,20 +399,23 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.84);
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 100;
+      overflow-y: auto;
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
       background: var(--panel);
       border: 1px solid #334155;
       border-radius: 18px;
-      max-width: 540px;
+      max-width: 680px;
       width: 100%;
       padding: 22px;
+      max-height: 90dvh;
+      overflow-y: auto;
     }
     .report-grid {
       display: grid;
@@ -432,9 +438,122 @@
       border-radius: 10px;
       padding: 12px;
       font-size: 12.5px;
-      line-height: 1.6;
-      margin-bottom: 16px;
+      line-height: 1.65;
+      margin-bottom: 14px;
     }
+
+    /* SOAP 模式切換列 */
+    .soap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .soap-mode-switch {
+      display: inline-flex;
+      background: var(--panel-dark);
+      border: 1px solid #334155;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .soap-char-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .soap-char-meta.over-limit {
+      color: #f87171;
+    }
+    .soap-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.6;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    /* 歷次紀錄面板 */
+    .history-panel {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .history-panel h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 8px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .history-table th, .history-table td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .history-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #d97706;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transform: translateY(60px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
@@ -570,20 +689,67 @@
           <div class="lbl">總投入時長</div>
         </div>
       </div>
+
       <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+
+      <!-- 歷次紀錄（本裝置） -->
+      <div class="history-panel clinician-only" id="historyPanel" style="display:none;">
+        <h4>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h4>
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable"></table>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn btn-ghost" onclick="refreshSoapFromHistory()">🔄 依目前紀錄重新彙整 SOAP</button>
+          <button type="button" class="btn btn-ghost" onclick="clearHistory()">清除本裝置紀錄</button>
+        </div>
+      </div>
+
+      <!-- SOAP 紀錄輸出 -->
+      <div class="clinician-only">
+        <div class="soap-toolbar">
+          <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+            <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+            <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="copySoapRecord()">📋 複製 SOAP</button>
+          </div>
+        </div>
+        <textarea class="soap-textarea" id="soapText" readonly></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
         <button class="btn btn-primary" onclick="closeModal(); startSession();">再挑戰一次遠征</button>
       </div>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
 <script>
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
-  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
-  if (urlParams.get('student')) {
-    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  const BRIEF_MAX_CHARS = 150;
+  const HISTORY_KEY = 'ot-ef-endurance-climb-history-v1';
+  const MAX_HISTORY = 20;
+
+  const DIFF_SHORT = {
+    easy: '初階',
+    medium: '進階',
+    hard: '挑戰'
+  };
+
+  const rawParams = new URLSearchParams(window.location.search);
+  const rawStudent = (rawParams.get('student') || '').trim();
+  const studentLabel = rawStudent ? decodeURIComponent(rawStudent).slice(0, 24) : '';
+  if (rawParams.get('diff') && ['easy', 'medium', 'hard'].includes(rawParams.get('diff'))) {
+    document.getElementById('diffSelect').value = rawParams.get('diff');
+  }
+  if (rawParams.get('mode') && ['practice', 'timed'].includes(rawParams.get('mode'))) {
+    document.getElementById('modeSelect').value = rawParams.get('mode');
+  }
+  if (studentLabel) {
+    document.getElementById('studentBadge').textContent = `個案：${studentLabel}`;
   }
 
   const DISTRACTORS = [
@@ -608,6 +774,17 @@
   let timerInterval = null;
   let distractorTimer = null;
   let isActive = false;
+
+  let lastSessionSnapshot = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2400);
+  }
 
   function toggleStudentMode() {
     const isStudent = document.body.classList.toggle('student-mode');
@@ -789,7 +966,151 @@
     }
   }
 
+  function getScopedRecords(current, allHistory) {
+    const curStu = current.student || studentLabel;
+    const scoped = curStu
+      ? allHistory.filter(r => (r.student || '') === curStu)
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(current, allHistory) {
+    const dShort = DIFF_SHORT[current.diff] || current.diff || '';
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    const trendPart = n > 1
+      ? `累計${n}次均抗擾${(records.reduce((s, r) => s + (Number(r.resistRate) || 0), 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = current.resistRate < 75
+      ? '減少環境干擾並設分段小目標'
+      : (current.slipErrors >= 4
+        ? '中後期搭微休息與順序檢核'
+        : '維持多階段持續投入與抗干擾');
+
+    const stuPart = current.student ? `(${current.student})` : '';
+    let text = `【OT持續耐力】${stuPart}${dShort}｜完${current.completionRate}%、抗擾${current.resistRate}%、耗${Number(current.elapsedSec).toFixed(1)}s。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT持續耐力】${dShort}｜完${current.completionRate}%、抗擾${current.resistRate}%、耗${Number(current.elapsedSec).toFixed(1)}s。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(current, allHistory) {
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：遠征完成率 ${current.completionRate}%（${current.completedSteps}/${current.grandTotalSteps} 步）、抗干擾成功率 ${current.resistRate}%、總投入時長 ${Number(current.elapsedSec).toFixed(1)}s。`
+      ].join('\n');
+    }
+
+    const meanComp = (records.reduce((s, r) => s + (Number(r.completionRate) || 0), 0) / n).toFixed(1);
+    const meanResist = (records.reduce((s, r) => s + (Number(r.resistRate) || 0), 0) / n).toFixed(1);
+    const meanTime = (records.reduce((s, r) => s + (Number(r.elapsedSec) || 0), 0) / n).toFixed(1);
+
+    const chronological = [...records].reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const resistDeltaFromFirst = current.resistRate - earliest.resistRate;
+    const resistDeltaFromPrev = current.resistRate - previous.resistRate;
+    const compDeltaFromFirst = current.completionRate - earliest.completionRate;
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyResist = earlySlice.reduce((s, r) => s + Number(r.resistRate || 0), 0) / earlySlice.length;
+      const recentResist = recentSlice.reduce((s, r) => s + Number(r.resistRate || 0), 0) / recentSlice.length;
+      const earlyComp = earlySlice.reduce((s, r) => s + Number(r.completionRate || 0), 0) / earlySlice.length;
+      const recentComp = recentSlice.reduce((s, r) => s + Number(r.completionRate || 0), 0) / recentSlice.length;
+
+      if (recentResist - earlyResist >= 8 || recentComp - earlyComp >= 8) {
+        trendDesc = `後期平均抗干擾率 ${recentResist.toFixed(0)}%（前期 ${earlyResist.toFixed(0)}%）、完成率 ${recentComp.toFixed(0)}%（前期 ${earlyComp.toFixed(0)}%），持續專注與抗干擾耐力呈現進步`;
+      } else if (earlyResist - recentResist >= 8 || earlyComp - recentComp >= 8) {
+        trendDesc = `後期平均抗干擾率 ${recentResist.toFixed(0)}%（前期 ${earlyResist.toFixed(0)}%）、完成率 ${recentComp.toFixed(0)}%（前期 ${earlyComp.toFixed(0)}%），可能受高頻干擾或步數增加影響`;
+      } else {
+        trendDesc = `前後期抗干擾率（${earlyResist.toFixed(0)}% → ${recentResist.toFixed(0)}%）與完成率（${earlyComp.toFixed(0)}% → ${recentComp.toFixed(0)}%）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次抗干擾成功率${resistDeltaFromPrev >= 0 ? `提升 ${resistDeltaFromPrev}%` : `變動 ${resistDeltaFromPrev}%`}（前次 ${previous.resistRate}%）`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均完成率 ${meanComp}%、平均抗干擾成功率 ${meanResist}%、平均投入時長 ${meanTime}s。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（完成 ${earliest.completionRate}%／抗擾 ${earliest.resistRate}%）完成率${compDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(compDeltaFromFirst)}%、抗擾率${resistDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(resistDeltaFromFirst)}%。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(current, allHistory) {
+    const today = new Date().toISOString().slice(0, 10);
+    const diffLabel = DIFF_SHORT[current.diff] || current.diff;
+    const modeLabel = current.mode === 'practice' ? '引導模式' : '耐力計時模式';
+    const longitudinalBlock = analyzeAllHistory(current, allHistory);
+
+    return [
+      `【OT 臨床訓練紀錄｜耐力攀登遠征隊：持續投入與抗干擾耐力】`,
+      `日期：${today}${current.student ? ` ｜ 個案：${current.student}` : ''}`,
+      `訓練設定：${diffLabel}／${modeLabel}（共 ${current.totalStages} 營地，完成 ${current.completedSteps}/${current.grandTotalSteps} 步）`,
+      `• 本次表現：遠征完成率 ${current.completionRate}%、抗干擾成功率 ${current.resistRate}%（受干擾點擊 ${current.distractorClickedCount}/${current.distractorShownCount} 次，順序失誤 ${current.slipErrors} 次）、總投入時長 ${Number(current.elapsedSec).toFixed(1)}s。`,
+      `---`,
+      `【歷次紀錄縱向整合分析】`,
+      longitudinalBlock,
+      `---`,
+      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      current.notesText
+    ].join('\n');
+  }
+
+  function renderSoapOutput(current, allHistory) {
+    const isBrief = soapFormat === 'brief';
+    document.getElementById('btnSoapBrief').classList.toggle('active', isBrief);
+    document.getElementById('btnSoapDetail').classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(current, allHistory)
+      : buildDetailSoapText(current, allHistory);
+
+    document.getElementById('soapText').value = text;
+    const len = text.length;
+    const metaEl = document.getElementById('soapCharMeta');
+
+    if (isBrief) {
+      metaEl.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+      metaEl.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+    } else {
+      metaEl.textContent = `字數：${len} 字（詳細縱向版）`;
+      metaEl.classList.remove('over-limit');
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (targetRec) {
+      renderSoapOutput(targetRec, allHistory);
+    }
+  }
+
   function finishSession() {
+    clearInterval(timerInterval);
+    clearInterval(distractorTimer);
+    isActive = false;
+
     const completionRate = grandTotalSteps > 0 ? Math.round((totalCompletedSteps / grandTotalSteps) * 100) : 0;
     const resisted = Math.max(0, distractorShownCount - distractorClickedCount);
     const resistRate = distractorShownCount > 0 ? Math.round((resisted / distractorShownCount) * 100) : 100;
@@ -800,21 +1121,127 @@
 
     let notes = [];
     if (completionRate === 100 && resistRate >= 75) {
-      notes.push('• <strong>持續專注與抗干擾耐力表現優良：</strong>能完成多階段連續任務並在干擾出現時維持目標導向，工作耐力穩定。');
+      notes.push('• 持續專注與抗干擾耐力表現優良：能完成多階段連續任務並在干擾出現時維持目標導向，工作耐力穩定。');
     } else {
       if (resistRate < 75) {
-        notes.push('• <strong>抗干擾抑制需加強：</strong>面對外部干擾提示較易中斷主任務，建議在真實學習環境減少桌面干擾物並設定「分段小目標」。');
+        notes.push('• 抗干擾抑制需加強：面對外部干擾提示較易中斷主任務，建議在真實學習環境減少桌面干擾物並設定「分段小目標」。');
       }
       if (slipErrors >= 4) {
-        notes.push('• <strong>中後期注意力波動較明顯：</strong>隨任務長度增加出現順序失誤，建議搭配階段性微休息（Micro-Break）與自我監控檢核。');
+        notes.push('• 中後期注意力波動較明顯：隨任務長度增加出現順序失誤，建議搭配階段性微休息（Micro-Break）與自我監控檢核。');
       }
       if (notes.length === 0) {
-        notes.push('• <strong>具良好基礎耐力：</strong>可逐步增加每階段步數或干擾頻率，提升長時間學業任務的續航力。');
+        notes.push('• 具良好基礎耐力：可逐步增加每階段步數或干擾頻率，提升長時間學業任務的續航力。');
       }
     }
 
-    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    const snapshot = {
+      ts: Date.now(),
+      student: studentLabel,
+      diff: document.getElementById('diffSelect').value,
+      mode: document.getElementById('modeSelect').value,
+      totalStages,
+      completedSteps: totalCompletedSteps,
+      grandTotalSteps,
+      completionRate,
+      resistRate,
+      distractorShownCount,
+      distractorClickedCount,
+      slipErrors,
+      elapsedSec: Number(elapsedSec.toFixed(1)),
+      notesText: notes.join(' ')
+    };
+
+    lastSessionSnapshot = snapshot;
+    saveHistory(snapshot);
+    const allHistory = loadHistory();
+
+    const longitudinal = analyzeAllHistory(snapshot, allHistory);
+    document.getElementById('clinicalSummaryText').innerHTML =
+      `${notes.map(n => n.replace(/^•\s*/, '• <strong>').replace('：', '：</strong>')).join('<br/>')}<br/><div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(16,185,129,0.25);">${longitudinal.replace(/\n/g, '<br/>')}</div>`;
+
+    renderSoapOutput(snapshot, allHistory);
+    renderHistory(allHistory);
+
     document.getElementById('resultModal').classList.add('open');
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const panel = document.getElementById('historyPanel');
+    if (!arr.length) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const tag = i === 0 ? ' <strong style="color:#fbbf24;">(本次)</strong>' : '';
+      return `<tr>
+        <td>${ds}${tag}</td>
+        <td>${DIFF_SHORT[h.diff] || h.diff}</td>
+        <td>${h.completionRate}%</td>
+        <td>${h.resistRate}%</td>
+        <td>${Number(h.elapsedSec).toFixed(1)}s</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('historyTable').innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>難度</th><th>完成率</th><th>抗干擾率</th><th>投入時長</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (!targetRec) {
+      showToast('目前尚無可分析的紀錄');
+      return;
+    }
+    renderSoapOutput(targetRec, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要！');
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory([]);
+    if (lastSessionSnapshot) {
+      renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
+    }
+    showToast('已清除本裝置的歷史紀錄');
+  }
+
+  async function copySoapRecord() {
+    const ta = document.getElementById('soapText');
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
+    try {
+      await navigator.clipboard.writeText(ta.value);
+    } catch (e) {
+      ta.select();
+      document.execCommand('copy');
+    }
+    showToast(`已複製${label}持續耐力 SOAP 紀錄至剪貼簿`);
   }
 
   function closeModal() {
