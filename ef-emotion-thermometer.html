@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>情緒溫度計與挫折煞車站｜OT 執行功能訓練</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-dark: #0b1120;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent: #10b981;
+      --zone-blue: #38bdf8;
+      --zone-green: #22c55e;
+      --zone-yellow: #facc15;
+      --zone-red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 頂部導覽 */
+    .navbar {
+      background: #070d19;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .title-group h1 { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .title-group .subtitle { font-size: 11px; color: #fbbf24; font-weight: 600; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(2, 132, 199, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #042f2e; }
+    .btn-accent:hover { background: #34d399; }
+    .btn-warn { background: #f59e0b; color: #1e1b08; }
+    .btn-warn:hover { background: #fbbf24; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    body.student-mode .clinician-only { display: none !important; }
+
+    /* 主版面 */
+    .main-wrap {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 920px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .for-box {
+      background: rgba(245, 158, 11, 0.12);
+      border-left: 3px solid #f59e0b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .control-group { margin-bottom: 12px; }
+    .control-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .control-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 19px; font-weight: 800; color: #34d399; }
+    .stat-val.warn { color: #fbbf24; }
+    .stat-val.danger { color: #f87171; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* 主互動舞台 */
+    .stage-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    /* 進度與階段指示條 */
+    .stage-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-dark);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .round-badge {
+      font-size: 13px;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .phase-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .phase-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .phase-pill.active {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    /* 核心工作區：左側溫度計 + 右側情境挑戰卡 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 16px;
+      align-items: stretch;
+      flex: 1;
+    }
+    @media (max-width: 680px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 視覺化情緒溫度計 (Zones of Regulation 4色分區) */
+    .thermo-card {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .thermo-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .thermo-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 270px;
+    }
+    .thermo-tube {
+      width: 28px;
+      height: 250px;
+      background: #1e293b;
+      border-radius: 999px;
+      border: 2px solid #475569;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .thermo-fill {
+      width: 100%;
+      height: 25%;
+      background: var(--zone-green);
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+    }
+    .thermo-zones-labels {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 245px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .z-lbl {
+      padding: 3px 6px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .z-red { color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
+    .z-yellow { color: #fde047; background: rgba(250, 204, 21, 0.16); }
+    .z-green { color: #86efac; background: rgba(34, 197, 94, 0.16); }
+    .z-blue { color: #7dd3fc; background: rgba(56, 189, 248, 0.16); }
+
+    .thermo-readout {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--zone-green);
+    }
+
+    /* 互動任務與情緒煞車區 */
+    .challenge-area {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 階段1：模擬挫折任務（數碼連線/排序） */
+    .frustration-task-box {
+      text-align: center;
+    }
+    .task-prompt {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+    .task-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .mini-timer-bar {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .mini-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+      transition: width 0.2s linear;
+    }
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 340px;
+      margin: 0 auto 12px auto;
+    }
+    .num-btn {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 22px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.12s;
+    }
+    .num-btn:hover { border-color: #38bdf8; }
+    .num-btn.done {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: #10b981;
+      color: #34d399;
+      pointer-events: none;
+    }
+    .num-btn.glitch {
+      animation: shakeBtn 0.35s ease;
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.25);
+    }
+    @keyframes shakeBtn {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 緊急煞車按鈕 */
+    .brake-cta-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #334155;
+    }
+    .btn-brake {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: 2px solid #fbbf24;
+      background: linear-gradient(135deg, #d97706, #b45309);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+      transition: transform 0.12s;
+    }
+    .btn-brake:active { transform: scale(0.98); }
+
+    /* 階段2：身體訊號與情緒區域辨識 */
+    .zone-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .zone-option {
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .zone-option:hover { border-color: #7dd3fc; }
+    .zone-option .z-head { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .zone-option .z-body { font-size: 11.5px; color: #cbd5e1; line-height: 1.4; }
+
+    /* 階段3：生理降溫呼吸 + 認知重評配對 */
+    .breathe-circle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .breathe-orb {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #38bdf8, #0284c7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45);
+      transition: transform 3s ease-in-out;
+    }
+    .breathe-orb.inhale { transform: scale(1.28); }
+    .breathe-orb.exhale { transform: scale(0.88); }
+
+    .reappraisal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .thought-btn {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .thought-btn:hover { border-color: #38bdf8; background: #26354d; }
+
+    /* 回饋橫幅 */
+    .feedback-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #e0f2fe;
+    }
+
+    /* 總結彈窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .report-item {
+      background: var(--panel-dark);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .report-item .num { font-size: 19px; font-weight: 800; color: #fbbf24; }
+    .report-item .lbl { font-size: 11px; color: var(--muted); }
+    .clinical-summary {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回活動中心</a>
+      <div class="title-group">
+        <h1>🌡️ 情緒溫度計與挫折煞車站</h1>
+        <div class="subtitle clinician-only">執行功能向度：情緒控制 (Emotional Control)｜Cognitive-Behavioral FOR &amp; Zones of Regulation</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="badge-chip clinician-only" id="studentBadge">個案：未指定</span>
+      <button class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 左側設定與臨床觀察 -->
+    <aside class="side-panel">
+      <div class="card clinician-only">
+        <div class="card-header">🩺 臨床參考架構 (FOR) 說明</div>
+        <div class="for-box">
+          <strong>Cognitive-Behavioral FOR &amp; Zones of Regulation：</strong><br/>
+          1. <strong>內感受與區域覺察 (Interoception)：</strong>在模擬挫折事件引發警醒度上升時，辨識當下情緒區域（藍／綠／黃／紅）。<br/>
+          2. <strong>抑制與暫停煞車 (Pause-Brake)：</strong>在情緒失控前主動按下「緊急煞車」，打斷衝動反應。<br/>
+          3. <strong>認知重評 (Cognitive Reappraisal)：</strong>將災難化念頭轉換為建設性自我對話，使溫度計回歸綠區再重新解決問題。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">⚙️ 訓練情境設定</div>
+        <div class="control-group">
+          <label for="diffSelect">難度分級（挫折誘發強度與認知選項）</label>
+          <select id="diffSelect" onchange="resetSession()">
+            <option value="easy">初階：溫和干擾＋基礎情緒區域辨識</option>
+            <option value="medium" selected>進階：突發規則改動＋生理呼吸與想法重評</option>
+            <option value="hard">挑戰：高壓限時＋多重誘惑念頭辨析（3回合）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="modeSelect">練習節奏模式</label>
+          <select id="modeSelect" onchange="resetSession()">
+            <option value="practice">引導模式（逐步提示煞車與重評步驟）</option>
+            <option value="timed">挑戰模式（計時反應與情緒穩定度評估）</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-warn" style="flex:1;" id="startBtn" onclick="startSession()">▶ 開始情境挑戰</button>
+          <button class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
+        </div>
+      </div>
+
+      <div class="card clinician-only">
+        <div class="card-header">📊 情緒調節臨床指標</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val warn" id="statBrakes">0</div>
+            <div class="stat-lbl">主動煞車次數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statZoneAcc">0%</div>
+            <div class="stat-lbl">區域覺察準確率</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statReappraise">0</div>
+            <div class="stat-lbl">有效認知重評</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statRecovered">0</div>
+            <div class="stat-lbl">成功降溫回綠區</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側互動區 -->
+    <section class="stage-panel">
+      <div class="stage-topbar">
+        <div class="round-badge" id="roundIndicator">準備階段｜共 3 個模擬情境回合</div>
+        <div class="phase-pills">
+          <span class="phase-pill active" id="pill-1">1. 遇見挫折</span>
+          <span class="phase-pill" id="pill-2">2. 掃描情緒區</span>
+          <span class="phase-pill" id="pill-3">3. 降溫與想法重評</span>
+          <span class="phase-pill" id="pill-4">4. 穩住完成</span>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- 左側視覺溫度計 -->
+        <div class="thermo-card">
+          <div class="thermo-title">🌡️ 警醒度溫度計</div>
+          <div class="thermo-body">
+            <div class="thermo-tube">
+              <div class="thermo-fill" id="thermoFill"></div>
+            </div>
+            <div class="thermo-zones-labels">
+              <div class="z-lbl z-red">🔴 紅區：失控爆發</div>
+              <div class="z-lbl z-yellow">🟡 黃區：急躁挫折</div>
+              <div class="z-lbl z-green">🟢 綠區：平靜專注</div>
+              <div class="z-lbl z-blue">🔵 藍區：疲倦低落</div>
+            </div>
+          </div>
+          <div class="thermo-readout" id="thermoStatusText">🟢 綠區 (30°C)</div>
+        </div>
+
+        <!-- 右側動態步驟舞台 -->
+        <div class="challenge-area" id="dynamicStage">
+          <div style="text-align:center; padding:40px 16px;">
+            <div style="font-size:42px; margin-bottom:10px;">🛑</div>
+            <h2 style="font-size:19px; margin-bottom:8px;">歡迎來到「情緒溫度計與挫折煞車站」</h2>
+            <p style="font-size:13.5px; color:#cbd5e1; max-width:460px; margin:0 auto 18px auto; line-height:1.6;">
+              在任務過程中，可能會突然遇到「按鈕卡住」、「題目規則改變」或「倒數加快」等令人挫折的突發狀況。<br/>
+              當你感覺溫度計升高時，請練習<strong>先按煞車 → 辨識情緒區 → 呼吸並換個想法</strong>！
+            </p>
+            <button class="btn btn-warn" style="padding:11px 22px; font-size:15px;" onclick="startSession()">🚀 開始第 1 回合挑戰</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        💡 提示：綠區是最適合學習與解決問題的狀態；進入黃區時使用「煞車鍵」最快降溫！
+      </div>
+    </section>
+  </main>
+
+  <!-- 臨床報告總結彈窗 -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <h3 style="font-size:19px; font-weight:800; margin-bottom:6px;">🌡️ 情緒控制與挫折調節｜訓練評估報告</h3>
+      <div class="report-grid">
+        <div class="report-item">
+          <div class="num" id="repBrakeRate">0%</div>
+          <div class="lbl">及時煞車成功率</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repZoneAcc">0%</div>
+          <div class="lbl">情緒區域辨識率</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repCognitive">0 / 0</div>
+          <div class="lbl">有效認知重評</div>
+        </div>
+      </div>
+      <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
+        <button class="btn btn-primary" onclick="closeModal(); startSession();">再進行一輪訓練</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
+  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
+  if (urlParams.get('student')) {
+    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  }
+
+  // 模擬挫折情境劇本庫
+  const SCENARIOS = [
+    {
+      title: '突發狀況 A：系統突然重置順序！',
+      taskInstruction: '請依序點擊數字 1 → 8 完成任務',
+      frustrationEvent: '⚠️ 哎呀！剛剛點擊太快，系統突然把題目順序全部重洗了！',
+      bodyCue: '心跳變快、眉頭皺起、手指很想用力亂按螢幕',
+      targetZone: 'yellow',
+      thoughts: [
+        { text: '「這破遊戲故意整我！我不玩了！」', valid: false, reason: '災難化與放棄想法會讓溫度衝向紅區。' },
+        { text: '「有點煩躁是正常的，我先深呼吸一口氣再重新看一次。」', valid: true, reason: '接納情緒並啟動自我調節策略！' },
+        { text: '「我一定比別人笨，怎麼每次都按錯。」', valid: false, reason: '自我貶低會增加挫折感，無助於解決問題。' }
+      ]
+    },
+    {
+      title: '突發狀況 B：倒數計時突然加速！',
+      taskInstruction: '請依序點擊數字 1 → 8 完成任務',
+      frustrationEvent: '⏰ 警報！剩餘時間突然縮短一半，而且干擾彈窗擋住了視線！',
+      bodyCue: '肩膀緊繃、呼吸變淺、感到非常心急怕來不及',
+      targetZone: 'yellow',
+      thoughts: [
+        { text: '「來不及了啦！隨便亂點一通算了！」', valid: false, reason: '衝動反應會導致更多錯誤與失控。' },
+        { text: '「時間變快讓我很緊張，但我只要專注看下一個數字就好。」', valid: true, reason: '成功將注意力拉回當下可控制的步驟！' },
+        { text: '「都是因為計時器太快才害我輸掉！」', valid: false, reason: '外部歸因無法幫助情緒降溫。' }
+      ]
+    },
+    {
+      title: '突發狀況 C：最後一步發生失誤！',
+      taskInstruction: '請依序點擊數字 1 → 8 完成任務',
+      frustrationEvent: '💥 就差最後一個數字時，按鈕突然閃爍失靈一次，退回前兩步！',
+      bodyCue: '臉部發熱、拳頭握緊、湧起一股生氣想摔平板的衝動',
+      targetZone: 'red',
+      thoughts: [
+        { text: '「氣死我了！我要用力拍桌子！」', valid: false, reason: '攻擊或破壞行為屬於紅區失控表現。' },
+        { text: '「我現在非常生氣（紅區），我需要先停下來吐氣 4 秒，再補回最後兩步。」', valid: true, reason: '精準標記紅區訊號並用生理呼吸煞車！' },
+        { text: '「反正前面都白費了，全部放棄吧。」', valid: false, reason: '全有全無思維會阻礙目標堅持力。' }
+      ]
+    }
+  ];
+
+  let currentRound = 0;
+  let totalRounds = 3;
+  let thermoTemp = 30; // 0~100
+  let nextNum = 1;
+  let frustrationTriggered = false;
+  let taskTimer = null;
+  let timeProgress = 100;
+
+  let stats = {
+    brakesUsed: 0,
+    zoneCorrect: 0,
+    zoneAttempts: 0,
+    reappraiseCorrect: 0,
+    reappraiseAttempts: 0,
+    recoveredCount: 0
+  };
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    document.getElementById('studentModeBtn').textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function setThermometer(val) {
+    thermoTemp = Math.max(10, Math.min(98, val));
+    const fill = document.getElementById('thermoFill');
+    const txt = document.getElementById('thermoStatusText');
+    fill.style.height = `${thermoTemp}%`;
+
+    if (thermoTemp < 25) {
+      fill.style.background = 'var(--zone-blue)';
+      txt.style.color = 'var(--zone-blue)';
+      txt.textContent = `🔵 藍區 (${thermoTemp}°C)`;
+    } else if (thermoTemp <= 50) {
+      fill.style.background = 'var(--zone-green)';
+      txt.style.color = 'var(--zone-green)';
+      txt.textContent = `🟢 綠區 (${thermoTemp}°C)`;
+    } else if (thermoTemp <= 78) {
+      fill.style.background = 'var(--zone-yellow)';
+      txt.style.color = 'var(--zone-yellow)';
+      txt.textContent = `🟡 黃區 (${thermoTemp}°C)`;
+    } else {
+      fill.style.background = 'var(--zone-red)';
+      txt.style.color = 'var(--zone-red)';
+      txt.textContent = `🔴 紅區 (${thermoTemp}°C)`;
+    }
+  }
+
+  function setActivePhase(step) {
+    for (let i = 1; i <= 4; i++) {
+      document.getElementById(`pill-${i}`).classList.toggle('active', i === step);
+    }
+  }
+
+  function updateStatsPanel() {
+    document.getElementById('statBrakes').textContent = stats.brakesUsed;
+    const zAcc = stats.zoneAttempts > 0 ? Math.round((stats.zoneCorrect / stats.zoneAttempts) * 100) : 0;
+    document.getElementById('statZoneAcc').textContent = `${zAcc}%`;
+    document.getElementById('statReappraise').textContent = stats.reappraiseCorrect;
+    document.getElementById('statRecovered').textContent = stats.recoveredCount;
+  }
+
+  function resetSession() {
+    clearInterval(taskTimer);
+    currentRound = 0;
+    const diff = document.getElementById('diffSelect').value;
+    totalRounds = diff === 'easy' ? 2 : 3;
+    stats = { brakesUsed: 0, zoneCorrect: 0, zoneAttempts: 0, reappraiseCorrect: 0, reappraiseAttempts: 0, recoveredCount: 0 };
+    updateStatsPanel();
+    setThermometer(32);
+    setActivePhase(1);
+    document.getElementById('roundIndicator').textContent = `準備階段｜共 ${totalRounds} 個模擬情境回合`;
+    document.getElementById('feedbackBar').textContent = '💡 提示：綠區是最適合學習與解決問題的狀態；進入黃區時使用「煞車鍵」最快降溫！';
+  }
+
+  function startSession() {
+    resetSession();
+    currentRound = 1;
+    loadRound(currentRound);
+  }
+
+  function loadRound(roundIdx) {
+    clearInterval(taskTimer);
+    setActivePhase(1);
+    setThermometer(35);
+    nextNum = 1;
+    frustrationTriggered = false;
+    timeProgress = 100;
+
+    const scenario = SCENARIOS[(roundIdx - 1) % SCENARIOS.length];
+    document.getElementById('roundIndicator').textContent = `第 ${roundIdx} / ${totalRounds} 回合｜${scenario.title}`;
+    document.getElementById('feedbackBar').textContent = '專注模式：依序點擊 1 到 8，留意突發狀況發生時的身體反應！';
+
+    const nums = [1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - 0.5);
+    const stage = document.getElementById('dynamicStage');
+    stage.innerHTML = `
+      <div class="frustration-task-box">
+        <div class="task-prompt">${scenario.taskInstruction}</div>
+        <div class="task-sub" id="taskSubMsg">目前目標數字：<strong style="color:#38bdf8; font-size:16px;">1</strong></div>
+        <div class="mini-timer-bar"><div class="mini-timer-fill" id="miniTimerFill"></div></div>
+        <div class="num-grid" id="numGrid">
+          ${nums.map(n => `<button type="button" class="num-btn" data-val="${n}" onclick="handleNumClick(${n}, this)">${n}</button>`).join('')}
+        </div>
+        <div class="brake-cta-wrap" id="brakeWrap" style="display:none;">
+          <button type="button" class="btn-brake" onclick="triggerEmotionalBrake()">
+            🛑 我感覺溫度升高了！按此啟動「情緒緊急煞車」
+          </button>
+        </div>
+      </div>
+    `;
+
+    const mode = document.getElementById('modeSelect').value;
+    const drainRate = mode === 'timed' ? 1.8 : 1.1;
+    taskTimer = setInterval(() => {
+      timeProgress -= drainRate;
+      const bar = document.getElementById('miniTimerFill');
+      if (bar) bar.style.width = `${Math.max(0, timeProgress)}%`;
+
+      // 若已觸發挫折事件但遲遲未按煞車，溫度計持續上升
+      if (frustrationTriggered && thermoTemp < 92) {
+        setThermometer(thermoTemp + 3);
+      }
+
+      if (timeProgress <= 0) {
+        clearInterval(taskTimer);
+        if (!frustrationTriggered) {
+          triggerFrustrationEvent(scenario);
+        } else {
+          document.getElementById('feedbackBar').textContent = '⚠️ 溫度計已進入高熱區！請立即按下黃色「情緒緊急煞車」按鈕暫停！';
+        }
+      }
+    }, 300);
+  }
+
+  function handleNumClick(val, btnEl) {
+    const scenario = SCENARIOS[(currentRound - 1) % SCENARIOS.length];
+
+    if (val !== nextNum) {
+      btnEl.classList.add('glitch');
+      setTimeout(() => btnEl.classList.remove('glitch'), 350);
+      setThermometer(thermoTemp + 6);
+      return;
+    }
+
+    // 在第 4 個數字時故意觸發臨床挫折事件
+    if (val === 4 && !frustrationTriggered) {
+      triggerFrustrationEvent(scenario);
+      return;
+    }
+
+    btnEl.classList.add('done');
+    nextNum++;
+    const sub = document.getElementById('taskSubMsg');
+    if (sub && nextNum <= 8) {
+      sub.innerHTML = `目前目標數字：<strong style="color:#38bdf8; font-size:16px;">${nextNum}</strong>`;
+    }
+
+    if (nextNum > 8) {
+      clearInterval(taskTimer);
+      completeRoundSuccess();
+    }
+  }
+
+  function triggerFrustrationEvent(scenario) {
+    frustrationTriggered = true;
+    const targetTemp = scenario.targetZone === 'red' ? 84 : 68;
+    setThermometer(targetTemp);
+
+    // 製造視覺干擾與重置部分進度
+    document.querySelectorAll('.num-btn').forEach(b => {
+      b.classList.remove('done');
+      b.classList.add('glitch');
+    });
+    nextNum = 1;
+    const sub = document.getElementById('taskSubMsg');
+    if (sub) {
+      sub.innerHTML = `<span style="color:#fbbf24; font-weight:800;">${scenario.frustrationEvent}</span>`;
+    }
+    const brakeWrap = document.getElementById('brakeWrap');
+    if (brakeWrap) brakeWrap.style.display = 'block';
+
+    document.getElementById('feedbackBar').textContent = '🚨 突發挫折發生！請先忍住不要亂按數字，立刻點擊下方「情緒緊急煞車」！';
+  }
+
+  function triggerEmotionalBrake() {
+    clearInterval(taskTimer);
+    stats.brakesUsed++;
+    updateStatsPanel();
+    setActivePhase(2);
+
+    const scenario = SCENARIOS[(currentRound - 1) % SCENARIOS.length];
+    document.getElementById('feedbackBar').textContent = '🛑 煞車成功！你成功停下來沒有衝動亂按，現在來掃描一下自己的身體與情緒區域。';
+
+    const stage = document.getElementById('dynamicStage');
+    stage.innerHTML = `
+      <div>
+        <div class="task-prompt">第 2 步：察覺身體訊號與情緒區域</div>
+        <div style="background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.35); padding:10px 12px; border-radius:10px; font-size:13px; margin:10px 0;">
+          <strong>身體訊號線索：</strong>${scenario.bodyCue}
+        </div>
+        <div class="task-sub">請問你現在的溫度計處於哪一個顏色區域？</div>
+        <div class="zone-choice-grid">
+          <div class="zone-option" onclick="evaluateZoneChoice('blue')">
+            <div class="z-head" style="color:#7dd3fc;">🔵 藍色區域</div>
+            <div class="z-body">想睡覺、提不起勁、動作慢吞吞</div>
+          </div>
+          <div class="zone-option" onclick="evaluateZoneChoice('green')">
+            <div class="z-head" style="color:#86efac;">🟢 綠色區域</div>
+            <div class="z-body">心情平靜、身體放鬆、準備好學習</div>
+          </div>
+          <div class="zone-option" onclick="evaluateZoneChoice('yellow')">
+            <div class="z-head" style="color:#fde047;">🟡 黃色區域</div>
+            <div class="z-body">有點急躁、挫折、緊張、控制力開始下降</div>
+          </div>
+          <div class="zone-option" onclick="evaluateZoneChoice('red')">
+            <div class="z-head" style="color:#fca5a5;">🔴 紅色區域</div>
+            <div class="z-body">非常生氣、想大叫或摔東西、幾乎失控</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function evaluateZoneChoice(chosenZone) {
+    const scenario = SCENARIOS[(currentRound - 1) % SCENARIOS.length];
+    stats.zoneAttempts++;
+    const isMatch = chosenZone === scenario.targetZone || (scenario.targetZone === 'red' && chosenZone === 'yellow');
+    if (isMatch) {
+      stats.zoneCorrect++;
+      document.getElementById('feedbackBar').textContent = '✅ 覺察得很準確！知道自己現在處於高警醒狀態，接下來進行「深呼吸降溫＋想法重評」。';
+    } else {
+      document.getElementById('feedbackBar').textContent = `💡 提示：當出現「${scenario.bodyCue}」時，代表溫度計已經升高到黃區或紅區囉！`;
+    }
+    updateStatsPanel();
+    loadRegulationPhase(scenario);
+  }
+
+  function loadRegulationPhase(scenario) {
+    setActivePhase(3);
+    const shuffledThoughts = [...scenario.thoughts].sort(() => Math.random() - 0.5);
+    const stage = document.getElementById('dynamicStage');
+
+    stage.innerHTML = `
+      <div>
+        <div class="task-prompt">第 3 步：生理呼吸降溫 ＋ 選擇有幫助的想法</div>
+        <div class="breathe-circle-wrap">
+          <div class="breathe-orb" id="breatheOrb">點擊深呼吸</div>
+          <div style="font-size:12px; color:#94a3b8; margin-top:6px;">先點擊光球跟隨吸氣吐氣一次，或直接選出能幫你冷靜的自我對話：</div>
+        </div>
+        <div class="reappraisal-list">
+          ${shuffledThoughts.map((t, idx) => `
+            <button type="button" class="thought-btn" onclick="evaluateThought(${t.valid}, '${t.reason.replace(/'/g, "\\'")}')">
+              💬 ${t.text}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    const orb = document.getElementById('breatheOrb');
+    orb.addEventListener('click', () => {
+      orb.textContent = '慢吸氣 3 秒...';
+      orb.classList.add('inhale');
+      setThermometer(thermoTemp - 12);
+      setTimeout(() => {
+        orb.textContent = '慢吐氣 4 秒...';
+        orb.classList.remove('inhale');
+        orb.classList.add('exhale');
+        setThermometer(thermoTemp - 14);
+      }, 2200);
+    });
+  }
+
+  function evaluateThought(isValid, reason) {
+    stats.reappraiseAttempts++;
+    if (!isValid) {
+      setThermometer(thermoTemp + 8);
+      document.getElementById('feedbackBar').textContent = `⚠️ ${reason} 請再選一句能幫助大腦冷靜的話！`;
+      updateStatsPanel();
+      return;
+    }
+
+    stats.reappraiseCorrect++;
+    stats.recoveredCount++;
+    setThermometer(34); // 成功降溫回歸綠區
+    updateStatsPanel();
+    setActivePhase(4);
+
+    document.getElementById('feedbackBar').textContent = `🌟 太棒了！${reason} 溫度計已回到綠區！`;
+    const stage = document.getElementById('dynamicStage');
+    stage.innerHTML = `
+      <div style="text-align:center; padding:26px 12px;">
+        <div style="font-size:44px; margin-bottom:8px;">🟢✨</div>
+        <h3 style="font-size:18px; color:#86efac; margin-bottom:8px;">溫度計成功回歸綠區！</h3>
+        <p style="font-size:13.5px; color:#e2e8f0; margin-bottom:18px; line-height:1.6;">
+          你成功在挫折發生時踩下煞車、辨識情緒區域，並用正向想法幫自己降溫。
+        </p>
+        <button class="btn btn-accent" style="padding:11px 22px; font-size:15px;" onclick="nextRoundOrFinish()">
+          ${currentRound < totalRounds ? '繼續下一回合情境 →' : '完成全部情境並檢視評估報告 📋'}
+        </button>
+      </div>
+    `;
+  }
+
+  function nextRoundOrFinish() {
+    if (currentRound < totalRounds) {
+      currentRound++;
+      loadRound(currentRound);
+    } else {
+      finishAllRounds();
+    }
+  }
+
+  function completeRoundSuccess() {
+    stats.recoveredCount++;
+    updateStatsPanel();
+    nextRoundOrFinish();
+  }
+
+  function finishAllRounds() {
+    const brakeRate = Math.min(100, Math.round((stats.brakesUsed / totalRounds) * 100));
+    const zoneAcc = stats.zoneAttempts > 0 ? Math.round((stats.zoneCorrect / stats.zoneAttempts) * 100) : 0;
+
+    document.getElementById('repBrakeRate').textContent = `${brakeRate}%`;
+    document.getElementById('repZoneAcc').textContent = `${zoneAcc}%`;
+    document.getElementById('repCognitive').textContent = `${stats.reappraiseCorrect} / ${stats.reappraiseAttempts}`;
+
+    let notes = [];
+    if (brakeRate >= 100 && stats.reappraiseAttempts === stats.reappraiseCorrect) {
+      notes.push('• <strong>情緒調節與抑制控制佳：</strong>能在突發挫折時及時暫停衝動反應，準確辨識生理警醒區域並運用認知重評策略降溫。');
+    } else {
+      if (zoneAcc < 70) {
+        notes.push('• <strong>內感受與情緒區域辨識（Zones Identification）：</strong>對身體緊繃與情緒升溫線索的覺察尚需提示，建議日常課堂搭配實體四色情緒卡片練習自我檢核。');
+      }
+      if (stats.reappraiseAttempts > stats.reappraiseCorrect) {
+        notes.push('• <strong>認知重評彈性（Cognitive Reappraisal）：</strong>在挫折情境下容易先被負向或災難化念頭吸引，建議在治療師引導下預先建立專屬的「冷靜自我對話句卡」。');
+      }
+      if (notes.length === 0) {
+        notes.push('• <strong>具基本情緒調節能力：</strong>能在結構化提示下完成煞車與呼吸降溫流程，後續可逐步調高挑戰難度以類化至真實課室。');
+      }
+    }
+
+    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    document.getElementById('resultModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+
+  window.addEventListener('DOMContentLoaded', resetSession);
+</script>
+</body>
+</html>
