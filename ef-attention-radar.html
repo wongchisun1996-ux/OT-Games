@@ -98,6 +98,7 @@
       justify-content: center;
       gap: 6px;
       transition: 0.15s;
+      font-family: inherit;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -174,6 +175,7 @@
       border: 1px solid #334155;
       font-size: 13px;
       font-weight: 600;
+      font-family: inherit;
     }
 
     /* 實時數據儀表 */
@@ -193,6 +195,7 @@
       font-size: 20px;
       font-weight: 800;
       color: #34d399;
+      font-variant-numeric: tabular-nums;
     }
     .stat-val.warn { color: #fbbf24; }
     .stat-val.danger { color: #f87171; }
@@ -289,7 +292,6 @@
       overflow: hidden;
       touch-action: manipulation;
     }
-    /* 同心圓與十字刻度 */
     .sonar-ring {
       position: absolute;
       border: 1px dashed var(--sonar-ring);
@@ -310,7 +312,6 @@
     .sonar-cross-h { width: 100%; height: 1px; top: 50%; left: 0; }
     .sonar-cross-v { width: 1px; height: 100%; left: 50%; top: 0; }
 
-    /* 掃描光束 */
     .sonar-sweep {
       position: absolute;
       inset: 0;
@@ -325,7 +326,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* 背景雜訊干擾粒子（選擇性注意干擾項） */
     .noise-blip {
       position: absolute;
       width: 6px;
@@ -340,7 +340,6 @@
       50% { opacity: 0.7; transform: scale(1.3); }
     }
 
-    /* 目標與干擾物件按鈕 */
     .sonar-blip {
       position: absolute;
       width: 58px;
@@ -374,7 +373,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* 點擊即時回饋氣泡 */
     .hit-feedback {
       position: absolute;
       font-size: 14px;
@@ -392,7 +390,6 @@
       100% { opacity: 0; transform: translate(-50%, -28px); }
     }
 
-    /* 底部操作與回饋提示 */
     .stage-footer {
       width: 100%;
       margin-top: 14px;
@@ -413,21 +410,24 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.82);
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 100;
+      overflow-y: auto;
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
       background: var(--panel);
       border: 1px solid #334155;
       border-radius: 18px;
-      max-width: 540px;
+      max-width: 680px;
       width: 100%;
       padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      max-height: 92dvh;
+      overflow-y: auto;
     }
     .modal-title {
       font-size: 19px;
@@ -451,18 +451,135 @@
       text-align: center;
       border: 1px solid var(--border);
     }
-    .report-item .num { font-size: 20px; font-weight: 800; color: #38bdf8; }
+    .report-item .num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+    }
     .report-item .lbl { font-size: 11px; color: var(--muted); }
+
+    /* SOAP 切換列與文字框 */
+    .soap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .soap-mode-switch {
+      display: inline-flex;
+      background: #0b132b;
+      border: 1px solid #334155;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .soap-char-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .soap-char-meta.over-limit {
+      color: #f87171;
+    }
+
     .clinical-summary {
-      background: rgba(16, 185, 129, 0.1);
+      background: rgba(16, 185, 129, 0.09);
       border: 1px solid rgba(16, 185, 129, 0.3);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 12px 14px;
       font-size: 12.5px;
       color: #e2e8f0;
-      line-height: 1.6;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    /* 歷次紀錄面板 */
+    .history-panel {
+      background: #0b132b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
       margin-bottom: 16px;
     }
+    .history-panel h3 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 8px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .history-table th, .history-table td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      background: #111d3a;
+    }
+    .history-table td { font-variant-numeric: tabular-nums; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
@@ -478,7 +595,7 @@
     </div>
     <div class="nav-right">
       <span class="badge-chip clinician-only" id="studentBadge">個案：未指定</span>
-      <button class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
+      <button type="button" class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
     </div>
   </header>
 
@@ -489,9 +606,9 @@
         <div class="card-header">🩺 臨床參考架構 (FOR) 說明</div>
         <div class="for-box">
           <strong>Sohlberg &amp; Mateer 注意力階層模型：</strong><br/>
-          1. <strong>持續性注意 (Sustained)：</strong>維持穩定警覺，減少漏檢（Omission Errors）。<br/>
-          2. <strong>選擇性注意 (Selective)：</strong>排除背景雜訊與相似干擾船隻，抑制誤觸（Commission Errors）。<br/>
-          3. <strong>交替性注意 (Alternating)：</strong>依聲納指令切換目標規則，評估轉換後反應延遲。
+1. <strong>持續性注意 (Sustained)：</strong>維持穩定警覺，減少漏檢（Omission Errors）。<br/>
+2. <strong>選擇性注意 (Selective)：</strong>排除背景雜訊與相似干擾船隻，抑制誤觸（Commission Errors）。<br/>
+3. <strong>交替性注意 (Alternating)：</strong>依聲納指令切換目標規則，評估轉換後反應延遲。
         </div>
       </div>
 
@@ -515,8 +632,8 @@
         </div>
 
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-accent" style="flex:1;" id="startBtn" onclick="startSession()">▶ 開始聲納監測</button>
-          <button class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
+          <button type="button" class="btn btn-accent" style="flex:1;" id="startBtn" onclick="startSession()">▶ 開始聲納監測</button>
+          <button type="button" class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
         </div>
       </div>
 
@@ -569,7 +686,7 @@
 
       <div class="stage-footer">
         <div class="status-msg" id="statusHint">提示：出現目標訊號時請快速點擊，忽略干擾物件與聲納雜訊。</div>
-        <button class="btn btn-ghost clinician-only" onclick="finishSession(true)">📋 提前結束並檢視報告</button>
+        <button type="button" class="btn btn-ghost clinician-only" onclick="finishSession(true)">📋 提前結束並檢視報告</button>
       </div>
     </section>
   </main>
@@ -592,15 +709,51 @@
           <div class="lbl">漏檢 / 誤觸次數</div>
         </div>
       </div>
-      <div class="clinical-summary clinician-only" id="clinicalInterpretation"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button class="btn btn-ghost" onclick="closeResultModal()">關閉視窗</button>
-        <button class="btn btn-primary" onclick="closeResultModal(); startSession();">再進行一輪訓練</button>
+
+      <div class="clinician-only">
+        <div class="soap-toolbar">
+          <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+            <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+            <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+          </div>
+          <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+        </div>
+
+        <div class="clinical-summary" id="clinicalInterpretation"></div>
+
+        <div class="history-panel" id="historyPanel" style="display:none;">
+          <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
+          <div class="history-table-wrap">
+            <table class="history-table" id="historyTable"></table>
+          </div>
+          <div class="history-actions">
+            <button type="button" class="btn btn-ghost" onclick="refreshSoapFromHistory()">🔄 依目前紀錄重新彙整 SOAP</button>
+            <button type="button" class="btn btn-ghost" onclick="clearHistory()">清除本裝置紀錄</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-actions">
+        <button type="button" class="btn btn-accent clinician-only" onclick="copySoapNote()">📋 複製目前版本 SOAP</button>
+        <button type="button" class="btn btn-ghost" onclick="closeResultModal()">關閉視窗</button>
+        <button type="button" class="btn btn-primary" onclick="closeResultModal(); startSession();">再進行一輪訓練</button>
       </div>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
 <script>
+  const BRIEF_MAX_CHARS = 150;
+  const HISTORY_KEY = 'ot-sonar-attention-history-v1';
+  const MAX_HISTORY = 20;
+
+  const DIFF_SHORT = {
+    'easy': '初階',
+    'medium': '進階',
+    'hard': '挑戰'
+  };
+
   // URL 參數初始化
   const urlParams = new URLSearchParams(window.location.search);
   const initDiff = urlParams.get('diff');
@@ -617,7 +770,6 @@
     document.getElementById('studentBadge').textContent = `個案：${studentName}`;
   }
 
-  // 聲納物件庫（含類別與屬性）
   const ENTITIES = [
     { id: 'ship_blue', icon: '🚢', label: '藍鯨貨輪', group: 'ship', color: 'blue' },
     { id: 'sub_yellow', icon: '🚤', label: '黃蜂快艇', group: 'ship', color: 'yellow' },
@@ -658,10 +810,10 @@
     }
   ];
 
-  // 狀態變數
   let isRunning = false;
   let timeLeft = 60;
   let totalDuration = 60;
+  let elapsedSeconds = 0;
   let currentRule = RULES[0];
   let ruleSwitchCount = 0;
   let countdownTimer = null;
@@ -669,7 +821,6 @@
   let activeBlips = new Map();
   let blipCounter = 0;
 
-  // 臨床指標紀錄
   let metrics = {
     hits: 0,
     omissions: 0,
@@ -679,7 +830,9 @@
     lastSwitchTimestamp: 0
   };
 
-  // Web Audio API 簡易聲納提示音
+  let lastSessionSnapshot = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
+
   let audioCtx = null;
   function playTone(freq, type = 'sine', duration = 0.12) {
     try {
@@ -695,6 +848,14 @@
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
     } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
   }
 
   function toggleStudentMode() {
@@ -770,6 +931,8 @@
     const mode = document.getElementById('modeSelect').value;
     totalDuration = mode === 'timed' ? 90 : 60;
     timeLeft = totalDuration;
+    elapsedSeconds = 0;
+    ruleSwitchCount = 0;
     document.getElementById('timerDisplay').textContent = `剩餘 ${timeLeft}s`;
     document.getElementById('sonarSweep').classList.add('paused');
     document.getElementById('startBtn').disabled = false;
@@ -804,9 +967,9 @@
 
     countdownTimer = setInterval(() => {
       timeLeft--;
+      elapsedSeconds++;
       document.getElementById('timerDisplay').textContent = `剩餘 ${timeLeft}s`;
 
-      // 交替性注意力規則切換點
       if (diff === 'medium' && timeLeft === Math.floor(totalDuration / 2)) {
         setDirectiveRule(RULES[2], true);
         ruleSwitchCount++;
@@ -835,11 +998,10 @@
     const candidates = ENTITIES.filter(e => currentRule.match(e) === isTarget);
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
 
-    // 尋找不重疊的圓盤座標
     let xPct = 50, yPct = 50;
     for (let attempt = 0; attempt < 15; attempt++) {
       const angle = Math.random() * Math.PI * 2;
-      const dist = 14 + Math.random() * 62; // 14% ~ 76% 半徑
+      const dist = 14 + Math.random() * 62;
       const tx = 50 + Math.cos(angle) * (dist / 2);
       const ty = 50 + Math.sin(angle) * (dist / 2);
       let tooClose = false;
@@ -868,7 +1030,6 @@
       const info = activeBlips.get(blipId);
       activeBlips.delete(blipId);
       el.remove();
-      // 若目標未點擊而超時，計為漏檢 (Omission Error)
       if (isRunning && currentRule.match(info.entity)) {
         metrics.omissions++;
         updateStatsUI();
@@ -916,6 +1077,296 @@
     setTimeout(() => fb.remove(), 750);
   }
 
+  function getScopedRecords(current, allHistory) {
+    const scoped = studentName
+      ? allHistory.filter(r => (r.student || '') === studentName)
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(current, allHistory) {
+    const dShort = DIFF_SHORT[current.diff] || current.diff || '';
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+    const rtText = current.avgRt > 0 ? `${current.avgRt}ms` : '--';
+
+    const trendPart = n > 1
+      ? `累計${n}次均準${(records.reduce((s, r) => s + (Number(r.acc) || 0), 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = current.acc >= 85 && current.commissions <= 2
+      ? (current.diff !== 'hard' ? '可升階干擾與規則切換' : '維持高干擾耐力訓練')
+      : (current.omissions > current.commissions
+        ? '加強持續警覺與視線掃描'
+        : '加強選擇抑制與停頓核對');
+
+    const stuPart = studentName ? `(${studentName})` : '';
+    let text = `【OT聲納專注】${stuPart}${dShort}・${current.durationSec}秒｜準${current.acc}%、漏${current.omissions}/誤${current.commissions}、均${rtText}。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT聲納專注】${dShort}・${current.durationSec}秒｜準${current.acc}%、漏${current.omissions}/誤${current.commissions}、均${rtText}。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(current, allHistory) {
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：目標偵測正確率 ${current.acc}%、平均反應時間 ${current.avgRt > 0 ? `${current.avgRt} ms` : '--'}、漏檢 ${current.omissions} 次／誤觸 ${current.commissions} 次（時長 ${current.durationSec} 秒），可作為後續專注力縱向追蹤之基準。`
+      ].join('\n');
+    }
+
+    const meanAcc = (records.reduce((s, r) => s + (Number(r.acc) || 0), 0) / n).toFixed(1);
+    const maxAcc = Math.max(...records.map(r => Number(r.acc) || 0));
+    const minAcc = Math.min(...records.map(r => Number(r.acc) || 0));
+
+    const validRts = records.map(r => Number(r.avgRt) || 0).filter(v => v > 0);
+    const meanRtAll = validRts.length > 0
+      ? `${Math.round(validRts.reduce((a, b) => a + b, 0) / validRts.length)} ms`
+      : '--';
+
+    const totalOmAll = records.reduce((s, r) => s + (Number(r.omissions) || 0), 0);
+    const totalComAll = records.reduce((s, r) => s + (Number(r.commissions) || 0), 0);
+
+    const chronological = [...records].reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const accDeltaFromFirst = current.acc - earliest.acc;
+    const accDeltaFromPrev = current.acc - previous.acc;
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyMeanAcc = earlySlice.reduce((s, r) => s + r.acc, 0) / earlySlice.length;
+      const recentMeanAcc = recentSlice.reduce((s, r) => s + r.acc, 0) / recentSlice.length;
+      const stageDiff = recentMeanAcc - earlyMeanAcc;
+
+      if (stageDiff >= 5) {
+        trendDesc = `後期平均偵測正確率（${recentMeanAcc.toFixed(1)}%）較前期（${earlyMeanAcc.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，持續與選擇性專注呈現穩定進步`;
+      } else if (stageDiff <= -5) {
+        trendDesc = `後期平均偵測正確率（${recentMeanAcc.toFixed(1)}%）較前期（${earlyMeanAcc.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，可能受干擾密度提高、規則切換頻率增加或警覺疲勞影響`;
+      } else {
+        trendDesc = `前後期平均偵測正確率維持穩定（前期 ${earlyMeanAcc.toFixed(1)}% → 後期 ${recentMeanAcc.toFixed(1)}%）`;
+      }
+    } else {
+      trendDesc = `較前次偵測正確率${accDeltaFromPrev > 0 ? `提升 ${accDeltaFromPrev}%` : (accDeltaFromPrev < 0 ? `下降 ${Math.abs(accDeltaFromPrev)}%` : `持平（${current.acc}%）`)}`;
+    }
+
+    let speedTrend = '反應速度資料待累積';
+    if (current.avgRt > 0 && earliest.avgRt > 0) {
+      const rtDiff = current.avgRt - earliest.avgRt;
+      speedTrend = rtDiff < -50
+        ? `平均反應時間較首次加快 ${Math.abs(rtDiff)} ms（訊號辨識與動作執行效率提升）`
+        : (rtDiff > 50
+          ? `平均反應時間較首次放慢 ${rtDiff} ms（傾向審慎篩選或干擾／切換負荷較高）`
+          : `平均反應時間維持穩定`);
+    }
+
+    let errorPatternNote = '';
+    if (totalOmAll + totalComAll === 0) {
+      errorPatternNote = '歷次累計零漏檢與零誤觸，警覺維持與干擾抑制表現優異。';
+    } else if (totalOmAll > totalComAll) {
+      errorPatternNote = `歷次累計漏檢（Omission）${totalOmAll} 次、誤觸（Commission）${totalComAll} 次，漏檢偏高顯示持續性注意（Sustained Attention）或掃描覆蓋易出現短暫脫離。`;
+    } else if (totalComAll > totalOmAll) {
+      errorPatternNote = `歷次累計誤觸（Commission）${totalComAll} 次、漏檢（Omission）${totalOmAll} 次，誤觸偏高顯示選擇性篩選與衝動抑制（Selective Attention / Inhibition）仍需強化。`;
+    } else {
+      errorPatternNote = `歷次累計漏檢 ${totalOmAll} 次、誤觸 ${totalComAll} 次，持續警覺與干擾抑制皆有待同步鞏固。`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均偵測正確率 ${meanAcc}%（區間 ${minAcc}%～${maxAcc}%），平均反應時間 ${meanRtAll}。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（${earliest.acc}%）${accDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(accDeltaFromFirst)}%，且${speedTrend}。`,
+      `• 累計錯誤型態剖析：${errorPatternNote}`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(current, allHistory) {
+    const today = new Date().toISOString().split('T')[0];
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text;
+    const modeLabel = document.getElementById('modeSelect').selectedOptions[0].text;
+    const rtStr = current.avgRt > 0 ? `${current.avgRt} ms` : '--';
+
+    const setupLine = `訓練設定：${diffLabel}｜${modeLabel}｜實際監測時長 ${current.durationSec} 秒｜規則切換 ${current.ruleSwitchCount} 次`;
+    const perfLine = `本次表現：目標偵測正確率 ${current.acc}%（攔截 ${current.hits} 筆），平均反應時間 ${rtStr}，漏檢 ${current.omissions} 次／誤觸 ${current.commissions} 次。`;
+
+    let switchLine = '';
+    if (current.switchDeltaRt !== null && current.switchDeltaRt !== undefined) {
+      switchLine = current.switchDeltaRt > 250
+        ? `交替性注意轉換成本（Switch Cost）：指令切換後反應時間增加約 ${current.switchDeltaRt} ms，規則轉移需較長認知重整時間。`
+        : `交替性注意轉換成本（Switch Cost）：指令切換後反應時間變動 ${current.switchDeltaRt >= 0 ? '+' : ''}${current.switchDeltaRt} ms，規則轉換流暢。`;
+    }
+
+    let planTip = '';
+    if (current.acc >= 85 && current.commissions <= 2) {
+      planTip = '建議後續可逐步提升干擾密度、增加規則切換頻率或延長單輪測試時間，以強化高負荷下的持續與交替注意耐力。';
+    } else if (current.omissions > current.commissions) {
+      planTip = '建議搭配分段休息、引導由內向外／順時針系統性雷達掃描策略，減少漏檢。';
+    } else {
+      planTip = '建議在點擊前加入「先核對目標特徵再按」的自我監控口訣，降低干擾誤觸。';
+    }
+
+    const longitudinalBlock = analyzeAllHistory(current, allHistory);
+
+    return [
+      `【OT 臨床訓練紀錄：深海聲納哨兵（持續／選擇／交替性注意）】`,
+      `日期：${today}${studentName ? ` ｜ 個案：${studentName}` : ''}`,
+      setupLine,
+      perfLine,
+      ...(switchLine ? [switchLine] : []),
+      `---`,
+      `【歷次紀錄縱向整合分析】`,
+      longitudinalBlock,
+      `---`,
+      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      planTip
+    ].join('\n');
+  }
+
+  function renderSoapOutput(current, allHistory) {
+    const isBrief = soapFormat === 'brief';
+    const briefBtn = document.getElementById('btnSoapBrief');
+    const detailBtn = document.getElementById('btnSoapDetail');
+    if (briefBtn && detailBtn) {
+      briefBtn.classList.toggle('active', isBrief);
+      detailBtn.classList.toggle('active', !isBrief);
+    }
+
+    const text = isBrief
+      ? buildBriefSoapText(current, allHistory)
+      : buildDetailSoapText(current, allHistory);
+
+    document.getElementById('clinicalInterpretation').textContent = text;
+    const metaEl = document.getElementById('soapCharMeta');
+    if (metaEl) {
+      const len = text.length;
+      if (isBrief) {
+        metaEl.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+        metaEl.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+      } else {
+        metaEl.textContent = `字數：${len} 字（詳細縱向版）`;
+        metaEl.classList.remove('over-limit');
+      }
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (targetRec) {
+      renderSoapOutput(targetRec, allHistory);
+    }
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const panel = document.getElementById('historyPanel');
+    if (!panel) return;
+    if (!arr.length) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+
+    const rows = arr.slice(0, 12).map((h, i) => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const dLabel = DIFF_SHORT[h.diff] || h.diff;
+      const rtDisp = h.avgRt > 0 ? `${h.avgRt}ms` : '--';
+      const tag = i === 0 ? ' <strong style="color:#34d399;">(本次)</strong>' : '';
+      return `<tr>
+        <td>${ds}${tag}</td>
+        <td>${dLabel}（${h.durationSec}s）</td>
+        <td>${h.acc}%</td>
+        <td>${h.omissions} / ${h.commissions}</td>
+        <td>${rtDisp}</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('historyTable').innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>難度／時長</th><th>正確率</th><th>漏檢 / 誤觸</th><th>平均反應</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (!targetRec) {
+      showToast('目前尚無可分析的紀錄');
+      return;
+    }
+    renderSoapOutput(targetRec, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要！');
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory([]);
+    if (lastSessionSnapshot) {
+      renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
+    }
+    showToast('已清除本裝置的歷史紀錄');
+  }
+
+  function copySoapNote() {
+    const text = document.getElementById('clinicalInterpretation').textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(`已複製${label}聲納專注力 SOAP 紀錄至剪貼簿！`),
+        () => fallbackCopy(text, label)
+      );
+    } else {
+      fallbackCopy(text, label);
+    }
+  }
+
+  function fallbackCopy(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(`已複製${label} SOAP 紀錄`); }
+    catch (e) { showToast('複製失敗，請手動選取'); }
+    document.body.removeChild(ta);
+  }
+
   function finishSession(earlyStop) {
     isRunning = false;
     clearInterval(countdownTimer);
@@ -935,33 +1386,39 @@
       ? Math.round(metrics.reactionTimes.reduce((a, b) => a + b, 0) / metrics.reactionTimes.length)
       : 0;
 
+    let switchDeltaRt = null;
+    if (metrics.postSwitchRts.length > 0 && avgRt > 0) {
+      const switchAvg = Math.round(metrics.postSwitchRts.reduce((a, b) => a + b, 0) / metrics.postSwitchRts.length);
+      switchDeltaRt = switchAvg - avgRt;
+    }
+
     document.getElementById('repAccuracy').textContent = `${acc}%`;
     document.getElementById('repRt').textContent = avgRt > 0 ? `${avgRt} ms` : '--';
     document.getElementById('repErrors').textContent = `${metrics.omissions} / ${metrics.commissions}`;
 
-    // 生成臨床觀察判讀（基於 Sohlberg & Mateer 注意力架構）
-    let notes = [];
-    if (acc >= 85 && metrics.commissions <= 2) {
-      notes.push('• <strong>持續與選擇性注意表現穩定：</strong>能有效在背景干擾下維持警覺並精準篩選目標。');
-    } else if (metrics.omissions > metrics.commissions) {
-      notes.push('• <strong>持續性警覺（Sustained Attention）波動：</strong>漏檢次數（Omission）偏多，顯示視線掃描易短暫分心或後段警覺下降，建議搭配分段提示或縮短單輪時間。');
-    } else if (metrics.commissions > metrics.omissions) {
-      notes.push('• <strong>選擇性篩選與抑制（Selective Attention / Impulsivity）：</strong>干擾誤觸（Commission）較高，傾向看到訊號即快速點擊而未完整核對特徵，建議加入「停頓核對」口語自我引導。');
-    } else {
-      notes.push('• <strong>注意力穩定度尚待強化：</strong>漏檢與誤觸同時出現，建議先調降至「初階」單一目標建立掃描策略。');
-    }
+    const currentRecord = {
+      ts: Date.now(),
+      student: studentName || '',
+      diff: document.getElementById('diffSelect').value,
+      mode: document.getElementById('modeSelect').value,
+      durationSec: Math.max(1, elapsedSeconds || (totalDuration - timeLeft)),
+      earlyStop: Boolean(earlyStop),
+      ruleSwitchCount,
+      hits: metrics.hits,
+      omissions: metrics.omissions,
+      commissions: metrics.commissions,
+      acc,
+      avgRt,
+      switchDeltaRt
+    };
 
-    if (metrics.postSwitchRts.length > 0 && avgRt > 0) {
-      const switchAvg = Math.round(metrics.postSwitchRts.reduce((a, b) => a + b, 0) / metrics.postSwitchRts.length);
-      const diffRt = switchAvg - avgRt;
-      if (diffRt > 250) {
-        notes.push(`• <strong>交替性注意轉換成本（Switch Cost）：</strong>指令切換後反應時間增加約 ${diffRt} ms，顯示規則轉移需要較長認知重整時間。`);
-      } else {
-        notes.push('• <strong>交替性注意轉換流暢：</strong>規則切換後能迅速調整搜尋策略。');
-      }
-    }
+    lastSessionSnapshot = currentRecord;
+    saveHistory(currentRecord);
+    const allHistory = loadHistory();
 
-    document.getElementById('clinicalInterpretation').innerHTML = notes.join('<br/>');
+    renderSoapOutput(currentRecord, allHistory);
+    renderHistory(allHistory);
+
     document.getElementById('resultModal').classList.add('open');
   }
 
