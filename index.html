@@ -166,15 +166,9 @@
     }
     .btn-student-toggle:hover { background: #fde68a; }
 
-    body.student-mode .clinician-only {
-      display: none !important;
-    }
-    body.student-mode .activity-card {
-      border-width: 2px;
-    }
-    body.student-mode .card-title {
-      font-size: 19px;
-    }
+    body.student-mode .clinician-only { display: none !important; }
+    body.student-mode .activity-card { border-width: 2px; }
+    body.student-mode .card-title { font-size: 19px; }
 
     .hero {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0369a1 100%);
@@ -182,22 +176,9 @@
       padding: 34px 20px 54px 20px;
       text-align: center;
     }
-    .hero h1 {
-      font-size: 26px;
-      margin-bottom: 8px;
-      letter-spacing: 0.8px;
-    }
-    .hero p {
-      font-size: 14px;
-      color: #cbd5e1;
-      max-width: 680px;
-      margin: 0 auto 18px auto;
-    }
-    .search-wrap {
-      max-width: 520px;
-      margin: 0 auto;
-      position: relative;
-    }
+    .hero h1 { font-size: 26px; margin-bottom: 8px; letter-spacing: 0.8px; }
+    .hero p { font-size: 14px; color: #cbd5e1; max-width: 680px; margin: 0 auto 18px auto; }
+    .search-wrap { max-width: 520px; margin: 0 auto; position: relative; }
     .search-wrap input {
       width: 100%;
       padding: 12px 18px 12px 42px;
@@ -216,12 +197,7 @@
       color: var(--muted);
     }
 
-    .container {
-      max-width: 1180px;
-      width: 100%;
-      margin: -28px auto 0 auto;
-      padding: 0 20px;
-    }
+    .container { max-width: 1180px; width: 100%; margin: -28px auto 0 auto; padding: 0 20px; }
 
     .filter-panel {
       background: var(--card);
@@ -242,12 +218,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .category-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
+    .category-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .cat-pill {
       padding: 8px 15px;
       border-radius: 999px;
@@ -262,26 +233,15 @@
       align-items: center;
       gap: 6px;
     }
-    .cat-pill:hover {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
+    .cat-pill:hover { border-color: var(--primary); background: var(--primary-soft); }
     .cat-pill.active {
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
       box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
     }
-    .cat-count {
-      font-size: 11px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.08);
-    }
-    .cat-pill.active .cat-count {
-      background: rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-    }
+    .cat-count { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); }
+    .cat-pill.active .cat-count { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
 
     .sub-filter-row {
       display: flex;
@@ -292,12 +252,7 @@
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
-    .age-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .age-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .age-pill {
       padding: 5px 12px;
       border-radius: 8px;
@@ -309,11 +264,7 @@
       cursor: pointer;
       transition: 0.15s;
     }
-    .age-pill.active {
-      background: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
+    .age-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
 
     .category-group { margin-bottom: 28px; }
     .group-header {
@@ -326,21 +277,10 @@
       padding-left: 12px;
       border-left: 4px solid var(--primary);
     }
-    .group-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .group-title { font-size: 18px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
     .group-desc { font-size: 13px; color: var(--muted); }
 
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 16px;
-    }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
 
     .activity-card {
       background: var(--card);
@@ -353,19 +293,9 @@
       justify-content: space-between;
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .activity-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-hover);
-      border-color: #7dd3fc;
-    }
+    .activity-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: #7dd3fc; }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
     .activity-icon {
       width: 48px;
       height: 48px;
@@ -376,35 +306,10 @@
       font-size: 24px;
       flex-shrink: 0;
     }
-    .badges-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 4px;
-    }
-    .domain-badge {
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-    .age-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: #f1f5f9;
-      color: var(--muted);
-    }
-    .for-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: #f8fafc;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-    }
+    .badges-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .domain-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+    .age-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: var(--muted); }
+    .for-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
 
     .card-title { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
     .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.55; }
@@ -420,12 +325,7 @@
       border: 1px solid #bae6fd;
     }
 
-    .card-footer {
-      display: flex;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
+    .card-footer { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
     .card-footer .btn-launch { flex: 1; }
 
     .theme-vp { background: #e0f2fe; color: #0369a1; }
@@ -453,28 +353,10 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
-    .daily-hub-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .daily-hub-title { font-size: 18px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
     .daily-hub-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-    .daily-hub-controls {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .hub-summary-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .daily-hub-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .hub-summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .hub-kpi {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -482,33 +364,10 @@
       padding: 10px 12px;
       text-align: center;
     }
-    .hub-kpi .k-val {
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--primary-hover);
-      font-variant-numeric: tabular-nums;
-    }
-    .hub-kpi .k-lbl {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .report-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .report-mode-switch {
-      display: inline-flex;
-      background: #e2e8f0;
-      padding: 3px;
-      border-radius: 9px;
-      gap: 3px;
-    }
+    .hub-kpi .k-val { font-size: 19px; font-weight: 800; color: var(--primary-hover); font-variant-numeric: tabular-nums; }
+    .hub-kpi .k-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .report-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .report-mode-switch { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 9px; gap: 3px; }
     .mode-tab-btn {
       border: none;
       background: transparent;
@@ -525,7 +384,6 @@
     .report-char-meta { font-size: 12px; font-weight: 700; color: var(--muted); }
     .report-char-meta.over-limit { color: var(--danger); }
 
-    /* 詳細版 1-3 段文字排版 */
     .daily-report-box {
       background: var(--primary-soft);
       border: 1px solid #bae6fd;
@@ -536,12 +394,8 @@
       color: #1e293b;
       margin-bottom: 14px;
     }
-    .daily-report-box p {
-      margin-bottom: 10px;
-    }
-    .daily-report-box p:last-child {
-      margin-bottom: 0;
-    }
+    .daily-report-box p { margin-bottom: 10px; }
+    .daily-report-box p:last-child { margin-bottom: 0; }
 
     .hub-batch-bar {
       display: flex;
@@ -557,29 +411,15 @@
       font-size: 12px;
     }
 
-    .hub-records-table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-    }
-    .hub-records-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
+    .hub-records-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #ffffff; }
+    .hub-records-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .hub-records-table th, .hub-records-table td {
       padding: 8px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
-    .hub-records-table th {
-      background: #f8fafc;
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 11px;
-    }
+    .hub-records-table th { background: #f8fafc; color: var(--muted); font-weight: 800; font-size: 11px; }
     .hub-records-table tr:last-child td { border-bottom: none; }
 
     .playlist-bar {
@@ -612,14 +452,7 @@
       align-items: center;
       gap: 6px;
     }
-    .playlist-chip button {
-      background: none;
-      border: none;
-      color: #fca5a5;
-      font-weight: bold;
-      cursor: pointer;
-      font-size: 13px;
-    }
+    .playlist-chip button { background: none; border: none; color: #fca5a5; font-weight: bold; cursor: pointer; font-size: 13px; }
 
     .modal-overlay {
       display: none;
@@ -635,7 +468,7 @@
     .modal-box {
       background: #ffffff;
       width: 100%;
-      max-width: 540px;
+      max-width: 580px;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
@@ -653,16 +486,11 @@
     }
     .modal-header h3 { font-size: 17px; }
     .modal-body { padding: 20px; overflow-y: auto; }
-    .modal-field { margin-bottom: 14px; }
-    .modal-field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
     .modal-field select, .modal-field input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 14px;
@@ -678,12 +506,24 @@
       color: var(--text);
       line-height: 1.55;
     }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .user-list-box {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 12px;
     }
+    .user-list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .user-list-row:last-child { border-bottom: none; }
 
     .empty-state {
       text-align: center;
@@ -717,7 +557,6 @@
 </head>
 <body>
 
-  <!-- 1. 頂部主導覽列 -->
   <header class="navbar">
     <a href="index.html" class="brand">
       <span class="brand-icon">🧩</span>
@@ -727,13 +566,10 @@
       <span class="auth-badge" id="authStatusBadge">未登入（本機模式）</span>
       <button type="button" class="btn btn-primary btn-sm" id="btnOpenAuthModal" onclick="openAuthModal()">🔐 登入／帳號管理</button>
       <button type="button" class="btn btn-indigo btn-sm clinician-only" onclick="scrollToDailyHub()">📊 整合日報</button>
-      <button type="button" class="btn btn-student-toggle btn-sm" id="modeToggleBtn" onclick="toggleStudentMode()">
-        🧒 學生模式
-      </button>
+      <button type="button" class="btn btn-student-toggle btn-sm" id="modeToggleBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
     </div>
   </header>
 
-  <!-- 2. 治療師課堂狀態列 -->
   <div class="toolbar-bar clinician-only">
     <div class="session-meta">
       <span>🎯 <strong>目前個案：</strong></span>
@@ -759,7 +595,6 @@
     </div>
   </div>
 
-  <!-- 3. 主視覺橫幅與即時搜尋 -->
   <section class="hero">
     <h1>職業治療臨床訓練遊戲與活動中心</h1>
     <p id="heroSubtitle">依臨床參考架構（Frame of Reference）與訓練目標分類，支援難度分級與平板觸控操作</p>
@@ -769,7 +604,6 @@
     </div>
   </section>
 
-  <!-- 4. 主容器 -->
   <main class="container">
     <section class="filter-panel">
       <div class="filter-section-label">
@@ -793,7 +627,6 @@
 
     <div id="activitiesContainer"></div>
 
-    <!-- 全站跨分頁歷次紀錄整合日報 -->
     <section class="daily-hub-panel clinician-only" id="dailyHubSection">
       <div class="daily-hub-header">
         <div>
@@ -871,7 +704,6 @@
     </section>
   </main>
 
-  <!-- 5. 底部今日訓練排程列 -->
   <div class="playlist-bar clinician-only" id="playlistBar">
     <div class="playlist-items" id="playlistItemsContainer"></div>
     <div style="display:flex; gap:8px;">
@@ -880,7 +712,6 @@
     </div>
   </div>
 
-  <!-- 6. 啟動前參數設定彈窗 -->
   <div class="modal-overlay" id="launchModal" onclick="if(event.target===this) closeLaunchModal()">
     <div class="modal-box">
       <div class="modal-header">
@@ -920,7 +751,6 @@
     </div>
   </div>
 
-  <!-- 7. 新增個案彈窗 -->
   <div class="modal-overlay" id="addCaseModal" onclick="if(event.target===this) closeAddCaseModal()">
     <div class="modal-box">
       <div class="modal-header">
@@ -944,7 +774,6 @@
     </div>
   </div>
 
-  <!-- 8. 登入與帳號管理彈窗（admin / user） -->
   <div class="modal-overlay" id="authModal" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal-box">
       <div class="modal-header">
@@ -1000,7 +829,15 @@
             </select>
           </div>
           <div class="modal-actions">
-            <button type="button" class="btn btn-accent btn-sm" onclick="submitCreateUser()">建立帳號</button>
+            <button type="button" class="btn btn-accent btn-sm" id="btnCreateUser" onclick="submitCreateUser()">建立帳號</button>
+          </div>
+
+          <div style="margin-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-size:12.5px;">已建立帳號清單</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminUserList()">重新整理</button>
+            </div>
+            <div class="user-list-box" id="adminUserListBox"></div>
           </div>
         </div>
       </div>
@@ -1010,6 +847,7 @@
   <div class="toast" id="toast"></div>
 
 <script>
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec';
   const BRIEF_MAX_CHARS = 150;
   const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
   const GSHEET_URL_KEY = 'ot-gsheet-url-v1';
@@ -1082,17 +920,35 @@
   }
 
   function getRecordUniqueKey(r) {
-    return `${r.sourceKey || ''}::${r.ts}::${r.student || ''}::${r.metricLabel || ''}`;
+    return `${r.sourceKey || ''}::${r.ts}::${r.rawIndex ?? ''}::${r.student || ''}`;
+  }
+
+  function extractTimestamp(item) {
+    if (!item || typeof item !== 'object') return 0;
+    const cand = item.ts ?? item.timestamp ?? item.createdAt ?? item.date;
+    if (typeof cand === 'number' && isFinite(cand)) return cand;
+    if (typeof cand === 'string' && cand.trim()) {
+      const num = Number(cand);
+      if (isFinite(num) && num > 1000000000) return num;
+      const parsed = Date.parse(cand);
+      if (!isNaN(parsed)) return parsed;
+    }
+    return 0;
   }
 
   /* ============================================================
      帳號登入、個案管理與 Google Sheets 同步
      ============================================================ */
   function getGasUrl() {
-    try { return (localStorage.getItem(GSHEET_URL_KEY) || '').trim(); } catch (e) { return ''; }
+    try {
+      const saved = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+      return saved || DEFAULT_GAS_URL;
+    } catch (e) {
+      return DEFAULT_GAS_URL;
+    }
   }
   function saveGasUrl(val) {
-    try { localStorage.setItem(GSHEET_URL_KEY, (val || '').trim()); } catch (e) {}
+    try { localStorage.setItem(GSHEET_URL_KEY, (val || '').trim() || DEFAULT_GAS_URL); } catch (e) {}
   }
 
   function getAuthSession() {
@@ -1147,6 +1003,7 @@
       const rDisp = document.getElementById('curRoleDisplay');
       if (uDisp) uDisp.textContent = `${session.user.name} (${session.user.email})`;
       if (rDisp) rDisp.textContent = isAdmin ? '角色：admin' : '角色：user';
+      if (isAdmin) loadAdminUserList();
     } else {
       badge.textContent = '未登入（本機模式）';
       badge.className = 'auth-badge';
@@ -1195,14 +1052,62 @@
     const name = document.getElementById('newUserName').value.trim();
     const password = document.getElementById('newUserPass').value;
     const role = document.getElementById('newUserRole').value;
+    const btn = document.getElementById('btnCreateUser');
+
+    if (!email || !password) {
+      showToast('請填寫新帳號 Email 與密碼');
+      return;
+    }
+    if (btn) btn.disabled = true;
     try {
       await callGasApi({ action: 'createUser', email, name, password, role });
       document.getElementById('newUserEmail').value = '';
       document.getElementById('newUserName').value = '';
       document.getElementById('newUserPass').value = '';
-      showToast(`已建立帳號：${email} (${role})`);
+      showToast(`已成功建立帳號：${email} (${role})`);
+      await loadAdminUserList();
     } catch (err) {
       showToast('建立帳號失敗：' + err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function loadAdminUserList() {
+    const box = document.getElementById('adminUserListBox');
+    if (!box) return;
+    try {
+      const res = await callGasApi({ action: 'listUsers' });
+      const users = Array.isArray(res.users) ? res.users : [];
+      if (!users.length) {
+        box.innerHTML = '<div class="user-list-row" style="color:var(--muted);">尚無帳號資料</div>';
+        return;
+      }
+      box.innerHTML = users.map(u => {
+        const isMain = u.email.toLowerCase() === 'wongchisun1996@gmail.com';
+        return `<div class="user-list-row">
+          <div>
+            <strong>${escapeHtml(u.name || u.email)}</strong>
+            <span style="color:var(--muted);">(${escapeHtml(u.email)})</span>
+            <span class="auth-badge" style="color:#0f172a;background:#e2e8f0;margin-left:4px;">${escapeHtml(u.role)}</span>
+          </div>
+          <div>
+            ${isMain ? '<span style="color:var(--muted);">初始管理員</span>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleUserStatus('${escapeHtml(u.email)}')">${u.active ? '停用' : '啟用'}</button>`}
+          </div>
+        </div>`;
+      }).join('');
+    } catch (err) {
+      box.innerHTML = `<div class="user-list-row" style="color:var(--danger);">無法載入帳號清單：${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function toggleUserStatus(email) {
+    try {
+      await callGasApi({ action: 'toggleUserActive', email });
+      showToast('已更新帳號狀態');
+      await loadAdminUserList();
+    } catch (err) {
+      showToast('操作失敗：' + err.message);
     }
   }
 
@@ -1299,21 +1204,24 @@
     } catch (e) { return []; }
   }
 
-  function pruneExpiredLocalRecords() {
-    const cutoff = Date.now() - ONE_YEAR_MS;
-    const keysToCheck = new Set(KNOWN_HISTORY_SOURCES.map(s => s.key));
+  function getAllHistoryStorageKeys() {
+    const keys = new Set(KNOWN_HISTORY_SOURCES.map(s => s.key));
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith('ot-') && k.includes('history')) keysToCheck.add(k);
+        if (k && k.startsWith('ot-') && k.includes('history')) keys.add(k);
       }
     } catch (e) {}
+    return Array.from(keys);
+  }
 
-    keysToCheck.forEach(k => {
+  function pruneExpiredLocalRecords() {
+    const cutoff = Date.now() - ONE_YEAR_MS;
+    getAllHistoryStorageKeys().forEach(k => {
       const arr = safeReadArray(k);
       if (!arr.length) return;
       const filtered = arr.filter(item => {
-        const ts = Number((item && (item.ts || item.timestamp)) || Date.now());
+        const ts = extractTimestamp(item) || Date.now();
         return ts >= cutoff;
       });
       if (filtered.length !== arr.length) {
@@ -1322,9 +1230,9 @@
     });
   }
 
-  function normalizeRecord(rawItem, sourceMeta) {
+  function normalizeRecord(rawItem, sourceMeta, rawIndex) {
     if (!rawItem || typeof rawItem !== 'object') return null;
-    const ts = Number(rawItem.ts || rawItem.timestamp || Date.now());
+    const ts = extractTimestamp(rawItem) || Date.now();
     if (ts < Date.now() - ONE_YEAR_MS) return null;
 
     const student = String(rawItem.student || '').trim();
@@ -1342,6 +1250,7 @@
       return {
         recordId: rawItem.recordId || '',
         sourceKey: key,
+        rawIndex,
         ts,
         student,
         moduleKey: key,
@@ -1368,6 +1277,7 @@
       return {
         recordId: rawItem.recordId || '',
         sourceKey: key,
+        rawIndex,
         ts,
         student,
         moduleKey: key,
@@ -1388,6 +1298,7 @@
     return {
       recordId: rawItem.recordId || '',
       sourceKey: key,
+      rawIndex,
       ts,
       student,
       moduleKey: key,
@@ -1408,23 +1319,26 @@
     const discoveredKeys = new Map();
     KNOWN_HISTORY_SOURCES.forEach(s => discoveredKeys.set(s.key, s));
 
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith('ot-') && k.includes('history') && !discoveredKeys.has(k)) {
-          const slug = k.replace(/^ot-/, '').replace(/-history.*$/, '');
-          discoveredKeys.set(k, { key: k, moduleName: slug || '訓練模組', domain: 'general', domainShort: '臨床訓練' });
-        }
+    getAllHistoryStorageKeys().forEach(k => {
+      if (!discoveredKeys.has(k)) {
+        const slug = k.replace(/^ot-/, '').replace(/-history.*$/, '');
+        const actMatch = ACTIVITIES.find(a => a.id === slug);
+        discoveredKeys.set(k, {
+          key: k,
+          moduleName: actMatch ? actMatch.title : (slug || '訓練模組'),
+          domain: actMatch ? actMatch.category : 'general',
+          domainShort: '臨床訓練'
+        });
       }
-    } catch (e) {}
+    });
 
     const all = [];
     const seen = new Set();
     discoveredKeys.forEach((meta, key) => {
-      safeReadArray(key).forEach(item => {
-        const norm = normalizeRecord(item, meta);
+      safeReadArray(key).forEach((item, idx) => {
+        const norm = normalizeRecord(item, meta, idx);
         if (norm) {
-          const dedupKey = `${norm.moduleKey}|${norm.ts}|${norm.student}|${norm.metricLabel}`;
+          const dedupKey = `${norm.moduleKey}|${norm.ts}|${norm.student}|${idx}`;
           if (!seen.has(dedupKey)) {
             seen.add(dedupKey);
             all.push(norm);
@@ -1448,12 +1362,9 @@
     }
 
     try {
-      // 上傳本機新紀錄至 Google Sheets
       for (let i = 0; i < localRecords.length; i++) {
-        const r = localRecords[i];
-        await callGasApi({ action: 'saveRecord', record: r });
+        await callGasApi({ action: 'saveRecord', record: localRecords[i] });
       }
-      // 同步個案清單
       const caseRes = await callGasApi({ action: 'listCases' });
       if (Array.isArray(caseRes.cases)) {
         const mergedCases = loadLocalCases();
@@ -1467,7 +1378,6 @@
         saveLocalCases(mergedCases);
         renderCaseDropdown();
       }
-      // 拉取雲端近 1 年紀錄並合併至對應分頁本機快取
       const recRes = await callGasApi({ action: 'getRecords', student: '__ALL__' });
       if (Array.isArray(recRes.records)) {
         mergeCloudIntoLocalCaches(recRes.records);
@@ -1507,16 +1417,17 @@
     });
 
     byKey.forEach((cloudItems, mKey) => {
-      const existing = safeReadArray(mKey).filter(x => Number((x && (x.ts || x.timestamp)) || 0) >= cutoff);
-      const seen = new Set(existing.map(x => `${x.ts}|${x.student || ''}|${x.strokeAcc ?? x.accuracy ?? x.cycles ?? x.metricLabel ?? ''}`));
+      const existing = safeReadArray(mKey).filter(x => (extractTimestamp(x) || 0) >= cutoff);
       cloudItems.forEach(ci => {
-        const sig = `${ci.ts}|${ci.student || ''}|${ci.strokeAcc ?? ci.accuracy ?? ci.cycles ?? ci.metricLabel ?? ''}`;
-        if (!seen.has(sig)) {
-          seen.add(sig);
+        const dup = existing.some(ex => {
+          const exTs = extractTimestamp(ex);
+          return Math.abs(exTs - ci.ts) <= 1000 && String(ex.student || '').trim() === String(ci.student || '').trim();
+        });
+        if (!dup) {
           existing.push(ci);
         }
       });
-      existing.sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+      existing.sort((a, b) => (extractTimestamp(b) || 0) - (extractTimestamp(a) || 0));
       try { localStorage.setItem(mKey, JSON.stringify(existing.slice(0, 200))); } catch (e) {}
     });
   }
@@ -1600,9 +1511,6 @@
     return '維持鷹架並強調整理與檢核';
   }
 
-  /**
-   * 產生整合日報（簡短版 <=150 字；詳細版為 1-3 段連貫文字，均含建議）
-   */
   function buildDailyReportData(filtered, allRecords) {
     const rangeSel = document.getElementById('hubDateRangeSelect');
     const stuSel = document.getElementById('hubStudentFilter');
@@ -1637,21 +1545,14 @@
       if (brief.length > BRIEF_MAX_CHARS) {
         brief = brief.slice(0, BRIEF_MAX_CHARS - 1) + '。';
       }
-      return {
-        plainText: brief,
-        html: `<p>${escapeHtml(brief)}</p>`
-      };
+      return { plainText: brief, html: `<p>${escapeHtml(brief)}</p>` };
     }
 
-    // 詳細版：1-3 段連貫文字
     const todayStr = new Date().toISOString().split('T')[0];
     if (!filtered.length) {
       const p1 = `【OT 全站跨分頁整合日報（${todayStr}｜${rangeLabel}${stuText ? `｜${stuText}` : ''}）】目前篩選區間內尚無已完成之訓練紀錄（裝置內近 1 年累計 ${allRecords.length} 筆）。`;
       const p2 = `臨床建議：${detailAdvice}`;
-      return {
-        plainText: `${p1}\n\n${p2}`,
-        html: `<p>${escapeHtml(p1)}</p><p>${escapeHtml(p2)}</p>`
-      };
+      return { plainText: `${p1}\n\n${p2}`, html: `<p>${escapeHtml(p1)}</p><p>${escapeHtml(p2)}</p>` };
     }
 
     const p1 = `【OT 全站跨分頁整合日報（${todayStr}｜${rangeLabel}${stuText ? `｜${stuText}` : ''}）】本次共整合 ${filtered.length} 筆訓練紀錄，涵蓋 ${uniqueMods.length} 項模組（${uniqueMods.join('、')}），整體平均指標為 ${avgScore}%，累計訓練時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計出現 ${totalErrs} 次錯誤或出界` : '，整體操作流暢無明顯失誤'}。`;
@@ -1660,15 +1561,11 @@
     const p2 = `跨分頁表現摘要：主要紀錄包含 ${sampleDetails}。${samDeltas.length > 0 ? `呼吸調節環節之主觀情緒平均變化 ${((samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length) >= 0 ? '+' : '')}${(samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length).toFixed(1)} 分。` : ''}`;
 
     const p3 = `臨床建議：${detailAdvice}`;
-
-    return {
-      plainText: `${p1}\n\n${p2}\n\n${p3}`,
-      html: `<p>${escapeHtml(p1)}</p><p>${escapeHtml(p2)}</p><p>${escapeHtml(p3)}</p>`
-    };
+    return { plainText: `${p1}\n\n${p2}\n\n${p3}`, html: `<p>${escapeHtml(p1)}</p><p>${escapeHtml(p2)}</p><p>${escapeHtml(p3)}</p>` };
   }
 
   /* ============================================================
-     單筆刪除與一鍵批次刪除
+     單筆刪除與一鍵批次刪除（直接精準比對 sourceKey + ts + student）
      ============================================================ */
   function toggleSelectRecord(key, checked) {
     if (checked) selectedRecordKeys.add(key);
@@ -1696,29 +1593,29 @@
 
   async function removeRecordsFromStorageAndCloud(targetRecords) {
     if (!targetRecords || !targetRecords.length) return;
-    const targetSigs = new Set(targetRecords.map(r => `${r.moduleKey}|${r.ts}|${r.student || ''}|${r.metricLabel || ''}`));
+
     const recordIds = targetRecords.map(r => r.recordId).filter(Boolean);
-    const matchItems = targetRecords.map(r => ({ ts: r.ts, moduleKey: r.moduleKey, student: r.student || '' }));
+    const matchItems = targetRecords.map(r => ({
+      ts: r.ts,
+      moduleKey: r.moduleKey || r.sourceKey,
+      student: r.student || ''
+    }));
 
-    const keysToScan = new Set(KNOWN_HISTORY_SOURCES.map(s => s.key));
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith('ot-') && k.includes('history')) keysToScan.add(k);
-      }
-    } catch (e) {}
-
-    keysToScan.forEach(k => {
+    // 依 sourceKey 分組並刪除本機 localStorage 紀錄
+    const allKeys = getAllHistoryStorageKeys();
+    allKeys.forEach(k => {
       const arr = safeReadArray(k);
       if (!arr.length) return;
       const kept = arr.filter(item => {
-        const ts = Number((item && (item.ts || item.timestamp)) || 0);
-        const stu = String((item && item.student) || '').trim();
-        const mLabel = item && item.strokeAcc !== undefined ? `筆順準${item.strokeAcc}%`
-          : (item && item.cycles !== undefined ? `完成${Math.min(100, Math.round((item.cycles / Math.max(1, item.totalCycles || 1)) * 100))}%`
-          : (item && item.metricLabel) || '');
-        const sig = `${k}|${ts}|${stu}|${mLabel}`;
-        return !targetSigs.has(sig);
+        const itemTs = extractTimestamp(item);
+        const itemStu = String((item && item.student) || '').trim();
+        const isHit = targetRecords.some(t => {
+          const sameKey = !t.sourceKey || t.sourceKey === k;
+          const tsMatch = itemTs > 0 && Math.abs(itemTs - t.ts) <= 1500;
+          const stuMatch = itemStu === (t.student || '').trim();
+          return sameKey && tsMatch && stuMatch;
+        });
+        return !isHit;
       });
       if (kept.length !== arr.length) {
         try { localStorage.setItem(k, JSON.stringify(kept)); } catch (e) {}
