@@ -87,6 +87,7 @@
       justify-content: center;
       gap: 6px;
       transition: 0.15s;
+      font-family: inherit;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -163,6 +164,7 @@
       border: 1px solid #334155;
       font-size: 13px;
       font-weight: 600;
+      font-family: inherit;
     }
 
     .stats-grid {
@@ -254,6 +256,7 @@
       align-items: center;
       gap: 7px;
       transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      font-family: inherit;
     }
     .item-chip:hover {
       border-color: #2dd4bf;
@@ -347,20 +350,23 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.84);
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
       z-index: 100;
+      overflow-y: auto;
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
       background: var(--panel);
       border: 1px solid #334155;
       border-radius: 18px;
-      max-width: 540px;
+      max-width: 680px;
       width: 100%;
       padding: 22px;
+      max-height: 90dvh;
+      overflow-y: auto;
     }
     .report-grid {
       display: grid;
@@ -383,9 +389,122 @@
       border-radius: 10px;
       padding: 12px;
       font-size: 12.5px;
-      line-height: 1.6;
-      margin-bottom: 16px;
+      line-height: 1.65;
+      margin-bottom: 14px;
     }
+
+    /* SOAP 模式切換列 */
+    .soap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .soap-mode-switch {
+      display: inline-flex;
+      background: var(--panel-dark);
+      border: 1px solid #334155;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+    .soap-char-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .soap-char-meta.over-limit {
+      color: #f87171;
+    }
+    .soap-textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.6;
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+
+    /* 歷次紀錄面板 */
+    .history-panel {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .history-panel h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #99f6e4;
+      margin-bottom: 8px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .history-table th, .history-table td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .history-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0d9488;
+      color: #ffffff;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transform: translateY(60px);
+      opacity: 0;
+      transition: 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
   </style>
 </head>
 <body>
@@ -472,7 +591,7 @@
         <div class="timer-pill" id="timerBadge">耗時：0.0s</div>
       </div>
 
-      <!-- 待整理物品區 -->
+      <!-- 待分類物品區 -->
       <div class="clutter-tray">
         <div class="tray-header">
           <span id="trayPrompt">🧺 待整理物品區（先點選或拖曳下方物品）</span>
@@ -539,20 +658,67 @@
           <div class="lbl">總整理耗時</div>
         </div>
       </div>
+
       <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+
+      <!-- 歷次紀錄（本裝置） -->
+      <div class="history-panel clinician-only" id="historyPanel" style="display:none;">
+        <h4>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h4>
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable"></table>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn btn-ghost" onclick="refreshSoapFromHistory()">🔄 依目前紀錄重新彙整 SOAP</button>
+          <button type="button" class="btn btn-ghost" onclick="clearHistory()">清除本裝置紀錄</button>
+        </div>
+      </div>
+
+      <!-- SOAP 紀錄輸出 -->
+      <div class="clinician-only">
+        <div class="soap-toolbar">
+          <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+            <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+            <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="copySoapRecord()">📋 複製 SOAP</button>
+          </div>
+        </div>
+        <textarea class="soap-textarea" id="soapText" readonly></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
         <button class="btn btn-primary" onclick="closeModal(); startSession();">再進行一輪整理</button>
       </div>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
 <script>
-  const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
-  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
-  if (urlParams.get('student')) {
-    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  const BRIEF_MAX_CHARS = 150;
+  const HISTORY_KEY = 'ot-ef-space-organizer-history-v1';
+  const MAX_HISTORY = 20;
+
+  const DIFF_SHORT = {
+    easy: '初階',
+    medium: '進階',
+    hard: '挑戰'
+  };
+
+  const rawParams = new URLSearchParams(window.location.search);
+  const rawStudent = (rawParams.get('student') || '').trim();
+  const studentLabel = rawStudent ? decodeURIComponent(rawStudent).slice(0, 24) : '';
+  if (rawParams.get('diff') && ['easy', 'medium', 'hard'].includes(rawParams.get('diff'))) {
+    document.getElementById('diffSelect').value = rawParams.get('diff');
+  }
+  if (rawParams.get('mode') && ['practice', 'timed'].includes(rawParams.get('mode'))) {
+    document.getElementById('modeSelect').value = rawParams.get('mode');
+  }
+  if (studentLabel) {
+    document.getElementById('studentBadge').textContent = `個案：${studentLabel}`;
   }
 
   const SCENES = [
@@ -572,7 +738,7 @@
         { id: 'i6', label: '🍬 糖果包裝紙', bin: 'discard', tip: '包裝紙是垃圾，應先丟棄清理。' },
         { id: 'i7', label: '🧼 橡皮擦', bin: 'tools', tip: '橡皮擦是搭配鉛筆使用的文具。' },
         { id: 'i8', label: '📄 上週舊考卷', bin: 'books', tip: '需整理收進資料夾或書本區。' },
-        { id: 'i9', label: '🃏 寶可夢卡牌', bin: 'discard', tip: '卡牌屬於課外遊戲物，應移出書包。' },
+        { id: 'i9', label: '🃏 收藏卡牌', bin: 'discard', tip: '卡牌屬於課外遊戲物，應移出書包。' },
         { id: 'i10', label: '🖍️ 彩色蠟筆盒', bin: 'tools', tip: '蠟筆屬於繪畫與標註工具。' }
       ]
     },
@@ -654,6 +820,17 @@
     firstTryAttempts: 0,
     misplaced: 0
   };
+
+  let lastSessionSnapshot = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2400);
+  }
 
   function toggleStudentMode() {
     const isStudent = document.body.classList.toggle('student-mode');
@@ -840,7 +1017,148 @@
     }
   }
 
+  function getScopedRecords(current, allHistory) {
+    const curStu = current.student || studentLabel;
+    const scoped = curStu
+      ? allHistory.filter(r => (r.student || '') === curStu)
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(current, allHistory) {
+    const dShort = DIFF_SHORT[current.diff] || current.diff || '';
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    const trendPart = n > 1
+      ? `累計${n}次均準${(records.reduce((s, r) => s + (Number(r.acc) || 0), 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = current.misplaced >= 3
+      ? '建視覺標籤先清雜物再排書'
+      : (current.acc < 80
+        ? '放手前自問功能與所屬類別'
+        : '維持清爽桌面與書包檢核習慣');
+
+    const stuPart = current.student ? `(${current.student})` : '';
+    let text = `【OT空間整理】${stuPart}${dShort}｜準${current.acc}%、誤${current.misplaced}、耗${Number(current.elapsedSec).toFixed(1)}s。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT空間整理】${dShort}｜準${current.acc}%、誤${current.misplaced}、耗${Number(current.elapsedSec).toFixed(1)}s。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(current, allHistory) {
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：首次分類準確率 ${current.acc}%、誤放／干擾失誤 ${current.misplaced} 次、總整理耗時 ${Number(current.elapsedSec).toFixed(1)}s。`
+      ].join('\n');
+    }
+
+    const meanAcc = (records.reduce((s, r) => s + (Number(r.acc) || 0), 0) / n).toFixed(1);
+    const meanTime = (records.reduce((s, r) => s + (Number(r.elapsedSec) || 0), 0) / n).toFixed(1);
+    const totalMisplaced = records.reduce((s, r) => s + (Number(r.misplaced) || 0), 0);
+
+    const chronological = [...records].reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const accDeltaFromFirst = current.acc - earliest.acc;
+    const accDeltaFromPrev = current.acc - previous.acc;
+    const timeDeltaFromFirst = +(Number(current.elapsedSec) - Number(earliest.elapsedSec)).toFixed(1);
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyAcc = earlySlice.reduce((s, r) => s + Number(r.acc || 0), 0) / earlySlice.length;
+      const recentAcc = recentSlice.reduce((s, r) => s + Number(r.acc || 0), 0) / recentSlice.length;
+      const earlyTime = earlySlice.reduce((s, r) => s + Number(r.elapsedSec || 0), 0) / earlySlice.length;
+      const recentTime = recentSlice.reduce((s, r) => s + Number(r.elapsedSec || 0), 0) / recentSlice.length;
+
+      if (recentAcc - earlyAcc >= 8 || earlyTime - recentTime >= 3.0) {
+        trendDesc = `後期平均分類準確率 ${recentAcc.toFixed(0)}%（前期 ${earlyAcc.toFixed(0)}%）、平均耗時 ${recentTime.toFixed(1)}s（前期 ${earlyTime.toFixed(1)}s），物品分類與整理效率呈現進步`;
+      } else if (earlyAcc - recentAcc >= 8) {
+        trendDesc = `後期平均分類準確率 ${recentAcc.toFixed(0)}%（前期 ${earlyAcc.toFixed(0)}%）、平均耗時 ${recentTime.toFixed(1)}s（前期 ${earlyTime.toFixed(1)}s），可能受高相似干擾物或關卡數增加影響`;
+      } else {
+        trendDesc = `前後期分類準確率（${earlyAcc.toFixed(0)}% → ${recentAcc.toFixed(0)}%）與整理耗時（${earlyTime.toFixed(1)}s → ${recentTime.toFixed(1)}s）維持穩定`;
+      }
+    } else {
+      trendDesc = `較前次分類準確率${accDeltaFromPrev >= 0 ? `提升 ${accDeltaFromPrev}%` : `變動 ${accDeltaFromPrev}%`}（前次 ${previous.acc}%）`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均首次分類準確率 ${meanAcc}%、平均整理耗時 ${meanTime}s，累計誤放／干擾失誤 ${totalMisplaced} 次。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（準確率 ${earliest.acc}%／耗時 ${Number(earliest.elapsedSec).toFixed(1)}s）準確率${accDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(accDeltaFromFirst)}%、耗時${timeDeltaFromFirst <= 0 ? '縮短' : '增加'} ${Math.abs(timeDeltaFromFirst).toFixed(1)}s。`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(current, allHistory) {
+    const today = new Date().toISOString().slice(0, 10);
+    const diffLabel = DIFF_SHORT[current.diff] || current.diff;
+    const modeLabel = current.mode === 'practice' ? '引導模式' : '限時計時模式';
+    const longitudinalBlock = analyzeAllHistory(current, allHistory);
+
+    return [
+      `【OT 臨床訓練紀錄｜書包與桌面空間整理大師：物品分類與歸位】`,
+      `日期：${today}${current.student ? ` ｜ 個案：${current.student}` : ''}`,
+      `訓練設定：${diffLabel}／${modeLabel}（共 ${current.totalStages} 關，歸位 ${current.sortedTotal}/${current.targetTotal} 件）`,
+      `• 本次表現：首次分類準確率 ${current.acc}%、誤放／干擾失誤 ${current.misplaced} 次、總整理耗時 ${Number(current.elapsedSec).toFixed(1)}s。`,
+      `---`,
+      `【歷次紀錄縱向整合分析】`,
+      longitudinalBlock,
+      `---`,
+      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      current.notesText
+    ].join('\n');
+  }
+
+  function renderSoapOutput(current, allHistory) {
+    const isBrief = soapFormat === 'brief';
+    document.getElementById('btnSoapBrief').classList.toggle('active', isBrief);
+    document.getElementById('btnSoapDetail').classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(current, allHistory)
+      : buildDetailSoapText(current, allHistory);
+
+    document.getElementById('soapText').value = text;
+    const len = text.length;
+    const metaEl = document.getElementById('soapCharMeta');
+
+    if (isBrief) {
+      metaEl.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+      metaEl.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+    } else {
+      metaEl.textContent = `字數：${len} 字（詳細縱向版）`;
+      metaEl.classList.remove('over-limit');
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (targetRec) {
+      renderSoapOutput(targetRec, allHistory);
+    }
+  }
+
   function finishSession() {
+    clearInterval(timerInterval);
     const acc = stats.firstTryAttempts > 0
       ? Math.round((stats.firstTryCorrect / stats.firstTryAttempts) * 100)
       : 0;
@@ -851,18 +1169,124 @@
 
     let notes = [];
     if (acc >= 85 && stats.misplaced <= 2) {
-      notes.push('• <strong>物品分類與空間整理表現優良：</strong>能清楚辨識學用品與干擾物的功能屬性，有效維持工作區整潔。');
+      notes.push('• 物品分類與空間整理表現優良：能清楚辨識學用品與干擾物的功能屬性，有效維持工作區整潔。');
     } else {
       if (stats.misplaced >= 3) {
-        notes.push('• <strong>分類規則或干擾排除需加強：</strong>在相似學用品或非必要物品（如玩具、碎屑）之間較易混淆，建議建立視覺標籤與「先清雜物再排書」步驟。');
+        notes.push('• 分類規則或干擾排除需加強：在相似學用品或非必要物品（如玩具、碎屑）之間較易混淆，建議建立視覺標籤與「先清雜物再排書」步驟。');
       }
       if (acc < 80) {
-        notes.push('• <strong>建議搭配 CO-OP 策略引導：</strong>引導個案在放手前先自問「這個東西現在用得到嗎？它屬於哪一類？」。');
+        notes.push('• 建議搭配 CO-OP 策略引導：引導個案在放手前先自問「這個東西現在用得到嗎？它屬於哪一類？」。');
+      }
+      if (notes.length === 0) {
+        notes.push('• 分類表現尚可，建議逐步增加干擾物比例並練習限時整理以提升自動化程度。');
       }
     }
 
-    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    const snapshot = {
+      ts: Date.now(),
+      student: studentLabel,
+      diff: document.getElementById('diffSelect').value,
+      mode: document.getElementById('modeSelect').value,
+      totalStages,
+      sortedTotal: stats.sortedTotal,
+      targetTotal: stats.targetTotal,
+      acc,
+      misplaced: stats.misplaced,
+      elapsedSec: Number(elapsedSec.toFixed(1)),
+      notesText: notes.join(' ')
+    };
+
+    lastSessionSnapshot = snapshot;
+    saveHistory(snapshot);
+    const allHistory = loadHistory();
+
+    const longitudinal = analyzeAllHistory(snapshot, allHistory);
+    document.getElementById('clinicalSummaryText').innerHTML =
+      `${notes.map(n => n.replace(/^•\s*/, '• <strong>').replace('：', '：</strong>')).join('<br/>')}<br/><div style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(16,185,129,0.25);">${longitudinal.replace(/\n/g, '<br/>')}</div>`;
+
+    renderSoapOutput(snapshot, allHistory);
+    renderHistory(allHistory);
+
     document.getElementById('resultModal').classList.add('open');
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const panel = document.getElementById('historyPanel');
+    if (!arr.length) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const tag = i === 0 ? ' <strong style="color:#2dd4bf;">(本次)</strong>' : '';
+      return `<tr>
+        <td>${ds}${tag}</td>
+        <td>${DIFF_SHORT[h.diff] || h.diff}</td>
+        <td>${h.acc}%</td>
+        <td>${h.misplaced}</td>
+        <td>${Number(h.elapsedSec).toFixed(1)}s</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('historyTable').innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>難度</th><th>首次準確率</th><th>誤放失誤</th><th>總耗時</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (!targetRec) {
+      showToast('目前尚無可分析的紀錄');
+      return;
+    }
+    renderSoapOutput(targetRec, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床摘要！');
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory([]);
+    if (lastSessionSnapshot) {
+      renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
+    }
+    showToast('已清除本裝置的歷史紀錄');
+  }
+
+  async function copySoapRecord() {
+    const ta = document.getElementById('soapText');
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
+    try {
+      await navigator.clipboard.writeText(ta.value);
+    } catch (e) {
+      ta.select();
+      document.execCommand('copy');
+    }
+    showToast(`已複製${label}空間整理 SOAP 紀錄至剪貼簿`);
   }
 
   function closeModal() {
