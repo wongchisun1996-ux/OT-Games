@@ -543,7 +543,7 @@
     }
     .warmup-action-wrap.visible { display: flex; }
 
-    /* 5. 結算與臨床報告卡片（對齊標準版式） */
+    /* 5. 結算與臨床報告卡片 */
     .summary-card {
       display: none;
       background: var(--card);
@@ -590,6 +590,49 @@
       font-weight: 700;
       margin-top: 4px;
     }
+
+    /* SOAP 模式切換列 */
+    .soap-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .soap-mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+    .mode-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .mode-tab-btn.active {
+      background: #ffffff;
+      color: var(--primary-hover);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+    .soap-char-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .soap-char-meta.over-limit {
+      color: var(--danger);
+    }
+
     .soap-box {
       background: var(--primary-soft);
       border: 1px solid #ddd6fe;
@@ -640,7 +683,13 @@
     }
     .history-table td { font-variant-numeric: tabular-nums; }
     .history-table tr:last-child td { border-bottom: none; }
-    .history-actions { margin-top: 12px; text-align: right; }
+    .history-actions {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .summary-actions {
       display: flex;
@@ -796,7 +845,7 @@
       <div class="summary-header">
         <div style="font-size:38px; margin-bottom:6px;">🏆</div>
         <h2>工作記憶更新 (N-Back) 訓練完成！</h2>
-        <p style="color:var(--muted); font-size:14px;">以下為本次動態記憶更新與干擾抑制表現分析</p>
+        <p style="color:var(--muted); font-size:14px;">以下為本次動態記憶更新與干擾抑制表現分析及歷次縱向病歷摘要</p>
       </div>
 
       <div class="metrics-grid">
@@ -822,21 +871,30 @@
         </div>
       </div>
 
+      <div class="soap-toolbar">
+        <div class="soap-mode-switch" role="group" aria-label="SOAP 紀錄版本切換">
+          <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+          <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+        </div>
+        <span class="soap-char-meta" id="soapCharMeta">字數：0 / 150 字</span>
+      </div>
+
       <div class="soap-box" id="soapSummaryText"></div>
 
       <!-- 歷次紀錄（本裝置） -->
       <div class="history-panel" id="historyPanel" style="display:none;">
-        <h3>📈 歷次紀錄（本裝置）</h3>
+        <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
         <div class="history-table-wrap">
           <table class="history-table" id="historyTable"></table>
         </div>
         <div class="history-actions">
+          <button type="button" class="btn btn-outline" onclick="refreshSoapFromHistory()">🔄 依目前紀錄重新彙整 SOAP</button>
           <button type="button" class="btn btn-secondary" onclick="clearHistory()">清除本裝置紀錄</button>
         </div>
       </div>
 
       <div class="summary-actions">
-        <button type="button" class="btn btn-primary" onclick="copySoapNote()">📋 複製 SOAP 評估紀錄</button>
+        <button type="button" class="btn btn-primary" onclick="copySoapNote()">📋 複製目前版本 SOAP</button>
         <button type="button" class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
@@ -956,8 +1014,21 @@
     svg: `<div class="digit-stimulus">${d}</div>`
   }));
 
+  const BANK_SHORT = {
+    'cargo': '貨物',
+    'shapes': '幾何',
+    'numbers': '數字'
+  };
+
+  const DIFF_SHORT = {
+    'easy': '初階',
+    'medium': '進階',
+    'hard': '挑戰'
+  };
+
+  const BRIEF_MAX_CHARS = 150;
   const HISTORY_KEY = 'ot-nback-train-history-v1';
-  const MAX_HISTORY = 12;
+  const MAX_HISTORY = 20;
 
   let soundEnabled = true;
   let audioCtx = null;
@@ -986,6 +1057,9 @@
   let consecutiveErrors = 0;
   let hintsUsedCount = 0;
   let reactionTimesMs = [];
+
+  let lastSessionSnapshot = null;
+  let soapFormat = 'brief'; // 'brief' | 'detail'
 
   function playTone(type) {
     if (!soundEnabled) return;
@@ -1440,6 +1514,219 @@
     }, 2500);
   }
 
+  function getScopedRecords(current, allHistory) {
+    const scoped = studentLabel
+      ? allHistory.filter(r => (r.student || '') === studentLabel)
+      : allHistory;
+    return scoped.length > 0 ? scoped : [current];
+  }
+
+  /**
+   * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
+   */
+  function buildBriefSoapText(current, allHistory) {
+    const bShort = BANK_SHORT[current.bank] || '貨物';
+    const dShort = DIFF_SHORT[current.diff] || current.diff || '';
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    const errPart = (current.lureErr + current.generalFalseAlarms + current.missTimeouts) === 0
+      ? '零失誤'
+      : `誘餌${current.lureErr}/漏逾${current.missTimeouts}次`;
+
+    const trendPart = n > 1
+      ? `累計${n}次均準${(records.reduce((s, r) => s + (Number(r.overallAcc) || 0), 0) / n).toFixed(0)}%`
+      : '首次基線';
+
+    let planPart = current.overallAcc >= 80 && current.lureErr <= 1 && current.hintsUsed <= 1
+      ? (current.nLevel < 3 ? `可升階${current.nLevel + 1}-Back或計時` : '可轉幾何題庫或計時挑戰')
+      : (current.lureErr >= 2
+        ? '加強更新口訣與鄰近干擾抑制'
+        : '建議複誦更新與放慢節奏');
+
+    const stuPart = studentLabel ? `(${studentLabel})` : '';
+    let text = `【OT工作記憶N-Back】${stuPart}${current.nLevel}-Back・${bShort}・${dShort}｜準${current.overallAcc}%、命${current.hitRate}%、均${Number(current.meanRt).toFixed(2)}秒(${errPart})。${trendPart}；${planPart}。`;
+
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = `【OT工作記憶N-Back】${current.nLevel}-Back・${bShort}・${dShort}｜準${current.overallAcc}%、命${current.hitRate}%、均${Number(current.meanRt).toFixed(2)}秒(${errPart})。${trendPart}；${planPart}。`;
+    }
+    if (text.length > BRIEF_MAX_CHARS) {
+      text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+    }
+    return text;
+  }
+
+  function analyzeAllHistory(current, allHistory) {
+    const records = getScopedRecords(current, allHistory);
+    const n = records.length;
+
+    if (n <= 1) {
+      return [
+        `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
+        `• 本次基線表現：總體判斷正確率 ${current.overallAcc}%、目標相同命中率 ${current.hitRate}%、平均反應時間 ${Number(current.meanRt).toFixed(2)} 秒（鄰近誘餌誤報 ${current.lureErr} 次／漏報逾時 ${current.missTimeouts} 次／偷看提示 ${current.hintsUsed} 次），可作為後續縱向追蹤之基準。`
+      ].join('\n');
+    }
+
+    const sumAcc = records.reduce((acc, r) => acc + (Number(r.overallAcc) || 0), 0);
+    const meanAcc = (sumAcc / n).toFixed(1);
+    const maxAcc = Math.max(...records.map(r => Number(r.overallAcc) || 0));
+    const minAcc = Math.min(...records.map(r => Number(r.overallAcc) || 0));
+
+    const sumHit = records.reduce((acc, r) => acc + (Number(r.hitRate) || 0), 0);
+    const meanHit = (sumHit / n).toFixed(1);
+
+    const sumRt = records.reduce((acc, r) => acc + (Number(r.meanRt) || 0), 0);
+    const meanRtAll = (sumRt / n).toFixed(2);
+
+    const totalLureAll = records.reduce((acc, r) => acc + (Number(r.lureErr) || 0), 0);
+    const totalMissAll = records.reduce((acc, r) => acc + (Number(r.missTimeouts) || 0), 0);
+    const totalHintsAll = records.reduce((acc, r) => acc + (Number(r.hintsUsed) || 0), 0);
+
+    const chronological = [...records].reverse();
+    const earliest = chronological[0];
+    const previous = records[1];
+
+    const accDeltaFromFirst = current.overallAcc - earliest.overallAcc;
+    const accDeltaFromPrev = current.overallAcc - previous.overallAcc;
+    const rtDeltaFromFirst = Number(current.meanRt) - Number(earliest.meanRt);
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyMeanAcc = earlySlice.reduce((s, r) => s + r.overallAcc, 0) / earlySlice.length;
+      const recentMeanAcc = recentSlice.reduce((s, r) => s + r.overallAcc, 0) / recentSlice.length;
+      const stageDiff = recentMeanAcc - earlyMeanAcc;
+
+      if (stageDiff >= 5) {
+        trendDesc = `後期平均總正確率（${recentMeanAcc.toFixed(1)}%）較前期（${earlyMeanAcc.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，工作記憶動態更新與干擾抑制呈現穩定進步`;
+      } else if (stageDiff <= -5) {
+        trendDesc = `後期平均總正確率（${recentMeanAcc.toFixed(1)}%）較前期（${earlyMeanAcc.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，可能受跨度調升、誘餌干擾增加或注意力疲勞影響`;
+      } else {
+        trendDesc = `前後期平均總正確率維持穩定（前期 ${earlyMeanAcc.toFixed(1)}% → 後期 ${recentMeanAcc.toFixed(1)}%）`;
+      }
+    } else {
+      const prevNNote = previous.nLevel !== current.nLevel ? `（前次 ${previous.nLevel}-Back）` : '';
+      trendDesc = `較前次${prevNNote}總正確率${accDeltaFromPrev > 0 ? `提升 ${accDeltaFromPrev}%` : (accDeltaFromPrev < 0 ? `下降 ${Math.abs(accDeltaFromPrev)}%` : `持平（${current.overallAcc}%）`)}`;
+    }
+
+    const speedTrend = rtDeltaFromFirst < -0.15
+      ? `平均反應時間較首次縮短 ${Math.abs(rtDeltaFromFirst).toFixed(2)} 秒（工作記憶提取與更新流暢度提升）`
+      : (rtDeltaFromFirst > 0.15
+        ? `平均反應時間較首次增加 ${rtDeltaFromFirst.toFixed(2)} 秒（傾向審慎核對或跨度／誘餌難度較高）`
+        : `平均反應時間維持穩定`);
+
+    const nStats = {};
+    records.forEach(r => {
+      const k = `${r.nLevel || 2}-Back`;
+      if (!nStats[k]) nStats[k] = { count: 0, accSum: 0 };
+      nStats[k].count++;
+      nStats[k].accSum += Number(r.overallAcc) || 0;
+    });
+    const nSummary = Object.entries(nStats)
+      .map(([k, st]) => `${k} ${st.count} 次（均準 ${(st.accSum / st.count).toFixed(0)}%）`)
+      .join('、');
+
+    let errorPatternNote = '';
+    if (totalLureAll + totalMissAll === 0) {
+      errorPatternNote = `歷次累計零誘餌誤報與漏報逾時（累計偷看提示 ${totalHintsAll} 次），記憶視窗更新精準。`;
+    } else if (totalLureAll >= totalMissAll) {
+      errorPatternNote = `歷次累計「鄰近誘餌誤報」${totalLureAll} 次（漏報／逾時 ${totalMissAll} 次，累計提示 ${totalHintsAll} 次），顯示時序干擾抑制（Temporal Interference Inhibition）仍為主要挑戰，易將鄰近車廂誤認為目標跨度。`;
+    } else {
+      errorPatternNote = `歷次累計「漏報／逾時」${totalMissAll} 次（鄰近誘餌誤報 ${totalLureAll} 次，累計提示 ${totalHintsAll} 次），顯示長跨度維持或呈現節奏下較易漏失目標或反應偏慢。`;
+    }
+
+    return [
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均總正確率 ${meanAcc}%（區間 ${minAcc}%～${maxAcc}%），平均相同命中率 ${meanHit}%，平均反應時間 ${meanRtAll} 秒。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次（${earliest.overallAcc}%）${accDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(accDeltaFromFirst)}%，且${speedTrend}。`,
+      `• 記憶跨度分佈：涵蓋 ${nSummary}。`,
+      `• 累計錯誤與提示剖析：${errorPatternNote}`
+    ].join('\n');
+  }
+
+  function buildDetailSoapText(ctx) {
+    const { overallAcc, hitRate, meanRtSec, allHistory, currentRecord } = ctx;
+    const today = new Date().toISOString().split('T')[0];
+    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
+    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
+    const modeLabel = timerMode === 'timed' ? '計時挑戰模式' : '練習模式';
+
+    const setupLine = `訓練設定：${nLevel}-Back｜${bankLabel}｜${diffLabel}｜${modeLabel}｜共 ${totalJudgments} 題判斷（偷看前車提示 ${hintsUsedCount} 次）`;
+    const perfLine = `本次表現：總體判斷正確率 ${overallAcc}%（${correctCount}/${totalJudgments} 題），目標相同命中率 ${hitRate}%（${targetMatchHits}/${targetMatchTrials} 題），平均判斷反應時間 ${meanRtSec} 秒。`;
+
+    const longitudinalBlock = analyzeAllHistory(currentRecord, allHistory);
+
+    const errParts = [];
+    if (lureFalseAlarms > 0) {
+      errParts.push(`本次出現 ${lureFalseAlarms} 次「鄰近誘餌誤報」，顯示受鄰近時序干擾影響，將剛出現過（如前 1 節或前 ${nLevel + 1} 節）的項目誤判為比較目標`);
+    }
+    if (generalFalseAlarms > 0) {
+      errParts.push(`出現 ${generalFalseAlarms} 次一般誤報`);
+    }
+    if (missTimeouts > 0) {
+      errParts.push(`出現 ${missTimeouts} 次漏報／逾時未反應，反映記憶視窗維持漏失或反應速度跟不上呈現節奏`);
+    }
+    const errSummary = errParts.length > 0 ? `${errParts.join('；')}。` : '本次無明顯時序誘餌干擾或漏報現象，記憶視窗更新精準。';
+
+    const planTip = overallAcc >= 80 && lureFalseAlarms <= 1 && hintsUsedCount <= 1
+      ? `建議後續訓練時，若在當前 ${nLevel}-Back 穩定維持 80% 以上正確率，可逐步調高記憶跨度（${nLevel < 3 ? `${nLevel}-Back → ${nLevel + 1}-Back` : '維持 3-Back 高誘餌干擾'}）、切換至抽象幾何題庫或開啟「計時挑戰模式」以強化前額葉執行控制彈性。`
+      : `建議引導個案採用「低聲複誦更新口訣（丟掉最舊、唸出最新${nLevel}個）」或視覺指認策略輔助記憶視窗滑動更新，待誘餌誤報減少後再逐步調升難度。`;
+
+    const obsLine = `臨床觀察與介入建議：${errSummary} ${planTip}`;
+
+    return [
+      `【OT 臨床訓練紀錄：工作記憶動態更新 (${nLevel}-Back Updating)】`,
+      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
+      setupLine,
+      perfLine,
+      `---`,
+      `【歷次紀錄縱向整合分析】`,
+      longitudinalBlock,
+      `---`,
+      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      obsLine
+    ].join('\n');
+  }
+
+  function renderSoapOutput(current, allHistory) {
+    const isBrief = soapFormat === 'brief';
+    document.getElementById('btnSoapBrief').classList.toggle('active', isBrief);
+    document.getElementById('btnSoapDetail').classList.toggle('active', !isBrief);
+
+    const text = isBrief
+      ? buildBriefSoapText(current, allHistory)
+      : buildDetailSoapText({
+          overallAcc: current.overallAcc,
+          hitRate: current.hitRate,
+          meanRtSec: Number(current.meanRt).toFixed(2),
+          allHistory,
+          currentRecord: current
+        });
+
+    document.getElementById('soapSummaryText').textContent = text;
+    const len = text.length;
+    const metaEl = document.getElementById('soapCharMeta');
+
+    if (isBrief) {
+      metaEl.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+      metaEl.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+    } else {
+      metaEl.textContent = `字數：${len} 字（詳細縱向版）`;
+      metaEl.classList.remove('over-limit');
+    }
+  }
+
+  function switchSoapFormat(format) {
+    if (format !== 'brief' && format !== 'detail') return;
+    soapFormat = format;
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (targetRec) {
+      renderSoapOutput(targetRec, allHistory);
+    }
+  }
+
   function finishSession() {
     clearTimeout(stepTimerId);
     clearTimeout(peekTimerId);
@@ -1458,17 +1745,7 @@
     document.getElementById('sumMeanRt').textContent = `${meanRtSec}s`;
     document.getElementById('sumHintsUsed').textContent = `${hintsUsedCount} 次`;
 
-    const history = loadHistory();
-    const prevRecord = history.length > 0 ? history[0] : null;
-
-    document.getElementById('soapSummaryText').textContent = buildSoapText({
-      overallAcc,
-      hitRate,
-      meanRtSec,
-      prevRecord
-    });
-
-    saveHistory({
+    const currentRecord = {
       ts: Date.now(),
       student: studentLabel,
       nLevel,
@@ -1478,69 +1755,24 @@
       overallAcc,
       hitRate,
       lureErr: lureFalseAlarms,
+      generalFalseAlarms,
+      missTimeouts,
       meanRt: parseFloat(meanRtSec),
       hintsUsed: hintsUsedCount
-    });
+    };
 
-    renderHistory();
+    lastSessionSnapshot = currentRecord;
+
+    saveHistory(currentRecord);
+    const allHistory = loadHistory();
+
+    renderSoapOutput(currentRecord, allHistory);
+    renderHistory(allHistory);
 
     document.getElementById('arenaCard').style.display = 'none';
     document.getElementById('statusStrip').style.display = 'none';
     document.getElementById('summaryCard').classList.add('show');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function buildSoapText(ctx) {
-    const { overallAcc, hitRate, meanRtSec, prevRecord } = ctx;
-    const today = new Date().toISOString().split('T')[0];
-    const bankLabel = document.getElementById('bankSelect').selectedOptions[0].text.split('（')[0];
-    const diffLabel = document.getElementById('diffSelect').selectedOptions[0].text.split('（')[0];
-    const modeLabel = timerMode === 'timed' ? '計時挑戰模式' : '練習模式';
-
-    const setupLine = `訓練設定：${nLevel}-Back｜${bankLabel}｜${diffLabel}｜${modeLabel}｜共 ${totalJudgments} 題判斷（偷看前車提示 ${hintsUsedCount} 次）`;
-    const perfLine = `表現數據：總體判斷正確率 ${overallAcc}%（${correctCount}/${totalJudgments} 題），目標相同命中率 ${hitRate}%（${targetMatchHits}/${targetMatchTrials} 題），平均判斷反應時間 ${meanRtSec} 秒。`;
-
-    let historyNote = '這是本裝置的首次訓練紀錄。';
-    if (prevRecord) {
-      const accDiff = overallAcc - prevRecord.overallAcc;
-      const rtDiff = (parseFloat(meanRtSec) - prevRecord.meanRt).toFixed(2);
-      const nNote = prevRecord.nLevel !== nLevel ? `（上次為 ${prevRecord.nLevel}-Back）` : '';
-
-      if (accDiff > 0) {
-        historyNote = `與上次相比${nNote}，總體正確率提升 ${accDiff}%（上次 ${prevRecord.overallAcc}%），且平均反應時間${parseFloat(rtDiff) < 0 ? '縮短' : '增加'}了 ${Math.abs(parseFloat(rtDiff)).toFixed(2)} 秒，顯示工作記憶更新穩定度與處理效率皆有進步。`;
-      } else if (accDiff < 0) {
-        historyNote = `與上次相比${nNote}，總體正確率下降 ${Math.abs(accDiff)}%（上次 ${prevRecord.overallAcc}%），可能受到記憶跨度提升、誘餌干擾比例增加或注意力疲勞影響。`;
-      } else {
-        historyNote = `與上次相比${nNote}，總體正確率持平（${overallAcc}%），平均反應時間${parseFloat(rtDiff) < 0 ? '縮短' : '增加'}了 ${Math.abs(parseFloat(rtDiff)).toFixed(2)} 秒。`;
-      }
-    }
-
-    const errParts = [];
-    if (lureFalseAlarms > 0) {
-      errParts.push(`出現 ${lureFalseAlarms} 次「鄰近誘餌誤報」，顯示受鄰近時序干擾影響，將剛出現過（如前 1 節或前 ${nLevel + 1} 節）的項目誤判為比較目標`);
-    }
-    if (generalFalseAlarms > 0) {
-      errParts.push(`出現 ${generalFalseAlarms} 次一般誤報`);
-    }
-    if (missTimeouts > 0) {
-      errParts.push(`出現 ${missTimeouts} 次漏報／逾時未反應，反映記憶視窗維持漏失或反應速度跟不上呈現節奏`);
-    }
-    const errLine = `錯誤與行為分析：${errParts.length > 0 ? errParts.join('；') + '。' : '無明顯時序誘餌干擾或漏報現象，記憶視窗更新精準。'}${hintsUsedCount > 0 ? `操作期間主動使用 ${hintsUsedCount} 次掀開前車提示。` : ''}`;
-
-    const planTip = overallAcc >= 80 && lureFalseAlarms <= 1 && hintsUsedCount <= 1
-      ? `建議後續訓練時，若在當前 ${nLevel}-Back 穩定維持 80% 以上正確率，可逐步調高記憶跨度（${nLevel < 3 ? `${nLevel}-Back → ${nLevel + 1}-Back` : '維持 3-Back 高誘餌干擾'}）、切換至抽象幾何題庫或開啟「計時挑戰模式」以強化前額葉執行控制彈性。`
-      : `建議引導個案採用「低聲複誦更新口訣（丟掉最舊、唸出最新${nLevel}個）」或視覺指認策略輔助記憶視窗滑動更新，待誘餌誤報減少後再逐步調升難度。`;
-
-    const obsLine = `臨床觀察：${historyNote} ${planTip}`;
-
-    return [
-      `【OT 臨床訓練紀錄：工作記憶動態更新 (${nLevel}-Back Updating)】`,
-      `日期：${today}${studentLabel ? ` ｜ 個案：${studentLabel}` : ''}`,
-      setupLine,
-      perfLine,
-      errLine,
-      obsLine
-    ].join('\n');
   }
 
   function loadHistory() {
@@ -1559,8 +1791,8 @@
     } catch (e) {}
   }
 
-  function renderHistory() {
-    const arr = loadHistory();
+  function renderHistory(preloadedArr) {
+    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
     const panel = document.getElementById('historyPanel');
     if (!arr.length) {
       panel.style.display = 'none';
@@ -1568,17 +1800,18 @@
     }
     panel.style.display = 'block';
 
-    const rows = arr.slice(0, 8).map(h => {
+    const rows = arr.slice(0, 12).map((h, i) => {
       const d = new Date(h.ts);
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      const bLabel = { 'cargo': '貨物', 'shapes': '幾何', 'numbers': '數字' }[h.bank] || h.bank;
+      const bLabel = BANK_SHORT[h.bank] || h.bank;
+      const tag = i === 0 ? ' <strong style="color:#7c3aed;">(本次)</strong>' : '';
       return `<tr>
-        <td>${ds}</td>
+        <td>${ds}${tag}</td>
         <td>${h.nLevel}-Back（${bLabel}）</td>
         <td>${h.overallAcc}%</td>
         <td>${h.hitRate}%</td>
-        <td>${h.meanRt.toFixed(2)}s</td>
+        <td>${Number(h.meanRt).toFixed(2)}s</td>
         <td>${h.lureErr}</td>
         <td>${h.hintsUsed || 0}</td>
       </tr>`;
@@ -1592,32 +1825,47 @@
     `;
   }
 
+  function refreshSoapFromHistory() {
+    const allHistory = loadHistory();
+    const targetRec = lastSessionSnapshot || allHistory[0];
+    if (!targetRec) {
+      showToast('目前尚無可分析的紀錄');
+      return;
+    }
+    renderSoapOutput(targetRec, allHistory);
+    showToast('已整合最新歷次紀錄更新 SOAP 臨床觀察！');
+  }
+
   function clearHistory() {
     try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
-    renderHistory();
-    showToast('已清除歷史紀錄');
+    renderHistory([]);
+    if (lastSessionSnapshot) {
+      renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
+    }
+    showToast('已清除本裝置的歷史紀錄');
   }
 
   function copySoapNote() {
     const text = document.getElementById('soapSummaryText').textContent;
+    const label = soapFormat === 'brief' ? '簡短版' : '詳細版';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast('已複製 N-Back 工作記憶訓練 SOAP 摘要至剪貼簿！'),
-        () => fallbackCopy(text)
+        () => showToast(`已複製${label} N-Back 工作記憶訓練 SOAP 摘要至剪貼簿！`),
+        () => fallbackCopy(text, label)
       );
     } else {
-      fallbackCopy(text);
+      fallbackCopy(text, label);
     }
   }
 
-  function fallbackCopy(text) {
+  function fallbackCopy(text, label) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast('已複製 SOAP 紀錄'); }
+    try { document.execCommand('copy'); showToast(`已複製${label} SOAP 紀錄`); }
     catch (e) { showToast('複製失敗，請手動選取'); }
     document.body.removeChild(ta);
   }
