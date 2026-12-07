@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>後設認知小偵探：錯誤偵測與自我檢核｜OT 執行功能訓練</title>
+  <style>
+    :root {
+      --bg: #071121;
+      --panel: #0f1e36;
+      --panel-dark: #060c17;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --indigo: #6366f1;
+      --accent: #10b981;
+      --warning: #facc15;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 頂部導覽 */
+    .navbar {
+      background: #040812;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .title-group h1 { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .title-group .subtitle { font-size: 11px; color: #a5b4fc; font-weight: 600; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      color: #c7d2fe;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-indigo {
+      background: linear-gradient(135deg, #6366f1, #0284c7);
+      color: #ffffff;
+    }
+    .btn-indigo:hover { filter: brightness(1.08); }
+    .btn-accent { background: var(--accent); color: #042f2e; }
+    .btn-accent:hover { background: #34d399; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    body.student-mode .clinician-only { display: none !important; }
+
+    /* 主版面 */
+    .main-wrap {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 325px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 920px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #c7d2fe;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .for-box {
+      background: rgba(99, 102, 241, 0.12);
+      border-left: 3px solid #818cf8;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .control-group { margin-bottom: 12px; }
+    .control-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .control-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 19px; font-weight: 800; color: #34d399; }
+    .stat-val.indigo { color: #a5b4fc; }
+    .stat-val.warn { color: #fbbf24; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* 偵探檢核舞台 */
+    .stage-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-dark);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .case-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #c7d2fe;
+    }
+    .clue-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .case-dossier {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .goal-card {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .goal-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #a5b4fc;
+      margin-bottom: 4px;
+    }
+    .goal-text {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .steps-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .step-row {
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1.5px solid #334155;
+      background: #0f1e36;
+      color: #f8fafc;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .step-row:hover:not(.locked) {
+      border-color: #fbbf24;
+      background: #172a4a;
+    }
+    .step-row.flagged {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+    .step-row.false-alarm {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.18);
+    }
+    .step-row.locked { pointer-events: none; }
+
+    /* 修補策略選擇區（Self-Correction Strategy） */
+    .repair-box {
+      background: #0b1628;
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .repair-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+    .repair-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .repair-btn {
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1.5px solid #334155;
+      background: #0f1e36;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .repair-btn:hover:not(:disabled) {
+      border-color: #10b981;
+      background: #132c3b;
+    }
+    .repair-btn.correct-repair {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+    .repair-btn.wrong-repair {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .feedback-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(165, 180, 252, 0.32);
+      color: #e0e7ff;
+    }
+
+    /* 總結彈窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .report-item {
+      background: var(--panel-dark);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .report-item .num { font-size: 19px; font-weight: 800; color: #a5b4fc; }
+    .report-item .lbl { font-size: 11px; color: var(--muted); }
+    .clinical-summary {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回活動中心</a>
+      <div class="title-group">
+        <h1>🕵️ 後設認知小偵探：錯誤偵測與自我檢核</h1>
+        <div class="subtitle clinician-only">執行功能向度：自我監控與後設認知 (Self-Monitoring &amp; Metacognition)｜CO-OP FOR</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="badge-chip clinician-only" id="studentBadge">個案：未指定</span>
+      <button class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 左側設定與臨床觀察 -->
+    <aside class="side-panel">
+      <div class="card clinician-only">
+        <div class="card-header">🩺 臨床參考架構 (FOR) 說明</div>
+        <div class="for-box">
+          <strong>CO-OP (Cognitive Orientation to Daily Occupational Performance) FOR：</strong><br/>
+          1. <strong>Goal–Plan–Do–Check 後設認知循環：</strong>比對「原始任務目標／規則」與「執行步驟」，揪出偏離目標或順序邏輯錯誤的環節。<br/>
+          2. <strong>自我修正策略選擇 (Self-Correction Strategy)：</strong>在發現錯誤後，能提出合乎情境的調整方法，而非盲目重做或放棄。<br/>
+          3. <strong>誤報與漏檢監測：</strong>區分真正出錯的步驟與正常步驟，提升自我檢核精準度。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">⚙️ 偵探案件設定</div>
+        <div class="control-group">
+          <label for="diffSelect">難度分級（案件數與錯誤隱蔽度）</label>
+          <select id="diffSelect" onchange="resetSession()">
+            <option value="easy">初階：明顯偏離目標的步驟（3 宗案件）</option>
+            <option value="medium" selected>進階：需對照規則與順序揪錯（4 宗案件）</option>
+            <option value="hard">挑戰：高相似干擾步驟＋策略精準配對（5 宗案件）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="modeSelect">檢核提示模式</label>
+          <select id="modeSelect" onchange="resetSession()">
+            <option value="practice">引導模式（含目標比對提示與策略解析）</option>
+            <option value="timed">自主檢核模式（減少提示，評估獨立揪錯效能）</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-indigo" style="flex:1;" id="startBtn" onclick="startSession()">🕵️ 開始偵探檢核</button>
+          <button class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
+        </div>
+      </div>
+
+      <div class="card clinician-only">
+        <div class="card-header">📊 後設認知臨床指標</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val indigo" id="statSolved">0 / 0</div>
+            <div class="stat-lbl">完成檢核案件</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statDetectAcc">--</div>
+            <div class="stat-lbl">揪錯精準度</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val warn" id="statFalseAlarms">0</div>
+            <div class="stat-lbl">誤判正常步驟數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statRepairAcc">--</div>
+            <div class="stat-lbl">自我修正策略率</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側偵探檢核案卷舞台 -->
+    <section class="stage-panel">
+      <div class="stage-topbar">
+        <div class="case-title" id="caseHeader">準備就緒｜對照「任務目標」找出出錯的步驟</div>
+        <div class="clue-badge" id="clueBadge">進度：0 / 0</div>
+      </div>
+
+      <div class="case-dossier" id="dossierStage">
+        <div style="text-align:center; padding:36px 14px;">
+          <div style="font-size:42px; margin-bottom:10px;">🕵️</div>
+          <h2 style="font-size:18px; margin-bottom:8px;">後設認知小偵探：回頭檢查「哪裡怪怪的？」</h2>
+          <p style="font-size:13px; color:#cbd5e1; max-width:450px; margin:0 auto 18px auto; line-height:1.6;">
+            做事或寫功課時，偶爾會漏看題目或做錯順序。<br/>
+            當個小偵探，<strong>對照任務目標</strong>找出「出錯的那一步」，再挑出<strong>最好的修正方法</strong>！
+          </p>
+          <button class="btn btn-indigo" style="padding:11px 22px; font-size:15px;" onclick="startSession()">🔍 翻開第 1 宗案件</button>
+        </div>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        💡 CO-OP 檢核口訣：「停下來看一看——這一步真的有幫到任務目標嗎？」
+      </div>
+    </section>
+  </main>
+
+  <!-- 總結報告彈窗 -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <h3 style="font-size:19px; font-weight:800; margin-bottom:6px;">🕵️ 自我監控與後設認知｜訓練評估報告</h3>
+      <div class="report-grid">
+        <div class="report-item">
+          <div class="num" id="repDetect">0%</div>
+          <div class="lbl">揪錯精準度</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repRepair">0%</div>
+          <div class="lbl">自我修正策略率</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repFalse">0</div>
+          <div class="lbl">誤判正常步驟數</div>
+        </div>
+      </div>
+      <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
+        <button class="btn btn-primary" onclick="closeModal(); startSession();">再偵辦一輪案件</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
+  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
+  if (urlParams.get('student')) {
+    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  }
+
+  const CASES = [
+    {
+      title: '案件 1：準備上學書包清單',
+      goal: '任務目標：只帶「今天要用的國語課本、數學作業簿與鉛筆盒」，不要帶玩具。',
+      steps: [
+        { text: '1. 拿取今天的國語課本放進書包', isError: false },
+        { text: '2. 把最喜歡的遙控車塞進書包最前面', isError: true, why: '遙控車不是今天上學需要的物品，會增加重量與分心風險。' },
+        { text: '3. 放入數學作業簿與鉛筆盒', isError: false },
+        { text: '4. 拉好書包拉鍊並放在門邊', isError: false }
+      ],
+      repairs: [
+        { text: '把遙控車拿出來放回玩具箱，只留今天需要的學用品', isBest: true },
+        { text: '把書包裡所有的課本也一起拿出來，只留遙控車', isBest: false },
+        { text: '不管它，直接背去學校上課', isBest: false }
+      ]
+    },
+    {
+      title: '案件 2：製作番茄炒蛋料理步驟',
+      goal: '任務目標：先洗淨備料，再依安全順序開火烹調，最後盛盤。',
+      steps: [
+        { text: '1. 將番茄洗淨切塊，雞蛋打入碗中打散', isError: false },
+        { text: '2. 還沒洗鍋子也還沒開火，就把蛋液倒在冷桌面上', isError: true, why: '烹調應該在鍋中加熱進行，倒在桌面上無法完成料理且會弄髒桌面。' },
+        { text: '3. 熱鍋放油後先炒蛋，再加入番茄拌炒', isError: false },
+        { text: '4. 調味完成後盛入餐盤', isError: false }
+      ],
+      repairs: [
+        { text: '先清理桌面，改在乾淨的炒鍋加熱後再放入食材烹調', isBest: true },
+        { text: '用湯匙把桌面上的蛋液刮回原本的生蛋殼裡', isBest: false },
+        { text: '把整瓶洗碗精倒進鍋子裡一起炒', isBest: false }
+      ]
+    },
+    {
+      title: '案件 3：寫數學加法計算題',
+      goal: '任務目標：看清楚運算符號是「＋」，算出正確總和。',
+      steps: [
+        { text: '1. 讀題目「28 ＋ 15 ＝ ？」並確認符號是加號', isError: false },
+        { text: '2. 個位 8＋5＝13，寫下 3 並進位 1', isError: false },
+        { text: '3. 十位計算時卻把 28 看成 82 來算', isError: true, why: '數字位數看反了（28 誤看為 82），會導致計算結果完全錯誤。' },
+        { text: '4. 算完後再檢查一次進位與數字', isError: false }
+      ],
+      repairs: [
+        { text: '用手指指著題目「28」核對位數，重新正確計算 28＋15＝43', isBest: true },
+        { text: '把題目上的「＋」改成「＝」就當作算完了', isBest: false },
+        { text: '隨便寫一個三位數交卷', isBest: false }
+      ]
+    },
+    {
+      title: '案件 4：寄出包裹前的打包檢核',
+      goal: '任務目標：確認物品完好放入紙箱、封箱黏牢並貼上收件資訊。',
+      steps: [
+        { text: '1. 用氣泡紙包好易碎物品並放入紙箱', isError: false },
+        { text: '2. 封箱膠帶貼好後，忘記寫收件人地址就準備出門', isError: true, why: '缺少收件人資訊會導致包裹無法寄達或被退回。' },
+        { text: '3. 確認紙箱底部與封口都穩固', isError: false },
+        { text: '4. 攜帶包裹前往郵局或寄件點', isError: false }
+      ],
+      repairs: [
+        { text: '在寄件單或箱面清楚填寫收件人與地址後再寄出', isBest: true },
+        { text: '把紙箱剪開把物品拿出來，再把空紙箱寄出去', isBest: false },
+        { text: '直接把膠帶撕掉讓箱蓋打開', isBest: false }
+      ]
+    },
+    {
+      title: '案件 5：睡前刷牙與準備就寢流程',
+      goal: '任務目標：完成刷牙漱口、換睡衣與調暗燈光，準備安穩睡覺。',
+      steps: [
+        { text: '1. 擠適量牙膏在牙刷上，仔細刷牙 2 分鐘', isError: false },
+        { text: '2. 刷完牙後又跑去吃甜膩的巧克力零食', isError: true, why: '睡前刷牙後再吃甜食會讓牙齒殘留糖分，失去刷牙保護效果。' },
+        { text: '3. 換上舒適的睡衣並把鬧鐘設定好', isError: false },
+        { text: '4. 關掉大燈準備入睡', isError: false }
+      ],
+      repairs: [
+        { text: '不再吃零食，重新簡單刷牙漱口後再去睡覺', isBest: true },
+        { text: '把巧克力直接塗在牙刷上再刷一次', isBest: false },
+        { text: '打開客廳所有燈光看整晚電視', isBest: false }
+      ]
+    }
+  ];
+
+  let currentCaseIdx = 0;
+  let totalCases = 4;
+  let errorSpotted = false;
+  let caseSolvedCount = 0;
+
+  let stats = {
+    detectAttempts: 0,
+    detectCorrect: 0,
+    falseAlarms: 0,
+    repairAttempts: 0,
+    repairCorrect: 0
+  };
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    document.getElementById('studentModeBtn').textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function updateStatsPanel() {
+    document.getElementById('statSolved').textContent = `${caseSolvedCount} / ${totalCases}`;
+    if (stats.detectAttempts > 0) {
+      const dAcc = Math.round((stats.detectCorrect / stats.detectAttempts) * 100);
+      document.getElementById('statDetectAcc').textContent = `${dAcc}%`;
+    } else {
+      document.getElementById('statDetectAcc').textContent = '--';
+    }
+    document.getElementById('statFalseAlarms').textContent = stats.falseAlarms;
+    if (stats.repairAttempts > 0) {
+      const rAcc = Math.round((stats.repairCorrect / stats.repairAttempts) * 100);
+      document.getElementById('statRepairAcc').textContent = `${rAcc}%`;
+    } else {
+      document.getElementById('statRepairAcc').textContent = '--';
+    }
+    document.getElementById('clueBadge').textContent = `進度：${caseSolvedCount} / ${totalCases}`;
+  }
+
+  function resetSession() {
+    currentCaseIdx = 0;
+    caseSolvedCount = 0;
+    errorSpotted = false;
+    const diff = document.getElementById('diffSelect').value;
+    totalCases = diff === 'easy' ? 3 : (diff === 'hard' ? 5 : 4);
+    stats = {
+      detectAttempts: 0,
+      detectCorrect: 0,
+      falseAlarms: 0,
+      repairAttempts: 0,
+      repairCorrect: 0
+    };
+    updateStatsPanel();
+    document.getElementById('caseHeader').textContent = `準備就緒｜共 ${totalCases} 宗檢核案件`;
+    document.getElementById('feedbackBar').textContent = '💡 CO-OP 檢核口訣：「停下來看一看——這一步真的有幫到任務目標嗎？」';
+  }
+
+  function startSession() {
+    resetSession();
+    currentCaseIdx = 1;
+    loadCase(currentCaseIdx);
+  }
+
+  function loadCase(caseNum) {
+    errorSpotted = false;
+    const c = CASES[(caseNum - 1) % CASES.length];
+    const shuffledRepairs = [...c.repairs].sort(() => Math.random() - 0.5);
+
+    document.getElementById('caseHeader').textContent = `${c.title}（案件 ${caseNum} / ${totalCases}）`;
+    document.getElementById('feedbackBar').textContent = '👉 Step 1：先點出哪一個步驟「出錯或偏離目標」了！';
+
+    const stage = document.getElementById('dossierStage');
+    stage.innerHTML = `
+      <div class="goal-card">
+        <div class="goal-label">MISSION GOAL｜任務目標</div>
+        <div class="goal-text">${c.goal}</div>
+      </div>
+
+      <div>
+        <div style="font-size:13px; font-weight:800; color:#fde68a; margin-bottom:8px;">
+          Step 1：找出有問題的步驟（點選你認為出錯的那一行）
+        </div>
+        <div class="steps-checklist" id="stepsList">
+          ${c.steps.map((st, idx) => `
+            <button type="button" class="step-row" id="step-${idx}" onclick="checkStepRow(${caseNum}, ${idx}, ${st.isError})">
+              <span>${st.text}</span>
+              <span>🔎 檢核</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="repair-box" id="repairBox" style="opacity:0.45; pointer-events:none;">
+        <div class="repair-title">Step 2：找到錯誤後，哪一種「自我修正策略」最合適？</div>
+        <div class="repair-options">
+          ${shuffledRepairs.map((rp) => `
+            <button type="button" class="repair-btn" onclick="checkRepairOption(this, ${rp.isBest})">
+              ${rp.text}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function checkStepRow(caseNum, stepIdx, isError) {
+    if (errorSpotted) return;
+    const c = CASES[(caseNum - 1) % CASES.length];
+    const stepObj = c.steps[stepIdx];
+    const rowEl = document.getElementById(`step-${stepIdx}`);
+
+    stats.detectAttempts++;
+
+    if (!isError) {
+      stats.falseAlarms++;
+      rowEl.classList.add('false-alarm');
+      setTimeout(() => rowEl.classList.remove('false-alarm'), 420);
+      document.getElementById('feedbackBar').textContent = '💡 這一步看起來符合目標與順序喔！再對照任務目標看看其他步驟。';
+      updateStatsPanel();
+      return;
+    }
+
+    errorSpotted = true;
+    stats.detectCorrect++;
+    rowEl.classList.add('flagged');
+    document.querySelectorAll('.step-row').forEach(el => el.classList.add('locked'));
+
+    const repairBox = document.getElementById('repairBox');
+    repairBox.style.opacity = '1';
+    repairBox.style.pointerEvents = 'auto';
+
+    document.getElementById('feedbackBar').textContent = `🎯 揪出錯誤了！${stepObj.why} 現在請選出 Step 2 最好的修正策略！`;
+    updateStatsPanel();
+  }
+
+  function checkRepairOption(btnEl, isBest) {
+    if (!errorSpotted) return;
+    stats.repairAttempts++;
+
+    if (!isBest) {
+      btnEl.classList.add('wrong-repair');
+      setTimeout(() => btnEl.classList.remove('wrong-repair'), 420);
+      document.getElementById('feedbackBar').textContent = '💡 這個做法沒辦法真正解決問題或可能帶來新麻煩，再挑挑看哪個最合適！';
+      updateStatsPanel();
+      return;
+    }
+
+    stats.repairCorrect++;
+    caseSolvedCount++;
+    document.querySelectorAll('.repair-btn').forEach(b => b.disabled = true);
+    btnEl.classList.add('correct-repair');
+    updateStatsPanel();
+
+    document.getElementById('feedbackBar').textContent = '✅ 優秀的後設認知修正！你成功找出問題並決定了合適的調整方式。';
+
+    setTimeout(() => {
+      if (currentCaseIdx < totalCases) {
+        currentCaseIdx++;
+        loadCase(currentCaseIdx);
+      } else {
+        finishSession();
+      }
+    }, 950);
+  }
+
+  function finishSession() {
+    const detectRate = stats.detectAttempts > 0
+      ? Math.round((stats.detectCorrect / stats.detectAttempts) * 100)
+      : 0;
+    const repairRate = stats.repairAttempts > 0
+      ? Math.round((stats.repairCorrect / stats.repairAttempts) * 100)
+      : 0;
+
+    document.getElementById('repDetect').textContent = `${detectRate}%`;
+    document.getElementById('repRepair').textContent = `${repairRate}%`;
+    document.getElementById('repFalse').textContent = stats.falseAlarms;
+
+    let notes = [];
+    if (detectRate >= 80 && repairRate >= 80) {
+      notes.push('• <strong>自我監控與後設認知表現優良：</strong>能有效對照任務目標辨識錯誤步驟，並選擇適當的自我修正策略。');
+    } else {
+      if (stats.falseAlarms >= 2) {
+        notes.push('• <strong>檢核時容易過度疑慮或誤判：</strong>建議在找出問題前先朗讀「任務目標」，再逐一比對是否真的偏離目標。');
+      }
+      if (repairRate < 75) {
+        notes.push('• <strong>自我修正策略選擇需強化：</strong>在發現錯誤後較難提出可行替代方案，建議運用 CO-OP 的「Plan–Do–Check」引導問句練習修正。');
+      }
+      if (notes.length === 0) {
+        notes.push('• <strong>具良好後設認知檢核基礎：</strong>可逐步提升案件難度，將「做完後回頭檢查」類化至日常作業與生活自理。');
+      }
+    }
+
+    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    document.getElementById('resultModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+
+  window.addEventListener('DOMContentLoaded', resetSession);
+</script>
+</body>
+</html>
