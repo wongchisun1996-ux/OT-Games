@@ -137,20 +137,21 @@
       text-decoration: none;
       font-family: inherit;
     }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-accent { background: var(--accent); color: #ffffff; }
-    .btn-accent:hover { background: #0f766e; }
+    .btn-accent:hover:not(:disabled) { background: #0f766e; }
     .btn-outline { background: #ffffff; color: var(--primary); border: 1px solid var(--primary); }
-    .btn-outline:hover { background: var(--primary-soft); }
+    .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
     .btn-student-toggle {
       background: #fef3c7;
       color: #b45309;
       border: 1px solid #fcd34d;
     }
-    .btn-student-toggle:hover { background: #fde68a; }
+    .btn-student-toggle:hover:not(:disabled) { background: #fde68a; }
 
     /* 學生模式 */
     body.student-mode .clinician-only {
@@ -561,7 +562,11 @@
       flex-direction: column;
       gap: 18px;
     }
-    .report-panel.visible { display: flex; }
+    .report-panel.visible { display: flex; animation: fadeUp 0.28s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .report-head {
       display: flex;
@@ -599,16 +604,55 @@
       line-height: 1.65;
     }
 
+    /* 歷次紀錄面板 */
+    .history-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .history-panel h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .history-table-wrap { overflow-x: auto; }
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .history-table th, .history-table td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .history-table th {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+      background: #ffffff;
+    }
+    .history-table td { font-variant-numeric: tabular-nums; }
+    .history-table tr:last-child td { border-bottom: none; }
+    .history-actions { margin-top: 12px; text-align: right; }
+
     .soap-textarea {
       width: 100%;
-      min-height: 155px;
+      min-height: 175px;
       padding: 12px 14px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       background: #f8fafc;
       font-family: inherit;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.65;
       color: var(--text);
       resize: vertical;
     }
@@ -659,7 +703,7 @@
       <span>OT 臨床治療介入互動平台</span>
     </a>
     <div class="nav-controls">
-      <button class="btn btn-student-toggle" id="modeToggleBtn" onclick="toggleStudentMode()">
+      <button type="button" class="btn btn-student-toggle" id="modeToggleBtn" onclick="toggleStudentMode()">
         🧒 切換為學生互動模式（隱藏專業標籤）
       </button>
       <a href="index.html" class="btn btn-secondary">← 返回活動工作台</a>
@@ -730,8 +774,8 @@
           💡 臨床機轉：強化高階概念分類、多條件並行判斷與規則切換（Set-Shifting）的認知彈性。
         </div>
         <div style="display:flex; gap:8px; margin-left:auto;">
-          <button class="btn btn-secondary" id="stopBtn" onclick="finishSession()" disabled>⏹ 結束並看成績</button>
-          <button class="btn btn-primary" id="startBtn" onclick="startSession()">🚀 啟動分類機</button>
+          <button type="button" class="btn btn-secondary" id="stopBtn" onclick="finishSession()" disabled>⏹ 結束並看成績</button>
+          <button type="button" class="btn btn-primary" id="startBtn" onclick="startSession()">🚀 啟動分類機</button>
         </div>
       </div>
     </section>
@@ -797,14 +841,14 @@
         </div>
 
         <div class="bins-grid">
-          <button class="sort-bin bin-pass" id="binPass" onclick="decide('PASS')" disabled>
+          <button type="button" class="sort-bin bin-pass" id="binPass" onclick="decide('PASS')" disabled>
             <span class="bin-icon">✅</span>
             <span class="bin-title">符合條件槽 (TRUE)</span>
             <span class="bin-sub" id="passSub">滿足上方雙重邏輯規則</span>
             <span class="bin-count" id="passCount">已放入：0</span>
           </button>
 
-          <button class="sort-bin bin-reject" id="binReject" onclick="decide('REJECT')" disabled>
+          <button type="button" class="sort-bin bin-reject" id="binReject" onclick="decide('REJECT')" disabled>
             <span class="bin-icon">🚫</span>
             <span class="bin-title">不符合條件槽 (FALSE)</span>
             <span class="bin-sub" id="rejectSub">未滿足上方雙重邏輯規則</span>
@@ -864,18 +908,29 @@
 
       <div class="clinical-box clinician-only" id="clinicalInsight"></div>
 
+      <!-- 歷次紀錄（本裝置） -->
+      <div class="history-panel clinician-only" id="historyPanel" style="display:none;">
+        <h3>📈 歷次紀錄（本裝置）</h3>
+        <div class="history-table-wrap">
+          <table class="history-table" id="historyTable"></table>
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn btn-secondary" onclick="clearHistory()">清除本裝置紀錄</button>
+        </div>
+      </div>
+
       <div class="clinician-only" style="display:flex; flex-direction:column; gap:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <strong style="font-size:13.5px;">📄 職業治療臨床訓練紀錄摘要（可直接複製貼入病歷／IEP 進度表）</strong>
-          <button class="btn btn-outline" onclick="copySoapRecord()">📋 複製訓練紀錄</button>
+          <button type="button" class="btn btn-outline" onclick="copySoapRecord()">📋 複製訓練紀錄</button>
         </div>
         <textarea class="soap-textarea" id="soapText" readonly></textarea>
       </div>
 
       <div class="report-actions">
         <a href="index.html" class="btn btn-secondary">← 返回活動工作台</a>
-        <button class="btn btn-outline" id="nextDiffBtn" onclick="upgradeAndRestart()">⬆️ 挑戰下一難度</button>
-        <button class="btn btn-primary" onclick="startSession()">🔄 再玩一回合</button>
+        <button type="button" class="btn btn-outline" id="nextDiffBtn" onclick="upgradeAndRestart()">⬆️ 挑戰下一難度</button>
+        <button type="button" class="btn btn-primary" onclick="startSession()">🔄 再玩一回合</button>
       </div>
     </section>
   </main>
@@ -883,6 +938,9 @@
   <div class="toast" id="toast"></div>
 
 <script>
+  const HISTORY_KEY = 'ot-ef-logic-history-v1';
+  const MAX_HISTORY = 12;
+
   // 1. 解析首頁傳入的 URL 參數 (?diff=easy|medium|hard&mode=practice|timed&student=...)
   const urlParams = new URLSearchParams(window.location.search);
   const paramDiff = ['easy', 'medium', 'hard'].includes(urlParams.get('diff')) ? urlParams.get('diff') : 'medium';
@@ -897,7 +955,8 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 2500);
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
   }
 
   function toggleStudentMode() {
@@ -1342,7 +1401,8 @@
     const notOk = notRecs.filter(r => r.ok).length;
     const notPct = notRecs.length ? Math.round((notOk / notRecs.length) * 100) : null;
 
-    const avgSec = (recs.reduce((s, r) => s + r.rtMs, 0) / total / 1000).toFixed(2);
+    const avgSecNum = parseFloat((recs.reduce((s, r) => s + r.rtMs, 0) / total / 1000).toFixed(2));
+    const avgSec = avgSecNum.toFixed(2);
 
     // 漏收：expected PASS 但選 REJECT；誤收：expected REJECT 但選 PASS
     const missPass = recs.filter(r => !r.ok && r.expected === 'PASS').length;
@@ -1367,6 +1427,25 @@
     document.getElementById('repStreak').textContent = `${state.maxStreak} 題`;
     document.getElementById('repErrSplit').textContent = `漏收 ${missPass} / 誤收 ${falsePass}`;
 
+    const history = loadHistory();
+    const prevRecord = history.length > 0 ? history[0] : null;
+
+    let historyNote = '這是本裝置的首次訓練紀錄。';
+    if (prevRecord) {
+      const accDiff = accPct - prevRecord.accPct;
+      const rtDiff = +(avgSecNum - prevRecord.avgSec).toFixed(2);
+      const diffNameMap = { easy: '初階', medium: '進階', hard: '挑戰' };
+      const diffTag = prevRecord.diff !== diff ? `（上次為${diffNameMap[prevRecord.diff] || ''}難度）` : '';
+
+      if (accDiff > 0) {
+        historyNote = `與上次相比${diffTag}，整體分類正確率提升 ${accDiff}%（上次 ${prevRecord.accPct}%）${rtDiff < 0 ? `，且平均決策時間縮短 ${Math.abs(rtDiff).toFixed(2)} 秒（上次 ${Number(prevRecord.avgSec).toFixed(2)} 秒）` : ''}，顯示多條件整合與規則監控能力有所進步。`;
+      } else if (accDiff < 0) {
+        historyNote = `與上次相比${diffTag}，整體分類正確率為 ${accPct}%（上次 ${prevRecord.accPct}%），可能受到規則轉換次數增加、否定邏輯干擾或計時節奏影響。`;
+      } else {
+        historyNote = `與上次相比${diffTag}，整體分類正確率維持 ${accPct}%（平均決策時間 ${avgSec} 秒，上次 ${Number(prevRecord.avgSec).toFixed(2)} 秒），表現穩定。`;
+      }
+    }
+
     let analysis = '';
     let plan = '';
     if (shiftPct !== null && shiftPct < accPct - 20) {
@@ -1386,7 +1465,7 @@
     }
 
     document.getElementById('clinicalInsight').innerHTML =
-      `<strong>🩺 臨床觀察與介入建議：</strong>${analysis} ${plan}`;
+      `<strong>🩺 臨床觀察與介入建議：</strong>${historyNote} ${analysis} ${plan}`;
 
     const today = new Date().toISOString().slice(0, 10);
     document.getElementById('soapText').value = [
@@ -1396,12 +1475,84 @@
       `• 整體分類正確率：${accPct}%（正確 ${okCount}/${total} 題；漏收 ${missPass}／誤收 ${falsePass}）`,
       `• 規則突變後正確率：${shiftPct !== null ? shiftPct + '% (' + shiftOk + '/' + shiftRecs.length + ')' : 'N/A'}｜「非 (NOT)」條件正確率：${notPct !== null ? notPct + '% (' + notOk + '/' + notRecs.length + ')' : 'N/A'}`,
       `• 平均決策時間：${avgSec} s｜最長連續正確：${state.maxStreak} 題`,
-      `• 臨床分析與建議：${analysis} ${plan}`
+      `• 臨床分析與建議：${historyNote} ${analysis} ${plan}`
     ].join('\n');
+
+    saveHistory({
+      ts: Date.now(),
+      student: studentName,
+      diff,
+      mode,
+      total,
+      accPct,
+      shiftPct,
+      notPct,
+      avgSec: avgSecNum,
+      maxStreak: state.maxStreak
+    });
+    renderHistory();
 
     document.getElementById('nextDiffBtn').disabled = (diff === 'hard');
     document.getElementById('reportPanel').classList.add('visible');
     document.getElementById('reportPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+
+  function saveHistory(record) {
+    try {
+      const arr = loadHistory();
+      arr.unshift(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function renderHistory() {
+    const arr = loadHistory();
+    const panel = document.getElementById('historyPanel');
+    if (!arr.length) {
+      panel.style.display = 'none';
+      return;
+    }
+    panel.style.display = 'block';
+
+    const diffMap = { easy: '初階', medium: '進階', hard: '挑戰' };
+    const modeMap = { practice: '練習', timed: '計時' };
+    const rows = arr.slice(0, 8).map(h => {
+      const d = new Date(h.ts);
+      const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
+        String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      const shiftStr = (h.shiftPct !== null && h.shiftPct !== undefined) ? `${h.shiftPct}%` : '-';
+      const notStr = (h.notPct !== null && h.notPct !== undefined) ? `${h.notPct}%` : '-';
+      return `<tr>
+        <td>${ds}</td>
+        <td>${diffMap[h.diff] || h.diff}／${modeMap[h.mode] || h.mode}</td>
+        <td>${h.accPct}%</td>
+        <td>${shiftStr}</td>
+        <td>${notStr}</td>
+        <td>${Number(h.avgSec).toFixed(2)}s</td>
+        <td>${h.maxStreak} 題</td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('historyTable').innerHTML = `
+      <thead><tr>
+        <th>時間</th><th>難度／模式</th><th>整體正確率</th><th>規則突變率</th><th>非(NOT)率</th><th>平均決策</th><th>最長連對</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    `;
+  }
+
+  function clearHistory() {
+    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    renderHistory();
+    showToast('已清除歷史紀錄');
   }
 
   function upgradeAndRestart() {
