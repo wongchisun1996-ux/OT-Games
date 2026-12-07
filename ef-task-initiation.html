@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>火箭點火倒數：5秒啟動任務艙｜OT 執行功能訓練</title>
+  <style>
+    :root {
+      --bg: #070b19;
+      --panel: #11182e;
+      --panel-dark: #090e1d;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --rocket: #f97316;
+      --rocket-glow: rgba(249, 115, 22, 0.45);
+      --accent: #10b981;
+      --warning: #facc15;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.22);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* 頂部導覽 */
+    .navbar {
+      background: #050812;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .title-group h1 { font-size: 17px; font-weight: 800; color: #f8fafc; }
+    .title-group .subtitle { font-size: 11px; color: #fb923c; font-weight: 600; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(249, 115, 22, 0.18);
+      border: 1px solid rgba(251, 146, 60, 0.35);
+      color: #fdba74;
+    }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-rocket {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      box-shadow: 0 4px 16px var(--rocket-glow);
+    }
+    .btn-rocket:hover { filter: brightness(1.08); }
+    .btn-accent { background: var(--accent); color: #042f2e; }
+    .btn-accent:hover { background: #34d399; }
+    .btn-ghost {
+      background: rgba(255,255,255,0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); }
+
+    body.student-mode .clinician-only { display: none !important; }
+
+    /* 主版面 */
+    .main-wrap {
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      flex: 1;
+    }
+    @media (max-width: 920px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    .side-panel { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fdba74;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .for-box {
+      background: rgba(249, 115, 22, 0.12);
+      border-left: 3px solid #f97316;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.55;
+    }
+    .control-group { margin-bottom: 12px; }
+    .control-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .control-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-dark);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 19px; font-weight: 800; color: #34d399; }
+    .stat-val.warn { color: #fbbf24; }
+    .stat-val.orange { color: #fb923c; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* 發射塔互動舞台 */
+    .stage-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-dark);
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .mission-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fdba74;
+    }
+    .latency-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .launch-grid {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 16px;
+      align-items: stretch;
+      flex: 1;
+    }
+    @media (max-width: 700px) {
+      .launch-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 左側火箭發射塔與點火推力槽 */
+    .pad-tower {
+      background: linear-gradient(180deg, #0b1530 0%, #132247 65%, #1e293b 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 310px;
+      position: relative;
+      overflow: hidden;
+    }
+    .pad-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 1px;
+    }
+    .rocket-vessel {
+      font-size: 56px;
+      line-height: 1;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s;
+      filter: drop-shadow(0 0 8px rgba(255,255,255,0.15));
+      z-index: 5;
+    }
+    .rocket-vessel.ignited {
+      transform: translateY(-16px) scale(1.06);
+      filter: drop-shadow(0 8px 22px var(--rocket-glow));
+      animation: rocketRumble 0.14s infinite;
+    }
+    .rocket-vessel.launched {
+      transform: translateY(-220px) scale(0.9);
+      opacity: 0;
+    }
+    @keyframes rocketRumble {
+      0%, 100% { transform: translate(-1px, -16px); }
+      50% { transform: translate(1px, -17px); }
+    }
+    .flame-plume {
+      font-size: 28px;
+      opacity: 0;
+      margin-top: -6px;
+      transition: opacity 0.2s;
+    }
+    .flame-plume.active {
+      opacity: 1;
+      animation: flameFlicker 0.12s infinite alternate;
+    }
+    @keyframes flameFlicker {
+      from { transform: scaleY(0.85); }
+      to { transform: scaleY(1.25); }
+    }
+    .thrust-meter-wrap {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .thrust-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #090e1d;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .thrust-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f97316, #facc15, #10b981);
+      transition: width 0.3s ease;
+    }
+    .thrust-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fdba74;
+      text-align: center;
+      margin-top: 5px;
+    }
+
+    /* 右側啟動控制台：微步驟拆解 + 5秒倒數點火 */
+    .console-card {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .task-header-box {
+      background: rgba(2, 132, 199, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .task-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .task-name {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .task-desc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    /* 啟動兩步驟：1. 挑出最小起步微步驟 2. 5秒倒數點火執行 */
+    .step-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+    .micro-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .micro-btn {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #334155;
+      background: #11182e;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .micro-btn:hover:not(:disabled) {
+      border-color: #fb923c;
+      background: #1a2442;
+    }
+    .micro-btn.selected {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+    .micro-btn.wrong {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    /* 5秒點火倒數區 */
+    .ignition-box {
+      background: #070b19;
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .countdown-num {
+      font-size: 38px;
+      font-weight: 900;
+      color: #fb923c;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown-sub {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+    .btn-ignite-big {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+      transition: transform 0.12s, opacity 0.2s;
+    }
+    .btn-ignite-big:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .btn-ignite-big:active:not(:disabled) { transform: scale(0.98); }
+
+    .feedback-bar {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(251, 146, 60, 0.3);
+      color: #ffedd5;
+    }
+
+    /* 結果報告彈窗 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--panel);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      max-width: 540px;
+      width: 100%;
+      padding: 22px;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .report-item {
+      background: var(--panel-dark);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .report-item .num { font-size: 19px; font-weight: 800; color: #fb923c; }
+    .report-item .lbl { font-size: 11px; color: var(--muted); }
+    .clinical-summary {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-left">
+      <a href="index.html" class="back-btn">← 返回活動中心</a>
+      <div class="title-group">
+        <h1>🚀 火箭點火倒數：5秒啟動任務艙</h1>
+        <div class="subtitle clinician-only">執行功能向度：展開工序 (Task Initiation)｜Acquisitional &amp; Behavioral FOR</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span class="badge-chip clinician-only" id="studentBadge">個案：未指定</span>
+      <button class="btn btn-ghost" id="studentModeBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- 左側設定與臨床觀察 -->
+    <aside class="side-panel">
+      <div class="card clinician-only">
+        <div class="card-header">🩺 臨床參考架構 (FOR) 說明</div>
+        <div class="for-box">
+          <strong>Acquisitional &amp; Behavioral FOR：</strong><br/>
+          1. <strong>微步驟拆解 (Micro-Chunking)：</strong>將看似龐大的任務降階為「最低啟動門檻」的第一個小動作，降低拖延抗拒。<br/>
+          2. <strong>5秒點火規則 (5-Second Rule)：</strong>辨識起步動作後立即啟動 5 秒倒數並動手，縮短啟動延遲（Initiation Latency）。<br/>
+          3. <strong>行為塑造與正增強：</strong>每完成一次順利啟動即累積推力發射火箭，強化「開始行動」的自我效能感。
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">⚙️ 訓練難度設定</div>
+        <div class="control-group">
+          <label for="diffSelect">難度分級（任務複雜度與啟動干擾）</label>
+          <select id="diffSelect" onchange="resetSession()">
+            <option value="easy">初階：單一明確微步驟（3 個任務）</option>
+            <option value="medium" selected>進階：需區分「第一步動作」與「後續步驟」（4 個任務）</option>
+            <option value="hard">挑戰：高抗拒任務＋多項相似起步選項（5 個任務）</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="modeSelect">提示與計時模式</label>
+          <select id="modeSelect" onchange="resetSession()">
+            <option value="practice">引導模式（含微步驟提示與即時鼓勵）</option>
+            <option value="timed">計時模式（精準記錄每次啟動延遲秒數）</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-rocket" style="flex:1;" id="startBtn" onclick="startSession()">🚀 開始任務啟動訓練</button>
+          <button class="btn btn-ghost" onclick="resetSession()">↻ 重設</button>
+        </div>
+      </div>
+
+      <div class="card clinician-only">
+        <div class="card-header">📊 展開工序臨床指標</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val orange" id="statLaunched">0 / 0</div>
+            <div class="stat-lbl">順利點火啟動</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statAvgDelay">--</div>
+            <div class="stat-lbl">平均啟動延遲 (s)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="statFirstTry">0%</div>
+            <div class="stat-lbl">微步驟辨識率</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val warn" id="statHesitations">0</div>
+            <div class="stat-lbl">猶豫／重試次數</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右側火箭發射台 -->
+    <section class="stage-panel">
+      <div class="stage-topbar">
+        <div class="mission-title" id="missionHeader">準備就緒｜等待啟動任務指令</div>
+        <div class="latency-badge" id="latencyDisplay">啟動延遲：0.0s</div>
+      </div>
+
+      <div class="launch-grid">
+        <!-- 左側火箭發射塔 -->
+        <div class="pad-tower">
+          <div class="pad-label">LAUNCH PAD 01</div>
+          <div style="display:flex; flex-direction:column; align-items:center;">
+            <div class="rocket-vessel" id="rocketVessel">🚀</div>
+            <div class="flame-plume" id="flamePlume">🔥</div>
+          </div>
+          <div class="thrust-meter-wrap">
+            <div class="thrust-bar-bg">
+              <div class="thrust-bar-fill" id="thrustBarFill"></div>
+            </div>
+            <div class="thrust-text" id="thrustLabel">發射推力進度：0%</div>
+          </div>
+        </div>
+
+        <!-- 右側任務啟動控制台 -->
+        <div class="console-card" id="consoleStage">
+          <div style="text-align:center; padding:36px 14px;">
+            <div style="font-size:42px; margin-bottom:10px;">🛸</div>
+            <h2 style="font-size:18px; margin-bottom:8px;">5 秒啟動任務艙：克服「不想開始」的第一步</h2>
+            <p style="font-size:13px; color:#cbd5e1; max-width:450px; margin:0 auto 18px auto; line-height:1.6;">
+              很多時候，完成功課或做事最難的不是內容，而是<strong>「開始的第一秒」</strong>。<br/>
+              先挑出<strong>最容易立刻做到的第一步小動作</strong>，接著按下點火鍵完成 5 秒倒數，讓火箭順利升空！
+            </p>
+            <button class="btn btn-rocket" style="padding:11px 22px; font-size:15px;" onclick="startSession()">🔥 進入第 1 項任務</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        💡 臨床策略：把大任務縮小成「只需要 10 秒就能開始的第一步」，大腦就不會那麼抗拒囉！
+      </div>
+    </section>
+  </main>
+
+  <!-- 臨床總結彈窗 -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal-box">
+      <h3 style="font-size:19px; font-weight:800; margin-bottom:6px;">🚀 展開工序 (Task Initiation)｜訓練評估報告</h3>
+      <div class="report-grid">
+        <div class="report-item">
+          <div class="num" id="repLaunchRate">0%</div>
+          <div class="lbl">任務啟動完成率</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repDelay">0.0s</div>
+          <div class="lbl">平均啟動延遲</div>
+        </div>
+        <div class="report-item">
+          <div class="num" id="repMicroAcc">0%</div>
+          <div class="lbl">微步驟拆解準確率</div>
+        </div>
+      </div>
+      <div class="clinical-summary clinician-only" id="clinicalSummaryText"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" onclick="closeModal()">關閉視窗</button>
+        <button class="btn btn-primary" onclick="closeModal(); startSession();">再進行一輪訓練</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('diff')) document.getElementById('diffSelect').value = urlParams.get('diff');
+  if (urlParams.get('mode')) document.getElementById('modeSelect').value = urlParams.get('mode');
+  if (urlParams.get('student')) {
+    document.getElementById('studentBadge').textContent = `個案：${urlParams.get('student')}`;
+  }
+
+  const TASKS = [
+    {
+      title: '任務 1：開始寫中文造句作業',
+      desc: '作業簿攤在桌上，但你覺得今天有點累，不想動筆。',
+      options: [
+        { text: '先拿出一枝鉛筆，把造句本翻到今天那一頁', isFirstStep: true },
+        { text: '把整本作業的 6 題全部一次想好再寫', isFirstStep: false },
+        { text: '先去滑手機或看卡通 20 分鐘再說', isFirstStep: false }
+      ]
+    },
+    {
+      title: '任務 2：整理凌亂的書桌與文具',
+      desc: '桌上有橡皮擦屑、尺、水彩盒與練習卷，看起來很雜亂。',
+      options: [
+        { text: '先把桌面上的橡皮擦屑撥進垃圾桶，拿起第一支筆', isFirstStep: true },
+        { text: '把所有東西搬到地板上重新分類一整天', isFirstStep: false },
+        { text: '關燈假裝沒看到，等明天再整理', isFirstStep: false }
+      ]
+    },
+    {
+      title: '任務 3：準備隔天上學的書包',
+      desc: '晚上已經 8 點半了，明天有體育課與數學測驗。',
+      options: [
+        { text: '打開書包拉鍊，先放進「數學課本與鉛筆盒」', isFirstStep: true },
+        { text: '把下個禮拜所有科目的課本全部塞進去', isFirstStep: false },
+        { text: '等明天早上起床趕出門時再一起抓', isFirstStep: false }
+      ]
+    },
+    {
+      title: '任務 4：開始練習數學應用題第 1 題',
+      desc: '題目文字很長，看到數字就覺得有點頭痛。',
+      options: [
+        { text: '用手指指著第一句話，圈出關鍵數字「3」與「5」', isFirstStep: true },
+        { text: '跳過不看，直接寫出隨便猜的答案', isFirstStep: false },
+        { text: '先算最難的最後一題挑戰自己', isFirstStep: false }
+      ]
+    },
+    {
+      title: '任務 5：收拾餐後碗筷並擦桌子',
+      desc: '晚餐剛結束，大家都在聊天，你有點不想起身收拾。',
+      options: [
+        { text: '站起來拿起自己的碗，走到流理台放下', isFirstStep: true },
+        { text: '先把廚房地板徹底拖完再收碗', isFirstStep: false },
+        { text: '坐著等別人全部收完再說', isFirstStep: false }
+      ]
+    }
+  ];
+
+  let currentIdx = 0;
+  let totalTasks = 4;
+  let stepSelected = false;
+  let countdownInterval = null;
+  let delayTimerInterval = null;
+  let taskStartTime = 0;
+  let currentDelaySec = 0;
+  let isIgniting = false;
+
+  let stats = {
+    launched: 0,
+    delays: [],
+    firstTryCorrect: 0,
+    firstTryAttempts: 0,
+    hesitations: 0
+  };
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    document.getElementById('studentModeBtn').textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function updateThrustUI() {
+    const pct = Math.min(100, Math.round((stats.launched / totalTasks) * 100));
+    document.getElementById('thrustBarFill').style.width = `${pct}%`;
+    document.getElementById('thrustLabel').textContent = `發射推力進度：${pct}% (${stats.launched}/${totalTasks})`;
+  }
+
+  function updateStatsPanel() {
+    document.getElementById('statLaunched').textContent = `${stats.launched} / ${totalTasks}`;
+    if (stats.delays.length > 0) {
+      const avg = (stats.delays.reduce((a, b) => a + b, 0) / stats.delays.length).toFixed(1);
+      document.getElementById('statAvgDelay').textContent = `${avg}s`;
+    } else {
+      document.getElementById('statAvgDelay').textContent = '--';
+    }
+    const acc = stats.firstTryAttempts > 0 ? Math.round((stats.firstTryCorrect / stats.firstTryAttempts) * 100) : 0;
+    document.getElementById('statFirstTry').textContent = `${acc}%`;
+    document.getElementById('statHesitations').textContent = stats.hesitations;
+    updateThrustUI();
+  }
+
+  function resetSession() {
+    clearInterval(countdownInterval);
+    clearInterval(delayTimerInterval);
+    currentIdx = 0;
+    const diff = document.getElementById('diffSelect').value;
+    totalTasks = diff === 'easy' ? 3 : (diff === 'hard' ? 5 : 4);
+    stats = { launched: 0, delays: [], firstTryCorrect: 0, firstTryAttempts: 0, hesitations: 0 };
+    updateStatsPanel();
+
+    const rocket = document.getElementById('rocketVessel');
+    rocket.classList.remove('ignited', 'launched');
+    document.getElementById('flamePlume').classList.remove('active');
+    document.getElementById('latencyDisplay').textContent = '啟動延遲：0.0s';
+    document.getElementById('missionHeader').textContent = `準備就緒｜共 ${totalTasks} 項啟動任務`;
+    document.getElementById('feedbackBar').textContent = '💡 臨床策略：把大任務縮小成「只需要 10 秒就能開始的第一步」，大腦就不會那麼抗拒囉！';
+  }
+
+  function startSession() {
+    resetSession();
+    currentIdx = 1;
+    loadTask(currentIdx);
+  }
+
+  function loadTask(taskNum) {
+    clearInterval(countdownInterval);
+    clearInterval(delayTimerInterval);
+    stepSelected = false;
+    isIgniting = false;
+    currentDelaySec = 0;
+    taskStartTime = performance.now();
+
+    const rocket = document.getElementById('rocketVessel');
+    rocket.classList.remove('ignited', 'launched');
+    document.getElementById('flamePlume').classList.remove('active');
+
+    const task = TASKS[(taskNum - 1) % TASKS.length];
+    const diff = document.getElementById('diffSelect').value;
+    const displayOptions = diff === 'easy'
+      ? task.options.slice(0, 2).sort(() => Math.random() - 0.5)
+      : [...task.options].sort(() => Math.random() - 0.5);
+
+    document.getElementById('missionHeader').textContent = `任務 ${taskNum} / ${totalTasks}｜啟動倒數訓練`;
+    document.getElementById('feedbackBar').textContent = '👉 先點選「最小起步微步驟」，再按下「5 秒點火啟動」！';
+
+    delayTimerInterval = setInterval(() => {
+      if (!stepSelected && !isIgniting) {
+        currentDelaySec = (performance.now() - taskStartTime) / 1000;
+        document.getElementById('latencyDisplay').textContent = `啟動延遲：${currentDelaySec.toFixed(1)}s`;
+      }
+    }, 100);
+
+    const stage = document.getElementById('consoleStage');
+    stage.innerHTML = `
+      <div>
+        <div class="task-header-box">
+          <div class="task-badge">CURRENT MISSION #${taskNum}</div>
+          <div class="task-name">${task.title}</div>
+          <div class="task-desc">${task.desc}</div>
+        </div>
+
+        <div class="step-section-title">Step 1：哪一個是「門檻最低、可以立刻開始」的第一步？</div>
+        <div class="micro-options" id="microOptionsList">
+          ${displayOptions.map((opt, idx) => `
+            <button type="button" class="micro-btn" data-first="${opt.isFirstStep}" onclick="selectMicroStep(this, ${opt.isFirstStep})">
+              <span>${opt.text}</span>
+              <span>➔</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="ignition-box">
+        <div class="countdown-num" id="countdownDisplay">5</div>
+        <div class="countdown-sub" id="countdownHint">請先完成上方 Step 1 挑選起步動作</div>
+        <button type="button" class="btn-ignite-big" id="igniteBtn" disabled onclick="startFiveSecIgnition()">
+          🔥 5 秒點火啟動！
+        </button>
+      </div>
+    `;
+  }
+
+  function selectMicroStep(btnEl, isFirstStep) {
+    if (isIgniting) return;
+    stats.firstTryAttempts++;
+
+    if (!isFirstStep) {
+      stats.hesitations++;
+      btnEl.classList.add('wrong');
+      setTimeout(() => btnEl.classList.remove('wrong'), 450);
+      document.getElementById('feedbackBar').textContent = '💡 這一步太大或容易拖延喔！試試看挑出「只需要幾秒鐘就能動手」的最小動作。';
+      updateStatsPanel();
+      return;
+    }
+
+    stats.firstTryCorrect++;
+    stepSelected = true;
+    clearInterval(delayTimerInterval);
+    const recordedDelay = Number(((performance.now() - taskStartTime) / 1000).toFixed(1));
+    stats.delays.push(recordedDelay);
+    document.getElementById('latencyDisplay').textContent = `啟動延遲：${recordedDelay.toFixed(1)}s`;
+
+    document.querySelectorAll('.micro-btn').forEach(b => b.disabled = true);
+    btnEl.classList.add('selected');
+
+    const igniteBtn = document.getElementById('igniteBtn');
+    igniteBtn.disabled = false;
+    document.getElementById('countdownHint').textContent = '起步動作已鎖定！按下按鈕開始 5 秒倒數點火！';
+    document.getElementById('feedbackBar').textContent = `✅ 选對最小起步動作（啟動延遲 ${recordedDelay.toFixed(1)}s）！現在按下「5 秒點火啟動」！`;
+    updateStatsPanel();
+  }
+
+  function startFiveSecIgnition() {
+    if (!stepSelected || isIgniting) return;
+    isIgniting = true;
+    document.getElementById('igniteBtn').disabled = true;
+
+    const rocket = document.getElementById('rocketVessel');
+    const flame = document.getElementById('flamePlume');
+    rocket.classList.add('ignited');
+    flame.classList.add('active');
+
+    let count = 5;
+    const disp = document.getElementById('countdownDisplay');
+    const hint = document.getElementById('countdownHint');
+    disp.textContent = count;
+    hint.textContent = '引擎預熱中... 準備升空！';
+
+    countdownInterval = setInterval(() => {
+      count--;
+      if (count > 0) {
+        disp.textContent = count;
+        hint.textContent = `倒數 ${count} 秒... 保持專注啟動！`;
+      } else {
+        clearInterval(countdownInterval);
+        disp.textContent = 'LIFTOFF!';
+        hint.textContent = '🚀 任務成功啟動並升空！';
+        rocket.classList.remove('ignited');
+        rocket.classList.add('launched');
+        flame.classList.remove('active');
+
+        stats.launched++;
+        updateStatsPanel();
+        document.getElementById('feedbackBar').textContent = '🎉 太棒了！你成功跨越了啟動門檻，火箭順利升空！';
+
+        setTimeout(() => {
+          if (currentIdx < totalTasks) {
+            currentIdx++;
+            loadTask(currentIdx);
+          } else {
+            finishSession();
+          }
+        }, 1100);
+      }
+    }, 650);
+  }
+
+  function finishSession() {
+    const launchRate = Math.round((stats.launched / totalTasks) * 100);
+    const avgDelay = stats.delays.length > 0
+      ? (stats.delays.reduce((a, b) => a + b, 0) / stats.delays.length).toFixed(1)
+      : '0.0';
+    const microAcc = stats.firstTryAttempts > 0
+      ? Math.round((stats.firstTryCorrect / stats.firstTryAttempts) * 100)
+      : 0;
+
+    document.getElementById('repLaunchRate').textContent = `${launchRate}%`;
+    document.getElementById('repDelay').textContent = `${avgDelay}s`;
+    document.getElementById('repMicroAcc').textContent = `${microAcc}%`;
+
+    let notes = [];
+    if (Number(avgDelay) <= 6.0 && microAcc >= 80) {
+      notes.push('• <strong>展開工序（Task Initiation）表現良好：</strong>能快速辨識低門檻微步驟並在短時間內啟動行動，拖延傾向低。');
+    } else {
+      if (microAcc < 75) {
+        notes.push('• <strong>微步驟拆解能力需強化：</strong>容易將任務視為整塊大目標或選擇拖延替代行為，建議臨床上與個案共同建立「第一步視覺清單」。');
+      }
+      if (Number(avgDelay) > 8.0) {
+        notes.push(`• <strong>啟動延遲偏長（平均 ${avgDelay}s）：</strong>在開始動作前有明顯猶豫或停頓，建議在真實課堂使用計時器或「5秒倒數」外部提示輔助起步。`);
+      }
+      if (notes.length === 0) {
+        notes.push('• <strong>具穩定啟動基礎：</strong>能在引導下完成任務起步，可逐步增加日常功課與生活自理情境進行類化。');
+      }
+    }
+
+    document.getElementById('clinicalSummaryText').innerHTML = notes.join('<br/>');
+    document.getElementById('resultModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('resultModal').classList.remove('open');
+  }
+
+  window.addEventListener('DOMContentLoaded', resetSession);
+</script>
+</body>
+</html>
