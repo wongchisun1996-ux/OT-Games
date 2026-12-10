@@ -963,9 +963,12 @@
           <button type="button" class="btn btn-accent btn-sm" id="btnCreateUser" onclick="submitCreateUser()">建立帳號</button>
         </div>
         <div style="margin-top:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:12.5px;">已建立帳號清單</strong>
-            <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminUserList()">重新整理</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <strong style="font-size:12.5px;">已建立帳號清單（管理員可檢視及修改所有人密碼）</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnToggleAllAdminPwds" onclick="toggleAllAdminViewPwds()">👁️ 顯示全部密碼</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminUserList()">重新整理</button>
+            </div>
           </div>
           <div class="user-list-box" id="adminUserListBox"></div>
         </div>
@@ -996,6 +999,29 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="closeChangePasswordModal()">取消</button>
         <button type="button" class="btn btn-primary" id="btnSubmitChangePwd" onclick="submitChangePassword()">確認修改</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="adminResetPwdModal" onclick="if(event.target===this) closeAdminResetPwdModal()">
+  <div class="modal-box" style="max-width: 420px;">
+    <div class="modal-header">
+      <h3>👑 管理員重設使用者密碼</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeAdminResetPwdModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-clinical-note" style="margin-bottom:12px;">
+        正在修改帳號密碼：<strong id="adminResetTargetDisplay"></strong>
+        <input type="hidden" id="adminResetTargetEmail" />
+      </div>
+      <div class="modal-field">
+        <label for="adminResetNewPwdInput">設定新密碼（至少 6 碼）</label>
+        <input type="text" id="adminResetNewPwdInput" placeholder="請輸入新密碼" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeAdminResetPwdModal()">取消</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitAdminResetPwd" onclick="submitAdminResetPassword()">確認修改密碼</button>
       </div>
     </div>
   </div>
@@ -1334,19 +1360,114 @@
         box.innerHTML = '<div class="user-list-row" style="color:var(--muted);">尚無帳號資料</div>';
         return;
       }
-      box.innerHTML = users.map(u => {
+      box.innerHTML = users.map((u, idx) => {
         const isMain = normalizeOwnerId(u.email) === 'wongchisun1996@gmail.com';
-        return `<div class="user-list-row">
-          <div>
-            <strong>${escapeHtml(u.name || u.email)}</strong>
-            <span style="color:var(--muted);">(${escapeHtml(u.email)})</span>
-            <span class="auth-badge" style="color:#0f172a;background:#e2e8f0;margin-left:4px;">${escapeHtml(u.role)}</span>
+        const rawPwd = u.password || u.plainPassword || u.pwd || '';
+        const pwdDisplay = rawPwd
+          ? `<span id="admin-pwd-text-${idx}" data-pwd="${escapeHtml(rawPwd)}" data-visible="0" style="font-family:monospace;background:#f1f5f9;padding:2px 6px;border-radius:4px;color:#0f172a;">••••••••</span>
+             <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px;font-size:11px;" onclick="toggleAdminViewPwd(${idx}, this)">👁️ 顯示密碼</button>`
+          : `<span style="color:var(--warning);font-size:11px;">(後端未回傳明文密碼，請更新 Code.gs 或直接重設)</span>`;
+        return `<div class="user-list-row" style="flex-wrap:wrap;gap:6px;">
+          <div style="flex:1;min-width:210px;">
+            <div>
+              <strong>${escapeHtml(u.name || u.email)}</strong>
+              <span style="color:var(--muted);">(${escapeHtml(u.email)})</span>
+              <span class="auth-badge" style="color:#0f172a;background:#e2e8f0;margin-left:4px;">${escapeHtml(u.role)}</span>
+            </div>
+            <div style="margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="color:var(--muted);font-size:11.5px;">🔑 目前密碼：</span>${pwdDisplay}
+            </div>
           </div>
-          <div>${isMain ? '<span style="color:var(--muted);">初始帳號</span>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleUserStatus('${escapeHtml(u.email)}')">${u.active ? '停用' : '啟用'}</button>`}</div>
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openAdminResetPwdModal('${escapeHtml(u.email)}', '${escapeHtml(u.name || u.email)}')">✏️ 修改密碼</button>
+            ${isMain ? '<span style="color:var(--muted);font-size:11.5px;">初始帳號</span>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleUserStatus('${escapeHtml(u.email)}')">${u.active ? '停用' : '啟用'}</button>`}
+          </div>
         </div>`;
       }).join('');
     } catch (err) {
       box.innerHTML = `<div class="user-list-row" style="color:var(--danger);">無法載入帳號清單：${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function toggleAdminViewPwd(idx, btn) {
+    const span = document.getElementById(`admin-pwd-text-${idx}`);
+    if (!span) return;
+    const isVis = span.dataset.visible === '1';
+    if (isVis) {
+      span.textContent = '••••••••';
+      span.dataset.visible = '0';
+      if (btn) btn.textContent = '👁️ 顯示密碼';
+    } else {
+      span.textContent = span.dataset.pwd || '';
+      span.dataset.visible = '1';
+      if (btn) btn.textContent = '🙈 隱藏密碼';
+    }
+  }
+
+  function toggleAllAdminViewPwds() {
+    const spans = document.querySelectorAll('[id^="admin-pwd-text-"]');
+    const masterBtn = document.getElementById('btnToggleAllAdminPwds');
+    if (!spans.length) {
+      showToast('目前清單無可顯示之明文密碼');
+      return;
+    }
+    const anyHidden = Array.from(spans).some(s => s.dataset.visible !== '1');
+    spans.forEach(s => {
+      const idx = s.id.replace('admin-pwd-text-', '');
+      const rowBtn = s.parentElement ? s.parentElement.querySelector('button') : null;
+      if (anyHidden) {
+        s.textContent = s.dataset.pwd || '';
+        s.dataset.visible = '1';
+        if (rowBtn) rowBtn.textContent = '🙈 隱藏密碼';
+      } else {
+        s.textContent = '••••••••';
+        s.dataset.visible = '0';
+        if (rowBtn) rowBtn.textContent = '👁️ 顯示密碼';
+      }
+    });
+    if (masterBtn) {
+      masterBtn.textContent = anyHidden ? '🙈 隱藏全部密碼' : '👁️ 顯示全部密碼';
+    }
+  }
+
+  function openAdminResetPwdModal(targetEmail, targetName) {
+    const session = getAuthSession();
+    if (!session || normalizeOwnerId(session.user.role) !== 'admin') {
+      showToast('僅限管理員執行此操作');
+      return;
+    }
+    document.getElementById('adminResetTargetEmail').value = targetEmail;
+    document.getElementById('adminResetTargetDisplay').textContent = `${targetName} (${targetEmail})`;
+    document.getElementById('adminResetNewPwdInput').value = '';
+    document.getElementById('adminResetPwdModal').classList.add('open');
+  }
+
+  function closeAdminResetPwdModal() {
+    document.getElementById('adminResetPwdModal').classList.remove('open');
+  }
+
+  async function submitAdminResetPassword() {
+    const targetEmail = document.getElementById('adminResetTargetEmail').value.trim();
+    const newPassword = document.getElementById('adminResetNewPwdInput').value.trim();
+    const btn = document.getElementById('btnSubmitAdminResetPwd');
+    if (!targetEmail || !newPassword) {
+      showToast('請輸入新密碼');
+      return;
+    }
+    if (newPassword.length < 6) {
+      showToast('新密碼至少需 6 碼');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      await callGasApi({ action: 'adminResetPassword', targetEmail, newPassword });
+      showToast(`已成功修改 ${targetEmail} 的密碼！`);
+      closeAdminResetPwdModal();
+      await loadAdminUserList();
+    } catch (err) {
+      showToast('修改密碼失敗：' + err.message);
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
