@@ -707,9 +707,9 @@
       </div>
 
       <div class="report-toolbar">
-        <div class="report-mode-switch" role="group" aria-label="整合日報版本切換">
-          <button type="button" class="mode-tab-btn active" id="btnHubBrief" onclick="switchHubFormat('brief')">📝 簡短版（≤150字）</button>
-          <button type="button" class="mode-tab-btn" id="btnHubDetail" onclick="switchHubFormat('detail')">📄 詳細版（含歷次分析）</button>
+        <div class="report-mode-switch" role="group" aria-label="整合日報切換">
+          <button type="button" class="mode-tab-btn active" id="btnHubBrief" onclick="switchHubFormat('brief')">📝 精簡摘要</button>
+          <button type="button" class="mode-tab-btn" id="btnHubDetail" onclick="switchHubFormat('detail')">📄 完整分析</button>
         </div>
         <span class="report-char-meta" id="hubCharMeta">字數：0 / 150 字</span>
       </div>
@@ -907,7 +907,7 @@
 
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec';
-  const BRIEF_MAX_CHARS = 150;
+  const BRIEF_MAX_CHARS = 240;
   const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
   const GSHEET_URL_KEY = 'ot-gsheet-url-v1';
   const AUTH_SESSION_KEY = 'ot-auth-session-v1';
@@ -1693,7 +1693,7 @@
         await callGasApi({
           action: 'saveRecord',
           ts: r.ts,
-          student: r.student,
+          student: r.student || '未填寫',
           ownerId: currentOwner.ownerId,
           therapistId: currentOwner.ownerId,
           createdBy: currentOwner.email,
@@ -2146,24 +2146,104 @@
     const briefAdvice = buildBriefAdviceTag(filtered, avgScore, totalErrs, samDeltas);
 
     if (hubFormat === 'brief') {
-      let brief = '';
+      const todayIso = new Date().toISOString().split('T')[0];
+      const caseTitle = (stuFilter && stuFilter !== '__ALL__')
+        ? stuFilter
+        : (uniqueMods.length && new Set(filtered.map(r => r.student || '未填寫')).size === 1
+            ? (filtered[0].student || '未填寫')
+            : '名下全部個案');
+      const headerLine = `${todayIso} OT 訓練整合紀錄（${caseTitle}）`;
+
       if (!filtered.length) {
-        brief = `【OT整合日報】${rangeLabel}尚無本人紀錄${stuText ? `(${stuText})` : ''}。建議：${briefAdvice}。`;
+        return {
+          plainText: `${headerLine}\n\n${rangeLabel}尚無訓練紀錄，建議先選取適齡模組建立功能基線與耐受度觀察。`
+        };
+      }
+
+      // 模組分組統計（維持出現順序）
+      const modMap = new Map();
+      filtered.forEach(r => {
+        const mName = r.moduleName || '訓練模組';
+        if (!modMap.has(mName)) modMap.set(mName, { count: 0, sum: 0 });
+        const entry = modMap.get(mName);
+        entry.count += 1;
+        entry.sum += Number(r.metricScore) || 0;
+      });
+      const modParts = Array.from(modMap.entries()).map(([mName, st]) => `${mName}（均 ${Math.round(st.sum / st.count)}%）`);
+      let modStr = '';
+      if (modParts.length === 1) {
+        modStr = modParts[0];
+      } else if (modParts.length === 2) {
+        modStr = `${modParts[0]}及${modParts[1]}`;
       } else {
-        const modCount = uniqueMods.length;
-        const avgTime = filtered.reduce((s, r) => s + r.timeSec, 0) / filtered.length;
-        const obsTag = (avgTime > 0 && avgTime <= 15 && avgScore < 75)
-          ? '反應偏快易衝動'
-          : (avgScore >= 88 && totalErrs === 0 ? '執行穩定精熟' : (totalErrs > 0 ? `錯/出界${totalErrs}次` : '節奏尚穩'));
-        brief = `【OT整合日報】${stuText ? stuText + '｜' : ''}${rangeLabel}${filtered.length}筆(${modCount}模組)均${avgScore}%，${obsTag}。建議：${briefAdvice}。`;
-        if (brief.length > BRIEF_MAX_CHARS) {
-          brief = `【OT整合日報】${rangeLabel}${filtered.length}筆(${modCount}模組)均${avgScore}%。建議：${briefAdvice}。`;
+        modStr = `${modParts.slice(0, -1).join('、')}及${modParts[modParts.length - 1]}`;
+      }
+
+      const scores = filtered.map(r => Number(r.metricScore) || 0);
+      const minScore = Math.min(...scores);
+      const maxScore = Math.max(...scores);
+      const rangeStr = minScore === maxScore ? `${avgScore}%` : `${minScore}%–${maxScore}%`;
+      const errStr = totalErrs === 0 ? '零明顯失誤' : `累計錯／出界 ${totalErrs} 次`;
+
+      // 動態計算回合推進與前後期變化（chrono 為由早到晚）
+      const chrono = [...filtered].reverse();
+      let progressPart = '';
+      let adaptClause = '';
+      if (chrono.length >= 2) {
+        const firstScore = Number(chrono[0].metricScore) || 0;
+        const lastScore = Number(chrono[chrono.length - 1].metricScore) || 0;
+        const roundShift = Math.round(lastScore - firstScore);
+
+        const half = Math.max(1, Math.floor(chrono.length / 2));
+        const earlySlice = chrono.slice(0, half);
+        const lateSlice = chrono.slice(chrono.length - half);
+        const earlyMean = earlySlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / earlySlice.length;
+        const lateMean = lateSlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / lateSlice.length;
+        const stageDiff = lateMean - earlyMean;
+
+        if (roundShift > 0) {
+          progressPart = `隨回合推進表現提升 ${roundShift}%，`;
+        } else if (roundShift < 0) {
+          progressPart = `隨回合推進表現變動 ${roundShift}%，`;
+        } else {
+          progressPart = `各回合表現維持穩定，`;
         }
+
+        if (stageDiff > 0.5) {
+          progressPart += `後期平均（${lateMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）進步 ${stageDiff.toFixed(1)}%，`;
+          adaptClause = '顯示具良好學習適應力';
+        } else if (stageDiff < -0.5) {
+          progressPart += `後期平均（${lateMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，`;
+          adaptClause = '顯示後期專注耐受度略降';
+        } else {
+          progressPart += `前後期平均維持於 ${lateMean.toFixed(1)}%，`;
+          adaptClause = '顯示整體執行節奏平穩';
+        }
+      } else {
+        adaptClause = avgScore >= 80 ? '顯示任務規則理解與執行穩定' : '顯示初步熟悉規則仍需視覺引導';
       }
-      if (brief.length > BRIEF_MAX_CHARS) {
-        brief = brief.slice(0, BRIEF_MAX_CHARS - 1) + '。';
+
+      // 動態弱項／高干擾觀察句
+      let caveatClause = '';
+      if (minScore < 75 || totalErrs > 0) {
+        caveatClause = '，惟高干擾下仍易遺漏';
+      } else if (avgScore >= 90 && totalErrs === 0) {
+        caveatClause = '，高干擾下亦能精準完成';
       }
-      return { plainText: brief };
+
+      // 動態臨床建議句
+      let adviceSentence = '建議維持現有訓練強度，針對較弱項目提供分步視覺提示並引導自我檢核。';
+      const avgTime = filtered.reduce((s, r) => s + r.timeSec, 0) / filtered.length;
+      if (avgTime > 0 && avgTime <= 15 && avgScore < 75) {
+        adviceSentence = '建議維持現有訓練強度，於操作前加入停頓提示以抑制求快衝動，並引導自我檢核。';
+      } else if (avgScore >= 90 && totalErrs === 0) {
+        adviceSentence = '建議逐步調升任務難度與干擾強度，並將檢核策略類化至日常課堂作業。';
+      } else if (avgScore < 70 && totalErrs >= 4) {
+        adviceSentence = '建議適度下調難度分級，針對較弱項目提供分步視覺提示並引導自我檢核。';
+      }
+
+      const bodyParagraph = `${rangeLabel}共 ${filtered.length} 筆紀錄，涵蓋 ${modStr}，平均指標 ${avgScore}%（區間 ${rangeStr}），${errStr}。${progressPart}${adaptClause}${caveatClause}。${adviceSentence}`;
+      return { plainText: `${headerLine}\n\n${bodyParagraph}` };
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
@@ -2184,7 +2264,7 @@
     const longitudinalBlock = analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter);
 
     const detailText = [
-      `【OT 全站跨分頁歷次紀錄整合日報（臨床動態分析版）】`,
+      `【OT 全站跨分頁歷次紀錄整合日報】`,
       `日期：${todayStr} ｜ ${scopeLine}`,
       perfLine,
       `---`,
@@ -2385,10 +2465,10 @@
     if (meta) {
       const len = reportData.plainText.length;
       if (isBrief) {
-        meta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
+        meta.textContent = `字數：${len} 字`;
         meta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
       } else {
-        meta.textContent = `字數：${len} 字（帳號隔離詳細版）`;
+        meta.textContent = `字數：${len} 字（帳號隔離分析）`;
         meta.classList.remove('over-limit');
       }
     }
@@ -2414,7 +2494,7 @@
     const box = document.getElementById('dailyReportText');
     if (!box) return;
     const txt = box.dataset.plainText || box.textContent;
-    const label = hubFormat === 'brief' ? '簡短版' : '詳細版';
+    const label = hubFormat === 'brief' ? '精簡摘要' : '完整分析';
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).then(
         () => showToast(`已複製整合日報（${label}）至剪貼簿`),
