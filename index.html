@@ -711,7 +711,10 @@
           <button type="button" class="mode-tab-btn active" id="btnHubBrief" onclick="switchHubFormat('brief')">📝 精簡摘要</button>
           <button type="button" class="mode-tab-btn" id="btnHubDetail" onclick="switchHubFormat('detail')">📄 完整分析</button>
         </div>
-        <span class="report-char-meta" id="hubCharMeta">字數：0 / 150 字</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="hubReportScopeTag" style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e0f2fe;color:#0369a1;">📌 統計範圍：目前篩選全部（0 筆）</span>
+          <span class="report-char-meta" id="hubCharMeta">字數：0 字</span>
+        </div>
       </div>
 
       <div class="daily-report-box" id="dailyReportText"></div>
@@ -725,6 +728,8 @@
             <span id="hubSelectedCount" style="margin-left:8px;color:var(--muted);">已選 0 筆</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnGenerateSelectedReport" onclick="generateReportFromSelected()">📊 依勾選紀錄產出整合日報</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnClearReportScope" style="display:none;" onclick="clearSelectedReportScope()">↩️ 恢復全部顯示紀錄</button>
             <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedHubRecords()">🗑️ 一鍵刪除勾選紀錄</button>
             <button type="button" class="btn btn-outline btn-sm" onclick="deleteLowEffortRecords()">⚠️ 一鍵刪除未認真完成（&lt;60%）</button>
           </div>
@@ -961,6 +966,7 @@
   let showHubTable = true;
   let currentFilteredRecords = [];
   let selectedRecordKeys = new Set();
+  let useSelectedRecordsForReport = false;
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -2247,7 +2253,8 @@
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
-    const scopeLine = `建立治療師：${currentOwner.name || currentOwner.email}（${currentOwner.email}） ｜ ${rangeLabel}紀錄${stuText ? ` ｜ ${stuText}` : ' ｜ 名下全部個案'} ｜ 涵蓋 ${uniqueMods.length} 項模組`;
+    const selectionNote = useSelectedRecordsForReport ? ` ｜ 指定勾選（${filtered.length} 筆）` : '';
+    const scopeLine = `建立治療師：${currentOwner.name || currentOwner.email}（${currentOwner.email}） ｜ ${rangeLabel}紀錄${stuText ? ` ｜ ${stuText}` : ' ｜ 名下全部個案'}${selectionNote} ｜ 涵蓋 ${uniqueMods.length} 項模組`;
 
     let perfLine = '';
     if (!filtered.length) {
@@ -2284,15 +2291,40 @@
   function toggleSelectRecord(key, checked) {
     if (checked) selectedRecordKeys.add(key);
     else selectedRecordKeys.delete(key);
+    if (useSelectedRecordsForReport && selectedRecordKeys.size === 0) {
+      useSelectedRecordsForReport = false;
+    }
     updateSelectedCountLabel();
+    if (useSelectedRecordsForReport) refreshDailyHub();
   }
 
   function toggleSelectAllHub(checked) {
     selectedRecordKeys.clear();
     if (checked) {
       currentFilteredRecords.forEach(r => selectedRecordKeys.add(getRecordUniqueKey(r)));
+    } else {
+      useSelectedRecordsForReport = false;
     }
     renderHubTable(currentFilteredRecords);
+    if (useSelectedRecordsForReport) refreshDailyHub();
+  }
+
+  function generateReportFromSelected() {
+    if (!selectedRecordKeys.size) {
+      showToast('請先在下方明細列表勾選至少 1 筆訓練紀錄');
+      return;
+    }
+    useSelectedRecordsForReport = true;
+    refreshDailyHub();
+    const box = document.getElementById('dailyReportText');
+    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    showToast(`已根據勾選的 ${selectedRecordKeys.size} 筆紀錄產出整合日報`);
+  }
+
+  function clearSelectedReportScope() {
+    useSelectedRecordsForReport = false;
+    refreshDailyHub();
+    showToast('已恢復為統計目前篩選全部紀錄');
   }
 
   function updateSelectedCountLabel() {
@@ -2431,22 +2463,52 @@
     const filtered = filterRecordsByControls(allRecords);
     currentFilteredRecords = filtered;
 
+    // 清理已不在目前篩選列表中的勾選項目
+    const validKeys = new Set(filtered.map(r => getRecordUniqueKey(r)));
+    Array.from(selectedRecordKeys).forEach(k => {
+      if (!validKeys.has(k)) selectedRecordKeys.delete(k);
+    });
+    if (useSelectedRecordsForReport && selectedRecordKeys.size === 0) {
+      useSelectedRecordsForReport = false;
+    }
+
+    const reportRecords = useSelectedRecordsForReport
+      ? filtered.filter(r => selectedRecordKeys.has(getRecordUniqueKey(r)))
+      : filtered;
+
     updateOwnerScopeBanner(currentOwner, allRecords.length);
 
-    const uniqueMods = new Set(filtered.map(r => r.moduleName));
-    const avgScore = filtered.length
-      ? Math.round(filtered.reduce((s, r) => s + r.metricScore, 0) / filtered.length) + '%'
+    const uniqueMods = new Set(reportRecords.map(r => r.moduleName));
+    const avgScore = reportRecords.length
+      ? Math.round(reportRecords.reduce((s, r) => s + r.metricScore, 0) / reportRecords.length) + '%'
       : '—';
-    const totalTimeSec = filtered.reduce((s, r) => s + r.timeSec, 0).toFixed(1) + 's';
+    const totalTimeSec = reportRecords.reduce((s, r) => s + r.timeSec, 0).toFixed(1) + 's';
 
     const elTotal = document.getElementById('hubTotalSessions');
     const elMods = document.getElementById('hubModuleCount');
     const elAvg = document.getElementById('hubAvgAcc');
     const elTime = document.getElementById('hubTotalTime');
-    if (elTotal) elTotal.textContent = filtered.length;
+    if (elTotal) elTotal.textContent = reportRecords.length;
     if (elMods) elMods.textContent = uniqueMods.size;
     if (elAvg) elAvg.textContent = avgScore;
     if (elTime) elTime.textContent = totalTimeSec;
+
+    const scopeTag = document.getElementById('hubReportScopeTag');
+    const btnClearScope = document.getElementById('btnClearReportScope');
+    if (scopeTag) {
+      if (useSelectedRecordsForReport) {
+        scopeTag.textContent = `✅ 統計範圍：已勾選紀錄（${reportRecords.length} / ${filtered.length} 筆）`;
+        scopeTag.style.background = '#dcfce7';
+        scopeTag.style.color = '#166534';
+      } else {
+        scopeTag.textContent = `📌 統計範圍：目前篩選全部（${filtered.length} 筆）`;
+        scopeTag.style.background = '#e0f2fe';
+        scopeTag.style.color = '#0369a1';
+      }
+    }
+    if (btnClearScope) {
+      btnClearScope.style.display = useSelectedRecordsForReport ? 'inline-flex' : 'none';
+    }
 
     const isBrief = hubFormat === 'brief';
     const btnB = document.getElementById('btnHubBrief');
@@ -2454,7 +2516,7 @@
     if (btnB) btnB.classList.toggle('active', isBrief);
     if (btnD) btnD.classList.toggle('active', !isBrief);
 
-    const reportData = buildDailyReportData(filtered, allRecords);
+    const reportData = buildDailyReportData(reportRecords, allRecords);
     const box = document.getElementById('dailyReportText');
     if (box) {
       box.textContent = reportData.plainText;
