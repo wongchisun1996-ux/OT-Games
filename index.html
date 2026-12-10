@@ -600,9 +600,9 @@
     <div class="session-meta">
       <span>🎯 <strong>目前個案：</strong></span>
       <select id="caseSelectDropdown" class="session-input" onchange="onCaseDropdownChange(this.value)">
-        <option value="">-- 選擇或輸入個案 --</option>
+        <option value="">-- 請先登入以載入名下個案 --</option>
       </select>
-      <input type="text" id="studentTagInput" class="session-input" placeholder="個案代號／年級" oninput="onStudentTagChange()" />
+      <input type="text" id="studentTagInput" class="session-input" placeholder="請先登入帳號" disabled oninput="onStudentTagChange()" />
       <button type="button" class="btn btn-success btn-sm" onclick="openAddCaseModal()">➕ 新增個案</button>
       <button type="button" class="btn btn-danger btn-sm" id="btnDeleteCase" onclick="deleteCurrentCase()" disabled>🗑️ 刪除個案</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="syncAllRecordsNow()">☁️ 同步雲端</button>
@@ -1104,11 +1104,22 @@
     const btnDeleteCase = document.getElementById('btnDeleteCase');
     const tagInput = document.getElementById('studentTagInput');
 
+    const caseDropdown = document.getElementById('caseSelectDropdown');
+    const isLoggedIn = !!(session && session.user);
+
+    if (tagInput) {
+      tagInput.disabled = !isLoggedIn;
+      tagInput.placeholder = isLoggedIn ? '個案代號／年級' : '請先登入帳號解鎖個案';
+      if (!isLoggedIn) tagInput.value = '';
+    }
+    if (caseDropdown) {
+      caseDropdown.disabled = !isLoggedIn;
+    }
     if (btnDeleteCase && tagInput) {
-      btnDeleteCase.disabled = !tagInput.value.trim();
+      btnDeleteCase.disabled = !isLoggedIn || !tagInput.value.trim();
     }
 
-    if (session && session.user) {
+    if (isLoggedIn) {
       const isAdmin = normalizeOwnerId(session.user.role) === 'admin';
       badge.textContent = `${isAdmin ? '👑 管理員' : '🩺 治療師'}：${session.user.name || session.user.email}`;
       badge.className = 'auth-badge' + (isAdmin ? ' role-admin' : '');
@@ -1116,10 +1127,10 @@
       if (infoArea) infoArea.style.display = 'block';
       if (adminPanel) adminPanel.style.display = isAdmin ? 'block' : 'none';
       document.getElementById('curUserDisplay').textContent = `${session.user.name} (${session.user.email})`;
-      document.getElementById('curRoleDisplay').textContent = `帳號隔離：僅限本人 (${session.user.email})`;
+      document.getElementById('curRoleDisplay').textContent = `嚴格帳號隔離：僅限本人 (${session.user.email})`;
       if (isAdmin) loadAdminUserList();
     } else {
-      badge.textContent = '未登入（已鎖定歷次紀錄）';
+      badge.textContent = '未登入（已鎖定個案與歷次紀錄）';
       badge.className = 'auth-badge';
       if (loginArea) loginArea.style.display = 'block';
       if (infoArea) infoArea.style.display = 'none';
@@ -1153,10 +1164,14 @@
   function logoutAuth() {
     clearAuthSession();
     selectedRecordKeys.clear();
+    const tagInput = document.getElementById('studentTagInput');
+    if (tagInput) tagInput.value = '';
+    const stuSel = document.getElementById('hubStudentFilter');
+    if (stuSel) stuSel.value = '__ALL__';
     renderAuthUI();
     renderCaseDropdown();
     refreshDailyHub();
-    showToast('已登出帳號，歷次紀錄已重新鎖定');
+    showToast('已登出帳號，個案名單與歷次紀錄已重新鎖定');
   }
 
   async function submitCreateUser() {
@@ -1239,6 +1254,11 @@
     }
   }
 
+  function getScopedActiveStudentKey(owner) {
+    if (!owner || !owner.ownerId) return '';
+    return `${ACTIVE_STUDENT_KEY}::${owner.ownerId}`;
+  }
+
   function loadLocalCases() {
     const owner = getCurrentOwnerIdentity();
     if (!owner) return [];
@@ -1248,8 +1268,7 @@
       if (!Array.isArray(arr)) return [];
       return arr.filter(c => {
         if (!c || typeof c !== 'object') return false;
-        const cOwner = normalizeOwnerId(c.ownerId || c.owner_id || c.createdBy || c.therapistEmail || '');
-        return cOwner === owner.ownerId || (owner.email && cOwner === owner.email);
+        return isRecordOwnedByCurrentUser(c, owner);
       });
     } catch (e) { return []; }
   }
@@ -1263,13 +1282,29 @@
     const tagInput = document.getElementById('studentTagInput');
     if (!sel) return;
     const owner = getCurrentOwnerIdentity();
-    const cases = loadLocalCases();
-    const activeStu = owner ? ((tagInput && tagInput.value.trim()) || localStorage.getItem(ACTIVE_STUDENT_KEY) || '') : '';
-    const names = new Set(cases.map(c => c.caseName).filter(Boolean));
-    if (activeStu) names.add(activeStu);
+    if (!owner) {
+      sel.innerHTML = '<option value="">-- 請先登入以載入名下個案 --</option>';
+      if (tagInput) tagInput.value = '';
+      const btnDeleteCase = document.getElementById('btnDeleteCase');
+      if (btnDeleteCase) btnDeleteCase.disabled = true;
+      return;
+    }
 
-    const opts = ['<option value="">-- 選擇個案 --</option>'];
-    Array.from(names).forEach(n => {
+    const cases = loadLocalCases();
+    const scopedKey = getScopedActiveStudentKey(owner);
+    const savedActive = scopedKey ? (localStorage.getItem(scopedKey) || '') : '';
+    const ownedCaseNames = new Set(cases.map(c => String(c.caseName || '').trim()).filter(Boolean));
+    // 僅允許帶入屬於目前登入治療師名下的個案或紀錄中的個案
+    collectAllCrossPageRecords().forEach(r => {
+      if (r.student) ownedCaseNames.add(String(r.student).trim());
+    });
+
+    const typedVal = tagInput ? tagInput.value.trim() : '';
+    const activeStu = typedVal || (ownedCaseNames.has(savedActive) ? savedActive : '');
+    if (activeStu) ownedCaseNames.add(activeStu);
+
+    const opts = ['<option value="">-- 選擇名下個案 (' + ownedCaseNames.size + ') --</option>'];
+    Array.from(ownedCaseNames).sort().forEach(n => {
       const selected = n === activeStu ? ' selected' : '';
       opts.push(`<option value="${escapeHtml(n)}"${selected}>${escapeHtml(n)}</option>`);
     });
@@ -1281,9 +1316,14 @@
   }
 
   function onCaseDropdownChange(val) {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) { showToast('請先登入帳號'); return; }
     const tagInput = document.getElementById('studentTagInput');
     if (tagInput) tagInput.value = val;
-    try { localStorage.setItem(ACTIVE_STUDENT_KEY, val || ''); } catch (e) {}
+    const scopedKey = getScopedActiveStudentKey(owner);
+    if (scopedKey) {
+      try { localStorage.setItem(scopedKey, val || ''); } catch (e) {}
+    }
     onStudentTagChange();
     const btnDeleteCase = document.getElementById('btnDeleteCase');
     if (btnDeleteCase) btnDeleteCase.disabled = !val;
@@ -1331,7 +1371,7 @@
       });
       saveLocalCases(allCases);
     }
-    try { localStorage.setItem(ACTIVE_STUDENT_KEY, caseName); } catch (e) {}
+    const sk = getScopedActiveStudentKey(owner); if (sk) { try { localStorage.setItem(sk, caseName); } catch (e) {} }
 
     const tagInput = document.getElementById('studentTagInput');
     if (tagInput) tagInput.value = caseName;
@@ -1391,7 +1431,7 @@
       }
     });
 
-    try { localStorage.removeItem(ACTIVE_STUDENT_KEY); } catch (e) {}
+    const sk = getScopedActiveStudentKey(owner); if (sk) { try { localStorage.removeItem(sk); } catch (e) {} }
     if (tagInput) tagInput.value = '';
     renderCaseDropdown();
 
@@ -1645,8 +1685,8 @@
 
         caseRes.cases.forEach(c => {
           if (!c || !c.caseName) return;
-          const owned = isRecordOwnedByCurrentUser(c, currentOwner) ||
-            (!c.ownerId && !c.createdBy && !c.therapistEmail);
+          // 嚴格比對建立者：只有建立該個案的治療師帳號才可載入其個案姓名
+          const owned = isRecordOwnedByCurrentUser(c, currentOwner);
           if (!owned) return;
           const stamped = Object.assign({}, c, {
             ownerId: currentOwner.ownerId,
@@ -1806,38 +1846,136 @@
     }
   }
 
+  function resolveDomainLabel(r) {
+    if (r.domainShort && r.domainShort !== '臨床訓練') return r.domainShort;
+    const slug = String(r.moduleKey || '').replace(/^ot-/, '').replace(/-history.*$/, '');
+    const act = ACTIVITIES.find(a => a.id === slug || a.title === r.moduleName);
+    if (act) {
+      const cat = CATEGORIES.find(c => c.id === act.category);
+      if (cat) return cat.shortName;
+    }
+    return r.domainShort || '臨床訓練';
+  }
+
+  function extractBehavioralObservations(records) {
+    if (!records.length) {
+      return [
+        '• 任務參與與基線：本時段尚無已完成之數位介入回合，建議先選取 1～2 項適齡活動建立功能基線與耐受度觀察。'
+      ];
+    }
+
+    const obs = [];
+    const n = records.length;
+    const scores = records.map(r => Number(r.metricScore) || 0);
+    const avgScore = scores.reduce((a, b) => a + b, 0) / n;
+    const minScore = Math.min(...scores);
+    const maxScore = Math.max(...scores);
+    const spread = maxScore - minScore;
+
+    const times = records.map(r => Number(r.timeSec) || 0).filter(t => t > 0);
+    const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length) : 0;
+    const totalErrs = records.reduce((a, r) => a + (Number(r.errs) || 0), 0);
+    const avgErrs = totalErrs / n;
+
+    // 1. 速度與準確率權衡 (Speed-Accuracy Trade-off) 與衝動控制觀察
+    if (avgTime > 0 && avgTime <= 15 && avgScore < 75 && avgErrs >= 1.5) {
+      obs.push(`• 反應節奏與抑制控制：平均單回耗時僅 ${avgTime.toFixed(1)} 秒但平均正確率 ${avgScore.toFixed(0)}%（累計錯／出界 ${totalErrs} 次），呈現「求快而忽略檢核」之衝動反應傾向（Speed-Accuracy Trade-off 偏重速度），動作前停頓與視覺掃描完整性待加強。`);
+    } else if (avgTime >= 45 && avgScore >= 85) {
+      obs.push(`• 策略審慎度與處理速度：平均單回耗時 ${avgTime.toFixed(1)} 秒、正確率達 ${avgScore.toFixed(0)}%，顯示個案採審慎自我監控策略以確保正確度，惟資訊處理與視覺動作執行速度偏慢，可逐步導入時間節奏提示。`);
+    } else if (avgScore >= 85 && avgErrs <= 0.5) {
+      obs.push(`• 任務執行穩定度：平均正確／完成度達 ${avgScore.toFixed(0)}%（平均耗時 ${avgTime.toFixed(1)} 秒），能在現行視覺鷹架下維持良好的手眼協調與指令遵循穩定度。`);
+    } else {
+      obs.push(`• 任務執行與錯誤型態：平均指標 ${avgScore.toFixed(0)}%、平均單回耗時 ${avgTime.toFixed(1)} 秒，累計出現 ${totalErrs} 次錯／出界，顯示在規則維持或精細控制上仍需口語／視覺提示輔助修正。`);
+    }
+
+    // 2. 跨回合穩定度與注意力持久度 (Within-Session Fluctuation / Fatigue)
+    if (n >= 2) {
+      const chrono = [...records].reverse(); // 由早到晚
+      const firstScore = Number(chrono[0].metricScore) || 0;
+      const lastScore = Number(chrono[chrono.length - 1].metricScore) || 0;
+      const sessionShift = lastScore - firstScore;
+      if (spread >= 25) {
+        obs.push(`• 跨回合表現波動性：各回合表現落差達 ${spread}%（介於 ${minScore}%～${maxScore}%），反映注意力警醒度或任務難度適應呈明顯起伏，易受外在干擾或特定認知向度負荷影響。`);
+      }
+      if (sessionShift <= -12) {
+        obs.push(`• 持續性專注與疲勞效應：回合後期表現較初期下滑 ${Math.abs(sessionShift)}%（由 ${firstScore}% 降至 ${lastScore}%），臨床觀察需留意持續專注力耐受度下降或視覺／認知疲勞累積。`);
+      } else if (sessionShift >= 10) {
+        obs.push(`• 熱身與策略學習效應：隨回合推進表現提升 ${sessionShift}%（由 ${firstScore}% 進步至 ${lastScore}%），顯示個案具備良好的程序性學習能力，熟悉規則後能有效調整執行策略。`);
+      }
+    }
+
+    // 3. 特定臨床領域微觀察（視動書寫、情緒調節、執行功能/工作記憶）
+    const vmiRecs = records.filter(r => r.sourceKey === 'ot-vmi-char-writing-history-v1' || resolveDomainLabel(r).includes('視動'));
+    if (vmiRecs.length > 0) {
+      const smoothVals = vmiRecs.map(r => Number(r.raw && r.raw.smoothness)).filter(v => isFinite(v) && v > 0);
+      const avgSmooth = smoothVals.length ? Math.round(smoothVals.reduce((a, b) => a + b, 0) / smoothVals.length) : null;
+      const vmiErrs = vmiRecs.reduce((a, r) => a + (Number(r.errs) || 0), 0);
+      const modes = Array.from(new Set(vmiRecs.map(r => (r.raw && r.raw.practiceMode) || '').filter(Boolean)));
+      const modeNames = modes.map(m => m === 'stroke_order' ? '筆順描紅' : (m === 'free_trace' ? '自由運筆' : (m === 'memory_write' ? '記憶默寫' : m))).join('、');
+      obs.push(`• 視動整合與運筆控制（${modeNames || '書寫訓練'}）：${avgSmooth !== null ? `運筆軌跡平滑度平均 ${avgSmooth}%，` : ''}共發生 ${vmiErrs} 次筆順錯誤或越界，${vmiErrs > 2 ? '提示遠端指尖微調與起筆／轉折位置之視覺邊界覺察仍待強化' : '運筆起止點與格線空間比例掌握尚穩'}。`);
+    }
+
+    const srRecs = records.filter(r => r.sourceKey === 'ot-breathing-history-v1' || resolveDomainLabel(r).includes('情緒'));
+    if (srRecs.length > 0) {
+      const avgComp = Math.round(srRecs.reduce((a, r) => a + (Number(r.metricScore) || 0), 0) / srRecs.length);
+      const deltas = srRecs.map(r => r.deltaSam).filter(v => typeof v === 'number' && !isNaN(v));
+      const avgDelta = deltas.length ? (deltas.reduce((a, b) => a + b, 0) / deltas.length) : 0;
+      obs.push(`• 感覺調節與警醒度自律：節律呼吸平均完成度 ${avgComp}%${deltas.length ? `，主觀情緒量表（SAM）平均變化 ${avgDelta >= 0 ? '+' : ''}${avgDelta.toFixed(1)} 分` : ''}，${avgDelta > 0 ? '視覺節律引導能有效協助副交感放鬆與警醒度下調' : '建議搭配語音提示或調整吸吐秒數以提升調節效益'}。`);
+    }
+
+    const cogRecs = records.filter(r => !vmiRecs.includes(r) && !srRecs.includes(r));
+    if (cogRecs.length > 0) {
+      const domains = Array.from(new Set(cogRecs.map(resolveDomainLabel))).join('、');
+      const cogAvg = Math.round(cogRecs.reduce((a, r) => a + (Number(r.metricScore) || 0), 0) / cogRecs.length);
+      obs.push(`• 認知與執行功能表現（${domains}）：平均達成率 ${cogAvg}%，${cogAvg >= 80 ? '能有效運用視覺線索進行目標搜尋與規則轉換' : '在多步驟保留或高干擾條件下易出現遺漏，需外部結構化提示'}。`);
+    }
+
+    return obs;
+  }
+
   function buildClinicalAdvice(records, avgScore, totalErrs, samDeltas) {
     if (!records.length) {
-      return '建議先完成 1～2 項訓練活動並建立基線，再依個案專注與動作表現調整難度與視覺鷹架。';
+      return '• 短期介入計畫 (Plan)：先選取 1～2 項符合個案年齡與 IEP 目標之活動建立基線，觀察其視覺注意力廣度、觸控操作穩定度及挫折反應。';
     }
-    const advices = [];
+    const plans = [];
+    const n = records.length;
+    const avgTime = records.reduce((s, r) => s + (Number(r.timeSec) || 0), 0) / n;
+
     if (avgScore < 75 || totalErrs >= 4) {
-      advices.push('目前整體準確率或出界／錯筆次數偏高，建議先下調難度、增加視覺提示與分步鷹架，優先建立成功經驗。');
+      plans.push('• 難度分級調整 (Grading Down)：目前錯／出界次數偏高或正確率未達 75%，下次訓練建議下調一級難度、放大視覺邊界／高對比提示，並導入「看一看—停 2 秒—再操作」口語自我指導策略，優先累積成功經驗。');
     } else if (avgScore >= 90 && totalErrs === 0) {
-      advices.push('整體表現穩定度佳，建議適度升階難度、縮減提示或加入干擾／默寫情境以促進類化。');
+      plans.push('• 難度進階與類化 (Grading Up)：現行難度已達精熟標準（≥90% 且零失誤），建議進階至「挑戰」難度、加入計時或干擾項，或將策略類化至紙本抄寫／實際課堂作業檢核。');
     } else {
-      advices.push('維持現行訓練節奏與視覺鷹架，針對易出錯步驟加強動作前停頓與慢速示範。');
+      plans.push('• 鷹架微調與策略強化：維持現行訓練強度，針對高失誤環節提供分步視覺提示，並引導個案於完成後執行自我檢核（Self-Check）。');
+    }
+
+    if (avgTime > 0 && avgTime <= 15 && avgScore < 80) {
+      plans.push('• 衝動控制介入：針對反應過快導致的粗心失誤，建議於操作前加入節拍停頓或治療師示範慢速掃描路徑，抑制衝動點擊。');
+    } else if (avgTime >= 45 && avgScore >= 85) {
+      plans.push('• 處理速度訓練：在維持正確率前提下，可逐步引入分階段時間目標或快速命名（RAN）暖身，提升自動化提取效率。');
     }
 
     if (samDeltas.length > 0) {
       const avgSamDelta = samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length;
       if (avgSamDelta > 0) {
-        advices.push('節律呼吸後主觀情緒呈正向放鬆，可作為課堂轉銜或情緒升溫前的自我調節策略。');
+        plans.push('• 自我調節策略整合：節律呼吸具明確情緒穩定效益，建議固定置於高認知負荷任務前或情緒升溫徵兆出現時作為轉銜調節工具。');
       } else if (avgSamDelta < 0) {
-        advices.push('呼吸後情緒分數略降，建議縮短循環數或改採自然節律並留意身體舒適度。');
+        plans.push('• 調節參數修正：呼吸練習後主觀情緒分數略降，建議縮短單次循環回合數或改採較短吸吐節律，避免過度換氣或等待焦躁。');
       }
     }
-    return advices.join('');
+    return plans.join('\n');
   }
 
   function buildBriefAdviceTag(records, avgScore, totalErrs, samDeltas) {
-    if (!records.length) return '先完成訓練建立基線';
-    if (avgScore < 75 || totalErrs >= 4) return '降難度加提示、重穩固';
+    if (!records.length) return '先完成訓練建立功能基線';
+    const avgTime = records.reduce((s, r) => s + (Number(r.timeSec) || 0), 0) / records.length;
+    if (avgTime > 0 && avgTime <= 15 && avgScore < 75) return '抑制求快衝動、增停頓提示';
+    if (avgScore < 75 || totalErrs >= 4) return '降難度加視覺鷹架、穩固基礎';
     if (samDeltas.length > 0 && samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length > 0) {
-      return '升階挑戰並續用呼吸調節';
+      return '升階挑戰並以呼吸調節轉銜';
     }
-    if (avgScore >= 90 && totalErrs === 0) return '升階難度或減提示促類化';
-    return '維持鷹架並強調整理與檢核';
+    if (avgScore >= 90 && totalErrs === 0) return '升階高干擾難度促課堂類化';
+    return '維持鷹架並強化自我檢核';
   }
 
   function analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter) {
@@ -1888,11 +2026,11 @@
       const stageDiff = recentMean - earlyMean;
 
       if (stageDiff >= 5) {
-        trendDesc = `後期平均指標（${recentMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，整體訓練表現呈穩定進步`;
+        trendDesc = `後期平均指標（${recentMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，跨次訓練成效呈穩定正向進步`;
       } else if (stageDiff <= -5) {
         trendDesc = `後期平均指標（${recentMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，可能受難度升階、跨模組切換或注意力疲勞影響`;
       } else {
-        trendDesc = `前後期平均指標維持穩定（前期 ${earlyMean.toFixed(1)}% → 後期 ${recentMean.toFixed(1)}%）`;
+        trendDesc = `前後期平均指標維持平穩（前期 ${earlyMean.toFixed(1)}% → 後期 ${recentMean.toFixed(1)}%）`;
       }
     } else {
       trendDesc = `最新紀錄較首次變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%（由 ${earliest.metricScore}% 至 ${latest.metricScore}%）`;
@@ -1901,24 +2039,39 @@
     const modStats = {};
     pool.forEach(r => {
       const mName = r.moduleName || '訓練模組';
-      if (!modStats[mName]) modStats[mName] = { count: 0, sumScore: 0 };
+      if (!modStats[mName]) modStats[mName] = { count: 0, sumScore: 0, errs: 0 };
       modStats[mName].count++;
       modStats[mName].sumScore += Number(r.metricScore) || 0;
+      modStats[mName].errs += Number(r.errs) || 0;
     });
-    const modSummary = Object.entries(modStats)
+    const modEntries = Object.entries(modStats);
+    const modSummary = modEntries
       .map(([mName, st]) => `${mName} ${st.count} 筆（均 ${(st.sumScore / st.count).toFixed(0)}%）`)
       .join('、');
 
+    // 動態找出優勢表現模組與待加強模組
+    let strengthWeaknessNote = '';
+    if (modEntries.length >= 2) {
+      const sortedMods = [...modEntries].sort((a, b) => (b[1].sumScore / b[1].count) - (a[1].sumScore / a[1].count));
+      const bestMod = sortedMods[0];
+      const weakMod = sortedMods[sortedMods.length - 1];
+      const bestAvg = (bestMod[1].sumScore / bestMod[1].count).toFixed(0);
+      const weakAvg = (weakMod[1].sumScore / weakMod[1].count).toFixed(0);
+      strengthWeaknessNote = `• 跨模組能力剖析：相對優勢領域為「${bestMod[0]}」（均 ${bestAvg}%），較需鷹架支援之項目為「${weakMod[0]}」（均 ${weakAvg}%）。`;
+    }
+
     const errorNote = totalErrsAll === 0
-      ? '歷次累計零明顯錯誤或出界，操作穩定性佳。'
+      ? '歷次累計零明顯錯誤或出界，動作與認知控制穩定性佳。'
       : `歷次累計錯／出界 ${totalErrsAll} 次，建議針對高失誤模組加強分步提示與動作前停頓。`;
 
-    return [
+    const lines = [
       `• 累計追蹤統計（${currentOwner.email} 近 1 年共 ${n} 筆）：平均指標 ${meanScore}%（區間 ${minScore}%～${maxScore}%），累計時長 ${totalTimeAll} 秒（平均每筆 ${meanTimeAll} 秒）。`,
       `• 縱向進步趨勢：${trendDesc}；較首次紀錄變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%。`,
-      `• 跨模組分佈：涵蓋 ${modSummary}。`,
-      `• 累計失誤剖析：${errorNote}`
-    ].join('\n');
+      `• 跨模組分佈：涵蓋 ${modSummary}。`
+    ];
+    if (strengthWeaknessNote) lines.push(strengthWeaknessNote);
+    lines.push(`• 累計失誤剖析：${errorNote}`);
+    return lines.join('\n');
   }
 
   function buildDailyReportData(filtered, allRecords) {
@@ -1944,6 +2097,7 @@
     const totalErrs = filtered.reduce((s, r) => s + r.errs, 0);
     const samDeltas = filtered.map(r => r.deltaSam).filter(v => typeof v === 'number' && !isNaN(v));
 
+    const clinicalObsLines = extractBehavioralObservations(filtered);
     const detailAdvice = buildClinicalAdvice(filtered, avgScore, totalErrs, samDeltas);
     const briefAdvice = buildBriefAdviceTag(filtered, avgScore, totalErrs, samDeltas);
 
@@ -1953,8 +2107,11 @@
         brief = `【OT整合日報】${rangeLabel}尚無本人紀錄${stuText ? `(${stuText})` : ''}。建議：${briefAdvice}。`;
       } else {
         const modCount = uniqueMods.length;
-        const errPart = totalErrs > 0 ? `、錯/出界${totalErrs}` : '';
-        brief = `【OT整合日報】${stuText ? stuText + '｜' : ''}${rangeLabel}${filtered.length}筆(${modCount}模組)均${avgScore}%${errPart}。建議：${briefAdvice}。`;
+        const avgTime = filtered.reduce((s, r) => s + r.timeSec, 0) / filtered.length;
+        const obsTag = (avgTime > 0 && avgTime <= 15 && avgScore < 75)
+          ? '反應偏快易衝動'
+          : (avgScore >= 88 && totalErrs === 0 ? '執行穩定精熟' : (totalErrs > 0 ? `錯/出界${totalErrs}次` : '節奏尚穩'));
+        brief = `【OT整合日報】${stuText ? stuText + '｜' : ''}${rangeLabel}${filtered.length}筆(${modCount}模組)均${avgScore}%，${obsTag}。建議：${briefAdvice}。`;
         if (brief.length > BRIEF_MAX_CHARS) {
           brief = `【OT整合日報】${rangeLabel}${filtered.length}筆(${modCount}模組)均${avgScore}%。建議：${briefAdvice}。`;
         }
@@ -1966,30 +2123,34 @@
     }
 
     const todayStr = new Date().toISOString().split('T')[0];
-    const scopeLine = `所屬帳號：${currentOwner.email}（僅限本人查閱） ｜ ${rangeLabel}紀錄${stuText ? ` ｜ ${stuText}` : ' ｜ 名下全部個案'} ｜ 涵蓋 ${uniqueMods.length} 項模組`;
+    const scopeLine = `建立治療師：${currentOwner.name || currentOwner.email}（${currentOwner.email}） ｜ ${rangeLabel}紀錄${stuText ? ` ｜ ${stuText}` : ' ｜ 名下全部個案'} ｜ 涵蓋 ${uniqueMods.length} 項模組`;
 
     let perfLine = '';
     if (!filtered.length) {
-      perfLine = `本次區間表現：目前「${rangeLabel}」篩選條件下尚無您本人的已完成訓練紀錄，可先進行 1～2 項訓練建立當日基線。`;
+      perfLine = `• 客觀數據摘要 (Objective)：目前「${rangeLabel}」篩選條件下尚無您本人的已完成訓練紀錄，可先進行 1～2 項訓練建立當日基線。`;
     } else {
-      const sampleDetails = filtered.slice(0, 4).map(r => `${r.moduleName}（${r.metricLabel}，${r.detailText}）`).join('；');
+      const sampleDetails = filtered.slice(0, 5).map(r => `${r.moduleName}（${r.metricLabel}，${r.detailText}）`).join('；');
       const samNote = samDeltas.length > 0
         ? `；節律呼吸主觀情緒平均變化 ${((samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length) >= 0 ? '+' : '')}${(samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length).toFixed(1)} 分`
         : '';
-      perfLine = `本次區間表現：共 ${filtered.length} 筆紀錄，平均指標 ${avgScore}%，累計訓練時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計錯／出界 ${totalErrs} 次` : '，整體操作流暢無明顯失誤'}${samNote}。細項包含：${sampleDetails}。`;
+      perfLine = `• 客觀數據摘要 (Objective)：共 ${filtered.length} 筆紀錄，平均指標 ${avgScore}%，累計訓練時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計錯／出界 ${totalErrs} 次` : '，整體操作流暢無明顯失誤'}${samNote}。
+• 活動細項實錄：${sampleDetails}。`;
     }
 
     const longitudinalBlock = analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter);
 
     const detailText = [
-      `【OT 全站跨分頁歷次紀錄整合日報（帳號隔離版）】`,
+      `【OT 全站跨分頁歷次紀錄整合日報（臨床動態分析版）】`,
       `日期：${todayStr} ｜ ${scopeLine}`,
       perfLine,
       `---`,
-      `【歷次紀錄縱向整合分析】`,
+      `【動態行為與臨床觀察 (Clinical Observations)】`,
+      clinicalObsLines.join('\n'),
+      `---`,
+      `【跨分頁歷次紀錄縱向分析 (Longitudinal Tracking)】`,
       longitudinalBlock,
       `---`,
-      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      `【臨床評估與後續介入計畫 (Assessment & Plan)】`,
       detailAdvice
     ].join('\n');
 
@@ -2371,8 +2532,9 @@
     const student = document.getElementById('studentTagInput').value.trim();
     const owner = getCurrentOwnerIdentity();
 
-    if (student) {
-      try { localStorage.setItem(ACTIVE_STUDENT_KEY, student); } catch (e) {}
+    if (student && owner) {
+      const sk = getScopedActiveStudentKey(owner);
+      if (sk) { try { localStorage.setItem(sk, student); } catch (e) {} }
     }
 
     const params = new URLSearchParams();
@@ -2393,7 +2555,8 @@
     const owner = getCurrentOwnerIdentity();
     const val = document.getElementById('studentTagInput').value.trim();
     if (owner) {
-      try { localStorage.setItem(ACTIVE_STUDENT_KEY, val); } catch (e) {}
+      const sk = getScopedActiveStudentKey(owner);
+      if (sk) { try { localStorage.setItem(sk, val); } catch (e) {} }
     }
     const sel = document.getElementById('hubStudentFilter');
     if (owner && val && sel && Array.from(sel.options).some(o => o.value === val)) {
