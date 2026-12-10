@@ -1489,47 +1489,109 @@
     });
   }
 
-  function extractDurationSec(item) {
-    if (!item || typeof item !== 'object') return 0;
-    const secCandidates = [
-      item.timeSec, item.totalTimeSec, item.durationSec, item.elapsedSec,
-      item.spentSec, item.usedSec, item.sec, item.seconds, item.duration, item.elapsed
-    ];
-    for (let i = 0; i < secCandidates.length; i++) {
-      const v = secCandidates[i];
-      if (v !== undefined && v !== null && v !== '') {
-        if (typeof v === 'string') {
-          const numMatch = v.match(/([0-9]+(?:\.[0-9]+)?)/);
-          if (numMatch) {
-            const parsed = Number(numMatch[1]);
-            if (isFinite(parsed) && parsed > 0) {
-              // 若原始字串標示 ms 或數值大於 10000（極可能為毫秒），自動換算成秒
-              if (/ms/i.test(v) || parsed > 10000) return Number((parsed / 1000).toFixed(1));
-              return Number(parsed.toFixed(1));
-            }
-          }
-        } else {
-          const num = Number(v);
-          if (isFinite(num) && num > 0) {
-            return num > 10000 ? Number((num / 1000).toFixed(1)) : Number(num.toFixed(1));
-          }
+  function parseTimeValueToSec(val, keyHint = '') {
+    if (val === undefined || val === null || val === '') return 0;
+    const isMsKey = /ms|total$/i.test(keyHint);
+    if (typeof val === 'number') {
+      if (!isFinite(val) || val <= 0) return 0;
+      if (isMsKey || val > 10000) return Number((val / 1000).toFixed(1));
+      return Number(val.toFixed(1));
+    }
+    if (typeof val === 'string') {
+      const s = val.trim();
+      if (!s) return 0;
+      // 支援 MM:SS 或 HH:MM:SS 格式
+      const colonMatch = s.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/);
+      if (colonMatch) {
+        const h = Number(colonMatch[1] || 0);
+        const m = Number(colonMatch[2] || 0);
+        const sec = Number(colonMatch[3] || 0);
+        const total = h * 3600 + m * 60 + sec;
+        return total > 0 ? Number(total.toFixed(1)) : 0;
+      }
+      // 支援「X分Y秒」格式
+      const minSecMatch = s.match(/(\d+(?:\.\d+)?)\s*分(?:鐘)?\s*(\d+(?:\.\d+)?)?\s*(?:秒)?/);
+      if (minSecMatch) {
+        const m = Number(minSecMatch[1] || 0);
+        const sec = Number(minSecMatch[2] || 0);
+        const total = m * 60 + sec;
+        return total > 0 ? Number(total.toFixed(1)) : 0;
+      }
+      const numMatch = s.match(/([0-9]+(?:\.[0-9]+)?)/);
+      if (numMatch) {
+        const parsed = Number(numMatch[1]);
+        if (isFinite(parsed) && parsed > 0) {
+          if (/ms|毫秒/i.test(s) || isMsKey || parsed > 10000) return Number((parsed / 1000).toFixed(1));
+          return Number(parsed.toFixed(1));
         }
       }
     }
-    const msCandidates = [item.total, item.durationMs, item.elapsedMs, item.timeMs, item.totalMs];
-    for (let j = 0; j < msCandidates.length; j++) {
-      const ms = Number(msCandidates[j]);
-      if (isFinite(ms) && ms > 0) {
-        return Number((ms / 1000).toFixed(1));
+    return 0;
+  }
+
+  function extractDurationSec(item, depth = 0) {
+    if (!item || typeof item !== 'object' || depth > 2) return 0;
+
+    // 1. 優先檢查已知明確的秒數與毫秒欄位（含常見駝峰與底線命名）
+    const priorityKeys = [
+      'timeSec', 'time_sec', 'totalTimeSec', 'total_time_sec', 'durationSec', 'duration_sec',
+      'elapsedSec', 'elapsed_sec', 'spentSec', 'spent_sec', 'usedSec', 'used_sec',
+      'playTimeSec', 'sessionTimeSec', 'trainingTimeSec', 'sec', 'seconds',
+      'duration', 'elapsed', 'totalTime', 'total_time', 'timeSpent', 'time_spent',
+      'total', 'durationMs', 'duration_ms', 'elapsedMs', 'elapsed_ms', 'timeMs', 'totalMs'
+    ];
+    for (let i = 0; i < priorityKeys.length; i++) {
+      const k = priorityKeys[i];
+      if (Object.prototype.hasOwnProperty.call(item, k)) {
+        const sec = parseTimeValueToSec(item[k], k);
+        if (sec > 0) return sec;
       }
     }
-    // 備援：若明細文字中有記錄耗時（例如「耗時 45 秒」或「45.2s」），自動解析補回
-    const detailStr = String(item.detailText || item.summary || '');
-    const detailMatch = detailStr.match(/(?:耗時|用時|時間|時長)\s*([0-9]+(?:\.[0-9]+)?)\s*(?:秒|s)/i);
+
+    // 2. 動態掃描物件內所有包含 time / duration / elapsed / sec 的欄位（排除時間戳記）
+    const excludeKeys = /^(ts|timestamp|createdat|updatedat|date|time|starttime|endtime|start_time|end_time|timermode|timer_mode|timeout)$/i;
+    for (const [k, v] of Object.entries(item)) {
+      if (excludeKeys.test(k)) continue;
+      if (/(time|duration|elapsed|sec|ms)/i.test(k) && (typeof v === 'number' || typeof v === 'string')) {
+        const sec = parseTimeValueToSec(v, k);
+        if (sec > 0 && sec < 86400) return sec;
+      }
+    }
+
+    // 3. 若有 startTime 與 endTime / ts 可推算起訖時間差
+    const startTs = Number(item.startTime ?? item.start_time ?? item.startedAt ?? 0);
+    const endTs = Number(item.endTime ?? item.end_time ?? item.finishedAt ?? item.ts ?? 0);
+    if (startTs > 1000000000 && endTs > startTs) {
+      const diffMs = endTs - startTs;
+      if (diffMs > 0 && diffMs < 3600 * 1000 * 4) {
+        return Number((diffMs / 1000).toFixed(1));
+      }
+    }
+
+    // 4. 備援：若明細文字中有記錄耗時（例如「耗時 45 秒」、「45.2s」、「1分20秒」）
+    const detailStr = String(item.detailText || item.summary || item.note || '');
+    const detailMinSec = detailStr.match(/(?:耗時|用時|時間|時長|歷時)?\s*(\d+)\s*分(?:鐘)?\s*(\d+(?:\.\d+)?)\s*秒/);
+    if (detailMinSec) {
+      const total = Number(detailMinSec[1]) * 60 + Number(detailMinSec[2]);
+      if (total > 0) return Number(total.toFixed(1));
+    }
+    const detailMatch = detailStr.match(/(?:耗時|用時|時間|時長|歷時)\s*[:：]?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:秒|s|sec)/i) ||
+                        detailStr.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:秒|s)\b/i);
     if (detailMatch) {
       const dSec = Number(detailMatch[1]);
       if (isFinite(dSec) && dSec > 0) return Number(dSec.toFixed(1));
     }
+
+    // 5. 若資料包在巢狀屬性（如 raw、stats、metrics、result、data）中，遞迴提取
+    const nestedKeys = ['raw', 'stats', 'metrics', 'result', 'data', 'summaryData'];
+    for (let n = 0; n < nestedKeys.length; n++) {
+      const nk = nestedKeys[n];
+      if (item[nk] && typeof item[nk] === 'object') {
+        const nestedSec = extractDurationSec(item[nk], depth + 1);
+        if (nestedSec > 0) return nestedSec;
+      }
+    }
+
     return 0;
   }
 
@@ -1797,7 +1859,7 @@
         metricScore: cr.metricScore,
         metricLabel: cr.metricLabel,
         detailText: cr.detailText,
-        timeSec: Number(cr.timeSec) > 0 ? Number(cr.timeSec) : extractDurationSec(rawObj),
+        timeSec: Number(cr.timeSec) > 0 ? Number(cr.timeSec) : (extractDurationSec(cr) || extractDurationSec(rawObj)),
         errs: cr.errs,
         deltaSam: cr.deltaSam
       });
