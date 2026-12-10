@@ -14,6 +14,9 @@
       --accent: #0d9488;
       --indigo: #4f46e5;
       --indigo-bg: #eef2ff;
+      --ai-purple: #7c3aed;
+      --ai-purple-hover: #6d28d9;
+      --ai-bg: #f5f3ff;
       --success: #059669;
       --success-bg: #dcfce7;
       --warning: #d97706;
@@ -29,7 +32,9 @@
       --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
       --shadow-hover: 0 10px 24px rgba(2, 132, 199, 0.14);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
@@ -40,6 +45,7 @@
       flex-direction: column;
       padding-bottom: 96px;
     }
+
     .navbar {
       background: var(--nav-bg);
       color: #ffffff;
@@ -55,6 +61,7 @@
       z-index: 100;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
     }
+
     .brand {
       display: flex;
       align-items: center;
@@ -65,6 +72,7 @@
       text-decoration: none;
       letter-spacing: 0.5px;
     }
+
     .brand-icon {
       width: 34px;
       height: 34px;
@@ -75,12 +83,14 @@
       justify-content: center;
       font-size: 18px;
     }
+
     .nav-controls {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
+
     .auth-badge {
       background: rgba(255, 255, 255, 0.12);
       color: #e2e8f0;
@@ -89,10 +99,12 @@
       font-size: 12px;
       font-weight: 700;
     }
+
     .auth-badge.role-admin {
       background: #fef3c7;
       color: #92400e;
     }
+
     .toolbar-bar {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
@@ -104,12 +116,14 @@
       gap: 12px;
       font-size: 13px;
     }
+
     .session-meta {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
+
     .session-input {
       padding: 6px 10px;
       border: 1px solid #cbd5e1;
@@ -120,10 +134,12 @@
       outline: none;
       font-family: inherit;
     }
+
     .session-input:focus {
       border-color: var(--primary);
       background: #ffffff;
     }
+
     .btn {
       padding: 8px 14px;
       border-radius: 9px;
@@ -139,12 +155,15 @@
       text-decoration: none;
       font-family: inherit;
     }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
     .btn-indigo { background: var(--indigo); color: #ffffff; }
     .btn-indigo:hover:not(:disabled) { background: #4338ca; }
+    .btn-ai { background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #ffffff; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25); }
+    .btn-ai:hover:not(:disabled) { background: linear-gradient(135deg, #6d28d9, #4338ca); }
     .btn-accent { background: var(--accent); color: #ffffff; }
     .btn-accent:hover:not(:disabled) { background: #0f766e; }
     .btn-success { background: var(--success); color: #ffffff; }
@@ -155,23 +174,23 @@
     .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
-    .btn-student-toggle {
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fcd34d;
-    }
+    .btn-student-toggle { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
     .btn-student-toggle:hover { background: #fde68a; }
+
     body.student-mode .clinician-only { display: none !important; }
     body.student-mode .activity-card { border-width: 2px; }
     body.student-mode .card-title { font-size: 19px; }
+
     .hero {
       background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0369a1 100%);
       color: #ffffff;
       padding: 34px 20px 54px 20px;
       text-align: center;
     }
+
     .hero h1 { font-size: 26px; margin-bottom: 8px; letter-spacing: 0.8px; }
     .hero p { font-size: 14px; color: #cbd5e1; max-width: 680px; margin: 0 auto 18px auto; }
+
     .search-wrap { max-width: 520px; margin: 0 auto; position: relative; }
     .search-wrap input {
       width: 100%;
@@ -190,7 +209,14 @@
       font-size: 16px;
       color: var(--muted);
     }
-    .container { max-width: 1180px; width: 100%; margin: -28px auto 0 auto; padding: 0 20px; }
+
+    .container {
+      max-width: 1180px;
+      width: 100%;
+      margin: -28px auto 0 auto;
+      padding: 0 20px;
+    }
+
     .filter-panel {
       background: var(--card);
       border-radius: var(--radius);
@@ -199,6 +225,7 @@
       padding: 18px 20px;
       margin-bottom: 22px;
     }
+
     .filter-section-label {
       font-size: 12px;
       font-weight: 700;
@@ -210,6 +237,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+
     .category-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .cat-pill {
       padding: 8px 15px;
@@ -232,8 +260,14 @@
       border-color: var(--primary);
       box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
     }
-    .cat-count { font-size: 11px; padding: 1px 6px; border-radius: 999px; background: rgba(0, 0, 0, 0.08); }
+    .cat-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+    }
     .cat-pill.active .cat-count { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
+
     .sub-filter-row {
       display: flex;
       justify-content: space-between;
@@ -243,6 +277,7 @@
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
+
     .age-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .age-pill {
       padding: 5px 12px;
@@ -256,6 +291,7 @@
       transition: 0.15s;
     }
     .age-pill.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+
     .category-group { margin-bottom: 28px; }
     .group-header {
       display: flex;
@@ -269,7 +305,13 @@
     }
     .group-title { font-size: 18px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
     .group-desc { font-size: 13px; color: var(--muted); }
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
     .activity-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -281,8 +323,20 @@
       justify-content: space-between;
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .activity-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); border-color: #7dd3fc; }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .activity-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: #7dd3fc;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
     .activity-icon {
       width: 48px;
       height: 48px;
@@ -293,10 +347,20 @@
       font-size: 24px;
       flex-shrink: 0;
     }
+
     .badges-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     .domain-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
     .age-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: #f1f5f9; color: var(--muted); }
-    .for-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1; }
+    .for-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+
     .card-title { font-size: 17px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
     .card-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.55; }
     .clinical-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
@@ -309,14 +373,22 @@
       color: var(--primary-hover);
       border: 1px solid #bae6fd;
     }
-    .card-footer { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+    .card-footer {
+      display: flex;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
     .card-footer .btn-launch { flex: 1; }
+
     .theme-vp { background: #e0f2fe; color: #0369a1; }
     .theme-wm { background: #ede9fe; color: #6d28d9; }
     .theme-ef { background: #fef3c7; color: #b45309; }
     .theme-att { background: #dcfce7; color: #15803d; }
     .theme-vmi { background: #fce7f3; color: #be185d; }
     .theme-sr { background: #ccfbf1; color: #0f766e; }
+
     .daily-hub-panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -325,6 +397,7 @@
       padding: 20px 22px;
       margin-bottom: 24px;
     }
+
     .daily-hub-header {
       display: flex;
       justify-content: space-between;
@@ -335,8 +408,10 @@
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
     }
+
     .daily-hub-title { font-size: 18px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
     .daily-hub-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
     .owner-scope-banner {
       background: #f8fafc;
       border: 1px solid #cbd5e1;
@@ -352,18 +427,24 @@
       flex-wrap: wrap;
       gap: 8px;
     }
-    .owner-scope-banner.strict-isolated {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-      border-left-color: var(--success);
+    .owner-scope-banner.strict-isolated { background: #f0fdf4; border-color: #bbf7d0; border-left-color: var(--success); }
+    .owner-scope-banner.unauth-warn { background: #fef2f2; border-color: #fecaca; border-left-color: var(--danger); }
+
+    .daily-hub-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
     }
-    .owner-scope-banner.unauth-warn {
-      background: #fef2f2;
-      border-color: #fecaca;
-      border-left-color: var(--danger);
+
+    .hub-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .daily-hub-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    .hub-summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+
     .hub-kpi {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -373,8 +454,24 @@
     }
     .hub-kpi .k-val { font-size: 19px; font-weight: 800; color: var(--primary-hover); font-variant-numeric: tabular-nums; }
     .hub-kpi .k-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 2px; }
-    .report-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-    .report-mode-switch { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 9px; gap: 3px; }
+
+    .report-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .report-mode-switch {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
     .mode-tab-btn {
       border: none;
       background: transparent;
@@ -388,11 +485,10 @@
       transition: 0.15s;
     }
     .mode-tab-btn.active { background: var(--primary); color: #ffffff; }
+
     .report-char-meta { font-size: 12px; font-weight: 700; color: var(--muted); }
     .report-char-meta.over-limit { color: var(--danger); }
-    .ai-warning-bar {
-      font-size:12px;padding:6px 12px;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;margin-bottom:8px;display:none;color:#92400e;
-    }
+
     .daily-report-box {
       background: var(--primary-soft);
       border: 1px solid #bae6fd;
@@ -403,7 +499,13 @@
       white-space: pre-wrap;
       color: #1e293b;
       margin-bottom: 14px;
+      transition: background 0.2s, border-color 0.2s;
     }
+    .daily-report-box.ai-generated {
+      background: var(--ai-bg);
+      border-color: #c4b5fd;
+    }
+
     .hub-batch-bar {
       display: flex;
       justify-content: space-between;
@@ -417,7 +519,14 @@
       border-radius: 10px;
       font-size: 12px;
     }
-    .hub-records-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #ffffff; }
+
+    .hub-records-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
     .hub-records-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     .hub-records-table th, .hub-records-table td {
       padding: 8px 10px;
@@ -427,6 +536,7 @@
     }
     .hub-records-table th { background: #f8fafc; color: var(--muted); font-weight: 800; font-size: 11px; }
     .hub-records-table tr:last-child td { border-bottom: none; }
+
     .playlist-bar {
       position: fixed;
       bottom: 0;
@@ -457,7 +567,15 @@
       align-items: center;
       gap: 6px;
     }
-    .playlist-chip button { background: none; border: none; color: #fca5a5; font-weight: bold; cursor: pointer; font-size: 13px; }
+    .playlist-chip button {
+      background: none;
+      border: none;
+      color: #fca5a5;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
     .modal-overlay {
       display: none;
       position: fixed;
@@ -469,6 +587,7 @@
       z-index: 1000;
     }
     .modal-overlay.open { display: flex; }
+
     .modal-box {
       background: #ffffff;
       width: 100%;
@@ -480,6 +599,7 @@
       display: flex;
       flex-direction: column;
     }
+
     .modal-header {
       padding: 16px 20px;
       background: #f8fafc;
@@ -500,6 +620,7 @@
       font-size: 14px;
       font-family: inherit;
     }
+
     .modal-clinical-note {
       background: var(--primary-soft);
       border-left: 4px solid var(--primary);
@@ -510,7 +631,9 @@
       color: var(--text);
       line-height: 1.55;
     }
+
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
     .user-list-box {
       margin-top: 12px;
       border: 1px solid var(--border);
@@ -527,6 +650,7 @@
       gap: 8px;
     }
     .user-list-row:last-child { border-bottom: none; }
+
     .empty-state {
       text-align: center;
       padding: 48px 20px;
@@ -535,6 +659,7 @@
       border: 1px dashed #cbd5e1;
       color: var(--muted);
     }
+
     .toast {
       position: fixed;
       top: 76px;
@@ -557,304 +682,327 @@
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <a href="index.html" class="brand">
-      <span class="brand-icon">🧩</span>
-      <span>OT 臨床治療介入互動平台</span>
-    </a>
-    <div class="nav-controls">
-      <span class="auth-badge" id="authStatusBadge">未登入（已鎖定歷次紀錄）</span>
-      <button type="button" class="btn btn-primary btn-sm" id="btnOpenAuthModal" onclick="openAuthModal()">🔐 登入／帳號管理</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="openChangePasswordModal()">🔑 修改密碼</button>
-      <button type="button" class="btn btn-indigo btn-sm clinician-only" onclick="scrollToDailyHub()">📊 整合日報</button>
-      <button type="button" class="btn btn-student-toggle btn-sm" id="modeToggleBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
-    </div>
-  </header>
-  <div class="toolbar-bar clinician-only">
-    <div class="session-meta">
-      <span>🎯 <strong>目前個案：</strong></span>
-      <select id="caseSelectDropdown" class="session-input" onchange="onCaseDropdownChange(this.value)">
-        <option value="">-- 請先登入以載入名下個案 --</option>
-      </select>
-      <input type="text" id="studentTagInput" class="session-input" placeholder="請先登入帳號" disabled oninput="onStudentTagChange()" />
-      <button type="button" class="btn btn-success btn-sm" onclick="openAddCaseModal()">➕ 新增個案</button>
-      <button type="button" class="btn btn-danger btn-sm" id="btnDeleteCase" onclick="deleteCurrentCase()" disabled>🗑️ 刪除個案</button>
-      <button type="button" class="btn btn-outline btn-sm" onclick="syncAllRecordsNow()">☁️ 同步雲端</button>
-      <select id="sessionGoalSelect" class="session-input" onchange="quickFilterByGoal(this.value)">
-        <option value="all">-- 快速依 IEP 訓練目標篩選 --</option>
-        <option value="vp">目標：提升視覺區辨、形狀恆常與空間關係</option>
-        <option value="wm">目標：強化工作記憶容量與多步驟指令保留</option>
-        <option value="ef">目標：全面執行功能訓練（Dawson & Guare 11項核心能力）</option>
-        <option value="att">目標：延長持續性注意力與提升視覺搜尋速度</option>
-        <option value="vmi">目標：促進視動整合、運筆控制與空間佈局</option>
-        <option value="sr">目標：建立自我調節節奏與社交情緒辨識</option>
-      </select>
-    </div>
-    <div style="color: var(--muted);">
-      共收錄 <strong id="totalActivityCount" style="color: var(--primary);">0</strong> 項活動｜保存期限 1 年
-    </div>
+
+<header class="navbar">
+  <a href="index.html" class="brand">
+    <span class="brand-icon">🧩</span>
+    <span>OT 臨床治療介入互動平台</span>
+  </a>
+  <div class="nav-controls">
+    <span class="auth-badge" id="authStatusBadge">未登入（已鎖定歷次紀錄）</span>
+    <button type="button" class="btn btn-primary btn-sm" id="btnOpenAuthModal" onclick="openAuthModal()">🔐 登入／帳號管理</button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="openChangePasswordModal()">🔑 修改密碼</button>
+    <button type="button" class="btn btn-indigo btn-sm clinician-only" onclick="scrollToDailyHub()">📊 整合日報</button>
+    <button type="button" class="btn btn-student-toggle btn-sm" id="modeToggleBtn" onclick="toggleStudentMode()">🧒 學生模式</button>
   </div>
-  <section class="hero">
-    <h1>職業治療臨床訓練遊戲與活動中心</h1>
-    <p id="heroSubtitle">依臨床參考架構（Frame of Reference）與訓練目標分類，支援難度分級與平板觸控操作</p>
-    <div class="search-wrap">
-      <span class="search-icon">🔍</span>
-      <input type="text" id="searchInput" placeholder="搜尋活動名稱、執行功能向度（如：反應抑制、工作記憶、任務啟動、後設認知...）" oninput="renderActivities()" />
+</header>
+
+<div class="toolbar-bar clinician-only">
+  <div class="session-meta">
+    <span>🎯 <strong>目前個案：</strong></span>
+    <select id="caseSelectDropdown" class="session-input" onchange="onCaseDropdownChange(this.value)">
+      <option value="">-- 請先登入以載入名下個案 --</option>
+    </select>
+    <input type="text" id="studentTagInput" class="session-input" placeholder="請先登入帳號" disabled oninput="onStudentTagChange()" />
+    <button type="button" class="btn btn-success btn-sm" onclick="openAddCaseModal()">➕ 新增個案</button>
+    <button type="button" class="btn btn-danger btn-sm" id="btnDeleteCase" onclick="deleteCurrentCase()" disabled>🗑️ 刪除個案</button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="syncAllRecordsNow()">☁️ 同步雲端</button>
+    <select id="sessionGoalSelect" class="session-input" onchange="quickFilterByGoal(this.value)">
+      <option value="all">-- 快速依 IEP 訓練目標篩選 --</option>
+      <option value="vp">目標：提升視覺區辨、形狀恆常與空間關係</option>
+      <option value="wm">目標：強化工作記憶容量與多步驟指令保留</option>
+      <option value="ef">目標：全面執行功能訓練（Dawson &amp; Guare 11項核心能力）</option>
+      <option value="att">目標：延長持續性注意力與提升視覺搜尋速度</option>
+      <option value="vmi">目標：促進視動整合、運筆控制與空間佈局</option>
+      <option value="sr">目標：建立自我調節節奏與社交情緒辨識</option>
+    </select>
+  </div>
+  <div style="color: var(--muted);">
+    共收錄 <strong id="totalActivityCount" style="color: var(--primary);">0</strong> 項活動｜保存期限 1 年
+  </div>
+</div>
+
+<section class="hero">
+  <h1>職業治療臨床訓練遊戲與活動中心</h1>
+  <p id="heroSubtitle">依臨床參考架構（Frame of Reference）與訓練目標分類，支援難度分級與平板觸控操作</p>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="搜尋活動名稱、執行功能向度（如：反應抑制、工作記憶、任務啟動、後設認知...）" oninput="renderActivities()" />
+  </div>
+</section>
+
+<main class="container">
+  <section class="filter-panel">
+    <div class="filter-section-label">
+      <span>📂 選擇訓練目標分類（Training Domains）</span>
+      <span id="filterResultHint">顯示全部訓練活動</span>
+    </div>
+    <div class="category-pills" id="categoryPillsContainer"></div>
+    <div class="sub-filter-row">
+      <div class="age-pills">
+        <span style="font-size:12px; font-weight:700; color:var(--muted); margin-right:4px;">適用學段：</span>
+        <button type="button" class="age-pill active" data-age="all" onclick="setAgeFilter('all', this)">全部學段</button>
+        <button type="button" class="age-pill" data-age="kinder" onclick="setAgeFilter('kinder', this)">幼稚園 (K1–K3)</button>
+        <button type="button" class="age-pill" data-age="junior" onclick="setAgeFilter('junior', this)">初小 (P1–P3)</button>
+        <button type="button" class="age-pill" data-age="senior" onclick="setAgeFilter('senior', this)">高小及中學 (P4+)</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm clinician-only" onclick="resetAllFilters()">重設篩選</button>
     </div>
   </section>
-  <main class="container">
-    <section class="filter-panel">
-      <div class="filter-section-label">
-        <span>📂 選擇訓練目標分類（Training Domains）</span>
-        <span id="filterResultHint">顯示全部訓練活動</span>
+
+  <div id="activitiesContainer"></div>
+
+  <section class="daily-hub-panel clinician-only" id="dailyHubSection">
+    <div class="daily-hub-header">
+      <div>
+        <h2 class="daily-hub-title">📋 全站跨分頁歷次紀錄整合日報</h2>
+        <p class="daily-hub-sub">嚴格依登入帳號隔離查閱：僅限對應治療師帳號可查閱其本人建立之歷次紀錄，支援 Gemini AI 臨床動態分析</p>
       </div>
-      <div class="category-pills" id="categoryPillsContainer"></div>
-      <div class="sub-filter-row">
-        <div class="age-pills">
-          <span style="font-size:12px; font-weight:700; color:var(--muted); margin-right:4px;">適用學段：</span>
-          <button type="button" class="age-pill active" data-age="all" onclick="setAgeFilter('all', this)">全部學段</button>
-          <button type="button" class="age-pill" data-age="kinder" onclick="setAgeFilter('kinder', this)">幼稚園 (K1–K3)</button>
-          <button type="button" class="age-pill" data-age="junior" onclick="setAgeFilter('junior', this)">初小 (P1–P3)</button>
-          <button type="button" class="age-pill" data-age="senior" onclick="setAgeFilter('senior', this)">高小及中學 (P4+)</button>
-        </div>
-        <button type="button" class="btn btn-secondary btn-sm clinician-only" onclick="resetAllFilters()">重設篩選</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-ai btn-sm" id="btnGenerateGeminiAi" onclick="generateGeminiClinicalReport()">✨ Gemini AI 臨床分析</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="syncAllRecordsNow()">🔄 同步並重整</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="copyDailyReport()">📋 複製日報</button>
       </div>
-    </section>
-    <div id="activitiesContainer"></div>
-    <section class="daily-hub-panel clinician-only" id="dailyHubSection">
-      <div class="daily-hub-header">
+    </div>
+
+    <div class="owner-scope-banner" id="ownerScopeBanner">
+      <span id="ownerScopeText">🔒 帳號隔離查閱狀態檢查中...</span>
+      <span id="ownerScopeBadge" class="auth-badge" style="background:#e2e8f0;color:#0f172a;">帳號隔離模式</span>
+    </div>
+
+    <div class="daily-hub-controls">
+      <label style="font-size:12.5px;font-weight:700;">日期範圍：</label>
+      <select id="hubDateRangeSelect" class="session-input" onchange="onHubFilterChanged()">
+        <option value="today" selected>今日紀錄</option>
+        <option value="7d">近 7 天</option>
+        <option value="365d">近 1 年內（自動過濾逾 1 年）</option>
+      </select>
+      <label style="font-size:12.5px;font-weight:700;">個案篩選：</label>
+      <select id="hubStudentFilter" class="session-input" onchange="onHubFilterChanged()">
+        <option value="__ALL__">名下全部個案／未填寫</option>
+      </select>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="toggleHubDetailRows()" id="btnToggleHubTable">🙈 收合明細列表</button>
+    </div>
+
+    <div class="hub-summary-strip">
+      <div class="hub-kpi">
+        <div class="k-val" id="hubTotalSessions">0</div>
+        <div class="k-lbl">整合紀錄筆數</div>
+      </div>
+      <div class="hub-kpi">
+        <div class="k-val" id="hubModuleCount">0</div>
+        <div class="k-lbl">涵蓋訓練模組</div>
+      </div>
+      <div class="hub-kpi">
+        <div class="k-val" id="hubAvgAcc">—</div>
+        <div class="k-lbl">平均正確／完成度</div>
+      </div>
+      <div class="hub-kpi">
+        <div class="k-val" id="hubTotalTime">0.0s</div>
+        <div class="k-lbl">累計訓練時長</div>
+      </div>
+    </div>
+
+    <div class="report-toolbar">
+      <div class="report-mode-switch" role="group" aria-label="整合日報切換">
+        <button type="button" class="mode-tab-btn active" id="btnHubBrief" onclick="switchHubFormat('brief')">📝 精簡摘要</button>
+        <button type="button" class="mode-tab-btn" id="btnHubDetail" onclick="switchHubFormat('detail')">📄 完整分析</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span id="hubAiSourceBadge" style="font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:#475569;">⚙️ 本機臨床規則分析</span>
+        <span id="hubReportScopeTag" style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e0f2fe;color:#0369a1;">📌 統計範圍：目前篩選全部（0 筆）</span>
+        <span class="report-char-meta" id="hubCharMeta">字數：0 字</span>
+      </div>
+    </div>
+
+    <div class="daily-report-box" id="dailyReportText"></div>
+
+    <div id="hubRecordsTableWrap">
+      <div class="hub-batch-bar">
         <div>
-          <h2 class="daily-hub-title">📋 全站跨分頁歷次紀錄整合日報</h2>
-          <p class="daily-hub-sub">嚴格依登入帳號隔離查閱：僅限對應治療師帳號可查閱其本人建立之歷次紀錄（如治療師 A 僅查閱治療師 A 之紀錄，治療師 B 不可查閱）</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="syncAllRecordsNow()">🔄 同步並重整</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="copyDailyReport()">📋 複製日報</button>
-        </div>
-      </div>
-      <div class="owner-scope-banner" id="ownerScopeBanner">
-        <span id="ownerScopeText">🔒 帳號隔離查閱狀態檢查中...</span>
-        <span id="ownerScopeBadge" class="auth-badge" style="background:#e2e8f0;color:#0f172a;">帳號隔離模式</span>
-      </div>
-      <div class="daily-hub-controls">
-        <label style="font-size:12.5px;font-weight:700;">日期範圍：</label>
-        <select id="hubDateRangeSelect" class="session-input" onchange="refreshDailyHub()">
-          <option value="today" selected>今日紀錄</option>
-          <option value="7d">近 7 天</option>
-          <option value="365d">近 1 年內（自動過濾逾 1 年）</option>
-        </select>
-        <label style="font-size:12.5px;font-weight:700;">個案篩選：</label>
-        <select id="hubStudentFilter" class="session-input" onchange="refreshDailyHub()">
-          <option value="__ALL__">名下全部個案／未填寫</option>
-        </select>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleHubDetailRows()" id="btnToggleHubTable">🙈 收合明細列表</button>
-      </div>
-      <div class="hub-summary-strip">
-        <div class="hub-kpi">
-          <div class="k-val" id="hubTotalSessions">0</div>
-          <div class="k-lbl">整合紀錄筆數</div>
-        </div>
-        <div class="hub-kpi">
-          <div class="k-val" id="hubModuleCount">0</div>
-          <div class="k-lbl">涵蓋訓練模組</div>
-        </div>
-        <div class="hub-kpi">
-          <div class="k-val" id="hubAvgAcc">—</div>
-          <div class="k-lbl">平均正確／完成度</div>
-        </div>
-        <div class="hub-kpi">
-          <div class="k-val" id="hubTotalTime">0.0s</div>
-          <div class="k-lbl">累計訓練時長</div>
-        </div>
-      </div>
-      <div class="report-toolbar">
-        <div class="report-mode-switch" role="group" aria-label="整合日報切換">
-          <button type="button" class="mode-tab-btn active" id="btnHubBrief" onclick="switchHubFormat('brief')">📝 精簡摘要(本地)</button>
-          <button type="button" class="mode-tab-btn" id="btnHubDetail" onclick="switchHubFormat('detail')">📄 完整分析(本地)</button>
-          <button type="button" class="mode-tab-btn" id="btnHubAiBrief" onclick="switchHubFormat('ai‑brief')">🤖 AI精簡摘要</button>
-          <button type="button" class="mode-tab-btn" id="btnHubAiDetail" onclick="switchHubFormat('ai‑detail')">🤖 AI完整SOAP報告</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span id="hubReportScopeTag" style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e0f2fe;color:#0369a1;">📌 統計範圍：目前篩選全部（0 筆）</span>
-          <span class="report-char-meta" id="hubCharMeta">字數：0 字</span>
-        </div>
-      </div>
-      <div class="ai-warning-bar" id="aiWarningBar">⚠️ AI輔助分析：內容僅供職業治療師參考，必須人工審閱與修改後，才可作為正式臨床紀錄。</div>
-      <div class="daily-report-box" id="dailyReportText"></div>
-      <div id="hubRecordsTableWrap">
-        <div class="hub-batch-bar">
           <label style="cursor:pointer;font-weight:700;">
             <input type="checkbox" id="hubSelectAllCb" onchange="toggleSelectAllHub(this.checked)" /> 全選目前顯示紀錄
           </label>
           <span id="hubSelectedCount" style="margin-left:8px;color:var(--muted);">已選 0 筆</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary btn-sm" id="btnGenerateSelectedReport" onclick="generateReportFromSelected()">📊 依勾選紀錄產出整合日報</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btnClearReportScope" style="display:none;" onclick="clearSelectedReportScope()">↩️ 恢復全部顯示紀錄</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedHubRecords()">🗑️ 一鍵刪除勾選紀錄</button>
-            <button type="button" class="btn btn-outline btn-sm" onclick="deleteLowEffortRecords()">⚠️ 一鍵刪除未認真完成（&lt;60%）</button>
-          </div>
         </div>
-        <div class="hub-records-table-wrap">
-          <table class="hub-records-table" id="hubRecordsTable"></table>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnGenerateSelectedReport" onclick="generateReportFromSelected()">📊 依勾選紀錄產出整合日報</button>
+          <button type="button" class="btn btn-ai btn-sm" onclick="generateSelectedWithGemini()">✨ 勾選紀錄 AI 深度分析</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnClearReportScope" style="display:none;" onclick="clearSelectedReportScope()">↩️ 恢復全部顯示紀錄</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="deleteSelectedHubRecords()">🗑️ 一鍵刪除勾選紀錄</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="deleteLowEffortRecords()">⚠️ 一鍵刪除未認真完成（&lt;60%）</button>
         </div>
       </div>
-    </section>
-  </main>
-  <div class="playlist-bar clinician-only" id="playlistBar">
-    <div class="playlist-items" id="playlistItemsContainer"></div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-secondary" onclick="clearPlaylist()">清空排程</button>
-      <button type="button" class="btn btn-accent" onclick="launchFirstInPlaylist()">▶ 依序開始第 1 項訓練</button>
+      <div class="hub-records-table-wrap">
+        <table class="hub-records-table" id="hubRecordsTable"></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="playlist-bar clinician-only" id="playlistBar">
+  <div class="playlist-items" id="playlistItemsContainer"></div>
+  <div style="display:flex; gap:8px;">
+    <button type="button" class="btn btn-secondary" onclick="clearPlaylist()">清空排程</button>
+    <button type="button" class="btn btn-accent" onclick="launchFirstInPlaylist()">▶ 依序開始第 1 項訓練</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="launchModal" onclick="if(event.target===this) closeLaunchModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="modalActivityTitle">準備開始訓練活動</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeLaunchModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-clinical-note clinician-only" id="modalClinicalRationale"></div>
+      <div class="modal-field">
+        <label for="modalDifficulty">選擇訓練難度分級</label>
+        <select id="modalDifficulty">
+          <option value="easy">初階（基礎引導／提示較多／節奏較慢）</option>
+          <option value="medium" selected>進階（標準臨床訓練強度）</option>
+          <option value="hard">挑戰（高干擾項／限時反應／多重規則）</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label for="modalTimerMode">計時與回饋模式</label>
+        <select id="modalTimerMode">
+          <option value="practice">練習模式（無時間壓力，即時視覺/聲音提示）</option>
+          <option value="timed">計時挑戰模式（記錄反應時間與正確率）</option>
+        </select>
+      </div>
+      <div class="modal-field clinician-only">
+        <label>對應模組檔案路徑（供開發串接確認）</label>
+        <input type="text" id="modalTargetFile" readonly style="background:#f8fafc; font-family:monospace; font-size:12px;" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeLaunchModal()">取消</button>
+        <button type="button" class="btn btn-primary" onclick="confirmLaunchActivity()">🚀 進入訓練活動</button>
+      </div>
     </div>
   </div>
-  <div class="modal-overlay" id="launchModal" onclick="if(event.target===this) closeLaunchModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="modalActivityTitle">準備開始訓練活動</h3>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeLaunchModal()">✕</button>
+</div>
+
+<div class="modal-overlay" id="addCaseModal" onclick="if(event.target===this) closeAddCaseModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>➕ 新增訓練個案</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeAddCaseModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label for="newCaseName">個案代號／姓名 *</label>
+        <input type="text" id="newCaseName" placeholder="例如：C、F、G 或 王小明" />
       </div>
-      <div class="modal-body">
-        <div class="modal-clinical-note clinician-only" id="modalClinicalRationale"></div>
+      <div class="modal-field">
+        <label for="newCaseNote">年級／訓練重點備註（選填）</label>
+        <input type="text" id="newCaseNote" placeholder="例如：P2｜視動整合與專注力" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeAddCaseModal()">取消</button>
+        <button type="button" class="btn btn-success" onclick="submitNewCase()">儲存個案</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="authModal" onclick="if(event.target===this) closeAuthModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>🔐 Google Sheets 後端連線與帳號登入</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeAuthModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label for="gsheetUrlInput">Google Apps Script Web App 網址</label>
+        <input type="url" id="gsheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveGasUrl(this.value)" />
+      </div>
+      <div id="loginFormArea">
         <div class="modal-field">
-          <label for="modalDifficulty">選擇訓練難度分級</label>
-          <select id="modalDifficulty">
-            <option value="easy">初階（基礎引導／提示較多／節奏較慢）</option>
-            <option value="medium" selected>進階（標準臨床訓練強度）</option>
-            <option value="hard">挑戰（高干擾項／限時反應／多重規則）</option>
+          <label for="loginEmailInput">帳號（Email）</label>
+          <input type="email" id="loginEmailInput" value="wongchisun1996@gmail.com" />
+        </div>
+        <div class="modal-field">
+          <label for="loginPasswordInput">密碼</label>
+          <input type="password" id="loginPasswordInput" placeholder="請輸入密碼" />
+        </div>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <span style="font-size:11.5px;color:var(--muted);">初始帳號：wongchisun1996@gmail.com</span>
+          <button type="button" class="btn btn-primary" onclick="submitLogin()">登入</button>
+        </div>
+      </div>
+
+      <div id="loggedInInfoArea" style="display:none;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <strong id="curUserDisplay"></strong>
+            <span class="auth-badge" id="curRoleDisplay" style="color:#0f172a;background:#e2e8f0;margin-left:6px;"></span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="logoutAuth()">登出</button>
+        </div>
+      </div>
+
+      <div id="adminUserPanel" style="display:none;border-top:1px solid var(--border);padding-top:14px;margin-top:8px;">
+        <label style="display:block;font-size:13px;font-weight:800;margin-bottom:8px;">👑 管理員專用：新增治療師帳號</label>
+        <div class="modal-field">
+          <input type="email" id="newUserEmail" placeholder="新帳號 Email（如：therapistA@example.com）" />
+        </div>
+        <div class="modal-field">
+          <input type="text" id="newUserName" placeholder="治療師姓名／稱呼（如：治療師 A）" />
+        </div>
+        <div class="modal-field">
+          <input type="password" id="newUserPass" placeholder="設定密碼（至少 6 碼）" />
+        </div>
+        <div class="modal-field">
+          <select id="newUserRole">
+            <option value="user">治療師帳號 (user — 僅查閱本人紀錄)</option>
+            <option value="admin">管理員帳號 (admin)</option>
           </select>
         </div>
-        <div class="modal-field">
-          <label for="modalTimerMode">計時與回饋模式</label>
-          <select id="modalTimerMode">
-            <option value="practice">練習模式（無時間壓力，即時視覺/聲音提示）</option>
-            <option value="timed">計時挑戰模式（記錄反應時間與正確率）</option>
-          </select>
-        </div>
-        <div class="modal-field clinician-only">
-          <label>對應模組檔案路徑（供開發串接確認）</label>
-          <input type="text" id="modalTargetFile" readonly style="background:#f8fafc; font-family:monospace; font-size:12px;" />
-        </div>
         <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" onclick="closeLaunchModal()">取消</button>
-          <button type="button" class="btn btn-primary" onclick="confirmLaunchActivity()">🚀 進入訓練活動</button>
+          <button type="button" class="btn btn-accent btn-sm" id="btnCreateUser" onclick="submitCreateUser()">建立帳號</button>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:12.5px;">已建立帳號清單</strong>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminUserList()">重新整理</button>
+          </div>
+          <div class="user-list-box" id="adminUserListBox"></div>
         </div>
       </div>
     </div>
   </div>
-  <div class="modal-overlay" id="addCaseModal" onclick="if(event.target===this) closeAddCaseModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>➕ 新增訓練個案</h3>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeAddCaseModal()">✕</button>
+</div>
+
+<div class="modal-overlay" id="changePasswordModal" onclick="if(event.target===this) closeChangePasswordModal()">
+  <div class="modal-box" style="max-width: 400px;">
+    <div class="modal-header">
+      <h3>🔑 修改帳號密碼</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeChangePasswordModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label for="oldPasswordInput">目前的密碼</label>
+        <input type="password" id="oldPasswordInput" placeholder="請輸入舊密碼" />
       </div>
-      <div class="modal-body">
-        <div class="modal-field">
-          <label for="newCaseName">個案代號／姓名 *</label>
-          <input type="text" id="newCaseName" placeholder="例如：C、F、G 或 王小明" />
-        </div>
-        <div class="modal-field">
-          <label for="newCaseNote">年級／訓練重點備註（選填）</label>
-          <input type="text" id="newCaseNote" placeholder="例如：P2｜視動整合與專注力" />
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" onclick="closeAddCaseModal()">取消</button>
-          <button type="button" class="btn btn-success" onclick="submitNewCase()">儲存個案</button>
-        </div>
+      <div class="modal-field">
+        <label for="newPasswordInput">新的密碼</label>
+        <input type="password" id="newPasswordInput" placeholder="至少 6 碼" />
+      </div>
+      <div class="modal-field">
+        <label for="confirmPasswordInput">確認新密碼</label>
+        <input type="password" id="confirmPasswordInput" placeholder="請再輸入一次" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeChangePasswordModal()">取消</button>
+        <button type="button" class="btn btn-primary" id="btnSubmitChangePwd" onclick="submitChangePassword()">確認修改</button>
       </div>
     </div>
   </div>
-  <div class="modal-overlay" id="authModal" onclick="if(event.target===this) closeAuthModal()">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>🔐 Google Sheets 後端連線與帳號登入</h3>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeAuthModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="modal-field">
-          <label for="gsheetUrlInput">Google Apps Script Web App 網址</label>
-          <input type="url" id="gsheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveGasUrl(this.value)" />
-        </div>
-        <div id="loginFormArea">
-          <div class="modal-field">
-            <label for="loginEmailInput">帳號（Email）</label>
-            <input type="email" id="loginEmailInput" value="wongchisun1996@gmail.com" />
-          </div>
-          <div class="modal-field">
-            <label for="loginPasswordInput">密碼</label>
-            <input type="password" id="loginPasswordInput" placeholder="請輸入密碼" />
-          </div>
-          <div class="modal-actions" style="justify-content:space-between;">
-            <span style="font-size:11.5px;color:var(--muted);">初始帳號：wongchisun1996@gmail.com</span>
-            <button type="button" class="btn btn-primary" onclick="submitLogin()">登入</button>
-          </div>
-        </div>
-        <div id="loggedInInfoArea" style="display:none;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid var(--border);margin-bottom:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <strong id="curUserDisplay"></strong>
-              <span class="auth-badge" id="curRoleDisplay" style="color:#0f172a;background:#e2e8f0;margin-left:6px;"></span>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" onclick="logoutAuth()">登出</button>
-          </div>
-        </div>
-        <div id="adminUserPanel" style="display:none;border-top:1px solid var(--border);padding-top:14px;margin-top:8px;">
-          <label style="display:block;font-size:13px;font-weight:800;margin-bottom:8px;">👑 管理員專用：新增治療師帳號</label>
-          <div class="modal-field">
-            <input type="email" id="newUserEmail" placeholder="新帳號 Email（如：therapistA@example.com）" />
-          </div>
-          <div class="modal-field">
-            <input type="text" id="newUserName" placeholder="治療師姓名／稱呼（如：治療師 A）" />
-          </div>
-          <div class="modal-field">
-            <input type="password" id="newUserPass" placeholder="設定密碼（至少 6 碼）" />
-          </div>
-          <div class="modal-field">
-            <select id="newUserRole">
-              <option value="user">治療師帳號 (user — 僅查閱本人紀錄)</option>
-              <option value="admin">管理員帳號 (admin)</option>
-            </select>
-          </div>
-          <div class="modal-actions">
-            <button type="button" class="btn btn-accent btn-sm" id="btnCreateUser" onclick="submitCreateUser()">建立帳號</button>
-          </div>
-          <div style="margin-top:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:12.5px;">已建立帳號清單</strong>
-              <button type="button" class="btn btn-outline btn-sm" onclick="loadAdminUserList()">重新整理</button>
-            </div>
-            <div class="user-list-box" id="adminUserListBox"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="modal-overlay" id="changePasswordModal" onclick="if(event.target===this) closeChangePasswordModal()">
-    <div class="modal-box" style="max-width: 400px;">
-      <div class="modal-header">
-        <h3>🔑 修改帳號密碼</h3>
-        <button type="button" class="btn btn-secondary btn-sm" onclick="closeChangePasswordModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="modal-field">
-          <label for="oldPasswordInput">目前的密碼</label>
-          <input type="password" id="oldPasswordInput" placeholder="請輸入舊密碼" />
-        </div>
-        <div class="modal-field">
-          <label for="newPasswordInput">新的密碼</label>
-          <input type="password" id="newPasswordInput" placeholder="至少 6 碼" />
-        </div>
-        <div class="modal-field">
-          <label for="confirmPasswordInput">確認新密碼</label>
-          <input type="password" id="confirmPasswordInput" placeholder="請再輸入一次" />
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" onclick="closeChangePasswordModal()">取消</button>
-          <button type="button" class="btn btn-primary" id="btnSubmitChangePwd" onclick="submitChangePassword()">確認修改</button>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="toast" id="toast"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbxlmng-U4hT8J2pzYXZBJS7jhN_85YgEoCR_2PWjQy6YLn9pFL-x0f2VHnZ_w8SEApu/exec';
   const BRIEF_MAX_CHARS = 240;
@@ -863,6 +1011,7 @@
   const AUTH_SESSION_KEY = 'ot-auth-session-v1';
   const CASES_CACHE_KEY = 'ot-cases-cache-v1';
   const ACTIVE_STUDENT_KEY = 'ot-active-student-v1';
+
   const CATEGORIES = [
     { id: 'vp', name: '視覺知覺與空間認知', shortName: '視覺知覺', icon: '👁️', themeClass: 'theme-vp', desc: '訓練視覺區辨、形狀恆常、主題背景分離、空間關係與視覺完形能力' },
     { id: 'wm', name: '視覺與工作記憶', shortName: '工作記憶', icon: '🧠', themeClass: 'theme-wm', desc: '強化短期視覺記憶、序列記憶保留與雙重任務下的工作記憶更新' },
@@ -871,21 +1020,2188 @@
     { id: 'vmi', name: '視動整合與書寫前奏', shortName: '視動與書寫', icon: '✍️', themeClass: 'theme-vmi', desc: '訓練手眼協調、軌跡運筆控制、幾何仿畫與中英文字形筆順空間佈局' },
     { id: 'sr', name: '感覺調節與社交情緒', shortName: '情緒與調節', icon: '🌿', themeClass: 'theme-sr', desc: '協助課室前視覺節律呼吸放鬆、警醒度自我調節與社交情緒線索辨識' }
   ];
+
   const ACTIVITIES = [
     { id: 'vp-constancy', category: 'vp', title: '形狀恆常偵探社', icon: '🔷', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Visual Perceptual FOR', skills: ['形狀恆常 (Form Constancy)', '視覺區辨', '角度旋轉辨識'], desc: '在大小縮放、旋轉角度及不同底紋干擾下，找出與目標幾何圖形或部件一致的圖案。', rationale: '改善兒童因字體大小或角度改變而無法辨識相似字形（如閱讀跳字、抄寫認字困難）的視覺知覺問題。', file: 'vp-constancy.html' },
     { id: 'vp-figureground', category: 'vp', title: '重疊圖形尋寶大挑戰', icon: '🔎', ages: ['kinder', 'junior'], ageLabel: '幼稚園 – 初小', forRef: 'Visual Perceptual FOR', skills: ['主題背景 (Figure-Ground)', '視覺篩選'], desc: '從線條交錯或色彩豐富的背景圖層中，精準找出隱藏的指定物件輪廓。', rationale: '訓練兒童在複雜黑板板書或密集課本頁面中鎖定重點資訊、排除背景視覺干擾的能力。', file: 'vp-figureground.html' },
     { id: 'vp-spatial', category: 'vp', title: '方格積木空間鏡像', icon: '🧊', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Visual Perceptual FOR', skills: ['空間關係 (Spatial Relations)', '心理旋轉'], desc: '觀察左側範本的色塊與方位排列，在右側網格點選複製出相同或鏡像對稱的空間組合。', rationale: '建立上下左右方位概念與空間結構分析，改善書寫部件左右顛倒及行距不齊。', file: 'vp-spatial.html' },
     { id: 'wm-matrix', category: 'wm', title: '星空亮燈序列記憶', icon: '✨', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive-Perceptual FOR', skills: ['視覺空間記憶', '序列記憶 (Sequential Memory)'], desc: '觀察網格中依序閃爍的星光位置，等待提示音後按「正向」或「逆向」順序點擊還原。', rationale: '擴展視覺空間工作記憶廣度，支援抄寫黑板時單次記憶更多筆劃或詞彙，減少抬頭次數。', file: 'wm-matrix.html' },
-    { id: 'wm-nback', category: 'wm', title: '列車車廂記憶追蹤 (N‑Back)', icon: '🚆', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Cognitive Rehabilitation FOR', skills: ['工作記憶更新 (Updating)', '持續專注'], desc: '連續觀察出現的圖卡，判斷當前圖案是否與「前 1 張」或「前 2 張」出現的圖案相同。', rationale: '訓練動態資訊更新與保留能力，改善做多步驟數學題或執行多項課室指令時「做後面忘前面」的情況。', file: 'wm-nback.html' },
+    { id: 'wm-nback', category: 'wm', title: '列車車廂記憶追蹤 (N-Back)', icon: '🚆', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Cognitive Rehabilitation FOR', skills: ['工作記憶更新 (Updating)', '持續專注'], desc: '連續觀察出現的圖卡，判斷當前圖案是否與「前 1 張」或「前 2 張」出現的圖案相同。', rationale: '訓練動態資訊更新與保留能力，改善做多步驟數學題或執行多項課室指令時「做後面忘前面」的情況。', file: 'wm-nback.html' },
     { id: 'ef-attention-radar', category: 'ef', title: '深海聲納哨兵：雙重持續與選擇性專注', icon: '📡', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive Rehabilitation FOR (Sohlberg & Mateer)', skills: ['專注力 (Attention)', '持續性與交替性注意', '抗干擾篩選'], desc: '監測聲納螢幕上的目標船隻訊號，在背景雜訊與閃爍干擾下維持警覺，並依指令切換追蹤頻率。', rationale: '基於 Sohlberg & Mateer 注意力階層模型（持續性、選擇性、交替性注意），強化課堂長時段專注穩定度與抗分心能力。', file: 'ef-attention-radar.html' },
-    { id: 'ef-gonogo', category: 'ef', title: '太空交通燈：衝動煞車王', icon: '🚦', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Neurodevelopmental & Cognitive‑Behavioral FOR', skills: ['反應抑制 (Response Inhibition)', '衝動控制', '動作前停頓'], desc: '看到「綠色通行訊號」立即點擊發射；遇到「紅色警戒或特殊干擾物」必須忍住不按（Go/No‑Go 與 Stop‑Signal）。', rationale: '針對前額葉抑制控制迴路，訓練動作前停頓思考（Stop‑Think‑Act）與抑制自動化優勢反應，減少衝動搶答與粗心。', file: 'ef-gonogo.html' },
-    { id: 'ef-vm', category: 'ef', title: '記憶密碼保險箱：工作記憶與序列操作', icon: '🧠', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive Rehabilitation FOR (Baddeley Model)', skills: ['工作記憶 (Working Memory)', '逆向序列操作', '中央執行系統更新'], desc: '觀察網格亮起順序或數字位置，完成「順向重現」、「逆向倒序」或「由小到大排序」序列解鎖挑戰。', rationale: '依據 Baddeley 工作記憶模型訓練中央執行系統（Central Executive），在暫存資訊的同時進行心智倒序與重組操作。', file: 'ef‑vm.html' },
-    { id: 'ef-logic', category: 'ef', title: '雙重條件邏輯分類機：規則突變挑戰', icon: '⚙️', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Cognitive‑Perceptual & Dynamic Interactional FOR', skills: ['認知靈活性／認知彈性 (Cognitive Flexibility)', '規則轉換 (Set‑Shifting)', '布林邏輯'], desc: '依據畫面頂端的雙重條件規則（如：「藍色 且 非圓形」）分流物件，並在規則突然反轉時迅速調整策略。', rationale: '參考威斯康辛卡片分類（WCST）與動態互動架構，克服固著思維（Perseveration），提升面對環境或規則改變時的認知彈性。', file: 'ef‑logic.html' },
-    { id: 'ef-emotion‑thermometer', category: 'ef', title: '情緒溫度計與挫折煞車站', icon: '🌡️', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive‑Behavioral FOR & Zones of Regulation', skills: ['情緒控制 (Emotional Control)', '挫折容忍度調節', '認知重評策略'], desc: '模擬限時突發干擾、任務受阻與規則變動情境，引導辨識當下情緒警醒度區域並配對冷靜應對策略。', rationale: '結合認知行為參考架構（CBT FOR）與情緒調節區域理論，建立「察覺生理訊號—暫停降溫—問題解決」的情緒煞車迴路。', file: 'ef‑emotion‑thermometer.html' },
-    { id: 'ef‑task‑initiation', category: 'ef', title: '火箭點火倒數：5秒啟動任務艙', icon: '🚀', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Acquisitional & Behavioral FOR', skills: ['展開工序 (Task Initiation)', '克服拖延啟動門檻', '微步驟拆解'], desc: '面對看似龐雜的作業任務，練習「先辨識第一步最小動作」、「啟動 5 秒倒數點火」並立即完成首個微步驟。', rationale: '針對執行功能中的「啟動困難（Initiation Deficit）」，透過行為塑造與微小起步提示降低焦慮抗拒，建立即時動手習慣。', file: 'ef‑task‑initiation.html' },
-    { id: 'ef‑time‑estimation', category: 'ef', title: '時間沙漏領航員：節奏估算與分配', icon: '⏳', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Cognitive Rehabilitation & Temporal Adaptation FOR', skills: ['時間管理 (Time Management)', '主觀時間感校準', '多任務時間分配'], desc: '包含「無鐘面盲測時間估算（如感受 10 秒/30 秒）」與「限時 3 分鐘內分配多項作業比重」的雙階段挑戰。', rationale: '改善兒童對時間流逝缺乏內在參照（Time Blindness）的問題，建立預估任務所需時間與動態調整作業速度的能力。', file: 'ef‑time‑estimation.html' },
-    { id: 'ef‑planning', category: 'ef', title: '任務步驟規劃師：優先次序決策局', icon: '🗺️', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'CO‑OP Approach (Goal‑Plan‑Do‑Check)', skills: ['規劃及安排 (Planning & Prioritization)', '路徑與步驟排序', '資源與優先級評估'], desc: '在有限步數與時間預算內，判斷任務緊急與重要程度，預先規劃最佳行動順序以收集關鍵物品並抵達終點。', rationale: '運用 CO‑OP（Cognitive Orientation to daily Occupational Performance）架構，訓練行動前先擬定步驟藍圖與區分輕重緩急。', file: 'ef‑planning.html' },
-    { id: 'ef‑organization‑desk', category: 'ef', title: '書包與桌面空間整理大師', icon: '🎒', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Person‑Environment‑Occupation (PEO) & Cognitive FOR', skills: ['組織及處理 (Organization)', '物件分類歸位', '資訊與空間系統化'], desc: '根據課表科目、物品屬性與使用頻率，將散亂的文具、課本與資料夾分類收納至對應分區並建立檢查清單。', rationale: '基於 PEO 人‑環境‑職能模式，透過外部視覺結構化與分類邏輯，改善漏帶功課、書包混亂及找不到物品的組織困難。', file: 'ef‑organization‑desk.html' },
-    { id: 'ef‑persistence‑expedition', category: 'ef', title: '極地攀峰遠征隊：目標堅持與抗干擾', icon: '🏔️', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Motivational & Self‑Determination / Behavioral FOR', skills: ['堅持力 (Goal‑Directed Persistence)', '延遲滿足', '抗誘惑持續完成'], desc: '設定階段性登頂里程碑，在多回合累積進度中抗拒即時小獎勵誘惑與疲勞干擾，持續推進直至達成最終目標。', rationale: '強化目標導向堅持力（Goal‑Directed Persistence），透過可視化進度條與分段自我激勵，克服半途而廢與三分鐘熱度。', file: 'ef‑persistence‑expedition.html' },
-    { id: 'ef‑metacognition‑detective', category: 'ef', title: '思維放大鏡：後設認知自我監控站', icon: '🪞', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'CO‑OP & Dynamic Interactional FOR (Toglia)', skills: ['後設認知 (Metacognition)', '自我監控與檢核', '策略效能評估'], desc: '在任務前預測難度與信心分數、任務中進行「暫停自我檢查」找出隱藏錯誤、任務後反思最有效的解題策略。', rationale: '基於 Toglia 動態互動架構與 CO‑OP「目標‑計劃‑執行‑檢查（Goal‑Plan‑Do‑Check）」，培養高階自我覺察與主動糾錯能力。', file: 'ef‑metacognition‑detective.html' },
-    { id: 'att‑ran', category: 'att', title: '極速符號快速命名 (RAN)', icon: '⏱️', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive‑Perceptual FOR', skills: ['快速自動化命名 (RAN)', '視覺‑語音提取速度'], desc: '依由左至右、由上至下的閱讀方向，快速點選並唸出陣列中的顏色、數字或日常符號。', rationale: '訓練視覺符號轉譯與處理速度，改善閱讀流
+    { id: 'ef-gonogo', category: 'ef', title: '太空交通燈：衝動煞車王', icon: '🚦', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Neurodevelopmental & Cognitive-Behavioral FOR', skills: ['反應抑制 (Response Inhibition)', '衝動控制', '動作前停頓'], desc: '看到「綠色通行訊號」立即點擊發射；遇到「紅色警戒或特殊干擾物」必須忍住不按（Go/No-Go 與 Stop-Signal）。', rationale: '針對前額葉抑制控制迴路，訓練動作前停頓思考（Stop-Think-Act）與抑制自動化優勢反應，減少衝動搶答與粗心。', file: 'ef-gonogo.html' },
+    { id: 'ef-vm', category: 'ef', title: '記憶密碼保險箱：工作記憶與序列操作', icon: '🧠', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive Rehabilitation FOR (Baddeley Model)', skills: ['工作記憶 (Working Memory)', '逆向序列操作', '中央執行系統更新'], desc: '觀察網格亮起順序或數字位置，完成「順向重現」、「逆向倒序」或「由小到大排序」序列解鎖挑戰。', rationale: '依據 Baddeley 工作記憶模型訓練中央執行系統（Central Executive），在暫存資訊的同時進行心智倒序與重組操作。', file: 'ef-vm.html' },
+    { id: 'ef-logic', category: 'ef', title: '雙重條件邏輯分類機：規則突變挑戰', icon: '⚙️', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Cognitive-Perceptual & Dynamic Interactional FOR', skills: ['認知靈活性／認知彈性 (Cognitive Flexibility)', '規則轉換 (Set-Shifting)', '布林邏輯'], desc: '依據畫面頂端的雙重條件規則（如：「藍色 且 非圓形」）分流物件，並在規則突然反轉時迅速調整策略。', rationale: '參考威斯康辛卡片分類（WCST）與動態互動架構，克服固著思維（Perseveration），提升面對環境或規則改變時的認知彈性。', file: 'ef-logic.html' },
+    { id: 'ef-emotion-thermometer', category: 'ef', title: '情緒溫度計與挫折煞車站', icon: '🌡️', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive-Behavioral FOR & Zones of Regulation', skills: ['情緒控制 (Emotional Control)', '挫折容忍度調節', '認知重評策略'], desc: '模擬限時突發干擾、任務受阻與規則變動情境，引導辨識當下情緒警醒度區域並配對冷靜應對策略。', rationale: '結合認知行為參考架構（CBT FOR）與情緒調節區域理論，建立「察覺生理訊號—暫停降溫—問題解決」的情緒煞車迴路。', file: 'ef-emotion-thermometer.html' },
+    { id: 'ef-task-initiation', category: 'ef', title: '火箭點火倒數：5秒啟動任務艙', icon: '🚀', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Acquisitional & Behavioral FOR', skills: ['展開工序 (Task Initiation)', '克服拖延啟動門檻', '微步驟拆解'], desc: '面對看似龐雜的作業任務，練習「先辨識第一步最小動作」、「啟動 5 秒倒數點火」並立即完成首個微步驟。', rationale: '針對執行功能中的「啟動困難（Initiation Deficit）」，透過行為塑造與微小起步提示降低焦慮抗拒，建立即時動手習慣。', file: 'ef-task-initiation.html' },
+    { id: 'ef-time-estimation', category: 'ef', title: '時間沙漏領航員：節奏估算與分配', icon: '⏳', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Cognitive Rehabilitation & Temporal Adaptation FOR', skills: ['時間管理 (Time Management)', '主觀時間感校準', '多任務時間分配'], desc: '包含「無鐘面盲測時間估算（如感受 10 秒/30 秒）」與「限時 3 分鐘內分配多項作業比重」的雙階段挑戰。', rationale: '改善兒童對時間流逝缺乏內在參照（Time Blindness）的問題，建立預估任務所需時間與動態調整作業速度的能力。', file: 'ef-time-estimation.html' },
+    { id: 'ef-planning', category: 'ef', title: '任務步驟規劃師：優先次序決策局', icon: '🗺️', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'CO-OP Approach (Goal-Plan-Do-Check)', skills: ['規劃及安排 (Planning & Prioritization)', '路徑與步驟排序', '資源與優先級評估'], desc: '在有限步數與時間預算內，判斷任務緊急與重要程度，預先規劃最佳行動順序以收集關鍵物品並抵達終點。', rationale: '運用 CO-OP（Cognitive Orientation to daily Occupational Performance）架構，訓練行動前先擬定步驟藍圖與區分輕重緩急。', file: 'ef-planning.html' },
+    { id: 'ef-organization-desk', category: 'ef', title: '書包與桌面空間整理大師', icon: '🎒', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Person-Environment-Occupation (PEO) & Cognitive FOR', skills: ['組織及處理 (Organization)', '物件分類歸位', '資訊與空間系統化'], desc: '根據課表科目、物品屬性與使用頻率，將散亂的文具、課本與資料夾分類收納至對應分區並建立檢查清單。', rationale: '基於 PEO 人-環境-職能模式，透過外部視覺結構化與分類邏輯，改善漏帶功課、書包混亂及找不到物品的組織困難。', file: 'ef-organization-desk.html' },
+    { id: 'ef-persistence-expedition', category: 'ef', title: '極地攀峰遠征隊：目標堅持與抗干擾', icon: '🏔️', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Motivational & Self-Determination / Behavioral FOR', skills: ['堅持力 (Goal-Directed Persistence)', '延遲滿足', '抗誘惑持續完成'], desc: '設定階段性登頂里程碑，在多回合累積進度中抗拒即時小獎勵誘惑與疲勞干擾，持續推進直至達成最終目標。', rationale: '強化目標導向堅持力（Goal-Directed Persistence），透過可視化進度條與分段自我激勵，克服半途而廢與三分鐘熱度。', file: 'ef-persistence-expedition.html' },
+    { id: 'ef-metacognition-detective', category: 'ef', title: '思維放大鏡：後設認知自我監控站', icon: '🪞', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'CO-OP & Dynamic Interactional FOR (Toglia)', skills: ['後設認知 (Metacognition)', '自我監控與檢核', '策略效能評估'], desc: '在任務前預測難度與信心分數、任務中進行「暫停自我檢查」找出隱藏錯誤、任務後反思最有效的解題策略。', rationale: '基於 Toglia 動態互動架構與 CO-OP「目標-計劃-執行-檢查（Goal-Plan-Do-Check）」，培養高階自我覺察與主動糾錯能力。', file: 'ef-metacognition-detective.html' },
+    { id: 'att-ran', category: 'att', title: '極速符號快速命名 (RAN)', icon: '⏱️', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive-Perceptual FOR', skills: ['快速自動化命名 (RAN)', '視覺-語音提取速度'], desc: '依由左至右、由上至下的閱讀方向，快速點選並唸出陣列中的顏色、數字或日常符號。', rationale: '訓練視覺符號轉譯與處理速度，改善閱讀流暢度慢及抄寫速度落後。', file: 'att-ran.html' },
+    { id: 'att-cancel', category: 'att', title: '矩陣目標視覺劃消', icon: '📋', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Visual Perceptual & Cognitive Rehab FOR', skills: ['選擇性注意力', '系統化視覺搜尋'], desc: '在密集排列的相似符號陣列中，有系統地掃描並點選所有指定目標符號，避免漏看或重複。', rationale: '建立有組織的由左至右掃描策略，減少做功課與考試時漏題、看錯符號的粗心錯誤。', file: 'att-cancel.html' },
+    { id: 'vmi-trace', category: 'vmi', title: '精準軌跡運筆迷宮', icon: '🖊️', ages: ['kinder', 'junior'], ageLabel: '幼稚園 – 初小', forRef: 'Motor Control & Visual-Motor Integration FOR', skills: ['手眼協調', '運筆穩定度', '視覺動作整合'], desc: '使用觸控筆或手指沿著漸窄的直線、波浪與折線軌道滑行，維持在邊界內穩定前進。', rationale: '訓練手腕與手指遠端精細動作控制與視覺回饋微調，為運筆寫字奠定穩定度。', file: 'vmi-trace.html' },
+    { id: 'vmi-radicals', category: 'vmi', title: '漢字部件結構拼砌工坊', icon: '🀄', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Visual-Motor & Cognitive-Perceptual FOR', skills: ['中文字形空間結構', '部件比例配置'], desc: '觀察目標中文字的左右、上下或包圍結構，將偏旁與部件拖曳至九宮格正確比例位置。', rationale: '改善中文字體鬆散、部件比例失衡或超出格線的書寫空間佈局問題。', file: 'vmi-radicals.html' },
+    { id: 'vmi-character-writing', category: 'vmi', title: '中英文字形筆順與運筆訓練', icon: '🖌️', ages: ['junior', 'senior'], ageLabel: '小學至高中', forRef: 'Motor Learning & Visual-Motor Integration FOR', skills: ['中英文筆順動作規劃', '運筆軌跡控制', '視動空間佈局'], desc: '支援繁體中文與英文字母筆順動畫示範、逐筆描紅、自由運筆及治療師自訂字詞自動生成練習。', rationale: '透過筆順序列化提示與米字格／四線格視覺鷹架，改善中英文字形筆順倒置、運筆偏離與空間配置失衡問題。', file: 'vmi-character-writing.html' },
+    { id: 'sr-breathing', category: 'sr', title: '潮汐泡泡節律呼吸', icon: '🫧', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Sensory Integration & Self-Regulation FOR', skills: ['警醒度調節', '深呼吸自律放鬆'], desc: '跟隨畫面光球緩慢擴張吸氣、停頓、收縮吐氣的視覺節律，幫助高張力情緒降溫。', rationale: '作為課室轉銜或情緒激動時的自我調節（Self-Regulation）工具，協助恢復專注學習狀態。', file: 'sr-breathing.html' }
+  ];
+
+  const KNOWN_HISTORY_SOURCES = [
+    { key: 'ot-vmi-char-writing-history-v1', moduleName: '中英文字形筆順與運筆訓練', domain: 'vmi', domainShort: '視動與書寫' },
+    { key: 'ot-breathing-history-v1', moduleName: '潮汐泡泡節律呼吸', domain: 'sr', domainShort: '情緒與調節' }
+  ];
+
+  let selectedCategory = 'all';
+  let selectedAge = 'all';
+  let playlist = [];
+  let pendingLaunchActivity = null;
+  let hubFormat = 'brief'; // 'brief' | 'detail'
+  let showHubTable = true;
+  let currentFilteredRecords = [];
+  let selectedRecordKeys = new Set();
+  let useSelectedRecordsForReport = false;
+
+  // Gemini AI 動態報告快取：{ signature, briefSummary, detailedAnalysis, model, generatedAt }
+  let aiReportCache = null;
+  let isGeneratingAiReport = false;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast.t);
+    showToast.t = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function normalizeOwnerId(val) {
+    return String(val || '').trim().toLowerCase();
+  }
+
+  function getCurrentOwnerIdentity() {
+    const session = getAuthSession();
+    if (!session || !session.user) return null;
+    const email = normalizeOwnerId(session.user.email);
+    const id = normalizeOwnerId(session.user.id || session.user.uid || session.user.userId || email);
+    return {
+      ownerId: id || email,
+      email: email,
+      name: String(session.user.name || session.user.email || '').trim(),
+      role: String(session.user.role || 'user').trim().toLowerCase()
+    };
+  }
+
+  function isRecordOwnedByCurrentUser(rawOrNorm, currentOwner, allowUnclaimedLocal = false) {
+    if (!currentOwner || !currentOwner.ownerId) return false;
+    const src = (rawOrNorm && typeof rawOrNorm.raw === 'object' && rawOrNorm.raw) ? rawOrNorm.raw : rawOrNorm;
+    if (!src || typeof src !== 'object') return false;
+    const ownerCandidates = [
+      src.ownerId, src.owner_id, src.therapistId, src.therapist_id,
+      src.therapist, src.createdBy, src.created_by, src.userEmail, src.ownerEmail,
+      rawOrNorm.ownerId, rawOrNorm.ownerEmail, rawOrNorm.therapist
+    ].map(normalizeOwnerId).filter(Boolean);
+
+    if (!ownerCandidates.length) {
+      return allowUnclaimedLocal === true;
+    }
+    return ownerCandidates.includes(currentOwner.ownerId) || (currentOwner.email && ownerCandidates.includes(currentOwner.email));
+  }
+
+  function getRecordUniqueKey(r) {
+    return `${r.ownerId || ''}::${r.sourceKey || ''}::${r.ts}::${r.rawIndex ?? ''}::${r.student || ''}`;
+  }
+
+  function buildRecordsSignature(records) {
+    const owner = getCurrentOwnerIdentity();
+    const ownerKey = owner ? owner.email : 'anon';
+    const rangeVal = (document.getElementById('hubDateRangeSelect') || {}).value || 'today';
+    const stuVal = (document.getElementById('hubStudentFilter') || {}).value || '__ALL__';
+    const keys = records.map(r => getRecordUniqueKey(r)).join('|');
+    return `${ownerKey}::${rangeVal}::${stuVal}::${useSelectedRecordsForReport ? 'SEL' : 'ALL'}::${keys}`;
+  }
+
+  function extractTimestamp(item) {
+    if (!item || typeof item !== 'object') return 0;
+    const cand = item.ts ?? item.timestamp ?? item.createdAt ?? item.date;
+    if (typeof cand === 'number' && isFinite(cand)) return cand;
+    if (typeof cand === 'string' && cand.trim()) {
+      const num = Number(cand);
+      if (isFinite(num) && num > 1000000000) return num;
+      const parsed = Date.parse(cand);
+      if (!isNaN(parsed)) return parsed;
+    }
+    return 0;
+  }
+
+  function getGasUrl() {
+    try {
+      const saved = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+      return saved || DEFAULT_GAS_URL;
+    } catch (e) {
+      return DEFAULT_GAS_URL;
+    }
+  }
+
+  function saveGasUrl(val) {
+    try {
+      localStorage.setItem(GSHEET_URL_KEY, (val || '').trim() || DEFAULT_GAS_URL);
+    } catch (e) {}
+  }
+
+  function getAuthSession() {
+    try {
+      const raw = localStorage.getItem(AUTH_SESSION_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s || !s.token || !s.user || (s.exp && Date.now() > s.exp)) return null;
+      return s;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveAuthSession(session) {
+    try {
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+    } catch (e) {}
+  }
+
+  function clearAuthSession() {
+    try {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+    } catch (e) {}
+  }
+
+  async function callGasApi(payload) {
+    const url = getGasUrl();
+    if (!url) throw new Error('尚未設定 Google Apps Script 網址');
+    const session = getAuthSession();
+    const owner = getCurrentOwnerIdentity();
+    const body = Object.assign({}, payload, {
+      token: session ? session.token : '',
+      requesterEmail: owner ? owner.email : '',
+      requesterId: owner ? owner.ownerId : ''
+    });
+
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) throw new Error('網路請求失敗，狀態碼：' + resp.status);
+    const json = await resp.json();
+    if (!json.ok) {
+      if (json.authExpired) {
+        clearAuthSession();
+        renderAuthUI();
+      }
+      throw new Error(json.error || '後端請求失敗');
+    }
+    return json;
+  }
+
+  function renderAuthUI() {
+    const session = getAuthSession();
+    const badge = document.getElementById('authStatusBadge');
+    const loginArea = document.getElementById('loginFormArea');
+    const infoArea = document.getElementById('loggedInInfoArea');
+    const adminPanel = document.getElementById('adminUserPanel');
+    const urlInput = document.getElementById('gsheetUrlInput');
+    if (urlInput) urlInput.value = getGasUrl();
+
+    const btnDeleteCase = document.getElementById('btnDeleteCase');
+    const tagInput = document.getElementById('studentTagInput');
+    const caseDropdown = document.getElementById('caseSelectDropdown');
+    const isLoggedIn = !!(session && session.user);
+
+    if (tagInput) {
+      tagInput.disabled = !isLoggedIn;
+      tagInput.placeholder = isLoggedIn ? '個案代號／年級' : '請先登入帳號解鎖個案';
+      if (!isLoggedIn) tagInput.value = '';
+    }
+    if (caseDropdown) {
+      caseDropdown.disabled = !isLoggedIn;
+    }
+    if (btnDeleteCase && tagInput) {
+      btnDeleteCase.disabled = !isLoggedIn || !tagInput.value.trim();
+    }
+
+    if (isLoggedIn) {
+      const isAdmin = normalizeOwnerId(session.user.role) === 'admin';
+      badge.textContent = `${isAdmin ? '👑 管理員' : '🩺 治療師'}：${session.user.name || session.user.email}`;
+      badge.className = 'auth-badge' + (isAdmin ? ' role-admin' : '');
+      if (loginArea) loginArea.style.display = 'none';
+      if (infoArea) infoArea.style.display = 'block';
+      if (adminPanel) adminPanel.style.display = isAdmin ? 'block' : 'none';
+      document.getElementById('curUserDisplay').textContent = `${session.user.name} (${session.user.email})`;
+      document.getElementById('curRoleDisplay').textContent = `嚴格帳號隔離：僅限本人 (${session.user.email})`;
+      if (isAdmin) loadAdminUserList();
+    } else {
+      badge.textContent = '未登入（已鎖定個案與歷次紀錄）';
+      badge.className = 'auth-badge';
+      if (loginArea) loginArea.style.display = 'block';
+      if (infoArea) infoArea.style.display = 'none';
+      if (adminPanel) adminPanel.style.display = 'none';
+    }
+  }
+
+  function openAuthModal() {
+    renderAuthUI();
+    document.getElementById('authModal').classList.add('open');
+  }
+
+  function closeAuthModal() {
+    document.getElementById('authModal').classList.remove('open');
+  }
+
+  async function submitLogin() {
+    const email = document.getElementById('loginEmailInput').value.trim();
+    const password = document.getElementById('loginPasswordInput').value;
+    const btn = document.querySelector('#loginFormArea .btn-primary');
+    if (!email || !password) {
+      showToast('請輸入帳號與密碼');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      const res = await callGasApi({ action: 'login', email, password });
+      saveAuthSession({ token: res.token, user: res.user, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
+      document.getElementById('loginPasswordInput').value = '';
+      aiReportCache = null;
+      renderAuthUI();
+      showToast(`登入成功：${res.user.name || res.user.email}（僅可查閱本人歷次紀錄）`);
+      await syncAllRecordsNow();
+    } catch (err) {
+      showToast('登入失敗：' + err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function logoutAuth() {
+    clearAuthSession();
+    selectedRecordKeys.clear();
+    aiReportCache = null;
+    const tagInput = document.getElementById('studentTagInput');
+    if (tagInput) tagInput.value = '';
+    const stuSel = document.getElementById('hubStudentFilter');
+    if (stuSel) stuSel.value = '__ALL__';
+    renderAuthUI();
+    renderCaseDropdown();
+    refreshDailyHub();
+    showToast('已登出帳號，個案名單與歷次紀錄已重新鎖定');
+  }
+
+  async function submitCreateUser() {
+    const email = document.getElementById('newUserEmail').value.trim();
+    const name = document.getElementById('newUserName').value.trim();
+    const password = document.getElementById('newUserPass').value;
+    const role = document.getElementById('newUserRole').value;
+    const btn = document.getElementById('btnCreateUser');
+    if (!email || !password) {
+      showToast('請填寫新帳號 Email 與密碼');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      await callGasApi({ action: 'createUser', email, name, password, role });
+      document.getElementById('newUserEmail').value = '';
+      document.getElementById('newUserName').value = '';
+      document.getElementById('newUserPass').value = '';
+      showToast(`已成功建立帳號：${email} (${role})`);
+      await loadAdminUserList();
+    } catch (err) {
+      showToast('建立帳號失敗：' + err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function loadAdminUserList() {
+    const box = document.getElementById('adminUserListBox');
+    if (!box) return;
+    try {
+      const res = await callGasApi({ action: 'listUsers' });
+      const users = Array.isArray(res.users) ? res.users : [];
+      if (!users.length) {
+        box.innerHTML = '<div class="user-list-row" style="color:var(--muted);">尚無帳號資料</div>';
+        return;
+      }
+      box.innerHTML = users.map(u => {
+        const isMain = normalizeOwnerId(u.email) === 'wongchisun1996@gmail.com';
+        return `<div class="user-list-row">
+          <div>
+            <strong>${escapeHtml(u.name || u.email)}</strong>
+            <span style="color:var(--muted);">(${escapeHtml(u.email)})</span>
+            <span class="auth-badge" style="color:#0f172a;background:#e2e8f0;margin-left:4px;">${escapeHtml(u.role)}</span>
+          </div>
+          <div>${isMain ? '<span style="color:var(--muted);">初始帳號</span>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleUserStatus('${escapeHtml(u.email)}')">${u.active ? '停用' : '啟用'}</button>`}</div>
+        </div>`;
+      }).join('');
+    } catch (err) {
+      box.innerHTML = `<div class="user-list-row" style="color:var(--danger);">無法載入帳號清單：${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  async function toggleUserStatus(email) {
+    try {
+      await callGasApi({ action: 'toggleUserActive', email });
+      showToast('已更新帳號狀態');
+      await loadAdminUserList();
+    } catch (err) {
+      showToast('操作失敗：' + err.message);
+    }
+  }
+
+  function openChangePasswordModal() {
+    if (!getAuthSession()) {
+      showToast('請先登入才能修改密碼');
+      return;
+    }
+    document.getElementById('oldPasswordInput').value = '';
+    document.getElementById('newPasswordInput').value = '';
+    document.getElementById('confirmPasswordInput').value = '';
+    document.getElementById('changePasswordModal').classList.add('open');
+  }
+
+  function closeChangePasswordModal() {
+    document.getElementById('changePasswordModal').classList.remove('open');
+  }
+
+  async function submitChangePassword() {
+    const oldPwd = document.getElementById('oldPasswordInput').value;
+    const newPwd = document.getElementById('newPasswordInput').value;
+    const confirmPwd = document.getElementById('confirmPasswordInput').value;
+    const btn = document.getElementById('btnSubmitChangePwd');
+    if (!oldPwd || !newPwd) {
+      showToast('請填寫所有欄位');
+      return;
+    }
+    if (newPwd !== confirmPwd) {
+      showToast('新密碼與確認密碼不一致');
+      return;
+    }
+    if (newPwd.length < 6) {
+      showToast('新密碼至少需 6 碼');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      await callGasApi({ action: 'changePassword', oldPassword: oldPwd, newPassword: newPwd });
+      showToast('密碼修改成功！');
+      closeChangePasswordModal();
+    } catch (err) {
+      showToast('修改失敗：' + err.message);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function getScopedActiveStudentKey(owner) {
+    if (!owner || !owner.ownerId) return '';
+    return `${ACTIVE_STUDENT_KEY}::${owner.ownerId}`;
+  }
+
+  function loadLocalCases() {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) return [];
+    try {
+      const raw = localStorage.getItem(CASES_CACHE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(c => {
+        if (!c || typeof c !== 'object') return false;
+        return isRecordOwnedByCurrentUser(c, owner);
+      });
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLocalCases(arr) {
+    try {
+      localStorage.setItem(CASES_CACHE_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function renderCaseDropdown() {
+    const sel = document.getElementById('caseSelectDropdown');
+    const tagInput = document.getElementById('studentTagInput');
+    if (!sel) return;
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) {
+      sel.innerHTML = '<option value="">-- 請先登入以載入名下個案 --</option>';
+      if (tagInput) tagInput.value = '';
+      const btnDeleteCase = document.getElementById('btnDeleteCase');
+      if (btnDeleteCase) btnDeleteCase.disabled = true;
+      return;
+    }
+    const cases = loadLocalCases();
+    const scopedKey = getScopedActiveStudentKey(owner);
+    const savedActive = scopedKey ? (localStorage.getItem(scopedKey) || '') : '';
+    const ownedCaseNames = new Set(cases.map(c => String(c.caseName || '').trim()).filter(Boolean));
+    collectAllCrossPageRecords().forEach(r => {
+      if (r.student) ownedCaseNames.add(String(r.student).trim());
+    });
+    const typedVal = tagInput ? tagInput.value.trim() : '';
+    const activeStu = typedVal || (ownedCaseNames.has(savedActive) ? savedActive : '');
+    if (activeStu) ownedCaseNames.add(activeStu);
+    const opts = ['<option value="">-- 選擇名下個案 (' + ownedCaseNames.size + ') --</option>'];
+    Array.from(ownedCaseNames).sort().forEach(n => {
+      const selected = n === activeStu ? ' selected' : '';
+      opts.push(`<option value="${escapeHtml(n)}"${selected}>${escapeHtml(n)}</option>`);
+    });
+    sel.innerHTML = opts.join('');
+    if (tagInput && activeStu && !tagInput.value.trim()) tagInput.value = activeStu;
+    const btnDeleteCase = document.getElementById('btnDeleteCase');
+    if (btnDeleteCase) btnDeleteCase.disabled = !activeStu;
+  }
+
+  function onCaseDropdownChange(val) {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) {
+      showToast('請先登入帳號');
+      return;
+    }
+    const tagInput = document.getElementById('studentTagInput');
+    if (tagInput) tagInput.value = val;
+    const scopedKey = getScopedActiveStudentKey(owner);
+    if (scopedKey) {
+      try {
+        localStorage.setItem(scopedKey, val || '');
+      } catch (e) {}
+    }
+    onStudentTagChange();
+    const btnDeleteCase = document.getElementById('btnDeleteCase');
+    if (btnDeleteCase) btnDeleteCase.disabled = !val;
+  }
+
+  function openAddCaseModal() {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) {
+      showToast('請先登入治療師帳號，再新增名下個案');
+      openAuthModal();
+      return;
+    }
+    document.getElementById('newCaseName').value = '';
+    document.getElementById('newCaseNote').value = '';
+    document.getElementById('addCaseModal').classList.add('open');
+  }
+
+  function closeAddCaseModal() {
+    document.getElementById('addCaseModal').classList.remove('open');
+  }
+
+  async function submitNewCase() {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) {
+      showToast('請先登入帳號');
+      return;
+    }
+    const caseName = document.getElementById('newCaseName').value.trim();
+    const gradeOrNote = document.getElementById('newCaseNote').value.trim();
+    if (!caseName) {
+      showToast('請輸入個案代號或姓名');
+      return;
+    }
+    let allCases = [];
+    try {
+      const raw = localStorage.getItem(CASES_CACHE_KEY);
+      allCases = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(allCases)) allCases = [];
+    } catch (e) {
+      allCases = [];
+    }
+    const existsForOwner = allCases.some(c =>
+      String(c.caseName || '').trim() === caseName &&
+      isRecordOwnedByCurrentUser(c, owner)
+    );
+    if (!existsForOwner) {
+      allCases.unshift({
+        caseId: 'CASE' + Date.now(),
+        caseName,
+        gradeOrNote,
+        ownerId: owner.ownerId,
+        createdBy: owner.email,
+        createdAt: new Date().toISOString()
+      });
+      saveLocalCases(allCases);
+    }
+    const sk = getScopedActiveStudentKey(owner);
+    if (sk) {
+      try {
+        localStorage.setItem(sk, caseName);
+      } catch (e) {}
+    }
+    const tagInput = document.getElementById('studentTagInput');
+    if (tagInput) tagInput.value = caseName;
+    renderCaseDropdown();
+    closeAddCaseModal();
+    if (getGasUrl() && getAuthSession()) {
+      try {
+        await callGasApi({ action: 'addCase', caseName, gradeOrNote, ownerId: owner.ownerId, createdBy: owner.email });
+        showToast(`已新增個案「${caseName}」並綁定至您的帳號`);
+      } catch (err) {
+        showToast(`個案「${caseName}」已存本機名下（雲端同步略過：${err.message}）`);
+      }
+    } else {
+      showToast(`已新增個案「${caseName}」（僅限您的帳號查閱）`);
+    }
+    refreshDailyHub();
+  }
+
+  async function deleteCurrentCase() {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) {
+      showToast('請先登入帳號');
+      return;
+    }
+    const tagInput = document.getElementById('studentTagInput');
+    const caseName = tagInput ? tagInput.value.trim() : '';
+    if (!caseName) {
+      showToast('請先選擇或輸入要刪除的個案');
+      return;
+    }
+    if (!confirm(`⚠️ 確定要刪除您名下的個案「${caseName}」嗎？\n這將會刪除您對此個案建立的歷次訓練紀錄（其他治療師的紀錄不會受影響）。`)) {
+      return;
+    }
+    let allCases = [];
+    try {
+      const raw = localStorage.getItem(CASES_CACHE_KEY);
+      allCases = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(allCases)) allCases = [];
+    } catch (e) {
+      allCases = [];
+    }
+    allCases = allCases.filter(c => !(String(c.caseName || '').trim() === caseName && isRecordOwnedByCurrentUser(c, owner)));
+    saveLocalCases(allCases);
+
+    getAllHistoryStorageKeys().forEach(k => {
+      const arr = safeReadArray(k);
+      if (!arr.length) return;
+      const kept = arr.filter(item => {
+        if (!item || typeof item !== 'object') return false;
+        const sameStu = String(item.student || '').trim() === caseName;
+        return !(sameStu && isRecordOwnedByCurrentUser(item, owner));
+      });
+      if (kept.length !== arr.length) {
+        try {
+          localStorage.setItem(k, JSON.stringify(kept));
+        } catch (e) {}
+      }
+    });
+
+    const sk = getScopedActiveStudentKey(owner);
+    if (sk) {
+      try {
+        localStorage.removeItem(sk);
+      } catch (e) {}
+    }
+    if (tagInput) tagInput.value = '';
+    aiReportCache = null;
+    renderCaseDropdown();
+
+    if (getGasUrl() && getAuthSession()) {
+      try {
+        await callGasApi({ action: 'deleteCase', caseName, ownerId: owner.ownerId });
+        showToast(`已刪除您名下的個案「${caseName}」及其紀錄`);
+      } catch (err) {
+        showToast(`本機紀錄已刪除，但雲端刪除失敗：${err.message}`);
+      }
+    } else {
+      showToast(`已刪除您名下的個案「${caseName}」及其本機紀錄`);
+    }
+    refreshDailyHub();
+  }
+
+  function safeReadArray(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  const NON_HISTORY_KEYS = new Set([
+    GSHEET_URL_KEY, AUTH_SESSION_KEY, CASES_CACHE_KEY, ACTIVE_STUDENT_KEY, 'ot-active-owner-v1'
+  ]);
+
+  function getAllHistoryStorageKeys() {
+    const keys = new Set(KNOWN_HISTORY_SOURCES.map(s => s.key));
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || NON_HISTORY_KEYS.has(k) || k.startsWith(ACTIVE_STUDENT_KEY)) continue;
+        if (k.startsWith('ot-') && /(history|record|log|session|result|stat)/i.test(k)) {
+          keys.add(k);
+          continue;
+        }
+        if (/(history|records)/i.test(k)) {
+          const arr = safeReadArray(k);
+          if (arr.length > 0 && typeof arr[0] === 'object' && arr[0] !== null) {
+            keys.add(k);
+          }
+        }
+      }
+    } catch (e) {}
+    return Array.from(keys);
+  }
+
+  function pruneExpiredLocalRecords() {
+    const cutoff = Date.now() - ONE_YEAR_MS;
+    getAllHistoryStorageKeys().forEach(k => {
+      const arr = safeReadArray(k);
+      if (!arr.length) return;
+      const filtered = arr.filter(item => {
+        const ts = extractTimestamp(item) || Date.now();
+        return ts >= cutoff;
+      });
+      if (filtered.length !== arr.length) {
+        try {
+          localStorage.setItem(k, JSON.stringify(filtered));
+        } catch (e) {}
+      }
+    });
+  }
+
+  function parseTimeValueToSec(val, keyHint = '') {
+    if (val === undefined || val === null || val === '') return 0;
+    const isMsKey = /ms|total$/i.test(keyHint);
+    if (typeof val === 'number') {
+      if (!isFinite(val) || val <= 0) return 0;
+      if (isMsKey || val > 10000) return Number((val / 1000).toFixed(1));
+      return Number(val.toFixed(1));
+    }
+    if (typeof val === 'string') {
+      const s = val.trim();
+      if (!s) return 0;
+      const colonMatch = s.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2}(?:\.\d+)?)$/);
+      if (colonMatch) {
+        const h = Number(colonMatch[1] || 0);
+        const m = Number(colonMatch[2] || 0);
+        const sec = Number(colonMatch[3] || 0);
+        const total = h * 3600 + m * 60 + sec;
+        return total > 0 ? Number(total.toFixed(1)) : 0;
+      }
+      const minSecMatch = s.match(/(\d+(?:\.\d+)?)\s*分(?:鐘)?\s*(\d+(?:\.\d+)?)?\s*(?:秒)?/);
+      if (minSecMatch) {
+        const m = Number(minSecMatch[1] || 0);
+        const sec = Number(minSecMatch[2] || 0);
+        const total = m * 60 + sec;
+        return total > 0 ? Number(total.toFixed(1)) : 0;
+      }
+      const numMatch = s.match(/([0-9]+(?:\.[0-9]+)?)/);
+      if (numMatch) {
+        const parsed = Number(numMatch[1]);
+        if (isFinite(parsed) && parsed > 0) {
+          if (/ms|毫秒/i.test(s) || isMsKey || parsed > 10000) return Number((parsed / 1000).toFixed(1));
+          return Number(parsed.toFixed(1));
+        }
+      }
+    }
+    return 0;
+  }
+
+  function extractDurationSec(item, depth = 0) {
+    if (!item || typeof item !== 'object' || depth > 2) return 0;
+    const priorityKeys = [
+      'timeSec', 'time_sec', 'totalTimeSec', 'total_time_sec',
+      'durationSec', 'duration_sec', 'elapsedSec', 'elapsed_sec',
+      'spentSec', 'spent_sec', 'usedSec', 'used_sec',
+      'playTimeSec', 'sessionTimeSec', 'trainingTimeSec',
+      'sec', 'seconds', 'duration', 'elapsed', 'totalTime', 'total_time',
+      'timeSpent', 'time_spent', 'total',
+      'durationMs', 'duration_ms', 'elapsedMs', 'elapsed_ms', 'timeMs', 'totalMs'
+    ];
+    for (let i = 0; i < priorityKeys.length; i++) {
+      const k = priorityKeys[i];
+      if (Object.prototype.hasOwnProperty.call(item, k)) {
+        const sec = parseTimeValueToSec(item[k], k);
+        if (sec > 0) return sec;
+      }
+    }
+    const excludeKeys = /^(ts|timestamp|createdat|updatedat|date|time|starttime|endtime|start_time|end_time|timermode|timer_mode|timeout)$/i;
+    for (const [k, v] of Object.entries(item)) {
+      if (excludeKeys.test(k)) continue;
+      if (/(time|duration|elapsed|sec|ms)/i.test(k) && (typeof v === 'number' || typeof v === 'string')) {
+        const sec = parseTimeValueToSec(v, k);
+        if (sec > 0 && sec < 86400) return sec;
+      }
+    }
+    const startTs = Number(item.startTime ?? item.start_time ?? item.startedAt ?? 0);
+    const endTs = Number(item.endTime ?? item.end_time ?? item.finishedAt ?? item.ts ?? 0);
+    if (startTs > 1000000000 && endTs > startTs) {
+      const diffMs = endTs - startTs;
+      if (diffMs > 0 && diffMs < 3600 * 1000 * 4) {
+        return Number((diffMs / 1000).toFixed(1));
+      }
+    }
+    const detailStr = String(item.detailText || item.summary || item.note || '');
+    const detailMinSec = detailStr.match(/(?:耗時|用時|時間|時長|歷時)?\s*(\d+)\s*分(?:鐘)?\s*(\d+(?:\.\d+)?)\s*秒/);
+    if (detailMinSec) {
+      const total = Number(detailMinSec[1]) * 60 + Number(detailMinSec[2]);
+      if (total > 0) return Number(total.toFixed(1));
+    }
+    const detailMatch = detailStr.match(/(?:耗時|用時|時間|時長|歷時)\s*[:：]?\s*([0-9]+(?:\.[0-9]+)?)\s*(?:秒|s|sec)/i) ||
+                        detailStr.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:秒|s)\b/i);
+    if (detailMatch) {
+      const dSec = Number(detailMatch[1]);
+      if (isFinite(dSec) && dSec > 0) return Number(dSec.toFixed(1));
+    }
+    const nestedKeys = ['raw', 'stats', 'metrics', 'result', 'data', 'summaryData'];
+    for (let n = 0; n < nestedKeys.length; n++) {
+      const nk = nestedKeys[n];
+      if (item[nk] && typeof item[nk] === 'object') {
+        const nestedSec = extractDurationSec(item[nk], depth + 1);
+        if (nestedSec > 0) return nestedSec;
+      }
+    }
+    return 0;
+  }
+
+  function normalizeRecord(rawItem, sourceMeta, rawIndex, currentOwner, allowUnclaimedLocal = false) {
+    if (!rawItem || typeof rawItem !== 'object') return null;
+    if (!isRecordOwnedByCurrentUser(rawItem, currentOwner, allowUnclaimedLocal)) return null;
+    const extractedTs = extractTimestamp(rawItem);
+    const ts = extractedTs > 0 ? extractedTs : Date.now();
+    if (ts < Date.now() - ONE_YEAR_MS) return null;
+    const student = String(rawItem.student || '').trim();
+    const key = sourceMeta.key || rawItem.moduleKey || 'custom';
+    const ownerId = normalizeOwnerId(
+      rawItem.ownerId || rawItem.owner_id || rawItem.therapistId || rawItem.therapist_id ||
+      rawItem.createdBy || rawItem.created_by || currentOwner.ownerId
+    );
+    const ownerEmail = normalizeOwnerId(
+      rawItem.createdBy || rawItem.created_by || rawItem.userEmail || rawItem.ownerEmail || currentOwner.email
+    );
+
+    if (key === 'ot-vmi-char-writing-history-v1') {
+      const acc = Number(rawItem.strokeAcc ?? rawItem.accuracy ?? 100);
+      const errs = Number(rawItem.totalErrs ?? 0);
+      const smooth = Number(rawItem.smoothness ?? 95);
+      const timeSec = Number(rawItem.totalTimeSec) > 0 ? Number(rawItem.totalTimeSec) : extractDurationSec(rawItem);
+      const done = Number(rawItem.doneCount ?? 0);
+      const total = Number(rawItem.totalCount ?? 0);
+      const modeMap = { stroke_order: '筆順描紅', free_trace: '自由運筆', memory_write: '記憶默寫' };
+      const mLabel = modeMap[rawItem.practiceMode] || rawItem.practiceMode || '筆順運筆';
+      return {
+        recordId: rawItem.recordId || '',
+        ownerId, ownerEmail,
+        sourceKey: key, rawIndex, ts, student,
+        moduleKey: key,
+        moduleName: sourceMeta.moduleName || rawItem.moduleName || '中英文字形筆順與運筆訓練',
+        domainShort: sourceMeta.domainShort || rawItem.domainShort || '視動與書寫',
+        metricScore: acc,
+        metricLabel: `筆順準${acc}%`,
+        detailText: `${mLabel}｜完成${done}/${total}字、錯/出界${errs}次、平滑${smooth}%`,
+        timeSec: isFinite(timeSec) ? timeSec : 0,
+        errs,
+        deltaSam: null,
+        raw: rawItem
+      };
+    }
+
+    if (key === 'ot-breathing-history-v1') {
+      const cycles = Number(rawItem.cycles ?? 0);
+      const totalCycles = Math.max(1, Number(rawItem.totalCycles ?? 1));
+      const compPct = Math.min(100, Math.round((cycles / totalCycles) * 100));
+      const timeSec = Number(rawItem.total) > 0 ? Number((Number(rawItem.total) / 1000).toFixed(1)) : extractDurationSec(rawItem);
+      const delta = Number(rawItem.delta ?? 0);
+      const deltaStr = delta > 0 ? `+${delta}` : String(delta);
+      const pLabel = rawItem.pattern === '478' ? '4-7-8' : (rawItem.pattern === 'deep' ? '5-2-6' : '4-4-4-4');
+      return {
+        recordId: rawItem.recordId || '',
+        ownerId, ownerEmail,
+        sourceKey: key, rawIndex, ts, student,
+        moduleKey: key,
+        moduleName: sourceMeta.moduleName || rawItem.moduleName || '潮汐泡泡節律呼吸',
+        domainShort: sourceMeta.domainShort || rawItem.domainShort || '情緒與調節',
+        metricScore: compPct,
+        metricLabel: `完成${compPct}%`,
+        detailText: `${pLabel}｜${cycles}/${totalCycles}循、情緒${rawItem.preSam ?? '-'}→${rawItem.postSam ?? '-'}(${deltaStr})`,
+        timeSec: isFinite(timeSec) ? timeSec : 0,
+        errs: 0,
+        deltaSam: delta,
+        raw: rawItem
+      };
+    }
+
+    const scoreCand = rawItem.metricScore ?? rawItem.accuracy ?? rawItem.acc ?? rawItem.scorePct ??
+                      rawItem.correctRate ?? rawItem.completionRate ?? rawItem.strokeAcc ?? rawItem.score;
+    const score = (scoreCand !== undefined && scoreCand !== null && scoreCand !== '' && isFinite(Number(scoreCand)))
+      ? Number(scoreCand) : 85;
+    const timeSec = extractDurationSec(rawItem);
+
+    return {
+      recordId: rawItem.recordId || '',
+      ownerId, ownerEmail,
+      sourceKey: key, rawIndex, ts, student,
+      moduleKey: key,
+      moduleName: sourceMeta.moduleName || rawItem.moduleName || '訓練模組',
+      domainShort: sourceMeta.domainShort || rawItem.domainShort || '臨床訓練',
+      metricScore: isFinite(score) ? score : 80,
+      metricLabel: rawItem.metricLabel || `${isFinite(score) ? score : 80}%`,
+      detailText: rawItem.detailText || rawItem.summary || '已完成訓練回合',
+      timeSec: isFinite(timeSec) ? timeSec : 0,
+      errs: Number(rawItem.errs ?? rawItem.totalErrs ?? rawItem.errors ?? 0),
+      deltaSam: rawItem.deltaSam === null || rawItem.deltaSam === undefined ? null : Number(rawItem.deltaSam),
+      raw: rawItem
+    };
+  }
+
+  function collectAllCrossPageRecords() {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) return [];
+    pruneExpiredLocalRecords();
+    const discoveredKeys = new Map();
+    KNOWN_HISTORY_SOURCES.forEach(s => discoveredKeys.set(s.key, s));
+    getAllHistoryStorageKeys().forEach(k => {
+      if (!discoveredKeys.has(k)) {
+        const slug = k.replace(/^ot-/, '').replace(/-history.*$/, '');
+        const actMatch = ACTIVITIES.find(a => a.id === slug);
+        discoveredKeys.set(k, {
+          key: k,
+          moduleName: actMatch ? actMatch.title : (slug || '訓練模組'),
+          domain: actMatch ? actMatch.category : 'general',
+          domainShort: '臨床訓練'
+        });
+      }
+    });
+
+    const all = [];
+    const seen = new Set();
+    discoveredKeys.forEach((meta, key) => {
+      const rawArr = safeReadArray(key);
+      let mutated = false;
+      rawArr.forEach((item, idx) => {
+        const norm = normalizeRecord(item, meta, idx, currentOwner, true);
+        if (norm) {
+          if (item && typeof item === 'object' && !item.ownerId && !item.createdBy && !item.therapistId) {
+            item.ownerId = currentOwner.ownerId;
+            item.therapistId = currentOwner.ownerId;
+            item.createdBy = currentOwner.email;
+            if (!extractTimestamp(item)) item.ts = norm.ts;
+            mutated = true;
+          }
+          const dedupKey = `${norm.ownerId}|${norm.moduleKey}|${norm.ts}|${norm.student}|${idx}`;
+          if (!seen.has(dedupKey)) {
+            seen.add(dedupKey);
+            all.push(norm);
+          }
+        }
+      });
+      if (mutated) {
+        try {
+          localStorage.setItem(key, JSON.stringify(rawArr));
+        } catch (e) {}
+      }
+    });
+    all.sort((a, b) => b.ts - a.ts);
+    return all;
+  }
+
+  async function syncAllRecordsNow() {
+    const currentOwner = getCurrentOwnerIdentity();
+    pruneExpiredLocalRecords();
+    if (!currentOwner) {
+      refreshDailyHub();
+      showToast('請先登入帳號，以查閱並同步您本人的歷次紀錄');
+      return;
+    }
+    const myLocalRecords = collectAllCrossPageRecords();
+    if (!getGasUrl() || !getAuthSession()) {
+      refreshDailyHub();
+      showToast('尚未設定雲端網址，僅重新整理您本機名下的紀錄');
+      return;
+    }
+    try {
+      for (let i = 0; i < myLocalRecords.length; i++) {
+        const r = myLocalRecords[i];
+        await callGasApi({
+          action: 'saveRecord',
+          ts: r.ts,
+          student: r.student || '未填寫',
+          ownerId: currentOwner.ownerId,
+          therapistId: currentOwner.ownerId,
+          createdBy: currentOwner.email,
+          moduleKey: r.moduleKey,
+          moduleName: r.moduleName,
+          domainShort: r.domainShort,
+          metricScore: r.metricScore,
+          metricLabel: r.metricLabel,
+          detailText: r.detailText,
+          timeSec: r.timeSec,
+          errs: r.errs,
+          deltaSam: r.deltaSam,
+          raw: Object.assign({}, r.raw, {
+            ownerId: currentOwner.ownerId,
+            therapistId: currentOwner.ownerId,
+            createdBy: currentOwner.email
+          })
+        });
+      }
+
+      const caseRes = await callGasApi({ action: 'listCases', ownerId: currentOwner.ownerId, createdBy: currentOwner.email });
+      if (Array.isArray(caseRes.cases)) {
+        let allCases = [];
+        try {
+          const raw = localStorage.getItem(CASES_CACHE_KEY);
+          allCases = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(allCases)) allCases = [];
+        } catch (e) {
+          allCases = [];
+        }
+        caseRes.cases.forEach(c => {
+          if (!c || !c.caseName) return;
+          const owned = isRecordOwnedByCurrentUser(c, currentOwner);
+          if (!owned) return;
+          const stamped = Object.assign({}, c, { ownerId: currentOwner.ownerId, createdBy: currentOwner.email });
+          const exists = allCases.some(ex =>
+            String(ex.caseName || '').trim() === String(stamped.caseName).trim() &&
+            isRecordOwnedByCurrentUser(ex, currentOwner)
+          );
+          if (!exists) allCases.push(stamped);
+        });
+        saveLocalCases(allCases);
+        renderCaseDropdown();
+      }
+
+      const recRes = await callGasApi({
+        action: 'getRecords',
+        student: 'ALL',
+        ownerId: currentOwner.ownerId,
+        therapistId: currentOwner.ownerId,
+        createdBy: currentOwner.email
+      });
+      if (Array.isArray(recRes.records)) {
+        const strictlyMine = recRes.records.filter(cr => isRecordOwnedByCurrentUser(cr, currentOwner));
+        mergeCloudIntoLocalCaches(strictlyMine, currentOwner);
+      }
+
+      refreshDailyHub();
+      showToast(`已完成「${currentOwner.name || currentOwner.email}」名下歷次紀錄同步`);
+    } catch (err) {
+      refreshDailyHub();
+      showToast('雲端同步提示：' + err.message);
+    }
+  }
+
+  function mergeCloudIntoLocalCaches(cloudRecords, currentOwner) {
+    if (!currentOwner) return;
+    const cutoff = Date.now() - ONE_YEAR_MS;
+    const byKey = new Map();
+    cloudRecords.forEach(cr => {
+      if (!isRecordOwnedByCurrentUser(cr, currentOwner)) return;
+      const ts = Number(cr.ts || Date.now());
+      if (ts < cutoff) return;
+      const mKey = cr.moduleKey || 'ot-cloud-history-v1';
+      if (!byKey.has(mKey)) byKey.set(mKey, []);
+      const rawObj = (cr.raw && typeof cr.raw === 'object') ? cr.raw : {};
+      const item = Object.assign({}, rawObj, {
+        recordId: cr.recordId || rawObj.recordId || '',
+        ownerId: currentOwner.ownerId,
+        therapistId: currentOwner.ownerId,
+        createdBy: currentOwner.email,
+        ts,
+        student: cr.student || rawObj.student || '',
+        moduleKey: mKey,
+        moduleName: cr.moduleName || rawObj.moduleName || '',
+        domainShort: cr.domainShort || rawObj.domainShort || '',
+        metricScore: cr.metricScore,
+        metricLabel: cr.metricLabel,
+        detailText: cr.detailText,
+        timeSec: Number(cr.timeSec) > 0 ? Number(cr.timeSec) : (extractDurationSec(cr) || extractDurationSec(rawObj)),
+        errs: cr.errs,
+        deltaSam: cr.deltaSam
+      });
+      byKey.get(mKey).push(item);
+    });
+
+    byKey.forEach((cloudItems, mKey) => {
+      const existing = safeReadArray(mKey).filter(x => (extractTimestamp(x) || 0) >= cutoff);
+      cloudItems.forEach(ci => {
+        const dup = existing.some(ex => {
+          if (!isRecordOwnedByCurrentUser(ex, currentOwner)) return false;
+          const exTs = extractTimestamp(ex);
+          return Math.abs(exTs - ci.ts) <= 1000 && String(ex.student || '').trim() === String(ci.student || '').trim();
+        });
+        if (!dup) {
+          existing.push(ci);
+        }
+      });
+      existing.sort((a, b) => (extractTimestamp(b) || 0) - (extractTimestamp(a) || 0));
+      try {
+        localStorage.setItem(mKey, JSON.stringify(existing.slice(0, 200)));
+      } catch (e) {}
+    });
+  }
+
+  function updateOwnerScopeBanner(currentOwner, recordCount) {
+    const banner = document.getElementById('ownerScopeBanner');
+    const textEl = document.getElementById('ownerScopeText');
+    const badgeEl = document.getElementById('ownerScopeBadge');
+    if (!banner || !textEl || !badgeEl) return;
+
+    if (!currentOwner) {
+      banner.className = 'owner-scope-banner unauth-warn';
+      textEl.innerHTML = '🔒 <strong>未登入帳號：</strong>為保護資料隱私與帳號隔離，歷次紀錄已鎖定。請先登入對應治療師帳號查閱本人紀錄。';
+      badgeEl.textContent = '存取已鎖定';
+      badgeEl.style.background = '#fee2e2';
+      badgeEl.style.color = '#991b1b';
+      return;
+    }
+
+    banner.className = 'owner-scope-banner strict-isolated';
+    textEl.innerHTML = `🛡️ <strong>嚴格帳號隔離生效中：</strong>目前登入為 <strong>${escapeHtml(currentOwner.name || currentOwner.email)}</strong>（<code>${escapeHtml(currentOwner.email)}</code>），僅可查閱您本人建立之歷次紀錄（共 ${recordCount} 筆）；其他治療師之紀錄不可查閱。`;
+    badgeEl.textContent = `僅限 ${currentOwner.email}`;
+    badgeEl.style.background = '#dcfce7';
+    badgeEl.style.color = '#166534';
+  }
+
+  function filterRecordsByControls(allRecords) {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) return [];
+    const rangeSel = document.getElementById('hubDateRangeSelect');
+    const stuSel = document.getElementById('hubStudentFilter');
+    const range = rangeSel ? rangeSel.value : 'today';
+    const stuVal = stuSel ? stuSel.value : '__ALL__';
+
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const sevenDaysAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+    const oneYearAgo = now.getTime() - ONE_YEAR_MS;
+
+    return allRecords.filter(r => {
+      if (!isRecordOwnedByCurrentUser(r, currentOwner)) return false;
+      if (r.ts < oneYearAgo) return false;
+      if (range === 'today' && r.ts < startOfToday) return false;
+      if (range === '7d' && r.ts < sevenDaysAgo) return false;
+      if (stuVal && stuVal !== '__ALL__' && (r.student || '未填寫') !== stuVal) return false;
+      return true;
+    });
+  }
+
+  function syncStudentFilterOptions(allRecords) {
+    const sel = document.getElementById('hubStudentFilter');
+    const tagInput = document.getElementById('studentTagInput');
+    if (!sel) return;
+    const currentOwner = getCurrentOwnerIdentity();
+    const prevVal = sel.value;
+    const names = new Set();
+
+    if (currentOwner) {
+      allRecords.forEach(r => names.add(r.student || '未填寫'));
+      loadLocalCases().forEach(c => {
+        if (c.caseName) names.add(c.caseName);
+      });
+      const typedTag = tagInput ? tagInput.value.trim() : '';
+      if (typedTag) names.add(typedTag);
+    }
+
+    const opts = ['<option value="__ALL__">名下全部個案／未填寫</option>'];
+    Array.from(names).sort().forEach(n => {
+      opts.push(`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`);
+    });
+    sel.innerHTML = opts.join('');
+
+    if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+      sel.value = prevVal;
+    } else if (currentOwner && tagInput && tagInput.value.trim()) {
+      const typedTag = tagInput.value.trim();
+      if (Array.from(sel.options).some(o => o.value === typedTag)) sel.value = typedTag;
+    }
+  }
+
+  function resolveDomainLabel(r) {
+    if (r.domainShort && r.domainShort !== '臨床訓練') return r.domainShort;
+    const slug = String(r.moduleKey || '').replace(/^ot-/, '').replace(/-history.*$/, '');
+    const act = ACTIVITIES.find(a => a.id === slug || a.title === r.moduleName);
+    if (act) {
+      const cat = CATEGORIES.find(c => c.id === act.category);
+      if (cat) return cat.shortName;
+    }
+    return r.domainShort || '臨床訓練';
+  }
+
+  /* ==========================================================================
+     Gemini AI 臨床動態分析串接（同時生成精簡摘要 + 完整分析，並與規則引擎無縫切換）
+     ========================================================================== */
+
+  function computeLongitudinalStatsPayload(allRecords, stuFilter) {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) return { totalCount: 0 };
+    const ownedPool = allRecords.filter(r => isRecordOwnedByCurrentUser(r, currentOwner));
+    const scopedPool = (stuFilter && stuFilter !== '__ALL__')
+      ? ownedPool.filter(r => (r.student || '未填寫') === stuFilter)
+      : ownedPool;
+    const pool = scopedPool.length > 0 ? scopedPool : ownedPool;
+    const n = pool.length;
+    if (!n) return { totalCount: 0 };
+
+    const scores = pool.map(r => Number(r.metricScore) || 0);
+    const chrono = [...pool].reverse();
+    const earliest = chrono[0];
+    const latest = pool[0];
+
+    const byModule = {};
+    pool.forEach(r => {
+      const m = r.moduleName || '訓練模組';
+      if (!byModule[m]) byModule[m] = { count: 0, sumScore: 0, totalErrs: 0, totalSec: 0 };
+      byModule[m].count += 1;
+      byModule[m].sumScore += Number(r.metricScore) || 0;
+      byModule[m].totalErrs += Number(r.errs) || 0;
+      byModule[m].totalSec += Number(r.timeSec) || 0;
+    });
+
+    const moduleBreakdown = Object.entries(byModule).map(([moduleName, st]) => ({
+      moduleName,
+      sessions: st.count,
+      avgScorePct: Math.round(st.sumScore / st.count),
+      totalErrors: st.totalErrs,
+      avgDurationSec: Number((st.totalSec / st.count).toFixed(1))
+    }));
+
+    return {
+      totalCount: n,
+      overallAvgScorePct: Number((scores.reduce((a, b) => a + b, 0) / n).toFixed(1)),
+      minScorePct: Math.min(...scores),
+      maxScorePct: Math.max(...scores),
+      earliestScorePct: Number(earliest.metricScore || 0),
+      latestScorePct: Number(latest.metricScore || 0),
+      changeSinceFirstPct: Math.round((Number(latest.metricScore || 0)) - (Number(earliest.metricScore || 0))),
+      moduleBreakdown
+    };
+  }
+
+  async function generateGeminiClinicalReport() {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      showToast('請先登入治療師帳號，再使用 Gemini AI 臨床分析');
+      openAuthModal();
+      return;
+    }
+
+    const allRecords = collectAllCrossPageRecords();
+    const filtered = filterRecordsByControls(allRecords);
+    const targetRecords = (useSelectedRecordsForReport && selectedRecordKeys.size > 0)
+      ? filtered.filter(r => selectedRecordKeys.has(getRecordUniqueKey(r)))
+      : filtered;
+
+    if (!targetRecords.length) {
+      showToast('目前篩選條件下沒有訓練紀錄，請先完成活動或調整日期/個案篩選');
+      return;
+    }
+
+    if (isGeneratingAiReport) return;
+    isGeneratingAiReport = true;
+
+    const btnMain = document.getElementById('btnGenerateGeminiAi');
+    const origText = btnMain ? btnMain.textContent : '✨ Gemini AI 臨床分析';
+    if (btnMain) {
+      btnMain.disabled = true;
+      btnMain.textContent = '⏳ Gemini 臨床分析中...';
+    }
+
+    const box = document.getElementById('dailyReportText');
+    if (box) {
+      box.textContent = '🤖 正在透過 Google Apps Script 安全呼叫 Gemini AI 分析跨分頁評估與訓練數據，同步生成「精簡摘要」與「完整臨床分析」...';
+    }
+
+    try {
+      const rangeSel = document.getElementById('hubDateRangeSelect');
+      const stuSel = document.getElementById('hubStudentFilter');
+      const rangeLabel = rangeSel && rangeSel.value === 'today' ? '今日' : (rangeSel && rangeSel.value === '7d' ? '近 7 天' : '近 1 年內');
+      const stuFilter = stuSel ? stuSel.value : '__ALL__';
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const res = await callGasApi({
+        action: 'generateAiReport',
+        records: targetRecords.slice(0, 35),
+        longitudinalStats: computeLongitudinalStatsPayload(allRecords, stuFilter),
+        meta: {
+          dateStr: todayStr,
+          rangeLabel,
+          studentFilter: stuFilter === '__ALL__' ? '名下全部個案' : stuFilter,
+          isSelectedSubset: useSelectedRecordsForReport && selectedRecordKeys.size > 0
+        }
+      });
+
+      aiReportCache = {
+        signature: buildRecordsSignature(targetRecords),
+        briefSummary: res.briefSummary || '',
+        detailedAnalysis: res.detailedAnalysis || '',
+        model: res.model || 'gemini-2.5-flash',
+        generatedAt: res.generatedAt || ''
+      };
+
+      refreshDailyHub();
+      showToast(`✨ Gemini AI (${aiReportCache.model}) 臨床分析已生成！可自由切換「精簡摘要」與「完整分析」`);
+    } catch (err) {
+      aiReportCache = null;
+      refreshDailyHub();
+      showToast('Gemini AI 分析提示：' + err.message + '（已自動使用本機臨床規則引擎）');
+    } finally {
+      isGeneratingAiReport = false;
+      if (btnMain) {
+        btnMain.disabled = false;
+        btnMain.textContent = origText;
+      }
+    }
+  }
+
+  async function generateSelectedWithGemini() {
+    if (!selectedRecordKeys.size) {
+      showToast('請先在下方明細列表勾選至少 1 筆訓練紀錄');
+      return;
+    }
+    useSelectedRecordsForReport = true;
+    refreshDailyHub();
+    await generateGeminiClinicalReport();
+  }
+
+  /* ==========================================================================
+     本機臨床規則分析引擎（無網路或未設定 API Key 時自動無縫銜接）
+     ========================================================================== */
+
+  function extractBehavioralObservations(records) {
+    if (!records.length) {
+      return [
+        '• 任務參與與基線：本時段尚無已完成之數位介入回合，建議先選取 1～2 項適齡活動建立功能基線與耐受度觀察。'
+      ];
+    }
+    const obs = [];
+    const n = records.length;
+    const scores = records.map(r => Number(r.metricScore) || 0);
+    const avgScore = scores.reduce((a, b) => a + b, 0) / n;
+    const minScore = Math.min(...scores);
+    const maxScore = Math.max(...scores);
+    const spread = maxScore - minScore;
+    const times = records.map(r => Number(r.timeSec) || 0).filter(t => t > 0);
+    const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length) : 0;
+    const totalErrs = records.reduce((a, r) => a + (Number(r.errs) || 0), 0);
+    const avgErrs = totalErrs / n;
+
+    if (avgTime > 0 && avgTime <= 15 && avgScore < 75 && avgErrs >= 1.5) {
+      obs.push(`• 反應節奏與抑制控制：平均單回耗時僅 ${avgTime.toFixed(1)} 秒但平均正確率 ${avgScore.toFixed(0)}%（累計錯／出界 ${totalErrs} 次），呈現「求快而忽略檢核」之衝動反應傾向（Speed-Accuracy Trade-off 偏重速度），動作前停頓與視覺掃描完整性待加強。`);
+    } else if (avgTime >= 45 && avgScore >= 85) {
+      obs.push(`• 策略審慎度與處理速度：平均單回耗時 ${avgTime.toFixed(1)} 秒、正確率達 ${avgScore.toFixed(0)}%，顯示個案採審慎自我監控策略以確保正確度，惟資訊處理與視覺動作執行速度偏慢，可逐步導入時間節奏提示。`);
+    } else if (avgScore >= 85 && avgErrs <= 0.5) {
+      obs.push(`• 任務執行穩定度：平均正確／完成度達 ${avgScore.toFixed(0)}%（平均耗時 ${avgTime.toFixed(1)} 秒），能在現行視覺鷹架下維持良好的手眼協調與指令遵循穩定度。`);
+    } else {
+      obs.push(`• 任務執行與錯誤型態：平均指標 ${avgScore.toFixed(0)}%、平均單回耗時 ${avgTime.toFixed(1)} 秒，累計出現 ${totalErrs} 次錯／出界，顯示在規則維持或精細控制上仍需口語／視覺提示輔助修正。`);
+    }
+
+    if (n >= 2) {
+      const chrono = [...records].reverse();
+      const firstScore = Number(chrono[0].metricScore) || 0;
+      const lastScore = Number(chrono[chrono.length - 1].metricScore) || 0;
+      const sessionShift = lastScore - firstScore;
+      if (spread >= 25) {
+        obs.push(`• 跨回合表現波動性：各回合表現落差達 ${spread}%（介於 ${minScore}%～${maxScore}%），反映注意力警醒度或任務難度適應呈明顯起伏，易受外在干擾或特定認知向度負荷影響。`);
+      }
+      if (sessionShift <= -12) {
+        obs.push(`• 持續性專注與疲勞效應：回合後期表現較初期下滑 ${Math.abs(sessionShift)}%（由 ${firstScore}% 降至 ${lastScore}%），臨床觀察需留意持續專注力耐受度下降或視覺／認知疲勞累積。`);
+      } else if (sessionShift >= 10) {
+        obs.push(`• 熱身與策略學習效應：隨回合推進表現提升 ${sessionShift}%（由 ${firstScore}% 進步至 ${lastScore}%），顯示個案具備良好的程序性學習能力，熟悉規則後能有效調整執行策略。`);
+      }
+    }
+
+    const vmiRecs = records.filter(r => r.sourceKey === 'ot-vmi-char-writing-history-v1' || resolveDomainLabel(r).includes('視動'));
+    if (vmiRecs.length > 0) {
+      const smoothVals = vmiRecs.map(r => Number(r.raw && r.raw.smoothness)).filter(v => isFinite(v) && v > 0);
+      const avgSmooth = smoothVals.length ? Math.round(smoothVals.reduce((a, b) => a + b, 0) / smoothVals.length) : null;
+      const vmiErrs = vmiRecs.reduce((a, r) => a + (Number(r.errs) || 0), 0);
+      const modes = Array.from(new Set(vmiRecs.map(r => (r.raw && r.raw.practiceMode) || '').filter(Boolean)));
+      const modeNames = modes.map(m => m === 'stroke_order' ? '筆順描紅' : (m === 'free_trace' ? '自由運筆' : (m === 'memory_write' ? '記憶默寫' : m))).join('、');
+      obs.push(`• 視動整合與運筆控制（${modeNames || '書寫訓練'}）：${avgSmooth !== null ? `運筆軌跡平滑度平均 ${avgSmooth}%，` : ''}共發生 ${vmiErrs} 次筆順錯誤或越界，${vmiErrs > 2 ? '提示遠端指尖微調與起筆／轉折位置之視覺邊界覺察仍待強化' : '運筆起止點與格線空間比例掌握尚穩'}。`);
+    }
+
+    const srRecs = records.filter(r => r.sourceKey === 'ot-breathing-history-v1' || resolveDomainLabel(r).includes('情緒'));
+    if (srRecs.length > 0) {
+      const avgComp = Math.round(srRecs.reduce((a, r) => a + (Number(r.metricScore) || 0), 0) / srRecs.length);
+      const deltas = srRecs.map(r => r.deltaSam).filter(v => typeof v === 'number' && !isNaN(v));
+      const avgDelta = deltas.length ? (deltas.reduce((a, b) => a + b, 0) / deltas.length) : 0;
+      obs.push(`• 感覺調節與警醒度自律：節律呼吸平均完成度 ${avgComp}%${deltas.length ? `，主觀情緒量表（SAM）平均變化 ${avgDelta >= 0 ? '+' : ''}${avgDelta.toFixed(1)} 分` : ''}，${avgDelta > 0 ? '視覺節律引導能有效協助副交感放鬆與警醒度下調' : '建議搭配語音提示或調整吸吐秒數以提升調節效益'}。`);
+    }
+
+    const cogRecs = records.filter(r => !vmiRecs.includes(r) && !srRecs.includes(r));
+    if (cogRecs.length > 0) {
+      const domains = Array.from(new Set(cogRecs.map(resolveDomainLabel))).join('、');
+      const cogAvg = Math.round(cogRecs.reduce((a, r) => a + (Number(r.metricScore) || 0), 0) / cogRecs.length);
+      obs.push(`• 認知與執行功能表現（${domains}）：平均達成率 ${cogAvg}%，${cogAvg >= 80 ? '能有效運用視覺線索進行目標搜尋與規則轉換' : '在多步驟保留或高干擾條件下易出現遺漏，需外部結構化提示'}。`);
+    }
+
+    return obs;
+  }
+
+  function buildClinicalAdvice(records, avgScore, totalErrs, samDeltas) {
+    if (!records.length) {
+      return '• 短期介入計畫 (Plan)：先選取 1～2 項符合個案年齡與 IEP 目標之活動建立基線，觀察其視覺注意力廣度、觸控操作穩定度及挫折反應。';
+    }
+    const plans = [];
+    const n = records.length;
+    const avgTime = records.reduce((s, r) => s + (Number(r.timeSec) || 0), 0) / n;
+
+    if (avgScore < 75 || totalErrs >= 4) {
+      plans.push('• 難度分級調整 (Grading Down)：目前錯／出界次數偏高或正確率未達 75%，下次訓練建議下調一級難度、放大視覺邊界／高對比提示，並導入「看一看—停 2 秒—再操作」口語自我指導策略，優先累積成功經驗。');
+    } else if (avgScore >= 90 && totalErrs === 0) {
+      plans.push('• 難度進階與類化 (Grading Up)：現行難度已達精熟標準（≥90% 且零失誤），建議進階至「挑戰」難度、加入計時或干擾項，或將策略類化至紙本抄寫／實際課堂作業檢核。');
+    } else {
+      plans.push('• 鷹架微調與策略強化：維持現行訓練強度，針對高失誤環節提供分步視覺提示，並引導個案於完成後執行自我檢核（Self-Check）。');
+    }
+
+    if (avgTime > 0 && avgTime <= 15 && avgScore < 80) {
+      plans.push('• 衝動控制介入：針對反應過快導致的粗心失誤，建議於操作前加入節拍停頓或治療師示範慢速掃描路徑，抑制衝動點擊。');
+    } else if (avgTime >= 45 && avgScore >= 85) {
+      plans.push('• 處理速度訓練：在維持正確率前提下，可逐步引入分階段時間目標或快速命名（RAN）暖身，提升自動化提取效率。');
+    }
+
+    if (samDeltas.length > 0) {
+      const avgSamDelta = samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length;
+      if (avgSamDelta > 0) {
+        plans.push('• 自我調節策略整合：節律呼吸具明確情緒穩定效益，建議固定置於高認知負荷任務前或情緒升溫徵兆出現時作為轉銜調節工具。');
+      } else if (avgSamDelta < 0) {
+        plans.push('• 調節參數修正：呼吸練習後主觀情緒分數略降，建議縮短單次循環回合數或改採較短吸吐節律，避免過度換氣或等待焦躁。');
+      }
+    }
+    return plans.join('\n');
+  }
+
+  function analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter) {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      return '• 權限狀態：尚未登入帳號，無法查閱歷次紀錄縱向分析。';
+    }
+    const ownedPool = allRecords.filter(r => isRecordOwnedByCurrentUser(r, currentOwner));
+    const scopedPool = (stuFilter && stuFilter !== '__ALL__')
+      ? ownedPool.filter(r => (r.student || '未填寫') === stuFilter)
+      : ownedPool;
+    const pool = scopedPool.length > 0 ? scopedPool : ownedPool;
+    const n = pool.length;
+
+    if (n === 0) {
+      return `• 累計追蹤統計：帳號（${currentOwner.email}）近 1 年尚無名下歷史紀錄（基線建立期）。`;
+    }
+    if (n === 1) {
+      const only = pool[0];
+      return [
+        `• 累計追蹤統計：帳號（${currentOwner.email}）近 1 年共 1 筆本人紀錄（基線建立期）。`,
+        `• 基線表現：於「${only.moduleName}」取得 ${only.metricLabel}（${only.detailText}），耗時 ${Number(only.timeSec || 0).toFixed(1)} 秒，可作為後續跨分頁縱向比較基準。`
+      ].join('\n');
+    }
+
+    const scores = pool.map(r => Number(r.metricScore) || 0);
+    const meanScore = (scores.reduce((a, b) => a + b, 0) / n).toFixed(1);
+    const maxScore = Math.max(...scores);
+    const minScore = Math.min(...scores);
+    const totalTimeAll = pool.reduce((a, r) => a + (Number(r.timeSec) || 0), 0).toFixed(1);
+    const meanTimeAll = (pool.reduce((a, r) => a + (Number(r.timeSec) || 0), 0) / n).toFixed(1);
+    const totalErrsAll = pool.reduce((a, r) => a + (Number(r.errs) || 0), 0);
+
+    const chronological = [...pool].reverse();
+    const earliest = chronological[0];
+    const latest = pool[0];
+    const scoreDeltaFromFirst = Math.round((Number(latest.metricScore) || 0) - (Number(earliest.metricScore) || 0));
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyMean = earlySlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / earlySlice.length;
+      const recentMean = recentSlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / recentSlice.length;
+      const stageDiff = recentMean - earlyMean;
+      if (stageDiff >= 5) {
+        trendDesc = `後期平均指標（${recentMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，跨次訓練成效呈穩定正向進步`;
+      } else if (stageDiff <= -5) {
+        trendDesc = `後期平均指標（${recentMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，可能受難度升階、跨模組切換或注意力疲勞影響`;
+      } else {
+        trendDesc = `前後期平均指標維持平穩（前期 ${earlyMean.toFixed(1)}% → 後期 ${recentMean.toFixed(1)}%）`;
+      }
+    } else {
+      trendDesc = `最新紀錄較首次變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%（由 ${earliest.metricScore}% 至 ${latest.metricScore}%）`;
+    }
+
+    const modStats = {};
+    pool.forEach(r => {
+      const mName = r.moduleName || '訓練模組';
+      if (!modStats[mName]) modStats[mName] = { count: 0, sumScore: 0, errs: 0 };
+      modStats[mName].count++;
+      modStats[mName].sumScore += Number(r.metricScore) || 0;
+      modStats[mName].errs += Number(r.errs) || 0;
+    });
+    const modEntries = Object.entries(modStats);
+    const modSummary = modEntries
+      .map(([mName, st]) => `${mName} ${st.count} 筆（均 ${(st.sumScore / st.count).toFixed(0)}%）`)
+      .join('、');
+
+    let strengthWeaknessNote = '';
+    if (modEntries.length >= 2) {
+      const sortedMods = [...modEntries].sort((a, b) => (b[1].sumScore / b[1].count) - (a[1].sumScore / a[1].count));
+      const bestMod = sortedMods[0];
+      const weakMod = sortedMods[sortedMods.length - 1];
+      const bestAvg = (bestMod[1].sumScore / bestMod[1].count).toFixed(0);
+      const weakAvg = (weakMod[1].sumScore / weakMod[1].count).toFixed(0);
+      strengthWeaknessNote = `• 跨模組能力剖析：相對優勢領域為「${bestMod[0]}」（均 ${bestAvg}%），較需鷹架支援之項目為「${weakMod[0]}」（均 ${weakAvg}%）。`;
+    }
+
+    const errorNote = totalErrsAll === 0
+      ? '歷次累計零明顯錯誤或出界，動作與認知控制穩定性佳。'
+      : `歷次累計錯／出界 ${totalErrsAll} 次，建議針對高失誤模組加強分步提示與動作前停頓。`;
+
+    const lines = [
+      `• 累計追蹤統計（${currentOwner.email} 近 1 年共 ${n} 筆）：平均指標 ${meanScore}%（區間 ${minScore}%～${maxScore}%），累計時長 ${totalTimeAll} 秒（平均每筆 ${meanTimeAll} 秒）。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次紀錄變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%。`,
+      `• 跨模組分佈：涵蓋 ${modSummary}。`
+    ];
+    if (strengthWeaknessNote) lines.push(strengthWeaknessNote);
+    lines.push(`• 累計失誤剖析：${errorNote}`);
+    return lines.join('\n');
+  }
+
+  function buildDailyReportData(filtered, allRecords) {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      return {
+        isAi: false,
+        plainText: '【OT 歷次紀錄已鎖定】請先點擊右上角「🔐 登入／帳號管理」登入您的帳號，僅限對應治療師帳號查閱本人紀錄。'
+      };
+    }
+
+    // 若已透過 Gemini AI 生成且目前篩選與勾選狀態未改變，優先回傳 AI 臨床分析結果
+    const currentSig = buildRecordsSignature(filtered);
+    if (aiReportCache && aiReportCache.signature === currentSig) {
+      const aiText = hubFormat === 'brief' ? aiReportCache.briefSummary : aiReportCache.detailedAnalysis;
+      if (aiText) {
+        return {
+          isAi: true,
+          model: aiReportCache.model,
+          plainText: aiText
+        };
+      }
+    }
+
+    const rangeSel = document.getElementById('hubDateRangeSelect');
+    const stuSel = document.getElementById('hubStudentFilter');
+    const rangeLabel = rangeSel && rangeSel.value === 'today' ? '今日' : (rangeSel && rangeSel.value === '7d' ? '近7日' : '近1年');
+    const stuFilter = stuSel ? stuSel.value : '__ALL__';
+    const stuText = stuFilter && stuFilter !== '__ALL__' ? `個案:${stuFilter}` : '';
+    const uniqueMods = Array.from(new Set(filtered.map(r => r.moduleName)));
+    const avgScore = filtered.length ? Math.round(filtered.reduce((s, r) => s + r.metricScore, 0) / filtered.length) : 0;
+    const totalTimeSec = filtered.reduce((s, r) => s + r.timeSec, 0).toFixed(1);
+    const totalErrs = filtered.reduce((s, r) => s + r.errs, 0);
+    const samDeltas = filtered.map(r => r.deltaSam).filter(v => typeof v === 'number' && !isNaN(v));
+
+    const clinicalObsLines = extractBehavioralObservations(filtered);
+    const detailAdvice = buildClinicalAdvice(filtered, avgScore, totalErrs, samDeltas);
+
+    if (hubFormat === 'brief') {
+      const todayIso = new Date().toISOString().split('T')[0];
+      const caseTitle = (stuFilter && stuFilter !== '__ALL__')
+        ? stuFilter
+        : (uniqueMods.length && new Set(filtered.map(r => r.student || '未填寫')).size === 1
+            ? (filtered[0].student || '未填寫')
+            : '名下全部個案');
+      const headerLine = `${todayIso} OT 訓練整合紀錄（${caseTitle}）`;
+
+      if (!filtered.length) {
+        return { isAi: false, plainText: `${headerLine}\n\n${rangeLabel}尚無訓練紀錄，建議先選取適齡模組建立功能基線與耐受度觀察。` };
+      }
+
+      const modMap = new Map();
+      filtered.forEach(r => {
+        const mName = r.moduleName || '訓練模組';
+        if (!modMap.has(mName)) modMap.set(mName, { count: 0, sum: 0 });
+        const entry = modMap.get(mName);
+        entry.count += 1;
+        entry.sum += Number(r.metricScore) || 0;
+      });
+      const modParts = Array.from(modMap.entries()).map(([mName, st]) => `${mName}（均 ${Math.round(st.sum / st.count)}%）`);
+      let modStr = '';
+      if (modParts.length === 1) {
+        modStr = modParts[0];
+      } else if (modParts.length === 2) {
+        modStr = `${modParts[0]}及${modParts[1]}`;
+      } else {
+        modStr = `${modParts.slice(0, -1).join('、')}及${modParts[modParts.length - 1]}`;
+      }
+
+      const scores = filtered.map(r => Number(r.metricScore) || 0);
+      const minScore = Math.min(...scores);
+      const maxScore = Math.max(...scores);
+      const rangeStr = minScore === maxScore ? `${avgScore}%` : `${minScore}%–${maxScore}%`;
+      const errStr = totalErrs === 0 ? '零明顯失誤' : `累計錯／出界 ${totalErrs} 次`;
+
+      const chrono = [...filtered].reverse();
+      let progressPart = '';
+      let adaptClause = '';
+      if (chrono.length >= 2) {
+        const firstScore = Number(chrono[0].metricScore) || 0;
+        const lastScore = Number(chrono[chrono.length - 1].metricScore) || 0;
+        const roundShift = Math.round(lastScore - firstScore);
+
+        const half = Math.max(1, Math.floor(chrono.length / 2));
+        const earlySlice = chrono.slice(0, half);
+        const lateSlice = chrono.slice(chrono.length - half);
+        const earlyMean = earlySlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / earlySlice.length;
+        const lateMean = lateSlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / lateSlice.length;
+        const stageDiff = lateMean - earlyMean;
+
+        if (roundShift > 0) {
+          progressPart = `隨回合推進表現提升 ${roundShift}%，`;
+        } else if (roundShift < 0) {
+          progressPart = `隨回合推進表現變動 ${roundShift}%，`;
+        } else {
+          progressPart = '各回合表現維持穩定，';
+        }
+
+        if (stageDiff > 0.5) {
+          progressPart += `後期平均（${lateMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）進步 ${stageDiff.toFixed(1)}%，`;
+          adaptClause = '顯示具良好學習適應力';
+        } else if (stageDiff < -0.5) {
+          progressPart += `後期平均（${lateMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，`;
+          adaptClause = '顯示後期專注耐受度略降';
+        } else {
+          progressPart += `前後期平均維持於 ${lateMean.toFixed(1)}%，`;
+          adaptClause = '顯示整體執行節奏平穩';
+        }
+      } else {
+        adaptClause = avgScore >= 80 ? '顯示任務規則理解與執行穩定' : '顯示初步熟悉規則仍需視覺引導';
+      }
+
+      let caveatClause = '';
+      if (minScore < 75 || totalErrs > 0) {
+        caveatClause = '，惟高干擾下仍易遺漏';
+      } else if (avgScore >= 90 && totalErrs === 0) {
+        caveatClause = '，高干擾下亦能精準完成';
+      }
+
+      let adviceSentence = '建議維持現有訓練強度，針對較弱項目提供分步視覺提示並引導自我檢核。';
+      const avgTime = filtered.reduce((s, r) => s + r.timeSec, 0) / filtered.length;
+      if (avgTime > 0 && avgTime <= 15 && avgScore < 75) {
+        adviceSentence = '建議維持現有訓練強度，於操作前加入停頓提示以抑制求快衝動，並引導自我檢核。';
+      } else if (avgScore >= 90 && totalErrs === 0) {
+        adviceSentence = '建議逐步調升任務難度與干擾強度，並將檢核策略類化至日常課堂作業。';
+      } else if (avgScore < 70 && totalErrs >= 4) {
+        adviceSentence = '建議適度下調難度分級，針對較弱項目提供分步視覺提示並引導自我檢核。';
+      }
+
+      const bodyParagraph = `${rangeLabel}共 ${filtered.length} 筆紀錄，涵蓋 ${modStr}，平均指標 ${avgScore}%（區間 ${rangeStr}），${errStr}。${progressPart}${adaptClause}${caveatClause}。${adviceSentence}`;
+      return {
+        isAi: false,
+        plainText: `${headerLine}\n\n${bodyParagraph}`
+      };
+    }
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const selectionNote = useSelectedRecordsForReport ? ` ｜ 指定勾選（${filtered.length} 筆）` : '';
+    const scopeLine = `建立治療師：${currentOwner.name || currentOwner.email}（${currentOwner.email}） ｜ ${rangeLabel}紀錄${stuText ? ` ｜ ${stuText}` : ' ｜ 名下全部個案'}${selectionNote} ｜ 涵蓋 ${uniqueMods.length} 項模組`;
+    let perfLine = '';
+    if (!filtered.length) {
+      perfLine = `• 客觀數據摘要 (Objective)：目前「${rangeLabel}」篩選條件下尚無您本人的已完成訓練紀錄，可先進行 1～2 項訓練建立當日基線。`;
+    } else {
+      const sampleDetails = filtered.slice(0, 5).map(r => `${r.moduleName}（${r.metricLabel}，${r.detailText}）`).join('；');
+      const samNote = samDeltas.length > 0
+        ? `；節律呼吸主觀情緒平均變化 ${((samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length) >= 0 ? '+' : '')}${(samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length).toFixed(1)} 分`
+        : '';
+      perfLine = `• 客觀數據摘要 (Objective)：共 ${filtered.length} 筆紀錄，平均指標 ${avgScore}%，累計訓練時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計錯／出界 ${totalErrs} 次` : '，整體操作流暢無明顯失誤'}${samNote}。\n• 活動細項實錄：${sampleDetails}。`;
+    }
+
+    const longitudinalBlock = analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter);
+    const detailText = [
+      '【OT 全站跨分頁歷次紀錄整合日報】',
+      `日期：${todayStr} ｜ ${scopeLine}`,
+      perfLine,
+      '---',
+      '【動態行為與臨床觀察 (Clinical Observations)】',
+      clinicalObsLines.join('\n'),
+      '---',
+      '【跨分頁歷次紀錄縱向分析 (Longitudinal Tracking)】',
+      longitudinalBlock,
+      '---',
+      '【臨床評估與後續介入計畫 (Assessment & Plan)】',
+      detailAdvice
+    ].join('\n');
+
+    return {
+      isAi: false,
+      plainText: detailText
+    };
+  }
+
+  function onHubFilterChanged() {
+    aiReportCache = null;
+    refreshDailyHub();
+  }
+
+  function toggleSelectRecord(key, checked) {
+    if (checked) selectedRecordKeys.add(key);
+    else selectedRecordKeys.delete(key);
+    if (useSelectedRecordsForReport && selectedRecordKeys.size === 0) {
+      useSelectedRecordsForReport = false;
+    }
+    updateSelectedCountLabel();
+    if (useSelectedRecordsForReport) refreshDailyHub();
+  }
+
+  function toggleSelectAllHub(checked) {
+    selectedRecordKeys.clear();
+    if (checked) {
+      currentFilteredRecords.forEach(r => selectedRecordKeys.add(getRecordUniqueKey(r)));
+    } else {
+      useSelectedRecordsForReport = false;
+    }
+    renderHubTable(currentFilteredRecords);
+    if (useSelectedRecordsForReport) refreshDailyHub();
+  }
+
+  function generateReportFromSelected() {
+    if (!selectedRecordKeys.size) {
+      showToast('請先在下方明細列表勾選至少 1 筆訓練紀錄');
+      return;
+    }
+    useSelectedRecordsForReport = true;
+    refreshDailyHub();
+    const box = document.getElementById('dailyReportText');
+    if (box) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    showToast(`已根據勾選的 ${selectedRecordKeys.size} 筆紀錄產出整合日報`);
+  }
+
+  function clearSelectedReportScope() {
+    useSelectedRecordsForReport = false;
+    refreshDailyHub();
+    showToast('已恢復為統計目前篩選全部紀錄');
+  }
+
+  function updateSelectedCountLabel() {
+    const lbl = document.getElementById('hubSelectedCount');
+    if (lbl) lbl.textContent = `已選 ${selectedRecordKeys.size} 筆`;
+    const allCb = document.getElementById('hubSelectAllCb');
+    if (allCb) {
+      allCb.checked = currentFilteredRecords.length > 0 && currentFilteredRecords.every(r => selectedRecordKeys.has(getRecordUniqueKey(r)));
+    }
+  }
+
+  async function removeRecordsFromStorageAndCloud(targetRecords) {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      showToast('請先登入帳號');
+      return;
+    }
+    const ownedTargets = (targetRecords || []).filter(r => isRecordOwnedByCurrentUser(r, currentOwner));
+    if (!ownedTargets.length) return;
+    const recordIds = ownedTargets.map(r => r.recordId).filter(Boolean);
+    const matchItems = ownedTargets.map(r => ({
+      ts: r.ts,
+      moduleKey: r.moduleKey || r.sourceKey,
+      student: r.student || '',
+      ownerId: currentOwner.ownerId
+    }));
+    const allKeys = getAllHistoryStorageKeys();
+    allKeys.forEach(k => {
+      const arr = safeReadArray(k);
+      if (!arr.length) return;
+      const kept = arr.filter(item => {
+        if (!isRecordOwnedByCurrentUser(item, currentOwner)) return true;
+        const itemTs = extractTimestamp(item);
+        const itemStu = String((item && item.student) || '').trim();
+        const isHit = ownedTargets.some(t => {
+          const sameKey = !t.sourceKey || t.sourceKey === k;
+          const tsMatch = itemTs > 0 && Math.abs(itemTs - t.ts) <= 1500;
+          const stuMatch = itemStu === (t.student || '').trim();
+          return sameKey && tsMatch && stuMatch;
+        });
+        return !isHit;
+      });
+      if (kept.length !== arr.length) {
+        try {
+          localStorage.setItem(k, JSON.stringify(kept));
+        } catch (e) {}
+      }
+    });
+
+    if (getGasUrl() && getAuthSession()) {
+      try {
+        await callGasApi({ action: 'deleteRecords', recordIds, matchItems, ownerId: currentOwner.ownerId });
+      } catch (err) {
+        showToast('雲端刪除同步提示：' + err.message);
+      }
+    }
+    ownedTargets.forEach(r => selectedRecordKeys.delete(getRecordUniqueKey(r)));
+    aiReportCache = null;
+    refreshDailyHub();
+  }
+
+  async function deleteSingleRecordByKey(key) {
+    const hit = currentFilteredRecords.find(r => getRecordUniqueKey(r) === key);
+    if (!hit) return;
+    await removeRecordsFromStorageAndCloud([hit]);
+    showToast('已刪除該筆紀錄');
+  }
+
+  async function deleteSelectedHubRecords() {
+    if (!selectedRecordKeys.size) {
+      showToast('請先勾選欲刪除的紀錄');
+      return;
+    }
+    const targets = currentFilteredRecords.filter(r => selectedRecordKeys.has(getRecordUniqueKey(r)));
+    if (!targets.length) return;
+    await removeRecordsFromStorageAndCloud(targets);
+    showToast(`已一鍵刪除 ${targets.length} 筆勾選紀錄`);
+  }
+
+  async function deleteLowEffortRecords() {
+    const lowTargets = currentFilteredRecords.filter(r => Number(r.metricScore) < 60);
+    if (!lowTargets.length) {
+      showToast('目前顯示紀錄中沒有完成度／準確率低於 60% 的紀錄');
+      return;
+    }
+    await removeRecordsFromStorageAndCloud(lowTargets);
+    showToast(`已一鍵刪除 ${lowTargets.length} 筆未認真完成（<60%）紀錄`);
+  }
+
+  function renderHubTable(filtered) {
+    const tbl = document.getElementById('hubRecordsTable');
+    if (!tbl) return;
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      tbl.innerHTML = '<tbody><tr><td style="padding:14px;color:var(--danger);font-weight:700;">🔒 請先登入對應治療師帳號查閱歷次紀錄（未登入時不顯示任何歷次紀錄）</td></tr></tbody>';
+      updateSelectedCountLabel();
+      return;
+    }
+    if (!filtered.length) {
+      tbl.innerHTML = `<tbody><tr><td style="padding:14px;color:var(--muted);">帳號（${escapeHtml(currentOwner.email)}）於目前篩選區間無本人紀錄</td></tr></tbody>`;
+      updateSelectedCountLabel();
+      return;
+    }
+    const rows = filtered.slice(0, 30).map(r => {
+      const d = new Date(r.ts);
+      const ds = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const uKey = getRecordUniqueKey(r);
+      const checked = selectedRecordKeys.has(uKey) ? ' checked' : '';
+      return `<tr>
+        <td><input type="checkbox" class="hub-row-cb"${checked} onchange="toggleSelectRecord('${escapeHtml(uKey)}', this.checked)" /></td>
+        <td>${ds}</td>
+        <td>${escapeHtml(r.student || '未填寫')}</td>
+        <td>${escapeHtml(r.moduleName)}</td>
+        <td><strong>${escapeHtml(r.metricLabel)}</strong></td>
+        <td>${escapeHtml(r.detailText)}</td>
+        <td>${r.timeSec}s</td>
+        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteSingleRecordByKey('${escapeHtml(uKey)}')">刪除</button></td>
+      </tr>`;
+    }).join('');
+
+    tbl.innerHTML = `<thead><tr>
+      <th style="width:32px;">選</th><th>時間</th><th>個案</th><th>模組</th><th>核心指標</th><th>細項</th><th>時長</th><th>操作</th>
+    </tr></thead><tbody>${rows}</tbody>`;
+    updateSelectedCountLabel();
+  }
+
+  function refreshDailyHub() {
+    const currentOwner = getCurrentOwnerIdentity();
+    const allRecords = collectAllCrossPageRecords();
+    syncStudentFilterOptions(allRecords);
+    const filtered = filterRecordsByControls(allRecords);
+    currentFilteredRecords = filtered;
+
+    const validKeys = new Set(filtered.map(r => getRecordUniqueKey(r)));
+    Array.from(selectedRecordKeys).forEach(k => {
+      if (!validKeys.has(k)) selectedRecordKeys.delete(k);
+    });
+    if (useSelectedRecordsForReport && selectedRecordKeys.size === 0) {
+      useSelectedRecordsForReport = false;
+    }
+
+    const reportRecords = useSelectedRecordsForReport
+      ? filtered.filter(r => selectedRecordKeys.has(getRecordUniqueKey(r)))
+      : filtered;
+
+    updateOwnerScopeBanner(currentOwner, allRecords.length);
+
+    const uniqueMods = new Set(reportRecords.map(r => r.moduleName));
+    const avgScore = reportRecords.length ? Math.round(reportRecords.reduce((s, r) => s + r.metricScore, 0) / reportRecords.length) + '%' : '—';
+    const totalTimeSec = reportRecords.reduce((s, r) => s + r.timeSec, 0).toFixed(1) + 's';
+
+    const elTotal = document.getElementById('hubTotalSessions');
+    const elMods = document.getElementById('hubModuleCount');
+    const elAvg = document.getElementById('hubAvgAcc');
+    const elTime = document.getElementById('hubTotalTime');
+    if (elTotal) elTotal.textContent = reportRecords.length;
+    if (elMods) elMods.textContent = uniqueMods.size;
+    if (elAvg) elAvg.textContent = avgScore;
+    if (elTime) elTime.textContent = totalTimeSec;
+
+    const scopeTag = document.getElementById('hubReportScopeTag');
+    const btnClearScope = document.getElementById('btnClearReportScope');
+    if (scopeTag) {
+      if (useSelectedRecordsForReport) {
+        scopeTag.textContent = `✅ 統計範圍：已勾選紀錄（${reportRecords.length} / ${filtered.length} 筆）`;
+        scopeTag.style.background = '#dcfce7';
+        scopeTag.style.color = '#166534';
+      } else {
+        scopeTag.textContent = `📌 統計範圍：目前篩選全部（${filtered.length} 筆）`;
+        scopeTag.style.background = '#e0f2fe';
+        scopeTag.style.color = '#0369a1';
+      }
+    }
+    if (btnClearScope) {
+      btnClearScope.style.display = useSelectedRecordsForReport ? 'inline-flex' : 'none';
+    }
+
+    const isBrief = hubFormat === 'brief';
+    const btnB = document.getElementById('btnHubBrief');
+    const btnD = document.getElementById('btnHubDetail');
+    if (btnB) btnB.classList.toggle('active', isBrief);
+    if (btnD) btnD.classList.toggle('active', !isBrief);
+
+    const reportData = buildDailyReportData(reportRecords, allRecords);
+    const box = document.getElementById('dailyReportText');
+    const aiBadge = document.getElementById('hubAiSourceBadge');
+    if (box) {
+      box.textContent = reportData.plainText;
+      box.dataset.plainText = reportData.plainText;
+      box.classList.toggle('ai-generated', Boolean(reportData.isAi));
+    }
+    if (aiBadge) {
+      if (reportData.isAi) {
+        aiBadge.textContent = `✨ Gemini AI 生成 (${reportData.model || 'gemini-2.5-flash'})`;
+        aiBadge.style.background = '#ede9fe';
+        aiBadge.style.color = '#5b21b6';
+      } else {
+        aiBadge.textContent = '⚙️ 本機臨床規則分析';
+        aiBadge.style.background = '#f1f5f9';
+        aiBadge.style.color = '#475569';
+      }
+    }
+
+    const meta = document.getElementById('hubCharMeta');
+    if (meta) {
+      const len = reportData.plainText.length;
+      if (isBrief) {
+        meta.textContent = `字數：${len} 字`;
+        meta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
+      } else {
+        meta.textContent = `字數：${len} 字（帳號隔離分析）`;
+        meta.classList.remove('over-limit');
+      }
+    }
+
+    renderHubTable(filtered);
+  }
+
+  function switchHubFormat(fmt) {
+    if (fmt !== 'brief' && fmt !== 'detail') return;
+    hubFormat = fmt;
+    refreshDailyHub();
+  }
+
+  function toggleHubDetailRows() {
+    showHubTable = !showHubTable;
+    const wrap = document.getElementById('hubRecordsTableWrap');
+    const btn = document.getElementById('btnToggleHubTable');
+    if (wrap) wrap.style.display = showHubTable ? 'block' : 'none';
+    if (btn) btn.textContent = showHubTable ? '🙈 收合明細列表' : '👁️ 展開明細列表';
+  }
+
+  function copyDailyReport() {
+    const box = document.getElementById('dailyReportText');
+    if (!box) return;
+    const txt = box.dataset.plainText || box.textContent;
+    const label = hubFormat === 'brief' ? '精簡摘要' : '完整分析';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(
+        () => showToast(`已複製整合日報（${label}）至剪貼簿`),
+        () => fallbackCopyHub(txt, label)
+      );
+    } else {
+      fallbackCopyHub(txt, label);
+    }
+  }
+
+  function fallbackCopyHub(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(`已複製整合日報（${label}）`);
+    } catch (e) {
+      showToast('複製失敗，請手動選取');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function toggleStudentMode() {
+    const isStudent = document.body.classList.toggle('student-mode');
+    const btn = document.getElementById('modeToggleBtn');
+    const sub = document.getElementById('heroSubtitle');
+    if (isStudent) {
+      btn.textContent = '🩺 治療師模式';
+      sub.textContent = '點選你想玩的挑戰遊戲吧！';
+      showToast('已切換為學生互動模式');
+    } else {
+      btn.textContent = '🧒 學生模式';
+      sub.textContent = '依臨床參考架構（Frame of Reference）與訓練目標分類，支援難度分級與平板觸控操作';
+    }
+  }
+
+  function renderCategoryPills() {
+    const container = document.getElementById('categoryPillsContainer');
+    const allPill = `<button type="button" class="cat-pill ${selectedCategory === 'all' ? 'active' : ''}" onclick="setCategoryFilter('all')">🌟 全部訓練目標 <span class="cat-count">${ACTIVITIES.length}</span></button>`;
+    const catPills = CATEGORIES.map(cat => {
+      const count = ACTIVITIES.filter(a => a.category === cat.id).length;
+      return `<button type="button" class="cat-pill ${selectedCategory === cat.id ? 'active' : ''}" onclick="setCategoryFilter('${cat.id}')">${cat.icon} ${cat.shortName} <span class="cat-count">${count}</span></button>`;
+    }).join('');
+    container.innerHTML = allPill + catPills;
+  }
+
+  function setCategoryFilter(catId) {
+    selectedCategory = catId;
+    document.getElementById('sessionGoalSelect').value = catId;
+    renderCategoryPills();
+    renderActivities();
+  }
+
+  function quickFilterByGoal(catId) {
+    setCategoryFilter(catId || 'all');
+  }
+
+  function setAgeFilter(ageKey, btnEl) {
+    selectedAge = ageKey;
+    document.querySelectorAll('.age-pill').forEach(p => p.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+    renderActivities();
+  }
+
+  function resetAllFilters() {
+    selectedCategory = 'all';
+    selectedAge = 'all';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('sessionGoalSelect').value = 'all';
+    document.querySelectorAll('.age-pill').forEach(p => p.classList.toggle('active', p.dataset.age === 'all'));
+    renderCategoryPills();
+    renderActivities();
+  }
+
+  function getFilteredActivities() {
+    const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+    return ACTIVITIES.filter(act => {
+      const matchCat = selectedCategory === 'all' || act.category === selectedCategory;
+      const matchAge = selectedAge === 'all' || act.ages.includes(selectedAge);
+      const matchKw = !keyword ||
+        act.title.toLowerCase().includes(keyword) ||
+        act.desc.toLowerCase().includes(keyword) ||
+        (act.forRef && act.forRef.toLowerCase().includes(keyword)) ||
+        act.skills.some(s => s.toLowerCase().includes(keyword));
+      return matchCat && matchAge && matchKw;
+    });
+  }
+
+  function renderActivities() {
+    const filtered = getFilteredActivities();
+    const container = document.getElementById('activitiesContainer');
+    document.getElementById('totalActivityCount').textContent = ACTIVITIES.length;
+    document.getElementById('filterResultHint').textContent = `符合條件：共 ${filtered.length} 項活動`;
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty-state"><div style="font-size:32px;margin-bottom:8px;">🔍</div><h3>找不到符合目前篩選條件的訓練活動</h3><button type="button" class="btn btn-primary" style="margin-top:12px;" onclick="resetAllFilters()">顯示全部訓練活動</button></div>`;
+      return;
+    }
+
+    const catsToShow = selectedCategory === 'all' ? CATEGORIES : CATEGORIES.filter(c => c.id === selectedCategory);
+    container.innerHTML = catsToShow.map(cat => {
+      const items = filtered.filter(a => a.category === cat.id);
+      if (!items.length) return '';
+      const cardsHtml = items.map(act => {
+        const inQueue = playlist.some(p => p.id === act.id);
+        return `<article class="activity-card">
+          <div>
+            <div class="card-top">
+              <div class="activity-icon ${cat.themeClass}">${act.icon}</div>
+              <div class="badges-right">
+                <span class="domain-badge ${cat.themeClass}">${cat.shortName}</span>
+                <span class="age-badge clinician-only">${act.ageLabel}</span>
+                ${act.forRef ? `<span class="for-badge clinician-only">${act.forRef}</span>` : ''}
+              </div>
+            </div>
+            <h3 class="card-title">${act.title}</h3>
+            <p class="card-desc">${act.desc}</p>
+            <div class="clinical-tags clinician-only">${act.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}</div>
+          </div>
+          <div class="card-footer">
+            <button type="button" class="btn btn-primary btn-launch" onclick="openLaunchModal('${act.id}')">▶ 開始訓練</button>
+            <button type="button" class="btn ${inQueue ? 'btn-accent' : 'btn-outline'} clinician-only" onclick="togglePlaylistItem('${act.id}')">${inQueue ? '✓ 已排程' : '+ 排程'}</button>
+          </div>
+        </article>`;
+      }).join('');
+
+      return `<section class="category-group" id="cat-${cat.id}">
+        <div class="group-header">
+          <h2 class="group-title">${cat.icon} ${cat.name}</h2>
+          <span class="group-desc clinician-only">${cat.desc}</span>
+        </div>
+        <div class="cards-grid">${cardsHtml}</div>
+      </section>`;
+    }).join('');
+  }
+
+  function togglePlaylistItem(actId) {
+    const idx = playlist.findIndex(p => p.id === actId);
+    if (idx >= 0) playlist.splice(idx, 1);
+    else {
+      const act = ACTIVITIES.find(a => a.id === actId);
+      if (act) playlist.push(act);
+    }
+    renderPlaylistBar();
+    renderActivities();
+  }
+
+  function clearPlaylist() {
+    playlist = [];
+    renderPlaylistBar();
+    renderActivities();
+  }
+
+  function renderPlaylistBar() {
+    const bar = document.getElementById('playlistBar');
+    const itemsBox = document.getElementById('playlistItemsContainer');
+    if (!playlist.length) {
+      bar.classList.remove('visible');
+      return;
+    }
+    bar.classList.add('visible');
+    const chips = playlist.map((item, i) =>
+      `<span class="playlist-chip"><strong>${i + 1}.</strong> ${item.icon} ${item.title}<button type="button" onclick="togglePlaylistItem('${item.id}')">✕</button></span>`
+    ).join('');
+    itemsBox.innerHTML = `<span style="font-size:13px;font-weight:700;">📋 今日排程 (${playlist.length})：</span>` + chips;
+  }
+
+  function launchFirstInPlaylist() {
+    if (playlist.length > 0) openLaunchModal(playlist[0].id);
+  }
+
+  function openLaunchModal(actId) {
+    const act = ACTIVITIES.find(a => a.id === actId);
+    if (!act) return;
+    pendingLaunchActivity = act;
+    document.getElementById('modalActivityTitle').textContent = `${act.icon} ${act.title}`;
+    const forHtml = act.forRef ? `<div style="margin-bottom:6px;"><strong>參考架構 (FOR)：</strong>${act.forRef}</div>` : '';
+    document.getElementById('modalClinicalRationale').innerHTML = `${forHtml}<strong>臨床介入機轉：</strong>${act.rationale}`;
+    document.getElementById('modalTargetFile').value = act.file;
+    document.getElementById('launchModal').classList.add('open');
+  }
+
+  function closeLaunchModal() {
+    document.getElementById('launchModal').classList.remove('open');
+    pendingLaunchActivity = null;
+  }
+
+  function confirmLaunchActivity() {
+    if (!pendingLaunchActivity) return;
+    const diff = document.getElementById('modalDifficulty').value;
+    const timer = document.getElementById('modalTimerMode').value;
+    const student = document.getElementById('studentTagInput').value.trim();
+    const owner = getCurrentOwnerIdentity();
+
+    if (owner) {
+      try {
+        localStorage.setItem(ACTIVE_STUDENT_KEY, student || '');
+        localStorage.setItem('ot-active-owner-v1', JSON.stringify({ ownerId: owner.ownerId, email: owner.email, name: owner.name }));
+      } catch (e) {}
+      if (student) {
+        const sk = getScopedActiveStudentKey(owner);
+        if (sk) {
+          try {
+            localStorage.setItem(sk, student);
+          } catch (e) {}
+        }
+      }
+    }
+
+    const params = new URLSearchParams();
+    params.set('diff', diff);
+    params.set('mode', timer);
+    if (student) params.set('student', student);
+    if (owner) {
+      params.set('ownerId', owner.ownerId);
+      params.set('therapist', owner.email);
+    }
+
+    const targetUrl = `${pendingLaunchActivity.file}?${params.toString()}`;
+    closeLaunchModal();
+    window.location.href = targetUrl;
+  }
+
+  function onStudentTagChange() {
+    const owner = getCurrentOwnerIdentity();
+    const val = document.getElementById('studentTagInput').value.trim();
+    if (owner) {
+      const sk = getScopedActiveStudentKey(owner);
+      if (sk) {
+        try {
+          localStorage.setItem(sk, val);
+        } catch (e) {}
+      }
+    }
+    const sel = document.getElementById('hubStudentFilter');
+    if (owner && val && sel && Array.from(sel.options).some(o => o.value === val)) {
+      sel.value = val;
+    }
+    const btnDeleteCase = document.getElementById('btnDeleteCase');
+    if (btnDeleteCase) btnDeleteCase.disabled = !val || !owner;
+    aiReportCache = null;
+    refreshDailyHub();
+  }
+
+  function scrollToDailyHub() {
+    const sec = document.getElementById('dailyHubSection');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    renderAuthUI();
+    renderCaseDropdown();
+    renderCategoryPills();
+    renderActivities();
+    syncAllRecordsNow();
+  });
+
+  window.addEventListener('focus', () => {
+    renderAuthUI();
+    renderCaseDropdown();
+    refreshDailyHub();
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    renderAuthUI();
+    renderCaseDropdown();
+    if (e.persisted) {
+      syncAllRecordsNow();
+    } else {
+      refreshDailyHub();
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (!e || !e.key || e.key.startsWith('ot-')) {
+      renderCaseDropdown();
+      refreshDailyHub();
+    }
+  });
+</script>
+
+</body>
+</html>
