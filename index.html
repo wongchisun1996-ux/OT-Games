@@ -356,6 +356,31 @@
     }
     .daily-hub-title { font-size: 18px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
     .daily-hub-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .owner-scope-banner {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 9px 14px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .owner-scope-banner.strict-isolated {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      border-left-color: var(--success);
+    }
+    .owner-scope-banner.unauth-warn {
+      background: #fef2f2;
+      border-color: #fecaca;
+      border-left-color: var(--danger);
+    }
     .daily-hub-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .hub-summary-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .hub-kpi {
@@ -563,7 +588,7 @@
       <span>OT 臨床治療介入互動平台</span>
     </a>
     <div class="nav-controls">
-      <span class="auth-badge" id="authStatusBadge">未登入（本機模式）</span>
+      <span class="auth-badge" id="authStatusBadge">未登入（已鎖定歷次紀錄）</span>
       <button type="button" class="btn btn-primary btn-sm" id="btnOpenAuthModal" onclick="openAuthModal()">🔐 登入／帳號管理</button>
       <button type="button" class="btn btn-outline btn-sm" onclick="openChangePasswordModal()">🔑 修改密碼</button>
       <button type="button" class="btn btn-indigo btn-sm clinician-only" onclick="scrollToDailyHub()">📊 整合日報</button>
@@ -633,12 +658,17 @@
       <div class="daily-hub-header">
         <div>
           <h2 class="daily-hub-title">📋 全站跨分頁歷次紀錄整合日報</h2>
-          <p class="daily-hub-sub">自動彙整各分頁歷次紀錄（自動剔除逾 1 年紀錄），提供簡短版（≤150 字）與詳細版（含歷次縱向分析與建議）</p>
+          <p class="daily-hub-sub">嚴格依登入帳號隔離查閱：僅限對應治療師帳號可查閱其本人建立之歷次紀錄（如治療師 A 僅查閱治療師 A 之紀錄，治療師 B 不可查閱）</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" onclick="syncAllRecordsNow()">🔄 同步並重整</button>
           <button type="button" class="btn btn-primary btn-sm" onclick="copyDailyReport()">📋 複製日報</button>
         </div>
+      </div>
+
+      <div class="owner-scope-banner" id="ownerScopeBanner">
+        <span id="ownerScopeText">🔒 帳號隔離查閱狀態檢查中...</span>
+        <span id="ownerScopeBadge" class="auth-badge" style="background:#e2e8f0;color:#0f172a;">帳號隔離模式</span>
       </div>
 
       <div class="daily-hub-controls">
@@ -651,7 +681,7 @@
 
         <label style="font-size:12.5px;font-weight:700;">個案篩選：</label>
         <select id="hubStudentFilter" class="session-input" onchange="refreshDailyHub()">
-          <option value="__ALL__">全部個案／未填寫</option>
+          <option value="__ALL__">名下全部個案／未填寫</option>
         </select>
 
         <button type="button" class="btn btn-secondary btn-sm" onclick="toggleHubDetailRows()" id="btnToggleHubTable">🙈 收合明細列表</button>
@@ -762,7 +792,7 @@
       <div class="modal-body">
         <div class="modal-field">
           <label for="newCaseName">個案代號／姓名 *</label>
-          <input type="text" id="newCaseName" placeholder="例如：S01 或 王小明" />
+          <input type="text" id="newCaseName" placeholder="例如：C、F、G 或 王小明" />
         </div>
         <div class="modal-field">
           <label for="newCaseNote">年級／訓練重點備註（選填）</label>
@@ -798,7 +828,7 @@
             <input type="password" id="loginPasswordInput" placeholder="請輸入密碼" />
           </div>
           <div class="modal-actions" style="justify-content:space-between;">
-            <span style="font-size:11.5px;color:var(--muted);">初始管理員：wongchisun1996@gmail.com</span>
+            <span style="font-size:11.5px;color:var(--muted);">初始帳號：wongchisun1996@gmail.com</span>
             <button type="button" class="btn btn-primary" onclick="submitLogin()">登入</button>
           </div>
         </div>
@@ -814,19 +844,19 @@
         </div>
 
         <div id="adminUserPanel" style="display:none;border-top:1px solid var(--border);padding-top:14px;margin-top:8px;">
-          <label style="display:block;font-size:13px;font-weight:800;margin-bottom:8px;">👑 管理員專用：新增治療師／管理員帳號</label>
+          <label style="display:block;font-size:13px;font-weight:800;margin-bottom:8px;">👑 管理員專用：新增治療師帳號</label>
           <div class="modal-field">
-            <input type="email" id="newUserEmail" placeholder="新帳號 Email" />
+            <input type="email" id="newUserEmail" placeholder="新帳號 Email（如：therapistA@example.com）" />
           </div>
           <div class="modal-field">
-            <input type="text" id="newUserName" placeholder="治療師姓名／稱呼" />
+            <input type="text" id="newUserName" placeholder="治療師姓名／稱呼（如：治療師 A）" />
           </div>
           <div class="modal-field">
             <input type="password" id="newUserPass" placeholder="設定密碼（至少 6 碼）" />
           </div>
           <div class="modal-field">
             <select id="newUserRole">
-              <option value="user">治療師帳號 (user)</option>
+              <option value="user">治療師帳號 (user — 僅查閱本人紀錄)</option>
               <option value="admin">管理員帳號 (admin)</option>
             </select>
           </div>
@@ -948,8 +978,48 @@
       .replace(/"/g, '&quot;');
   }
 
+  function normalizeOwnerId(val) {
+    return String(val || '').trim().toLowerCase();
+  }
+
+  function getCurrentOwnerIdentity() {
+    const session = getAuthSession();
+    if (!session || !session.user) return null;
+    const email = normalizeOwnerId(session.user.email);
+    const id = normalizeOwnerId(session.user.id || session.user.uid || session.user.userId || email);
+    return {
+      ownerId: id || email,
+      email: email,
+      name: String(session.user.name || session.user.email || '').trim(),
+      role: String(session.user.role || 'user').trim().toLowerCase()
+    };
+  }
+
+  function isRecordOwnedByCurrentUser(rawOrNorm, currentOwner) {
+    if (!currentOwner || !currentOwner.ownerId) return false;
+    const src = (rawOrNorm && typeof rawOrNorm.raw === 'object' && rawOrNorm.raw) ? rawOrNorm.raw : rawOrNorm;
+    if (!src || typeof src !== 'object') return false;
+
+    const ownerCandidates = [
+      src.ownerId,
+      src.owner_id,
+      src.therapistId,
+      src.therapist_id,
+      src.createdBy,
+      src.created_by,
+      src.userEmail,
+      src.ownerEmail,
+      rawOrNorm.ownerId,
+      rawOrNorm.ownerEmail
+    ].map(normalizeOwnerId).filter(Boolean);
+
+    if (!ownerCandidates.length) return false;
+    return ownerCandidates.includes(currentOwner.ownerId) ||
+      (currentOwner.email && ownerCandidates.includes(currentOwner.email));
+  }
+
   function getRecordUniqueKey(r) {
-    return `${r.sourceKey || ''}::${r.ts}::${r.rawIndex ?? ''}::${r.student || ''}`;
+    return `${r.ownerId || ''}::${r.sourceKey || ''}::${r.ts}::${r.rawIndex ?? ''}::${r.student || ''}`;
   }
 
   function extractTimestamp(item) {
@@ -997,7 +1067,12 @@
     const url = getGasUrl();
     if (!url) throw new Error('尚未設定 Google Apps Script 網址');
     const session = getAuthSession();
-    const body = Object.assign({}, payload, { token: session ? session.token : '' });
+    const owner = getCurrentOwnerIdentity();
+    const body = Object.assign({}, payload, {
+      token: session ? session.token : '',
+      requesterEmail: owner ? owner.email : '',
+      requesterId: owner ? owner.ownerId : ''
+    });
     const resp = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1034,17 +1109,17 @@
     }
 
     if (session && session.user) {
-      const isAdmin = session.user.role === 'admin';
+      const isAdmin = normalizeOwnerId(session.user.role) === 'admin';
       badge.textContent = `${isAdmin ? '👑 管理員' : '🩺 治療師'}：${session.user.name || session.user.email}`;
       badge.className = 'auth-badge' + (isAdmin ? ' role-admin' : '');
       if (loginArea) loginArea.style.display = 'none';
       if (infoArea) infoArea.style.display = 'block';
       if (adminPanel) adminPanel.style.display = isAdmin ? 'block' : 'none';
       document.getElementById('curUserDisplay').textContent = `${session.user.name} (${session.user.email})`;
-      document.getElementById('curRoleDisplay').textContent = isAdmin ? '角色：admin' : '角色：user';
+      document.getElementById('curRoleDisplay').textContent = `帳號隔離：僅限本人 (${session.user.email})`;
       if (isAdmin) loadAdminUserList();
     } else {
-      badge.textContent = '未登入（本機模式）';
+      badge.textContent = '未登入（已鎖定歷次紀錄）';
       badge.className = 'auth-badge';
       if (loginArea) loginArea.style.display = 'block';
       if (infoArea) infoArea.style.display = 'none';
@@ -1066,7 +1141,7 @@
       saveAuthSession({ token: res.token, user: res.user, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
       document.getElementById('loginPasswordInput').value = '';
       renderAuthUI();
-      showToast(`登入成功（${res.user.role}）`);
+      showToast(`登入成功：${res.user.name || res.user.email}（僅可查閱本人歷次紀錄）`);
       await syncAllRecordsNow();
     } catch (err) {
       showToast('登入失敗：' + err.message);
@@ -1077,9 +1152,11 @@
 
   function logoutAuth() {
     clearAuthSession();
+    selectedRecordKeys.clear();
     renderAuthUI();
+    renderCaseDropdown();
     refreshDailyHub();
-    showToast('已登出雲端帳號');
+    showToast('已登出帳號，歷次紀錄已重新鎖定');
   }
 
   async function submitCreateUser() {
@@ -1112,10 +1189,10 @@
       const users = Array.isArray(res.users) ? res.users : [];
       if (!users.length) { box.innerHTML = '<div class="user-list-row" style="color:var(--muted);">尚無帳號資料</div>'; return; }
       box.innerHTML = users.map(u => {
-        const isMain = u.email.toLowerCase() === 'wongchisun1996@gmail.com';
+        const isMain = normalizeOwnerId(u.email) === 'wongchisun1996@gmail.com';
         return `<div class="user-list-row">
           <div><strong>${escapeHtml(u.name || u.email)}</strong> <span style="color:var(--muted);">(${escapeHtml(u.email)})</span> <span class="auth-badge" style="color:#0f172a;background:#e2e8f0;margin-left:4px;">${escapeHtml(u.role)}</span></div>
-          <div>${isMain ? '<span style="color:var(--muted);">初始管理員</span>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleUserStatus('${escapeHtml(u.email)}')">${u.active ? '停用' : '啟用'}</button>`}</div>
+          <div>${isMain ? '<span style="color:var(--muted);">初始帳號</span>' : `<button type="button" class="btn btn-secondary btn-sm" onclick="toggleUserStatus('${escapeHtml(u.email)}')">${u.active ? '停用' : '啟用'}</button>`}</div>
         </div>`;
       }).join('');
     } catch (err) {
@@ -1163,16 +1240,31 @@
   }
 
   function loadLocalCases() {
-    try { const raw = localStorage.getItem(CASES_CACHE_KEY); const arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) return [];
+    try {
+      const raw = localStorage.getItem(CASES_CACHE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(c => {
+        if (!c || typeof c !== 'object') return false;
+        const cOwner = normalizeOwnerId(c.ownerId || c.owner_id || c.createdBy || c.therapistEmail || '');
+        return cOwner === owner.ownerId || (owner.email && cOwner === owner.email);
+      });
+    } catch (e) { return []; }
   }
-  function saveLocalCases(arr) { try { localStorage.setItem(CASES_CACHE_KEY, JSON.stringify(arr)); } catch (e) {} }
+
+  function saveLocalCases(arr) {
+    try { localStorage.setItem(CASES_CACHE_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
 
   function renderCaseDropdown() {
     const sel = document.getElementById('caseSelectDropdown');
     const tagInput = document.getElementById('studentTagInput');
     if (!sel) return;
+    const owner = getCurrentOwnerIdentity();
     const cases = loadLocalCases();
-    const activeStu = (tagInput && tagInput.value.trim()) || localStorage.getItem(ACTIVE_STUDENT_KEY) || '';
+    const activeStu = owner ? ((tagInput && tagInput.value.trim()) || localStorage.getItem(ACTIVE_STUDENT_KEY) || '') : '';
     const names = new Set(cases.map(c => c.caseName).filter(Boolean));
     if (activeStu) names.add(activeStu);
 
@@ -1198,6 +1290,12 @@
   }
 
   function openAddCaseModal() {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) {
+      showToast('請先登入治療師帳號，再新增名下個案');
+      openAuthModal();
+      return;
+    }
     document.getElementById('newCaseName').value = '';
     document.getElementById('newCaseNote').value = '';
     document.getElementById('addCaseModal').classList.add('open');
@@ -1205,14 +1303,33 @@
   function closeAddCaseModal() { document.getElementById('addCaseModal').classList.remove('open'); }
 
   async function submitNewCase() {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) { showToast('請先登入帳號'); return; }
     const caseName = document.getElementById('newCaseName').value.trim();
     const gradeOrNote = document.getElementById('newCaseNote').value.trim();
     if (!caseName) { showToast('請輸入個案代號或姓名'); return; }
 
-    const cases = loadLocalCases();
-    if (!cases.some(c => c.caseName === caseName)) {
-      cases.unshift({ caseId: 'LOCAL_' + Date.now(), caseName, gradeOrNote, createdAt: new Date().toISOString() });
-      saveLocalCases(cases);
+    let allCases = [];
+    try {
+      const raw = localStorage.getItem(CASES_CACHE_KEY);
+      allCases = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(allCases)) allCases = [];
+    } catch (e) { allCases = []; }
+
+    const existsForOwner = allCases.some(c =>
+      String(c.caseName || '').trim() === caseName &&
+      isRecordOwnedByCurrentUser(c, owner)
+    );
+    if (!existsForOwner) {
+      allCases.unshift({
+        caseId: 'CASE_' + Date.now(),
+        caseName,
+        gradeOrNote,
+        ownerId: owner.ownerId,
+        createdBy: owner.email,
+        createdAt: new Date().toISOString()
+      });
+      saveLocalCases(allCases);
     }
     try { localStorage.setItem(ACTIVE_STUDENT_KEY, caseName); } catch (e) {}
 
@@ -1223,34 +1340,52 @@
 
     if (getGasUrl() && getAuthSession()) {
       try {
-        await callGasApi({ action: 'addCase', caseName, gradeOrNote });
-        showToast(`已新增個案「${caseName}」並同步至 Google Sheet`);
+        await callGasApi({
+          action: 'addCase',
+          caseName,
+          gradeOrNote,
+          ownerId: owner.ownerId,
+          createdBy: owner.email
+        });
+        showToast(`已新增個案「${caseName}」並綁定至您的帳號`);
       } catch (err) {
-        showToast(`個案「${caseName}」已存本機（雲端同步略過：${err.message}）`);
+        showToast(`個案「${caseName}」已存本機名下（雲端同步略過：${err.message}）`);
       }
     } else {
-      showToast(`已新增個案「${caseName}」（啟動活動時將自動帶入）`);
+      showToast(`已新增個案「${caseName}」（僅限您的帳號查閱）`);
     }
     refreshDailyHub();
   }
 
   async function deleteCurrentCase() {
+    const owner = getCurrentOwnerIdentity();
+    if (!owner) { showToast('請先登入帳號'); return; }
     const tagInput = document.getElementById('studentTagInput');
     const caseName = tagInput ? tagInput.value.trim() : '';
     if (!caseName) { showToast('請先選擇或輸入要刪除的個案'); return; }
 
-    if (!confirm(`⚠️ 確定要刪除個案「${caseName}」嗎？\n這將會一併刪除該個案的所有訓練紀錄（包含雲端與本機），且無法復原。`)) {
+    if (!confirm(`⚠️ 確定要刪除您名下的個案「${caseName}」嗎？\n這將會刪除您對此個案建立的歷次訓練紀錄（其他治療師的紀錄不會受影響）。`)) {
       return;
     }
 
-    let cases = loadLocalCases();
-    cases = cases.filter(c => c.caseName !== caseName);
-    saveLocalCases(cases);
+    let allCases = [];
+    try {
+      const raw = localStorage.getItem(CASES_CACHE_KEY);
+      allCases = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(allCases)) allCases = [];
+    } catch (e) { allCases = []; }
+
+    allCases = allCases.filter(c => !(String(c.caseName || '').trim() === caseName && isRecordOwnedByCurrentUser(c, owner)));
+    saveLocalCases(allCases);
 
     getAllHistoryStorageKeys().forEach(k => {
       const arr = safeReadArray(k);
       if (!arr.length) return;
-      const kept = arr.filter(item => String(item.student || '').trim() !== caseName);
+      const kept = arr.filter(item => {
+        if (!item || typeof item !== 'object') return false;
+        const sameStu = String(item.student || '').trim() === caseName;
+        return !(sameStu && isRecordOwnedByCurrentUser(item, owner));
+      });
       if (kept.length !== arr.length) {
         try { localStorage.setItem(k, JSON.stringify(kept)); } catch (e) {}
       }
@@ -1262,13 +1397,13 @@
 
     if (getGasUrl() && getAuthSession()) {
       try {
-        await callGasApi({ action: 'deleteCase', caseName });
-        showToast(`已刪除個案「${caseName}」及其雲端紀錄`);
+        await callGasApi({ action: 'deleteCase', caseName, ownerId: owner.ownerId });
+        showToast(`已刪除您名下的個案「${caseName}」及其紀錄`);
       } catch (err) {
         showToast(`本機紀錄已刪除，但雲端刪除失敗：${err.message}`);
       }
     } else {
-      showToast(`已刪除個案「${caseName}」及其本機紀錄`);
+      showToast(`已刪除您名下的個案「${caseName}」及其本機紀錄`);
     }
     refreshDailyHub();
   }
@@ -1308,13 +1443,22 @@
     });
   }
 
-  function normalizeRecord(rawItem, sourceMeta, rawIndex) {
+  function normalizeRecord(rawItem, sourceMeta, rawIndex, currentOwner) {
     if (!rawItem || typeof rawItem !== 'object') return null;
+    if (!isRecordOwnedByCurrentUser(rawItem, currentOwner)) return null;
+
     const ts = extractTimestamp(rawItem) || Date.now();
     if (ts < Date.now() - ONE_YEAR_MS) return null;
 
     const student = String(rawItem.student || '').trim();
     const key = sourceMeta.key || rawItem.moduleKey || 'custom';
+    const ownerId = normalizeOwnerId(
+      rawItem.ownerId || rawItem.owner_id || rawItem.therapistId || rawItem.therapist_id ||
+      rawItem.createdBy || rawItem.created_by || currentOwner.ownerId
+    );
+    const ownerEmail = normalizeOwnerId(
+      rawItem.createdBy || rawItem.created_by || rawItem.userEmail || rawItem.ownerEmail || currentOwner.email
+    );
 
     if (key === 'ot-vmi-char-writing-history-v1') {
       const acc = Number(rawItem.strokeAcc ?? rawItem.accuracy ?? 100);
@@ -1327,6 +1471,8 @@
       const mLabel = modeMap[rawItem.practiceMode] || rawItem.practiceMode || '筆順運筆';
       return {
         recordId: rawItem.recordId || '',
+        ownerId,
+        ownerEmail,
         sourceKey: key,
         rawIndex,
         ts,
@@ -1354,6 +1500,8 @@
       const pLabel = rawItem.pattern === '478' ? '4-7-8' : (rawItem.pattern === 'deep' ? '5-2-6' : '4-4-4-4');
       return {
         recordId: rawItem.recordId || '',
+        ownerId,
+        ownerEmail,
         sourceKey: key,
         rawIndex,
         ts,
@@ -1375,6 +1523,8 @@
     const timeSec = Number(rawItem.timeSec ?? rawItem.totalTimeSec ?? (rawItem.total ? Number(rawItem.total) / 1000 : 0));
     return {
       recordId: rawItem.recordId || '',
+      ownerId,
+      ownerEmail,
       sourceKey: key,
       rawIndex,
       ts,
@@ -1392,7 +1542,13 @@
     };
   }
 
+  /**
+   * 僅收集「目前已登入治療師帳號」名下的歷次紀錄；未登入時回傳空陣列以阻擋跨帳號或未授權查閱。
+   */
   function collectAllCrossPageRecords() {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) return [];
+
     pruneExpiredLocalRecords();
     const discoveredKeys = new Map();
     KNOWN_HISTORY_SOURCES.forEach(s => discoveredKeys.set(s.key, s));
@@ -1414,9 +1570,9 @@
     const seen = new Set();
     discoveredKeys.forEach((meta, key) => {
       safeReadArray(key).forEach((item, idx) => {
-        const norm = normalizeRecord(item, meta, idx);
+        const norm = normalizeRecord(item, meta, idx, currentOwner);
         if (norm) {
-          const dedupKey = `${norm.moduleKey}|${norm.ts}|${norm.student}|${idx}`;
+          const dedupKey = `${norm.ownerId}|${norm.moduleKey}|${norm.ts}|${norm.student}|${idx}`;
           if (!seen.has(dedupKey)) {
             seen.add(dedupKey);
             all.push(norm);
@@ -1430,22 +1586,33 @@
   }
 
   async function syncAllRecordsNow() {
+    const currentOwner = getCurrentOwnerIdentity();
     pruneExpiredLocalRecords();
-    const localRecords = collectAllCrossPageRecords();
+
+    if (!currentOwner) {
+      refreshDailyHub();
+      showToast('請先登入帳號，以查閱並同步您本人的歷次紀錄');
+      return;
+    }
+
+    const myLocalRecords = collectAllCrossPageRecords();
 
     if (!getGasUrl() || !getAuthSession()) {
       refreshDailyHub();
-      showToast('尚未登入或未設定 GAS 網址，僅重新整理本機紀錄');
+      showToast('尚未設定雲端網址，僅重新整理您本機名下的紀錄');
       return;
     }
 
     try {
-      for (let i = 0; i < localRecords.length; i++) {
-        const r = localRecords[i];
+      for (let i = 0; i < myLocalRecords.length; i++) {
+        const r = myLocalRecords[i];
         await callGasApi({
           action: 'saveRecord',
           ts: r.ts,
           student: r.student,
+          ownerId: currentOwner.ownerId,
+          therapistId: currentOwner.ownerId,
+          createdBy: currentOwner.email,
           moduleKey: r.moduleKey,
           moduleName: r.moduleName,
           domainShort: r.domainShort,
@@ -1455,39 +1622,73 @@
           timeSec: r.timeSec,
           errs: r.errs,
           deltaSam: r.deltaSam,
-          raw: r.raw
+          raw: Object.assign({}, r.raw, {
+            ownerId: currentOwner.ownerId,
+            therapistId: currentOwner.ownerId,
+            createdBy: currentOwner.email
+          })
         });
       }
 
-      const caseRes = await callGasApi({ action: 'listCases' });
+      const caseRes = await callGasApi({
+        action: 'listCases',
+        ownerId: currentOwner.ownerId,
+        createdBy: currentOwner.email
+      });
       if (Array.isArray(caseRes.cases)) {
-        const mergedCases = loadLocalCases();
-        const existingNames = new Set(mergedCases.map(c => c.caseName));
+        let allCases = [];
+        try {
+          const raw = localStorage.getItem(CASES_CACHE_KEY);
+          allCases = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(allCases)) allCases = [];
+        } catch (e) { allCases = []; }
+
         caseRes.cases.forEach(c => {
-          if (c.caseName && !existingNames.has(c.caseName)) {
-            mergedCases.push(c);
-            existingNames.add(c.caseName);
-          }
+          if (!c || !c.caseName) return;
+          const owned = isRecordOwnedByCurrentUser(c, currentOwner) ||
+            (!c.ownerId && !c.createdBy && !c.therapistEmail);
+          if (!owned) return;
+          const stamped = Object.assign({}, c, {
+            ownerId: currentOwner.ownerId,
+            createdBy: currentOwner.email
+          });
+          const exists = allCases.some(ex =>
+            String(ex.caseName || '').trim() === String(stamped.caseName).trim() &&
+            isRecordOwnedByCurrentUser(ex, currentOwner)
+          );
+          if (!exists) allCases.push(stamped);
         });
-        saveLocalCases(mergedCases);
+        saveLocalCases(allCases);
         renderCaseDropdown();
       }
-      const recRes = await callGasApi({ action: 'getRecords', student: '__ALL__' });
+
+      const recRes = await callGasApi({
+        action: 'getRecords',
+        student: '__ALL__',
+        ownerId: currentOwner.ownerId,
+        therapistId: currentOwner.ownerId,
+        createdBy: currentOwner.email
+      });
       if (Array.isArray(recRes.records)) {
-        mergeCloudIntoLocalCaches(recRes.records);
+        // 前端再次嚴格過濾僅保留屬於 currentOwner 的紀錄，防止後端未過濾時洩漏其他治療師紀錄
+        const strictlyMine = recRes.records.filter(cr => isRecordOwnedByCurrentUser(cr, currentOwner));
+        mergeCloudIntoLocalCaches(strictlyMine, currentOwner);
       }
       refreshDailyHub();
-      showToast('已完成 Google Sheets 雙向同步');
+      showToast(`已完成「${currentOwner.name || currentOwner.email}」名下歷次紀錄同步`);
     } catch (err) {
       refreshDailyHub();
       showToast('雲端同步提示：' + err.message);
     }
   }
 
-  function mergeCloudIntoLocalCaches(cloudRecords) {
+  function mergeCloudIntoLocalCaches(cloudRecords, currentOwner) {
+    if (!currentOwner) return;
     const cutoff = Date.now() - ONE_YEAR_MS;
     const byKey = new Map();
+
     cloudRecords.forEach(cr => {
+      if (!isRecordOwnedByCurrentUser(cr, currentOwner)) return;
       const ts = Number(cr.ts || Date.now());
       if (ts < cutoff) return;
       const mKey = cr.moduleKey || 'ot-cloud-history-v1';
@@ -1495,6 +1696,9 @@
       const rawObj = (cr.raw && typeof cr.raw === 'object') ? cr.raw : {};
       const item = Object.assign({}, rawObj, {
         recordId: cr.recordId || rawObj.recordId || '',
+        ownerId: currentOwner.ownerId,
+        therapistId: currentOwner.ownerId,
+        createdBy: currentOwner.email,
         ts,
         student: cr.student || rawObj.student || '',
         moduleKey: mKey,
@@ -1514,6 +1718,7 @@
       const existing = safeReadArray(mKey).filter(x => (extractTimestamp(x) || 0) >= cutoff);
       cloudItems.forEach(ci => {
         const dup = existing.some(ex => {
+          if (!isRecordOwnedByCurrentUser(ex, currentOwner)) return false;
           const exTs = extractTimestamp(ex);
           return Math.abs(exTs - ci.ts) <= 1000 && String(ex.student || '').trim() === String(ci.student || '').trim();
         });
@@ -1526,7 +1731,32 @@
     });
   }
 
+  function updateOwnerScopeBanner(currentOwner, recordCount) {
+    const banner = document.getElementById('ownerScopeBanner');
+    const textEl = document.getElementById('ownerScopeText');
+    const badgeEl = document.getElementById('ownerScopeBadge');
+    if (!banner || !textEl || !badgeEl) return;
+
+    if (!currentOwner) {
+      banner.className = 'owner-scope-banner unauth-warn';
+      textEl.innerHTML = '🔒 <strong>未登入帳號：</strong>為保護資料隱私與帳號隔離，歷次紀錄已鎖定。請先登入對應治療師帳號查閱本人紀錄。';
+      badgeEl.textContent = '存取已鎖定';
+      badgeEl.style.background = '#fee2e2';
+      badgeEl.style.color = '#991b1b';
+      return;
+    }
+
+    banner.className = 'owner-scope-banner strict-isolated';
+    textEl.innerHTML = `🛡️ <strong>嚴格帳號隔離生效中：</strong>目前登入為 <strong>${escapeHtml(currentOwner.name || currentOwner.email)}</strong>（<code>${escapeHtml(currentOwner.email)}</code>），僅可查閱您本人建立之歷次紀錄（共 ${recordCount} 筆）；其他治療師之紀錄不可查閱。`;
+    badgeEl.textContent = `僅限 ${currentOwner.email}`;
+    badgeEl.style.background = '#dcfce7';
+    badgeEl.style.color = '#166534';
+  }
+
   function filterRecordsByControls(allRecords) {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) return [];
+
     const rangeSel = document.getElementById('hubDateRangeSelect');
     const stuSel = document.getElementById('hubStudentFilter');
     const range = rangeSel ? rangeSel.value : 'today';
@@ -1538,6 +1768,7 @@
     const oneYearAgo = now.getTime() - ONE_YEAR_MS;
 
     return allRecords.filter(r => {
+      if (!isRecordOwnedByCurrentUser(r, currentOwner)) return false;
       if (r.ts < oneYearAgo) return false;
       if (range === 'today' && r.ts < startOfToday) return false;
       if (range === '7d' && r.ts < sevenDaysAgo) return false;
@@ -1550,15 +1781,18 @@
     const sel = document.getElementById('hubStudentFilter');
     const tagInput = document.getElementById('studentTagInput');
     if (!sel) return;
+    const currentOwner = getCurrentOwnerIdentity();
 
     const prevVal = sel.value;
     const names = new Set();
-    allRecords.forEach(r => names.add(r.student || '未填寫'));
-    loadLocalCases().forEach(c => { if (c.caseName) names.add(c.caseName); });
-    const typedTag = tagInput ? tagInput.value.trim() : '';
-    if (typedTag) names.add(typedTag);
+    if (currentOwner) {
+      allRecords.forEach(r => names.add(r.student || '未填寫'));
+      loadLocalCases().forEach(c => { if (c.caseName) names.add(c.caseName); });
+      const typedTag = tagInput ? tagInput.value.trim() : '';
+      if (typedTag) names.add(typedTag);
+    }
 
-    const opts = ['<option value="__ALL__">全部個案／未填寫</option>'];
+    const opts = ['<option value="__ALL__">名下全部個案／未填寫</option>'];
     Array.from(names).sort().forEach(n => {
       opts.push(`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`);
     });
@@ -1566,8 +1800,9 @@
 
     if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
       sel.value = prevVal;
-    } else if (typedTag && Array.from(sel.options).some(o => o.value === typedTag)) {
-      sel.value = typedTag;
+    } else if (currentOwner && tagInput && tagInput.value.trim()) {
+      const typedTag = tagInput.value.trim();
+      if (Array.from(sel.options).some(o => o.value === typedTag)) sel.value = typedTag;
     }
   }
 
@@ -1605,24 +1840,27 @@
     return '維持鷹架並強調整理與檢核';
   }
 
-  /**
-   * 參照 wm-matrix.html 詳細版分析邏輯，彙整跨分頁歷次紀錄縱向趨勢、模組分佈與臨床建議
-   */
   function analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter) {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      return '• 權限狀態：尚未登入帳號，無法查閱歷次紀錄縱向分析。';
+    }
+
+    const ownedPool = allRecords.filter(r => isRecordOwnedByCurrentUser(r, currentOwner));
     const scopedPool = (stuFilter && stuFilter !== '__ALL__')
-      ? allRecords.filter(r => (r.student || '未填寫') === stuFilter)
-      : allRecords;
-    const pool = scopedPool.length > 0 ? scopedPool : allRecords;
+      ? ownedPool.filter(r => (r.student || '未填寫') === stuFilter)
+      : ownedPool;
+    const pool = scopedPool.length > 0 ? scopedPool : ownedPool;
     const n = pool.length;
 
     if (n === 0) {
-      return '• 累計追蹤統計：裝置內近 1 年尚無歷史紀錄（基線建立期）。';
+      return `• 累計追蹤統計：帳號（${currentOwner.email}）近 1 年尚無名下歷史紀錄（基線建立期）。`;
     }
 
     if (n === 1) {
       const only = pool[0];
       return [
-        `• 累計追蹤統計：裝置內近 1 年共 1 筆紀錄（基線建立期）。`,
+        `• 累計追蹤統計：帳號（${currentOwner.email}）近 1 年共 1 筆本人紀錄（基線建立期）。`,
         `• 基線表現：於「${only.moduleName}」取得 ${only.metricLabel}（${only.detailText}），耗時 ${Number(only.timeSec || 0).toFixed(1)} 秒，可作為後續跨分頁縱向比較基準。`
       ].join('\n');
     }
@@ -1635,7 +1873,6 @@
     const meanTimeAll = (pool.reduce((a, r) => a + (Number(r.timeSec) || 0), 0) / n).toFixed(1);
     const totalErrsAll = pool.reduce((a, r) => a + (Number(r.errs) || 0), 0);
 
-    // pool 已依 ts 降冪排序（最新在前），反轉為由舊到新（chronological）
     const chronological = [...pool].reverse();
     const earliest = chronological[0];
     const latest = pool[0];
@@ -1677,7 +1914,7 @@
       : `歷次累計錯／出界 ${totalErrsAll} 次，建議針對高失誤模組加強分步提示與動作前停頓。`;
 
     return [
-      `• 累計追蹤統計（近 1 年共 ${n} 筆）：平均指標 ${meanScore}%（區間 ${minScore}%～${maxScore}%），累計時長 ${totalTimeAll} 秒（平均每筆 ${meanTimeAll} 秒）。`,
+      `• 累計追蹤統計（${currentOwner.email} 近 1 年共 ${n} 筆）：平均指標 ${meanScore}%（區間 ${minScore}%～${maxScore}%），累計時長 ${totalTimeAll} 秒（平均每筆 ${meanTimeAll} 秒）。`,
       `• 縱向進步趨勢：${trendDesc}；較首次紀錄變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%。`,
       `• 跨模組分佈：涵蓋 ${modSummary}。`,
       `• 累計失誤剖析：${errorNote}`
@@ -1685,6 +1922,13 @@
   }
 
   function buildDailyReportData(filtered, allRecords) {
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      return {
+        plainText: '【OT 歷次紀錄已鎖定】請先點擊右上角「🔐 登入／帳號管理」登入您的帳號，僅限對應治療師帳號查閱本人紀錄。'
+      };
+    }
+
     const rangeSel = document.getElementById('hubDateRangeSelect');
     const stuSel = document.getElementById('hubStudentFilter');
     const rangeLabel = rangeSel && rangeSel.value === 'today' ? '今日'
@@ -1706,7 +1950,7 @@
     if (hubFormat === 'brief') {
       let brief = '';
       if (!filtered.length) {
-        brief = `【OT整合日報】${rangeLabel}尚無紀錄${stuText ? `(${stuText})` : ''}。建議：${briefAdvice}。`;
+        brief = `【OT整合日報】${rangeLabel}尚無本人紀錄${stuText ? `(${stuText})` : ''}。建議：${briefAdvice}。`;
       } else {
         const modCount = uniqueMods.length;
         const errPart = totalErrs > 0 ? `、錯/出界${totalErrs}` : '';
@@ -1721,13 +1965,12 @@
       return { plainText: brief };
     }
 
-    // 詳細版：參照 wm-matrix.html 詳細版結構，完整呈現本次摘要 + 歷次紀錄縱向整合分析 + 臨床觀察與介入建議
     const todayStr = new Date().toISOString().split('T')[0];
-    const scopeLine = `整合範圍：${rangeLabel}紀錄${stuText ? ` ｜ ${stuText}` : ' ｜ 全部個案／未填寫'} ｜ 涵蓋 ${uniqueMods.length} 項模組`;
+    const scopeLine = `所屬帳號：${currentOwner.email}（僅限本人查閱） ｜ ${rangeLabel}紀錄${stuText ? ` ｜ ${stuText}` : ' ｜ 名下全部個案'} ｜ 涵蓋 ${uniqueMods.length} 項模組`;
 
     let perfLine = '';
     if (!filtered.length) {
-      perfLine = `本次區間表現：目前「${rangeLabel}」篩選條件下尚無已完成之訓練紀錄，可先進行 1～2 項訓練建立當日基線。`;
+      perfLine = `本次區間表現：目前「${rangeLabel}」篩選條件下尚無您本人的已完成訓練紀錄，可先進行 1～2 項訓練建立當日基線。`;
     } else {
       const sampleDetails = filtered.slice(0, 4).map(r => `${r.moduleName}（${r.metricLabel}，${r.detailText}）`).join('；');
       const samNote = samDeltas.length > 0
@@ -1739,7 +1982,7 @@
     const longitudinalBlock = analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter);
 
     const detailText = [
-      `【OT 全站跨分頁歷次紀錄整合日報】`,
+      `【OT 全站跨分頁歷次紀錄整合日報（帳號隔離版）】`,
       `日期：${todayStr} ｜ ${scopeLine}`,
       perfLine,
       `---`,
@@ -1778,13 +2021,20 @@
   }
 
   async function removeRecordsFromStorageAndCloud(targetRecords) {
-    if (!targetRecords || !targetRecords.length) return;
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      showToast('請先登入帳號');
+      return;
+    }
+    const ownedTargets = (targetRecords || []).filter(r => isRecordOwnedByCurrentUser(r, currentOwner));
+    if (!ownedTargets.length) return;
 
-    const recordIds = targetRecords.map(r => r.recordId).filter(Boolean);
-    const matchItems = targetRecords.map(r => ({
+    const recordIds = ownedTargets.map(r => r.recordId).filter(Boolean);
+    const matchItems = ownedTargets.map(r => ({
       ts: r.ts,
       moduleKey: r.moduleKey || r.sourceKey,
-      student: r.student || ''
+      student: r.student || '',
+      ownerId: currentOwner.ownerId
     }));
 
     const allKeys = getAllHistoryStorageKeys();
@@ -1792,9 +2042,10 @@
       const arr = safeReadArray(k);
       if (!arr.length) return;
       const kept = arr.filter(item => {
+        if (!isRecordOwnedByCurrentUser(item, currentOwner)) return true;
         const itemTs = extractTimestamp(item);
         const itemStu = String((item && item.student) || '').trim();
-        const isHit = targetRecords.some(t => {
+        const isHit = ownedTargets.some(t => {
           const sameKey = !t.sourceKey || t.sourceKey === k;
           const tsMatch = itemTs > 0 && Math.abs(itemTs - t.ts) <= 1500;
           const stuMatch = itemStu === (t.student || '').trim();
@@ -1809,13 +2060,18 @@
 
     if (getGasUrl() && getAuthSession()) {
       try {
-        await callGasApi({ action: 'deleteRecords', recordIds, matchItems });
+        await callGasApi({
+          action: 'deleteRecords',
+          recordIds,
+          matchItems,
+          ownerId: currentOwner.ownerId
+        });
       } catch (err) {
         showToast('雲端刪除同步提示：' + err.message);
       }
     }
 
-    targetRecords.forEach(r => selectedRecordKeys.delete(getRecordUniqueKey(r)));
+    ownedTargets.forEach(r => selectedRecordKeys.delete(getRecordUniqueKey(r)));
     refreshDailyHub();
   }
 
@@ -1850,8 +2106,14 @@
   function renderHubTable(filtered) {
     const tbl = document.getElementById('hubRecordsTable');
     if (!tbl) return;
+    const currentOwner = getCurrentOwnerIdentity();
+    if (!currentOwner) {
+      tbl.innerHTML = '<tbody><tr><td style="padding:14px;color:var(--danger);font-weight:700;">🔒 請先登入對應治療師帳號查閱歷次紀錄（未登入時不顯示任何歷次紀錄）</td></tr></tbody>';
+      updateSelectedCountLabel();
+      return;
+    }
     if (!filtered.length) {
-      tbl.innerHTML = '<tbody><tr><td style="padding:14px;color:var(--muted);">目前篩選區間無紀錄</td></tr></tbody>';
+      tbl.innerHTML = `<tbody><tr><td style="padding:14px;color:var(--muted);">帳號（${escapeHtml(currentOwner.email)}）於目前篩選區間無本人紀錄</td></tr></tbody>`;
       updateSelectedCountLabel();
       return;
     }
@@ -1878,10 +2140,13 @@
   }
 
   function refreshDailyHub() {
+    const currentOwner = getCurrentOwnerIdentity();
     const allRecords = collectAllCrossPageRecords();
     syncStudentFilterOptions(allRecords);
     const filtered = filterRecordsByControls(allRecords);
     currentFilteredRecords = filtered;
+
+    updateOwnerScopeBanner(currentOwner, allRecords.length);
 
     const uniqueMods = new Set(filtered.map(r => r.moduleName));
     const avgScore = filtered.length
@@ -1918,7 +2183,7 @@
         meta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
         meta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
       } else {
-        meta.textContent = `字數：${len} 字（詳細縱向版）`;
+        meta.textContent = `字數：${len} 字（帳號隔離詳細版）`;
         meta.classList.remove('over-limit');
       }
     }
@@ -2104,6 +2369,8 @@
     const diff = document.getElementById('modalDifficulty').value;
     const timer = document.getElementById('modalTimerMode').value;
     const student = document.getElementById('studentTagInput').value.trim();
+    const owner = getCurrentOwnerIdentity();
+
     if (student) {
       try { localStorage.setItem(ACTIVE_STUDENT_KEY, student); } catch (e) {}
     }
@@ -2112,6 +2379,10 @@
     params.set('diff', diff);
     params.set('mode', timer);
     if (student) params.set('student', student);
+    if (owner) {
+      params.set('ownerId', owner.ownerId);
+      params.set('therapist', owner.email);
+    }
 
     const targetUrl = `${pendingLaunchActivity.file}?${params.toString()}`;
     closeLaunchModal();
@@ -2119,14 +2390,17 @@
   }
 
   function onStudentTagChange() {
+    const owner = getCurrentOwnerIdentity();
     const val = document.getElementById('studentTagInput').value.trim();
-    try { localStorage.setItem(ACTIVE_STUDENT_KEY, val); } catch (e) {}
+    if (owner) {
+      try { localStorage.setItem(ACTIVE_STUDENT_KEY, val); } catch (e) {}
+    }
     const sel = document.getElementById('hubStudentFilter');
-    if (val && sel && Array.from(sel.options).some(o => o.value === val)) {
+    if (owner && val && sel && Array.from(sel.options).some(o => o.value === val)) {
       sel.value = val;
     }
     const btnDeleteCase = document.getElementById('btnDeleteCase');
-    if (btnDeleteCase) btnDeleteCase.disabled = !val;
+    if (btnDeleteCase) btnDeleteCase.disabled = !val || !owner;
     refreshDailyHub();
   }
 
