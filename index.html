@@ -1001,7 +1001,7 @@
     };
   }
 
-  function isRecordOwnedByCurrentUser(rawOrNorm, currentOwner) {
+  function isRecordOwnedByCurrentUser(rawOrNorm, currentOwner, allowUnclaimedLocal = false) {
     if (!currentOwner || !currentOwner.ownerId) return false;
     const src = (rawOrNorm && typeof rawOrNorm.raw === 'object' && rawOrNorm.raw) ? rawOrNorm.raw : rawOrNorm;
     if (!src || typeof src !== 'object') return false;
@@ -1011,15 +1011,20 @@
       src.owner_id,
       src.therapistId,
       src.therapist_id,
+      src.therapist,
       src.createdBy,
       src.created_by,
       src.userEmail,
       src.ownerEmail,
       rawOrNorm.ownerId,
-      rawOrNorm.ownerEmail
+      rawOrNorm.ownerEmail,
+      rawOrNorm.therapist
     ].map(normalizeOwnerId).filter(Boolean);
 
-    if (!ownerCandidates.length) return false;
+    if (!ownerCandidates.length) {
+      // 子分頁在本機產生的歷史紀錄若未寫入 ownerId，於本機讀取時自動認領歸屬於目前登入治療師
+      return allowUnclaimedLocal === true;
+    }
     return ownerCandidates.includes(currentOwner.ownerId) ||
       (currentOwner.email && ownerCandidates.includes(currentOwner.email));
   }
@@ -1463,12 +1468,27 @@
     } catch (e) { return []; }
   }
 
+  const NON_HISTORY_KEYS = new Set([
+    GSHEET_URL_KEY, AUTH_SESSION_KEY, CASES_CACHE_KEY, ACTIVE_STUDENT_KEY, 'ot-active-owner-v1'
+  ]);
+
   function getAllHistoryStorageKeys() {
     const keys = new Set(KNOWN_HISTORY_SOURCES.map(s => s.key));
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith('ot-') && k.includes('history')) keys.add(k);
+        if (!k || NON_HISTORY_KEYS.has(k) || k.startsWith(ACTIVE_STUDENT_KEY)) continue;
+        if (k.startsWith('ot-') && /(history|record|log|session|result|stat)/i.test(k)) {
+          keys.add(k);
+          continue;
+        }
+        // 偵測以活動代號開頭或包含 history 的陣列儲存鍵
+        if (/(history|records)/i.test(k)) {
+          const arr = safeReadArray(k);
+          if (arr.length > 0 && typeof arr[0] === 'object' && arr[0] !== null) {
+            keys.add(k);
+          }
+        }
       }
     } catch (e) {}
     return Array.from(keys);
@@ -1595,11 +1615,12 @@
     return 0;
   }
 
-  function normalizeRecord(rawItem, sourceMeta, rawIndex, currentOwner) {
+  function normalizeRecord(rawItem, sourceMeta, rawIndex, currentOwner, allowUnclaimedLocal = false) {
     if (!rawItem || typeof rawItem !== 'object') return null;
-    if (!isRecordOwnedByCurrentUser(rawItem, currentOwner)) return null;
+    if (!isRecordOwnedByCurrentUser(rawItem, currentOwner, allowUnclaimedLocal)) return null;
 
-    const ts = extractTimestamp(rawItem) || Date.now();
+    const extractedTs = extractTimestamp(rawItem);
+    const ts = extractedTs > 0 ? extractedTs : Date.now();
     if (ts < Date.now() - ONE_YEAR_MS) return null;
 
     const student = String(rawItem.student || '').trim();
@@ -1671,7 +1692,8 @@
       };
     }
 
-    const score = Number(rawItem.metricScore ?? rawItem.accuracy ?? rawItem.scorePct ?? rawItem.strokeAcc ?? 85);
+    const scoreCand = rawItem.metricScore ?? rawItem.accuracy ?? rawItem.acc ?? rawItem.scorePct ?? rawItem.correctRate ?? rawItem.completionRate ?? rawItem.strokeAcc ?? rawItem.score;
+    const score = (scoreCand !== undefined && scoreCand !== null && scoreCand !== '' && isFinite(Number(scoreCand))) ? Number(scoreCand) : 85;
     const timeSec = extractDurationSec(rawItem);
     return {
       recordId: rawItem.recordId || '',
@@ -1721,9 +1743,19 @@
     const all = [];
     const seen = new Set();
     discoveredKeys.forEach((meta, key) => {
-      safeReadArray(key).forEach((item, idx) => {
-        const norm = normalizeRecord(item, meta, idx, currentOwner);
+      const rawArr = safeReadArray(key);
+      let mutated = false;
+      rawArr.forEach((item, idx) => {
+        // 本機 localStorage 內的子分頁紀錄若尚未寫入 ownerId，自動認領並補寫當前治療師身分
+        const norm = normalizeRecord(item, meta, idx, currentOwner, true);
         if (norm) {
+          if (item && typeof item === 'object' && !item.ownerId && !item.createdBy && !item.therapistId) {
+            item.ownerId = currentOwner.ownerId;
+            item.therapistId = currentOwner.ownerId;
+            item.createdBy = currentOwner.email;
+            if (!extractTimestamp(item)) item.ts = norm.ts;
+            mutated = true;
+          }
           const dedupKey = `${norm.ownerId}|${norm.moduleKey}|${norm.ts}|${norm.student}|${idx}`;
           if (!seen.has(dedupKey)) {
             seen.add(dedupKey);
@@ -1731,6 +1763,9 @@
           }
         }
       });
+      if (mutated) {
+        try { localStorage.setItem(key, JSON.stringify(rawArr)); } catch (e) {}
+      }
     });
 
     all.sort((a, b) => b.ts - a.ts);
@@ -2780,9 +2815,19 @@
     const student = document.getElementById('studentTagInput').value.trim();
     const owner = getCurrentOwnerIdentity();
 
-    if (student && owner) {
-      const sk = getScopedActiveStudentKey(owner);
-      if (sk) { try { localStorage.setItem(sk, student); } catch (e) {} }
+    if (owner) {
+      try {
+        localStorage.setItem(ACTIVE_STUDENT_KEY, student || '');
+        localStorage.setItem('ot-active-owner-v1', JSON.stringify({
+          ownerId: owner.ownerId,
+          email: owner.email,
+          name: owner.name
+        }));
+      } catch (e) {}
+      if (student) {
+        const sk = getScopedActiveStudentKey(owner);
+        if (sk) { try { localStorage.setItem(sk, student); } catch (e) {} }
+      }
     }
 
     const params = new URLSearchParams();
@@ -2832,6 +2877,23 @@
     renderAuthUI();
     renderCaseDropdown();
     refreshDailyHub();
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    renderAuthUI();
+    renderCaseDropdown();
+    if (e.persisted) {
+      syncAllRecordsNow();
+    } else {
+      refreshDailyHub();
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (!e || !e.key || e.key.startsWith('ot-')) {
+      renderCaseDropdown();
+      refreshDailyHub();
+    }
   });
 </script>
 </body>
