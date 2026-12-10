@@ -392,11 +392,10 @@
       padding: 16px 20px;
       font-size: 13.5px;
       line-height: 1.85;
+      white-space: pre-wrap;
       color: #1e293b;
       margin-bottom: 14px;
     }
-    .daily-report-box p { margin-bottom: 10px; }
-    .daily-report-box p:last-child { margin-bottom: 0; }
 
     .hub-batch-bar {
       display: flex;
@@ -634,7 +633,7 @@
       <div class="daily-hub-header">
         <div>
           <h2 class="daily-hub-title">📋 全站跨分頁歷次紀錄整合日報</h2>
-          <p class="daily-hub-sub">自動彙整各分頁歷次紀錄（自動剔除逾 1 年紀錄），提供簡短版（≤150 字）與詳細版（1–3 段文字，均含建議）</p>
+          <p class="daily-hub-sub">自動彙整各分頁歷次紀錄（自動剔除逾 1 年紀錄），提供簡短版（≤150 字）與詳細版（含歷次縱向分析與建議）</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" onclick="syncAllRecordsNow()">🔄 同步並重整</button>
@@ -679,8 +678,8 @@
 
       <div class="report-toolbar">
         <div class="report-mode-switch" role="group" aria-label="整合日報版本切換">
-          <button type="button" class="mode-tab-btn active" id="btnHubBrief" onclick="switchHubFormat('brief')">📝 簡短版（≤150字，含建議）</button>
-          <button type="button" class="mode-tab-btn" id="btnHubDetail" onclick="switchHubFormat('detail')">📄 詳細版（1–3段文字，含建議）</button>
+          <button type="button" class="mode-tab-btn active" id="btnHubBrief" onclick="switchHubFormat('brief')">📝 簡短版（≤150字）</button>
+          <button type="button" class="mode-tab-btn" id="btnHubDetail" onclick="switchHubFormat('detail')">📄 詳細版（含歷次分析）</button>
         </div>
         <span class="report-char-meta" id="hubCharMeta">字數：0 / 150 字</span>
       </div>
@@ -928,7 +927,7 @@
   let selectedAge = 'all';
   let playlist = [];
   let pendingLaunchActivity = null;
-  let hubFormat = 'brief';
+  let hubFormat = 'brief'; // 'brief' | 'detail'
   let showHubTable = true;
   let currentFilteredRecords = [];
   let selectedRecordKeys = new Set();
@@ -995,28 +994,28 @@
   }
 
   async function callGasApi(payload) {
-  const url = getGasUrl();
-  if (!url) throw new Error('尚未設定 Google Apps Script 網址');
-  const session = getAuthSession();
-  const body = Object.assign({}, payload, { token: session ? session.token : '' });
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(body)
-  });
+    const url = getGasUrl();
+    if (!url) throw new Error('尚未設定 Google Apps Script 網址');
+    const session = getAuthSession();
+    const body = Object.assign({}, payload, { token: session ? session.token : '' });
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(body)
+    });
 
-  if (!resp.ok) throw new Error('網路請求失敗，狀態碼：' + resp.status);
+    if (!resp.ok) throw new Error('網路請求失敗，狀態碼：' + resp.status);
 
-  const json = await resp.json();
-  if (!json.ok) {
-    if (json.authExpired) {
-      clearAuthSession();
-      renderAuthUI();
+    const json = await resp.json();
+    if (!json.ok) {
+      if (json.authExpired) {
+        clearAuthSession();
+        renderAuthUI();
+      }
+      throw new Error(json.error || '後端請求失敗');
     }
-    throw new Error(json.error || '後端請求失敗');
+    return json;
   }
-  return json;
-}
 
   function renderAuthUI() {
     const session = getAuthSession();
@@ -1029,7 +1028,7 @@
     if (urlInput) urlInput.value = getGasUrl();
     const btnDeleteCase = document.getElementById('btnDeleteCase');
     const tagInput = document.getElementById('studentTagInput');
-    
+
     if (btnDeleteCase && tagInput) {
       btnDeleteCase.disabled = !tagInput.value.trim();
     }
@@ -1184,7 +1183,7 @@
     });
     sel.innerHTML = opts.join('');
     if (tagInput && activeStu && !tagInput.value.trim()) tagInput.value = activeStu;
-    
+
     const btnDeleteCase = document.getElementById('btnDeleteCase');
     if (btnDeleteCase) btnDeleteCase.disabled = !activeStu;
   }
@@ -1443,8 +1442,8 @@
     try {
       for (let i = 0; i < localRecords.length; i++) {
         const r = localRecords[i];
-        await callGasApi({ 
-          action: 'saveRecord', 
+        await callGasApi({
+          action: 'saveRecord',
           ts: r.ts,
           student: r.student,
           moduleKey: r.moduleKey,
@@ -1456,7 +1455,7 @@
           timeSec: r.timeSec,
           errs: r.errs,
           deltaSam: r.deltaSam,
-          raw: r.raw 
+          raw: r.raw
         });
       }
 
@@ -1606,6 +1605,85 @@
     return '維持鷹架並強調整理與檢核';
   }
 
+  /**
+   * 參照 wm-matrix.html 詳細版分析邏輯，彙整跨分頁歷次紀錄縱向趨勢、模組分佈與臨床建議
+   */
+  function analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter) {
+    const scopedPool = (stuFilter && stuFilter !== '__ALL__')
+      ? allRecords.filter(r => (r.student || '未填寫') === stuFilter)
+      : allRecords;
+    const pool = scopedPool.length > 0 ? scopedPool : allRecords;
+    const n = pool.length;
+
+    if (n === 0) {
+      return '• 累計追蹤統計：裝置內近 1 年尚無歷史紀錄（基線建立期）。';
+    }
+
+    if (n === 1) {
+      const only = pool[0];
+      return [
+        `• 累計追蹤統計：裝置內近 1 年共 1 筆紀錄（基線建立期）。`,
+        `• 基線表現：於「${only.moduleName}」取得 ${only.metricLabel}（${only.detailText}），耗時 ${Number(only.timeSec || 0).toFixed(1)} 秒，可作為後續跨分頁縱向比較基準。`
+      ].join('\n');
+    }
+
+    const scores = pool.map(r => Number(r.metricScore) || 0);
+    const meanScore = (scores.reduce((a, b) => a + b, 0) / n).toFixed(1);
+    const maxScore = Math.max(...scores);
+    const minScore = Math.min(...scores);
+    const totalTimeAll = pool.reduce((a, r) => a + (Number(r.timeSec) || 0), 0).toFixed(1);
+    const meanTimeAll = (pool.reduce((a, r) => a + (Number(r.timeSec) || 0), 0) / n).toFixed(1);
+    const totalErrsAll = pool.reduce((a, r) => a + (Number(r.errs) || 0), 0);
+
+    // pool 已依 ts 降冪排序（最新在前），反轉為由舊到新（chronological）
+    const chronological = [...pool].reverse();
+    const earliest = chronological[0];
+    const latest = pool[0];
+    const scoreDeltaFromFirst = Math.round((Number(latest.metricScore) || 0) - (Number(earliest.metricScore) || 0));
+
+    let trendDesc = '';
+    if (n >= 3) {
+      const half = Math.floor(n / 2);
+      const earlySlice = chronological.slice(0, half);
+      const recentSlice = chronological.slice(n - half);
+      const earlyMean = earlySlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / earlySlice.length;
+      const recentMean = recentSlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / recentSlice.length;
+      const stageDiff = recentMean - earlyMean;
+
+      if (stageDiff >= 5) {
+        trendDesc = `後期平均指標（${recentMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，整體訓練表現呈穩定進步`;
+      } else if (stageDiff <= -5) {
+        trendDesc = `後期平均指標（${recentMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）下降 ${Math.abs(stageDiff).toFixed(1)}%，可能受難度升階、跨模組切換或注意力疲勞影響`;
+      } else {
+        trendDesc = `前後期平均指標維持穩定（前期 ${earlyMean.toFixed(1)}% → 後期 ${recentMean.toFixed(1)}%）`;
+      }
+    } else {
+      trendDesc = `最新紀錄較首次變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%（由 ${earliest.metricScore}% 至 ${latest.metricScore}%）`;
+    }
+
+    const modStats = {};
+    pool.forEach(r => {
+      const mName = r.moduleName || '訓練模組';
+      if (!modStats[mName]) modStats[mName] = { count: 0, sumScore: 0 };
+      modStats[mName].count++;
+      modStats[mName].sumScore += Number(r.metricScore) || 0;
+    });
+    const modSummary = Object.entries(modStats)
+      .map(([mName, st]) => `${mName} ${st.count} 筆（均 ${(st.sumScore / st.count).toFixed(0)}%）`)
+      .join('、');
+
+    const errorNote = totalErrsAll === 0
+      ? '歷次累計零明顯錯誤或出界，操作穩定性佳。'
+      : `歷次累計錯／出界 ${totalErrsAll} 次，建議針對高失誤模組加強分步提示與動作前停頓。`;
+
+    return [
+      `• 累計追蹤統計（近 1 年共 ${n} 筆）：平均指標 ${meanScore}%（區間 ${minScore}%～${maxScore}%），累計時長 ${totalTimeAll} 秒（平均每筆 ${meanTimeAll} 秒）。`,
+      `• 縱向進步趨勢：${trendDesc}；較首次紀錄變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%。`,
+      `• 跨模組分佈：涵蓋 ${modSummary}。`,
+      `• 累計失誤剖析：${errorNote}`
+    ].join('\n');
+  }
+
   function buildDailyReportData(filtered, allRecords) {
     const rangeSel = document.getElementById('hubDateRangeSelect');
     const stuSel = document.getElementById('hubStudentFilter');
@@ -1640,23 +1718,39 @@
       if (brief.length > BRIEF_MAX_CHARS) {
         brief = brief.slice(0, BRIEF_MAX_CHARS - 1) + '。';
       }
-      return { plainText: brief, html: `<p>${escapeHtml(brief)}</p>` };
+      return { plainText: brief };
     }
 
+    // 詳細版：參照 wm-matrix.html 詳細版結構，完整呈現本次摘要 + 歷次紀錄縱向整合分析 + 臨床觀察與介入建議
     const todayStr = new Date().toISOString().split('T')[0];
+    const scopeLine = `整合範圍：${rangeLabel}紀錄${stuText ? ` ｜ ${stuText}` : ' ｜ 全部個案／未填寫'} ｜ 涵蓋 ${uniqueMods.length} 項模組`;
+
+    let perfLine = '';
     if (!filtered.length) {
-      const p1 = `【OT 全站跨分頁整合日報（${todayStr}｜${rangeLabel}${stuText ? `｜${stuText}` : ''}）】目前篩選區間內尚無已完成之訓練紀錄（裝置內近 1 年累計 ${allRecords.length} 筆）。`;
-      const p2 = `臨床建議：${detailAdvice}`;
-      return { plainText: `${p1}\n\n${p2}`, html: `<p>${escapeHtml(p1)}</p><p>${escapeHtml(p2)}</p>` };
+      perfLine = `本次區間表現：目前「${rangeLabel}」篩選條件下尚無已完成之訓練紀錄，可先進行 1～2 項訓練建立當日基線。`;
+    } else {
+      const sampleDetails = filtered.slice(0, 4).map(r => `${r.moduleName}（${r.metricLabel}，${r.detailText}）`).join('；');
+      const samNote = samDeltas.length > 0
+        ? `；節律呼吸主觀情緒平均變化 ${((samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length) >= 0 ? '+' : '')}${(samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length).toFixed(1)} 分`
+        : '';
+      perfLine = `本次區間表現：共 ${filtered.length} 筆紀錄，平均指標 ${avgScore}%，累計訓練時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計錯／出界 ${totalErrs} 次` : '，整體操作流暢無明顯失誤'}${samNote}。細項包含：${sampleDetails}。`;
     }
 
-    const p1 = `【OT 全站跨分頁整合日報（${todayStr}｜${rangeLabel}${stuText ? `｜${stuText}` : ''}）】本次共整合 ${filtered.length} 筆訓練紀錄，涵蓋 ${uniqueMods.length} 項模組（${uniqueMods.join('、')}），整體平均指標為 ${avgScore}%，累計訓練時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計出現 ${totalErrs} 次錯誤或出界` : '，整體操作流暢無明顯失誤'}。`;
+    const longitudinalBlock = analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter);
 
-    const sampleDetails = filtered.slice(0, 4).map(r => `${r.moduleName}（${r.metricLabel}，${r.detailText}）`).join('；');
-    const p2 = `跨分頁表現摘要：主要紀錄包含 ${sampleDetails}。${samDeltas.length > 0 ? `呼吸調節環節之主觀情緒平均變化 ${((samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length) >= 0 ? '+' : '')}${(samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length).toFixed(1)} 分。` : ''}`;
+    const detailText = [
+      `【OT 全站跨分頁歷次紀錄整合日報】`,
+      `日期：${todayStr} ｜ ${scopeLine}`,
+      perfLine,
+      `---`,
+      `【歷次紀錄縱向整合分析】`,
+      longitudinalBlock,
+      `---`,
+      `【臨床觀察與介入建議 (Assessment & Plan)】`,
+      detailAdvice
+    ].join('\n');
 
-    const p3 = `臨床建議：${detailAdvice}`;
-    return { plainText: `${p1}\n\n${p2}\n\n${p3}`, html: `<p>${escapeHtml(p1)}</p><p>${escapeHtml(p2)}</p><p>${escapeHtml(p3)}</p>` };
+    return { plainText: detailText };
   }
 
   function toggleSelectRecord(key, checked) {
@@ -1813,7 +1907,7 @@
     const reportData = buildDailyReportData(filtered, allRecords);
     const box = document.getElementById('dailyReportText');
     if (box) {
-      box.innerHTML = reportData.html;
+      box.textContent = reportData.plainText;
       box.dataset.plainText = reportData.plainText;
     }
 
@@ -1824,7 +1918,7 @@
         meta.textContent = `字數：${len} / ${BRIEF_MAX_CHARS} 字`;
         meta.classList.toggle('over-limit', len > BRIEF_MAX_CHARS);
       } else {
-        meta.textContent = `字數：${len} 字（1–3段詳細版）`;
+        meta.textContent = `字數：${len} 字（詳細縱向版）`;
         meta.classList.remove('over-limit');
       }
     }
