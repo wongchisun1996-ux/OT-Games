@@ -1483,6 +1483,50 @@
     });
   }
 
+  function extractDurationSec(item) {
+    if (!item || typeof item !== 'object') return 0;
+    const secCandidates = [
+      item.timeSec, item.totalTimeSec, item.durationSec, item.elapsedSec,
+      item.spentSec, item.usedSec, item.sec, item.seconds, item.duration, item.elapsed
+    ];
+    for (let i = 0; i < secCandidates.length; i++) {
+      const v = secCandidates[i];
+      if (v !== undefined && v !== null && v !== '') {
+        if (typeof v === 'string') {
+          const numMatch = v.match(/([0-9]+(?:\.[0-9]+)?)/);
+          if (numMatch) {
+            const parsed = Number(numMatch[1]);
+            if (isFinite(parsed) && parsed > 0) {
+              // 若原始字串標示 ms 或數值大於 10000（極可能為毫秒），自動換算成秒
+              if (/ms/i.test(v) || parsed > 10000) return Number((parsed / 1000).toFixed(1));
+              return Number(parsed.toFixed(1));
+            }
+          }
+        } else {
+          const num = Number(v);
+          if (isFinite(num) && num > 0) {
+            return num > 10000 ? Number((num / 1000).toFixed(1)) : Number(num.toFixed(1));
+          }
+        }
+      }
+    }
+    const msCandidates = [item.total, item.durationMs, item.elapsedMs, item.timeMs, item.totalMs];
+    for (let j = 0; j < msCandidates.length; j++) {
+      const ms = Number(msCandidates[j]);
+      if (isFinite(ms) && ms > 0) {
+        return Number((ms / 1000).toFixed(1));
+      }
+    }
+    // 備援：若明細文字中有記錄耗時（例如「耗時 45 秒」或「45.2s」），自動解析補回
+    const detailStr = String(item.detailText || item.summary || '');
+    const detailMatch = detailStr.match(/(?:耗時|用時|時間|時長)\s*([0-9]+(?:\.[0-9]+)?)\s*(?:秒|s)/i);
+    if (detailMatch) {
+      const dSec = Number(detailMatch[1]);
+      if (isFinite(dSec) && dSec > 0) return Number(dSec.toFixed(1));
+    }
+    return 0;
+  }
+
   function normalizeRecord(rawItem, sourceMeta, rawIndex, currentOwner) {
     if (!rawItem || typeof rawItem !== 'object') return null;
     if (!isRecordOwnedByCurrentUser(rawItem, currentOwner)) return null;
@@ -1504,7 +1548,7 @@
       const acc = Number(rawItem.strokeAcc ?? rawItem.accuracy ?? 100);
       const errs = Number(rawItem.totalErrs ?? 0);
       const smooth = Number(rawItem.smoothness ?? 95);
-      const timeSec = Number(rawItem.totalTimeSec ?? 0);
+      const timeSec = Number(rawItem.totalTimeSec) > 0 ? Number(rawItem.totalTimeSec) : extractDurationSec(rawItem);
       const done = Number(rawItem.doneCount ?? 0);
       const total = Number(rawItem.totalCount ?? 0);
       const modeMap = { stroke_order: '筆順描紅', free_trace: '自由運筆', memory_write: '記憶默寫' };
@@ -1534,7 +1578,7 @@
       const cycles = Number(rawItem.cycles ?? 0);
       const totalCycles = Math.max(1, Number(rawItem.totalCycles ?? 1));
       const compPct = Math.min(100, Math.round((cycles / totalCycles) * 100));
-      const timeSec = Number((Number(rawItem.total ?? 0) / 1000).toFixed(1));
+      const timeSec = Number(rawItem.total) > 0 ? Number((Number(rawItem.total) / 1000).toFixed(1)) : extractDurationSec(rawItem);
       const delta = Number(rawItem.delta ?? 0);
       const deltaStr = delta > 0 ? `+${delta}` : String(delta);
       const pLabel = rawItem.pattern === '478' ? '4-7-8' : (rawItem.pattern === 'deep' ? '5-2-6' : '4-4-4-4');
@@ -1560,7 +1604,7 @@
     }
 
     const score = Number(rawItem.metricScore ?? rawItem.accuracy ?? rawItem.scorePct ?? rawItem.strokeAcc ?? 85);
-    const timeSec = Number(rawItem.timeSec ?? rawItem.totalTimeSec ?? (rawItem.total ? Number(rawItem.total) / 1000 : 0));
+    const timeSec = extractDurationSec(rawItem);
     return {
       recordId: rawItem.recordId || '',
       ownerId,
@@ -1747,7 +1791,7 @@
         metricScore: cr.metricScore,
         metricLabel: cr.metricLabel,
         detailText: cr.detailText,
-        timeSec: cr.timeSec,
+        timeSec: Number(cr.timeSec) > 0 ? Number(cr.timeSec) : extractDurationSec(rawObj),
         errs: cr.errs,
         deltaSam: cr.deltaSam
       });
