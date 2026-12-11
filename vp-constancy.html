@@ -7,10 +7,10 @@
   <style>
     :root {
       --nav-bg: #0f172a;
-      --primary: #0284c7;
-      --primary-hover: #0369a1;
-      --primary-light: #e0f2fe;
-      --primary-soft: #f0f9ff;
+      --primary: var(--primary);
+      --primary-hover: var(--primary-hover);
+      --primary-light: var(--primary-light);
+      --primary-soft: var(--primary-soft);
       --success: #059669;
       --success-bg: #dcfce7;
       --warning: #d97706;
@@ -22,6 +22,8 @@
       --text: #1e293b;
       --muted: #64748b;
       --border: #e2e8f0;
+      --accent-line: var(--accent-line);
+      --accent-line-2: var(--accent-line-2);
       --radius: 16px;
       --shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
     }
@@ -209,7 +211,7 @@
     }
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #0284c7, #0d9488);
+      background: linear-gradient(90deg, var(--primary), #0d9488);
       width: 0%;
       transition: width 0.3s ease;
     }
@@ -239,7 +241,7 @@
 
     .target-banner {
       background: var(--primary-soft);
-      border: 2px solid #7dd3fc;
+      border: 2px solid var(--accent-line);
       border-radius: 14px;
       padding: 14px 20px;
       display: flex;
@@ -277,7 +279,7 @@
     }
     .found-counter {
       background: #ffffff;
-      border: 1.5px solid #bae6fd;
+      border: 1.5px solid var(--accent-line-2);
       padding: 10px 16px;
       border-radius: 12px;
       text-align: center;
@@ -474,7 +476,7 @@
 
     .soap-box {
       background: var(--primary-soft);
-      border: 1px solid #bae6fd;
+      border: 1px solid var(--accent-line-2);
       border-radius: 12px;
       padding: 14px 16px;
       font-size: 13px;
@@ -564,6 +566,14 @@
     body.student-mode .soap-box,
     body.student-mode .history-panel,
     body.student-mode #btnCopySoap { display: none !important; }
+  
+    /* ===== 主題皮（批次四）：只換色票，不動引擎邏輯 ===== */
+    body[data-theme="hero"]{--accent-line:#93c5fd;--accent-line-2:#bfdbfe;--primary:#1d4ed8;--primary-hover:#1e40af;--primary-light:#dbeafe;--primary-soft:#eff6ff;--nav-bg:#0b1c3d;--bg:#eef3ff;}
+    body[data-theme="princess"]{--accent-line:#f9a8d4;--accent-line-2:#fbcfe8;--primary:#db2777;--primary-hover:#be185d;--primary-light:#fce7f3;--primary-soft:#fdf2f8;--nav-bg:#3d0b26;--bg:#fdf2f8;}
+    body[data-theme="explore"]{--accent-line:#fdba74;--accent-line-2:#fed7aa;--primary:#c2410c;--primary-hover:#9a3412;--primary-light:#ffedd5;--primary-soft:#fff7ed;--nav-bg:#1c1917;--bg:#fffaf0;}
+    .theme-seg{display:inline-flex;gap:4px;background:var(--primary-soft);border:1px solid var(--border);border-radius:999px;padding:3px;}
+    .theme-seg button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:background .15s;}
+    .theme-seg button[aria-pressed="true"]{background:var(--primary);color:#fff;}
   </style>
 </head>
 <body>
@@ -582,6 +592,14 @@
 
   <!-- 2. 治療師參數控制列 -->
   <div class="control-bar">
+    <div class="control-group">
+      <label style="font-weight:700;">主題：</label>
+      <div class="theme-seg" id="themeSeg" role="group" aria-label="主題選擇">
+        <button type="button" data-th="hero">🦸 超人</button>
+        <button type="button" data-th="princess">👸 公主</button>
+        <button type="button" data-th="explore">🧭 探險</button>
+      </div>
+    </div>
     <div class="control-group">
       <span class="student-pill" id="studentBadge">個案：一般訓練</span>
       <label style="font-weight:700;">題庫類型：</label>
@@ -1882,6 +1900,24 @@
     }
   });
 
+})();
+</script>
+<script>
+(function(){
+  const slug = location.pathname.split('/').pop().replace(/\.html$/, '') || 'ot';
+  const KEY = 'ot-theme-' + slug;
+  const seg = document.getElementById('themeSeg');
+  function apply(t){
+    if (!['hero','princess','explore'].includes(t)) t = 'hero';
+    document.body.dataset.theme = t;
+    if (seg) seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.th === t)));
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+  }
+  if (seg) seg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => apply(b.dataset.th)));
+  let saved = 'hero';
+  try { saved = localStorage.getItem(KEY) || 'hero'; } catch (e) {}
+  apply(saved);
+  window.applyTheme = apply;
 })();
 </script>
 </body>
