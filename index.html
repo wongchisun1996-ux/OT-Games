@@ -567,6 +567,12 @@
       align-items: center;
       gap: 6px;
     }
+    .playlist-chip.done {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: rgba(134, 239, 172, 0.55);
+      text-decoration: line-through;
+      opacity: .85;
+    }
     .playlist-chip button {
       background: none;
       border: none;
@@ -840,11 +846,11 @@
   </section>
 </main>
 
-<div class="playlist-bar clinician-only" id="playlistBar">
+<div class="playlist-bar" id="playlistBar">
   <div class="playlist-items" id="playlistItemsContainer"></div>
   <div style="display:flex; gap:8px;">
-    <button type="button" class="btn btn-secondary" onclick="clearPlaylist()">清空排程</button>
-    <button type="button" class="btn btn-accent" onclick="launchFirstInPlaylist()">▶ 依序開始第 1 項訓練</button>
+    <button type="button" class="btn btn-secondary clinician-only" onclick="clearPlaylist()">清空排程</button>
+    <button type="button" class="btn btn-accent" onclick="launchFirstInPlaylist()">▶ 依序開始下一項</button>
   </div>
 </div>
 
@@ -1037,6 +1043,8 @@
   const AUTH_SESSION_KEY = 'ot-auth-session-v1';
   const CASES_CACHE_KEY = 'ot-cases-cache-v1';
   const ACTIVE_STUDENT_KEY = 'ot-active-student-v1';
+  const UI_MODE_KEY = 'ot-ui-mode-v1';
+  const PLAYLIST_KEY = 'ot-playlist-v1';   // 今日排程（只存 activityId，返回主頁唔會清空）
 
   const CATEGORIES = [
     { id: 'vp', name: '視覺知覺與空間認知', shortName: '視覺知覺', icon: '👁️', themeClass: 'theme-vp', desc: '訓練視覺區辨、形狀恆常、主題背景分離、空間關係與視覺完形能力' },
@@ -1063,6 +1071,7 @@
     { id: 'ef-planning', category: 'ef', title: '任務步驟規劃師：優先次序決策局', icon: '🗺️', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'CO-OP Approach (Goal-Plan-Do-Check)', skills: ['規劃及安排 (Planning & Prioritization)', '路徑與步驟排序', '資源與優先級評估'], desc: '在有限步數與時間預算內，判斷任務緊急與重要程度，預先規劃最佳行動順序以收集關鍵物品並抵達終點。', rationale: '運用 CO-OP（Cognitive Orientation to daily Occupational Performance）架構，訓練行動前先擬定步驟藍圖與區分輕重緩急。', file: 'ef-planning.html' },
     { id: 'ef-organization-desk', category: 'ef', title: '書包與桌面空間整理大師', icon: '🎒', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Person-Environment-Occupation (PEO) & Cognitive FOR', skills: ['組織及處理 (Organization)', '物件分類歸位', '資訊與空間系統化'], desc: '根據課表科目、物品屬性與使用頻率，將散亂的文具、課本與資料夾分類收納至對應分區並建立檢查清單。', rationale: '基於 PEO 人-環境-職能模式，透過外部視覺結構化與分類邏輯，改善漏帶功課、書包混亂及找不到物品的組織困難。', file: 'ef-organization-desk.html' },
     { id: 'ef-persistence-expedition', category: 'ef', title: '極地攀峰遠征隊：目標堅持與抗干擾', icon: '🏔️', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Motivational & Self-Determination / Behavioral FOR', skills: ['堅持力 (Goal-Directed Persistence)', '延遲滿足', '抗誘惑持續完成'], desc: '設定階段性登頂里程碑，在多回合累積進度中抗拒即時小獎勵誘惑與疲勞干擾，持續推進直至達成最終目標。', rationale: '強化目標導向堅持力（Goal-Directed Persistence），透過可視化進度條與分段自我激勵，克服半途而廢與三分鐘熱度。', file: 'ef-persistence-expedition.html' },
+    { id: 'ef-shifting', category: 'ef', title: '變色龍分類廠：規則轉換挑戰', icon: '🔀', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Cognitive-Perceptual & Dynamic Interactional FOR', skills: ['認知彈性 (Cognitive Flexibility)', '規則轉換 (Set-Shifting)', '固著抑制 (Perseveration Inhibition)'], desc: '依顏色／形狀／數量規則分類刺激，並在規則無預警反轉時迅速切換維度。', rationale: '參考 WCST 與動態互動架構，量度轉換代價與固著性錯誤，訓練面對規則改變時的認知彈性。', file: 'ef-shifting.html' },
     { id: 'ef-metacognition-detective', category: 'ef', title: '思維放大鏡：後設認知自我監控站', icon: '🪞', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'CO-OP & Dynamic Interactional FOR (Toglia)', skills: ['後設認知 (Metacognition)', '自我監控與檢核', '策略效能評估'], desc: '在任務前預測難度與信心分數、任務中進行「暫停自我檢查」找出隱藏錯誤、任務後反思最有效的解題策略。', rationale: '基於 Toglia 動態互動架構與 CO-OP「目標-計劃-執行-檢查（Goal-Plan-Do-Check）」，培養高階自我覺察與主動糾錯能力。', file: 'ef-metacognition-detective.html' },
     { id: 'att-ran', category: 'att', title: '極速符號快速命名 (RAN)', icon: '⏱️', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Cognitive-Perceptual FOR', skills: ['快速自動化命名 (RAN)', '視覺-語音提取速度'], desc: '依由左至右、由上至下的閱讀方向，快速點選並唸出陣列中的顏色、數字或日常符號。', rationale: '訓練視覺符號轉譯與處理速度，改善閱讀流暢度慢及抄寫速度落後。', file: 'att-ran.html' },
     { id: 'att-cancel', category: 'att', title: '矩陣目標視覺劃消', icon: '📋', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Visual Perceptual & Cognitive Rehab FOR', skills: ['選擇性注意力', '系統化視覺搜尋'], desc: '在密集排列的相似符號陣列中，有系統地掃描並點選所有指定目標符號，避免漏看或重複。', rationale: '建立有組織的由左至右掃描策略，減少做功課與考試時漏題、看錯符號的粗心錯誤。', file: 'att-cancel.html' },
@@ -1073,8 +1082,12 @@
   ];
 
   const KNOWN_HISTORY_SOURCES = [
+    // 舊鍵（子分頁已自動遷移，保留以便未重開子頁前仍讀得到資料）
     { key: 'ot-vmi-char-writing-history-v1', moduleName: '中英文字形筆順與運筆訓練', domain: 'vmi', domainShort: '視動與書寫' },
-    { key: 'ot-breathing-history-v1', moduleName: '潮汐泡泡節律呼吸', domain: 'sr', domainShort: '情緒與調節' }
+    { key: 'ot-breathing-history-v1', moduleName: '潮汐泡泡節律呼吸', domain: 'sr', domainShort: '情緒與調節' },
+    // 新鍵（與 activityId 對齊）
+    { key: 'ot-vmi-character-writing-history-v1', moduleName: '中英文字形筆順與運筆訓練', domain: 'vmi', domainShort: '視動與書寫' },
+    { key: 'ot-sr-breathing-history-v1', moduleName: '潮汐泡泡節律呼吸', domain: 'sr', domainShort: '情緒與調節' }
   ];
 
   let selectedCategory = 'all';
@@ -1959,8 +1972,8 @@
 
     const scoreCand = rawItem.metricScore ?? rawItem.accuracy ?? rawItem.acc ?? rawItem.scorePct ??
                       rawItem.correctRate ?? rawItem.completionRate ?? rawItem.strokeAcc ?? rawItem.score;
-    const score = (scoreCand !== undefined && scoreCand !== null && scoreCand !== '' && isFinite(Number(scoreCand)))
-      ? Number(scoreCand) : 85;
+    const hasScore = scoreCand !== undefined && scoreCand !== null && scoreCand !== '' && isFinite(Number(scoreCand));
+    const score = hasScore ? Number(scoreCand) : null;   // 缺分數不再假設 85 分
     const timeSec = extractDurationSec(rawItem);
 
     return {
@@ -1970,8 +1983,8 @@
       moduleKey: key,
       moduleName: sourceMeta.moduleName || rawItem.moduleName || '訓練模組',
       domainShort: sourceMeta.domainShort || rawItem.domainShort || '臨床訓練',
-      metricScore: isFinite(score) ? score : 80,
-      metricLabel: rawItem.metricLabel || `${isFinite(score) ? score : 80}%`,
+      metricScore: hasScore ? score : null,
+      metricLabel: rawItem.metricLabel || (hasScore ? `${score}%` : '未計分'),
       detailText: rawItem.detailText || rawItem.summary || '已完成訓練回合',
       timeSec: isFinite(timeSec) ? timeSec : 0,
       errs: Number(rawItem.errs ?? rawItem.totalErrs ?? rawItem.errors ?? 0),
@@ -2269,17 +2282,18 @@
     const n = pool.length;
     if (!n) return { totalCount: 0 };
 
-    const scores = pool.map(r => Number(r.metricScore) || 0);
-    const chrono = [...pool].reverse();
-    const earliest = chrono[0];
-    const latest = pool[0];
+    const hasScore = r => r.metricScore !== null && r.metricScore !== undefined && r.metricScore !== '' && isFinite(Number(r.metricScore));
+    const scores = pool.filter(hasScore).map(r => Number(r.metricScore));   // 未計分紀錄不列入分數統計
+    const chrono = [...pool].filter(hasScore).reverse();
+    const earliest = chrono[0] || null;
+    const latest = [...pool].filter(hasScore)[0] || null;
 
     const byModule = {};
     pool.forEach(r => {
       const m = r.moduleName || '訓練模組';
-      if (!byModule[m]) byModule[m] = { count: 0, sumScore: 0, totalErrs: 0, totalSec: 0 };
+      if (!byModule[m]) byModule[m] = { count: 0, scoredCount: 0, sumScore: 0, totalErrs: 0, totalSec: 0 };
       byModule[m].count += 1;
-      byModule[m].sumScore += Number(r.metricScore) || 0;
+      if (hasScore(r)) { byModule[m].scoredCount += 1; byModule[m].sumScore += Number(r.metricScore); }
       byModule[m].totalErrs += Number(r.errs) || 0;
       byModule[m].totalSec += Number(r.timeSec) || 0;
     });
@@ -2287,19 +2301,20 @@
     const moduleBreakdown = Object.entries(byModule).map(([moduleName, st]) => ({
       moduleName,
       sessions: st.count,
-      avgScorePct: Math.round(st.sumScore / st.count),
+      avgScorePct: st.scoredCount ? Math.round(st.sumScore / st.scoredCount) : null,
       totalErrors: st.totalErrs,
       avgDurationSec: Number((st.totalSec / st.count).toFixed(1))
     }));
 
     return {
       totalCount: n,
-      overallAvgScorePct: Number((scores.reduce((a, b) => a + b, 0) / n).toFixed(1)),
-      minScorePct: Math.min(...scores),
-      maxScorePct: Math.max(...scores),
-      earliestScorePct: Number(earliest.metricScore || 0),
-      latestScorePct: Number(latest.metricScore || 0),
-      changeSinceFirstPct: Math.round((Number(latest.metricScore || 0)) - (Number(earliest.metricScore || 0))),
+      scoredCount: scores.length,
+      overallAvgScorePct: scores.length ? Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1)) : null,
+      minScorePct: scores.length ? Math.min(...scores) : null,
+      maxScorePct: scores.length ? Math.max(...scores) : null,
+      earliestScorePct: earliest ? Number(earliest.metricScore) : null,
+      latestScorePct: latest ? Number(latest.metricScore) : null,
+      changeSinceFirstPct: (earliest && latest) ? Math.round(Number(latest.metricScore) - Number(earliest.metricScore)) : null,
       moduleBreakdown
     };
   }
@@ -2402,42 +2417,53 @@
     }
     const obs = [];
     const n = records.length;
-    const scores = records.map(r => Number(r.metricScore) || 0);
-    const avgScore = scores.reduce((a, b) => a + b, 0) / n;
-    const minScore = Math.min(...scores);
-    const maxScore = Math.max(...scores);
-    const spread = maxScore - minScore;
+    const hasScore = r => r.metricScore !== null && r.metricScore !== undefined && r.metricScore !== '' && isFinite(Number(r.metricScore));
+    const scored = records.filter(hasScore);
     const times = records.map(r => Number(r.timeSec) || 0).filter(t => t > 0);
     const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length) : 0;
     const totalErrs = records.reduce((a, r) => a + (Number(r.errs) || 0), 0);
     const avgErrs = totalErrs / n;
 
-    if (avgTime > 0 && avgTime <= 15 && avgScore < 75 && avgErrs >= 1.5) {
-      obs.push(`• 反應節奏與抑制控制：平均單回耗時僅 ${avgTime.toFixed(1)} 秒但平均正確率 ${avgScore.toFixed(0)}%（累計錯／出界 ${totalErrs} 次），呈現「求快而忽略檢核」之衝動反應傾向（Speed-Accuracy Trade-off 偏重速度），動作前停頓與視覺掃描完整性待加強。`);
-    } else if (avgTime >= 45 && avgScore >= 85) {
-      obs.push(`• 策略審慎度與處理速度：平均單回耗時 ${avgTime.toFixed(1)} 秒、正確率達 ${avgScore.toFixed(0)}%，顯示個案採審慎自我監控策略以確保正確度，惟資訊處理與視覺動作執行速度偏慢，可逐步導入時間節奏提示。`);
-    } else if (avgScore >= 85 && avgErrs <= 0.5) {
-      obs.push(`• 任務執行穩定度：平均正確／完成度達 ${avgScore.toFixed(0)}%（平均耗時 ${avgTime.toFixed(1)} 秒），能在現行視覺鷹架下維持良好的手眼協調與指令遵循穩定度。`);
+    if (!scored.length) {
+      obs.push(`• 量化指標缺口：本時段 ${n} 筆紀錄均未回報可比較的分數（模組未提供 metricScore），僅能就時間與錯誤次數描述——累計錯／出界 ${totalErrs} 次${avgTime > 0 ? `、平均單回耗時 ${avgTime.toFixed(1)} 秒` : ''}。建議先完成一局含分數的訓練，或補填評估分數後再作縱向比較。`);
     } else {
-      obs.push(`• 任務執行與錯誤型態：平均指標 ${avgScore.toFixed(0)}%、平均單回耗時 ${avgTime.toFixed(1)} 秒，累計出現 ${totalErrs} 次錯／出界，顯示在規則維持或精細控制上仍需口語／視覺提示輔助修正。`);
+      const scores = scored.map(r => Number(r.metricScore));
+      const sN = scores.length;
+      const avgScore = scores.reduce((a, b) => a + b, 0) / sN;
+      const minScore = Math.min(...scores);
+      const maxScore = Math.max(...scores);
+      const spread = maxScore - minScore;
+
+      if (avgTime > 0 && avgTime <= 15 && avgScore < 75 && avgErrs >= 1.5) {
+        obs.push(`• 反應節奏與抑制控制：平均單回耗時僅 ${avgTime.toFixed(1)} 秒但平均正確率 ${avgScore.toFixed(0)}%（累計錯／出界 ${totalErrs} 次），呈現「求快而忽略檢核」之衝動反應傾向（Speed-Accuracy Trade-off 偏重速度），動作前停頓與視覺掃描完整性待加強。`);
+      } else if (hasScore && avgTime >= 45 && avgScore >= 85) {
+        obs.push(`• 策略審慎度與處理速度：平均單回耗時 ${avgTime.toFixed(1)} 秒、正確率達 ${avgScore.toFixed(0)}%，顯示個案採審慎自我監控策略以確保正確度，惟資訊處理與視覺動作執行速度偏慢，可逐步導入時間節奏提示。`);
+      } else if (avgScore >= 85 && avgErrs <= 0.5) {
+        obs.push(`• 任務執行穩定度：平均正確／完成度達 ${avgScore.toFixed(0)}%（平均耗時 ${avgTime.toFixed(1)} 秒），能在現行視覺鷹架下維持良好的手眼協調與指令遵循穩定度。`);
+      } else {
+        obs.push(`• 任務執行與錯誤型態：平均指標 ${avgScore.toFixed(0)}%、平均單回耗時 ${avgTime.toFixed(1)} 秒，累計出現 ${totalErrs} 次錯／出界，顯示在規則維持或精細控制上仍需口語／視覺提示輔助修正。`);
+      }
+
+      if (sN >= 2) {
+        const chronoS = [...scored].reverse();
+        const firstScore = Number(chronoS[0].metricScore);
+        const lastScore = Number(chronoS[chronoS.length - 1].metricScore);
+        const sessionShift = lastScore - firstScore;
+        if (spread >= 25) {
+          obs.push(`• 跨回合表現波動性：各回合表現落差達 ${spread}%（介於 ${minScore}%～${maxScore}%），反映注意力警醒度或任務難度適應呈明顯起伏，易受外在干擾或特定認知向度負荷影響。`);
+        }
+        if (sessionShift <= -12) {
+          obs.push(`• 持續性專注與疲勞效應：回合後期表現較初期下滑 ${Math.abs(sessionShift)}%（由 ${firstScore}% 降至 ${lastScore}%），臨床觀察需留意持續專注力耐受度下降或視覺／認知疲勞累積。`);
+        } else if (sessionShift >= 10) {
+          obs.push(`• 熱身與策略學習效應：隨回合推進表現提升 ${sessionShift}%（由 ${firstScore}% 進步至 ${lastScore}%），顯示個案具備良好的程序性學習能力，熟悉規則後能有效調整執行策略。`);
+        }
+      }
+      if (sN < n) {
+        obs.push(`• 分數覆蓋率：${n} 筆紀錄中有 ${sN} 筆具備可比較分數，其餘 ${n - sN} 筆僅計入時間與錯誤統計，未納入平均值計算。`);
+      }
     }
 
-    if (n >= 2) {
-      const chrono = [...records].reverse();
-      const firstScore = Number(chrono[0].metricScore) || 0;
-      const lastScore = Number(chrono[chrono.length - 1].metricScore) || 0;
-      const sessionShift = lastScore - firstScore;
-      if (spread >= 25) {
-        obs.push(`• 跨回合表現波動性：各回合表現落差達 ${spread}%（介於 ${minScore}%～${maxScore}%），反映注意力警醒度或任務難度適應呈明顯起伏，易受外在干擾或特定認知向度負荷影響。`);
-      }
-      if (sessionShift <= -12) {
-        obs.push(`• 持續性專注與疲勞效應：回合後期表現較初期下滑 ${Math.abs(sessionShift)}%（由 ${firstScore}% 降至 ${lastScore}%），臨床觀察需留意持續專注力耐受度下降或視覺／認知疲勞累積。`);
-      } else if (sessionShift >= 10) {
-        obs.push(`• 熱身與策略學習效應：隨回合推進表現提升 ${sessionShift}%（由 ${firstScore}% 進步至 ${lastScore}%），顯示個案具備良好的程序性學習能力，熟悉規則後能有效調整執行策略。`);
-      }
-    }
-
-    const vmiRecs = records.filter(r => r.sourceKey === 'ot-vmi-char-writing-history-v1' || resolveDomainLabel(r).includes('視動'));
+    const vmiRecs = records.filter(r => (r.sourceKey === 'ot-vmi-char-writing-history-v1' || r.sourceKey === 'ot-vmi-character-writing-history-v1') || resolveDomainLabel(r).includes('視動'));
     if (vmiRecs.length > 0) {
       const smoothVals = vmiRecs.map(r => Number(r.raw && r.raw.smoothness)).filter(v => isFinite(v) && v > 0);
       const avgSmooth = smoothVals.length ? Math.round(smoothVals.reduce((a, b) => a + b, 0) / smoothVals.length) : null;
@@ -2447,18 +2473,20 @@
       obs.push(`• 視動整合與運筆控制（${modeNames || '書寫訓練'}）：${avgSmooth !== null ? `運筆軌跡平滑度平均 ${avgSmooth}%，` : ''}共發生 ${vmiErrs} 次筆順錯誤或越界，${vmiErrs > 2 ? '提示遠端指尖微調與起筆／轉折位置之視覺邊界覺察仍待強化' : '運筆起止點與格線空間比例掌握尚穩'}。`);
     }
 
-    const srRecs = records.filter(r => r.sourceKey === 'ot-breathing-history-v1' || resolveDomainLabel(r).includes('情緒'));
-    if (srRecs.length > 0) {
-      const avgComp = Math.round(srRecs.reduce((a, r) => a + (Number(r.metricScore) || 0), 0) / srRecs.length);
+    const srRecs = records.filter(r => (r.sourceKey === 'ot-breathing-history-v1' || r.sourceKey === 'ot-sr-breathing-history-v1') || resolveDomainLabel(r).includes('情緒'));
+    const srScored = srRecs.filter(hasScore);
+    if (srRecs.length > 0 && srScored.length > 0) {
+      const avgComp = Math.round(srScored.reduce((a, r) => a + Number(r.metricScore), 0) / srScored.length);
       const deltas = srRecs.map(r => r.deltaSam).filter(v => typeof v === 'number' && !isNaN(v));
       const avgDelta = deltas.length ? (deltas.reduce((a, b) => a + b, 0) / deltas.length) : 0;
       obs.push(`• 感覺調節與警醒度自律：節律呼吸平均完成度 ${avgComp}%${deltas.length ? `，主觀情緒量表（SAM）平均變化 ${avgDelta >= 0 ? '+' : ''}${avgDelta.toFixed(1)} 分` : ''}，${avgDelta > 0 ? '視覺節律引導能有效協助副交感放鬆與警醒度下調' : '建議搭配語音提示或調整吸吐秒數以提升調節效益'}。`);
     }
 
     const cogRecs = records.filter(r => !vmiRecs.includes(r) && !srRecs.includes(r));
-    if (cogRecs.length > 0) {
-      const domains = Array.from(new Set(cogRecs.map(resolveDomainLabel))).join('、');
-      const cogAvg = Math.round(cogRecs.reduce((a, r) => a + (Number(r.metricScore) || 0), 0) / cogRecs.length);
+    const cogScored = cogRecs.filter(hasScore);
+    if (cogScored.length > 0) {
+      const domains = Array.from(new Set(cogScored.map(resolveDomainLabel))).join('、');
+      const cogAvg = Math.round(cogScored.reduce((a, r) => a + Number(r.metricScore), 0) / cogScored.length);
       obs.push(`• 認知與執行功能表現（${domains}）：平均達成率 ${cogAvg}%，${cogAvg >= 80 ? '能有效運用視覺線索進行目標搜尋與規則轉換' : '在多步驟保留或高干擾條件下易出現遺漏，需外部結構化提示'}。`);
     }
 
@@ -2473,15 +2501,18 @@
     const n = records.length;
     const avgTime = records.reduce((s, r) => s + (Number(r.timeSec) || 0), 0) / n;
 
-    if (avgScore < 75 || totalErrs >= 4) {
+    const hasScore = typeof avgScore === 'number' && isFinite(avgScore);
+    if (!hasScore) {
+      plans.push(`• 先補可量化基線：本組 ${n} 筆紀錄未提供百分比分數，建議先以同一模組完成 1～2 局計分訓練，或以臨床觀察補填正確率，再據此決定難度升降（現階段僅依累計錯／出界 ${totalErrs} 次與平均耗時 ${avgTime.toFixed(1)} 秒作方向性判斷）。`);
+    } else if (avgScore < 75 || totalErrs >= 4) {
       plans.push('• 難度分級調整 (Grading Down)：目前錯／出界次數偏高或正確率未達 75%，下次訓練建議下調一級難度、放大視覺邊界／高對比提示，並導入「看一看—停 2 秒—再操作」口語自我指導策略，優先累積成功經驗。');
-    } else if (avgScore >= 90 && totalErrs === 0) {
+    } else if (hasScore && avgScore >= 90 && totalErrs === 0) {
       plans.push('• 難度進階與類化 (Grading Up)：現行難度已達精熟標準（≥90% 且零失誤），建議進階至「挑戰」難度、加入計時或干擾項，或將策略類化至紙本抄寫／實際課堂作業檢核。');
     } else {
       plans.push('• 鷹架微調與策略強化：維持現行訓練強度，針對高失誤環節提供分步視覺提示，並引導個案於完成後執行自我檢核（Self-Check）。');
     }
 
-    if (avgTime > 0 && avgTime <= 15 && avgScore < 80) {
+    if (avgTime > 0 && avgTime <= 15 && (!hasScore || avgScore < 80)) {
       plans.push('• 衝動控制介入：針對反應過快導致的粗心失誤，建議於操作前加入節拍停頓或治療師示範慢速掃描路徑，抑制衝動點擊。');
     } else if (avgTime >= 45 && avgScore >= 85) {
       plans.push('• 處理速度訓練：在維持正確率前提下，可逐步引入分階段時間目標或快速命名（RAN）暖身，提升自動化提取效率。');
@@ -2521,26 +2552,32 @@
       ].join('\n');
     }
 
-    const scores = pool.map(r => Number(r.metricScore) || 0);
-    const meanScore = (scores.reduce((a, b) => a + b, 0) / n).toFixed(1);
-    const maxScore = Math.max(...scores);
-    const minScore = Math.min(...scores);
+    const fsL = r => r.metricScore !== null && r.metricScore !== undefined && r.metricScore !== '' && isFinite(Number(r.metricScore));
+    const scoredPool = pool.filter(fsL);
+    const scores = scoredPool.map(r => Number(r.metricScore));
+    const meanScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : null;
+    const maxScore = scores.length ? Math.max(...scores) : null;
+    const minScore = scores.length ? Math.min(...scores) : null;
     const totalTimeAll = pool.reduce((a, r) => a + (Number(r.timeSec) || 0), 0).toFixed(1);
     const meanTimeAll = (pool.reduce((a, r) => a + (Number(r.timeSec) || 0), 0) / n).toFixed(1);
     const totalErrsAll = pool.reduce((a, r) => a + (Number(r.errs) || 0), 0);
+    const unscoredAll = n - scoredPool.length;
 
-    const chronological = [...pool].reverse();
+    const chronological = [...scoredPool].reverse();
     const earliest = chronological[0];
-    const latest = pool[0];
-    const scoreDeltaFromFirst = Math.round((Number(latest.metricScore) || 0) - (Number(earliest.metricScore) || 0));
+    const latest = scoredPool[0];
+    const scoreDeltaFromFirst = scoredPool.length >= 2
+      ? Math.round(Number(latest.metricScore) - Number(earliest.metricScore)) : null;
 
     let trendDesc = '';
-    if (n >= 3) {
-      const half = Math.floor(n / 2);
+    if (!scoredPool.length) {
+      trendDesc = '本組紀錄均未提供可比較分數，暫無法評估進步趨勢';
+    } else if (scoredPool.length >= 3) {
+      const half = Math.floor(scoredPool.length / 2);
       const earlySlice = chronological.slice(0, half);
-      const recentSlice = chronological.slice(n - half);
-      const earlyMean = earlySlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / earlySlice.length;
-      const recentMean = recentSlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / recentSlice.length;
+      const recentSlice = chronological.slice(scoredPool.length - half);
+      const earlyMean = earlySlice.reduce((s, r) => s + Number(r.metricScore), 0) / earlySlice.length;
+      const recentMean = recentSlice.reduce((s, r) => s + Number(r.metricScore), 0) / recentSlice.length;
       const stageDiff = recentMean - earlyMean;
       if (stageDiff >= 5) {
         trendDesc = `後期平均指標（${recentMean.toFixed(1)}%）較前期（${earlyMean.toFixed(1)}%）上升 ${stageDiff.toFixed(1)}%，跨次訓練成效呈穩定正向進步`;
@@ -2549,30 +2586,35 @@
       } else {
         trendDesc = `前後期平均指標維持平穩（前期 ${earlyMean.toFixed(1)}% → 後期 ${recentMean.toFixed(1)}%）`;
       }
-    } else {
+    } else if (scoredPool.length === 2) {
       trendDesc = `最新紀錄較首次變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%（由 ${earliest.metricScore}% 至 ${latest.metricScore}%）`;
+    } else {
+      trendDesc = `目前僅 1 筆具分數紀錄（${scoredPool[0].metricScore}%），基線建立期暫不評估趨勢`;
     }
 
     const modStats = {};
     pool.forEach(r => {
       const mName = r.moduleName || '訓練模組';
-      if (!modStats[mName]) modStats[mName] = { count: 0, sumScore: 0, errs: 0 };
+      if (!modStats[mName]) modStats[mName] = { count: 0, sumScore: 0, scored: 0, errs: 0 };
       modStats[mName].count++;
-      modStats[mName].sumScore += Number(r.metricScore) || 0;
+      if (fsL(r)) { modStats[mName].sumScore += Number(r.metricScore); modStats[mName].scored += 1; }
       modStats[mName].errs += Number(r.errs) || 0;
     });
     const modEntries = Object.entries(modStats);
     const modSummary = modEntries
-      .map(([mName, st]) => `${mName} ${st.count} 筆（均 ${(st.sumScore / st.count).toFixed(0)}%）`)
+      .map(([mName, st]) => st.scored
+        ? `${mName} ${st.count} 筆（均 ${(st.sumScore / st.scored).toFixed(0)}%）`
+        : `${mName} ${st.count} 筆（未計分）`)
       .join('、');
 
     let strengthWeaknessNote = '';
-    if (modEntries.length >= 2) {
-      const sortedMods = [...modEntries].sort((a, b) => (b[1].sumScore / b[1].count) - (a[1].sumScore / a[1].count));
+    const scoredMods = modEntries.filter(([, st]) => st.scored > 0);
+    if (scoredMods.length >= 2) {
+      const sortedMods = [...scoredMods].sort((a, b) => (b[1].sumScore / b[1].scored) - (a[1].sumScore / a[1].scored));
       const bestMod = sortedMods[0];
       const weakMod = sortedMods[sortedMods.length - 1];
-      const bestAvg = (bestMod[1].sumScore / bestMod[1].count).toFixed(0);
-      const weakAvg = (weakMod[1].sumScore / weakMod[1].count).toFixed(0);
+      const bestAvg = (bestMod[1].sumScore / bestMod[1].scored).toFixed(0);
+      const weakAvg = (weakMod[1].sumScore / weakMod[1].scored).toFixed(0);
       strengthWeaknessNote = `• 跨模組能力剖析：相對優勢領域為「${bestMod[0]}」（均 ${bestAvg}%），較需鷹架支援之項目為「${weakMod[0]}」（均 ${weakAvg}%）。`;
     }
 
@@ -2581,8 +2623,8 @@
       : `歷次累計錯／出界 ${totalErrsAll} 次，建議針對高失誤模組加強分步提示與動作前停頓。`;
 
     const lines = [
-      `• 累計追蹤統計（${currentOwner.email} 近 1 年共 ${n} 筆）：平均指標 ${meanScore}%（區間 ${minScore}%～${maxScore}%），累計時長 ${totalTimeAll} 秒（平均每筆 ${meanTimeAll} 秒）。`,
-      `• 縱向進步趨勢：${trendDesc}；較首次紀錄變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%。`,
+      `• 累計追蹤統計（${currentOwner.email} 近 1 年共 ${n} 筆）：${scores.length ? `平均指標 ${meanScore}%（區間 ${minScore}%～${maxScore}%，以 ${scores.length} 筆有分數紀錄計）` : '平均指標未計分（全部紀錄均未提供分數）'}，累計時長 ${totalTimeAll} 秒（平均每筆 ${meanTimeAll} 秒）${unscoredAll ? `；${unscoredAll} 筆未計分僅計入時間與錯誤` : ''}。`,
+      `• 縱向進步趨勢：${trendDesc}${scoreDeltaFromFirst === null ? '' : `；較首次紀錄變動 ${scoreDeltaFromFirst >= 0 ? '+' : ''}${scoreDeltaFromFirst}%`}。`,
       `• 跨模組分佈：涵蓋 ${modSummary}。`
     ];
     if (strengthWeaknessNote) lines.push(strengthWeaknessNote);
@@ -2618,7 +2660,9 @@
     const stuFilter = stuSel ? stuSel.value : '__ALL__';
     const stuText = stuFilter && stuFilter !== '__ALL__' ? `個案:${stuFilter}` : '';
     const uniqueMods = Array.from(new Set(filtered.map(r => r.moduleName)));
-    const avgScore = filtered.length ? Math.round(filtered.reduce((s, r) => s + r.metricScore, 0) / filtered.length) : 0;
+    const scoredFilteredAll = filtered.filter(r => r.metricScore !== null && r.metricScore !== undefined && r.metricScore !== '' && isFinite(Number(r.metricScore)));
+    const avgScore = scoredFilteredAll.length ? Math.round(scoredFilteredAll.reduce((s, r) => s + Number(r.metricScore), 0) / scoredFilteredAll.length) : null;
+    const avgScoreText = avgScore === null ? '未計分（無分數紀錄）' : `${avgScore}%`;
     const totalTimeSec = filtered.reduce((s, r) => s + r.timeSec, 0).toFixed(1);
     const totalErrs = filtered.reduce((s, r) => s + r.errs, 0);
     const samDeltas = filtered.map(r => r.deltaSam).filter(v => typeof v === 'number' && !isNaN(v));
@@ -2639,15 +2683,18 @@
         return { isAi: false, plainText: `${headerLine}\n\n${rangeLabel}尚無訓練紀錄，建議先選取適齡模組建立功能基線與耐受度觀察。` };
       }
 
+      const fs = r => r.metricScore !== null && r.metricScore !== undefined && r.metricScore !== '' && isFinite(Number(r.metricScore));
+      const scoredFiltered = filtered.filter(fs);
       const modMap = new Map();
       filtered.forEach(r => {
         const mName = r.moduleName || '訓練模組';
-        if (!modMap.has(mName)) modMap.set(mName, { count: 0, sum: 0 });
+        if (!modMap.has(mName)) modMap.set(mName, { count: 0, sum: 0, scored: 0 });
         const entry = modMap.get(mName);
         entry.count += 1;
-        entry.sum += Number(r.metricScore) || 0;
+        if (fs(r)) { entry.sum += Number(r.metricScore); entry.scored += 1; }
       });
-      const modParts = Array.from(modMap.entries()).map(([mName, st]) => `${mName}（均 ${Math.round(st.sum / st.count)}%）`);
+      const modParts = Array.from(modMap.entries()).map(([mName, st]) =>
+        st.scored > 0 ? `${mName}（均 ${Math.round(st.sum / st.scored)}%）` : `${mName}（未計分）`);
       let modStr = '';
       if (modParts.length === 1) {
         modStr = modParts[0];
@@ -2657,27 +2704,28 @@
         modStr = `${modParts.slice(0, -1).join('、')}及${modParts[modParts.length - 1]}`;
       }
 
-      const scores = filtered.map(r => Number(r.metricScore) || 0);
-      const minScore = Math.min(...scores);
-      const maxScore = Math.max(...scores);
-      const rangeStr = minScore === maxScore ? `${avgScore}%` : `${minScore}%–${maxScore}%`;
+      const scores = scoredFiltered.map(r => Number(r.metricScore));
+      const minScore = scores.length ? Math.min(...scores) : null;
+      const maxScore = scores.length ? Math.max(...scores) : null;
+      const rangeStr = !scores.length ? '未計分'
+        : (minScore === maxScore ? `${minScore}%` : `${minScore}%–${maxScore}%`);
       const errStr = totalErrs === 0 ? '零明顯失誤' : `累計錯／出界 ${totalErrs} 次`;
 
       const chrono = [...filtered].reverse();
       let progressPart = '';
       let adaptClause = '';
-      if (chrono.length >= 2) {
-        const firstScore = Number(chrono[0].metricScore) || 0;
-        const lastScore = Number(chrono[chrono.length - 1].metricScore) || 0;
+      if (chrono.length >= 2 && chrono.some(fs)) {
+        const firstScore = fs(chrono[0]) ? Number(chrono[0].metricScore) : (Number(chrono.find(fs).metricScore));
+        const lastScore = Number([...chrono].reverse().find(fs).metricScore);
         const roundShift = Math.round(lastScore - firstScore);
 
-        const half = Math.max(1, Math.floor(chrono.length / 2));
-        const earlySlice = chrono.slice(0, half);
-        const lateSlice = chrono.slice(chrono.length - half);
-        const earlyMean = earlySlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / earlySlice.length;
-        const lateMean = lateSlice.reduce((s, r) => s + (Number(r.metricScore) || 0), 0) / lateSlice.length;
+        const scoredChrono = chrono.filter(fs);
+        const half = Math.max(1, Math.floor(scoredChrono.length / 2));
+        const eS = scoredChrono.slice(0, half);
+        const lS = scoredChrono.slice(scoredChrono.length - half);
+        const earlyMean = eS.length ? eS.reduce((s, r) => s + Number(r.metricScore), 0) / eS.length : 0;
+        const lateMean = lS.length ? lS.reduce((s, r) => s + Number(r.metricScore), 0) / lS.length : 0;
         const stageDiff = lateMean - earlyMean;
-
         if (roundShift > 0) {
           progressPart = `隨回合推進表現提升 ${roundShift}%，`;
         } else if (roundShift < 0) {
@@ -2697,27 +2745,29 @@
           adaptClause = '顯示整體執行節奏平穩';
         }
       } else {
-        adaptClause = avgScore >= 80 ? '顯示任務規則理解與執行穩定' : '顯示初步熟悉規則仍需視覺引導';
+        adaptClause = avgScore === null ? '未有可比較分數，暫不評估能力趨勢' : (avgScore >= 80 ? '顯示任務規則理解與執行穩定' : '顯示初步熟悉規則仍需視覺引導');
       }
 
       let caveatClause = '';
-      if (minScore < 75 || totalErrs > 0) {
+      if (minScore !== null && minScore < 75 || totalErrs > 0) {
         caveatClause = '，惟高干擾下仍易遺漏';
-      } else if (avgScore >= 90 && totalErrs === 0) {
+      } else if ((avgScore || 0) >= 90 && totalErrs === 0) {
         caveatClause = '，高干擾下亦能精準完成';
       }
 
       let adviceSentence = '建議維持現有訓練強度，針對較弱項目提供分步視覺提示並引導自我檢核。';
       const avgTime = filtered.reduce((s, r) => s + r.timeSec, 0) / filtered.length;
-      if (avgTime > 0 && avgTime <= 15 && avgScore < 75) {
+      if (avgTime > 0 && avgTime <= 15 && (avgScore === null || avgScore < 75)) {
         adviceSentence = '建議維持現有訓練強度，於操作前加入停頓提示以抑制求快衝動，並引導自我檢核。';
-      } else if (avgScore >= 90 && totalErrs === 0) {
+      } else if ((avgScore || 0) >= 90 && totalErrs === 0) {
         adviceSentence = '建議逐步調升任務難度與干擾強度，並將檢核策略類化至日常課堂作業。';
-      } else if (avgScore < 70 && totalErrs >= 4) {
+      } else if ((avgScore || 0) < 70 && avgScore !== null && totalErrs >= 4) {
         adviceSentence = '建議適度下調難度分級，針對較弱項目提供分步視覺提示並引導自我檢核。';
       }
 
-      const bodyParagraph = `${rangeLabel}共 ${filtered.length} 筆紀錄，涵蓋 ${modStr}，平均指標 ${avgScore}%（區間 ${rangeStr}），${errStr}。${progressPart}${adaptClause}${caveatClause}。${adviceSentence}`;
+      const unscoredNote = scoredFiltered.length < filtered.length
+        ? `（其中 ${filtered.length - scoredFiltered.length} 筆未提供可比較分數，僅計入時間與錯誤次數）` : '';
+      const bodyParagraph = `${rangeLabel}共 ${filtered.length} 筆紀錄，涵蓋 ${modStr}，平均指標 ${avgScoreText}（區間 ${rangeStr}）${unscoredNote}，${errStr}。${progressPart}${adaptClause}${caveatClause}。${adviceSentence}`;
       return {
         isAi: false,
         plainText: `${headerLine}\n\n${bodyParagraph}`
@@ -2735,7 +2785,7 @@
       const samNote = samDeltas.length > 0
         ? `；節律呼吸主觀情緒平均變化 ${((samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length) >= 0 ? '+' : '')}${(samDeltas.reduce((a, b) => a + b, 0) / samDeltas.length).toFixed(1)} 分`
         : '';
-      perfLine = `• 客觀數據摘要 (Objective)：共 ${filtered.length} 筆紀錄，平均指標 ${avgScore}%，累計訓練時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計錯／出界 ${totalErrs} 次` : '，整體操作流暢無明顯失誤'}${samNote}。\n• 活動細項實錄：${sampleDetails}。`;
+      perfLine = `• 客觀數據摘要 (Objective)：共 ${filtered.length} 筆紀錄，平均指標 ${avgScoreText}，累計訓練時長 ${totalTimeSec} 秒${totalErrs > 0 ? `，累計錯／出界 ${totalErrs} 次` : '，整體操作流暢無明顯失誤'}${samNote}。\n• 活動細項實錄：${sampleDetails}。`;
     }
 
     const longitudinalBlock = analyzeCrossPageLongitudinal(filtered, allRecords, stuFilter);
@@ -2950,7 +3000,10 @@
     updateOwnerScopeBanner(currentOwner, allRecords.length);
 
     const uniqueMods = new Set(reportRecords.map(r => r.moduleName));
-    const avgScore = reportRecords.length ? Math.round(reportRecords.reduce((s, r) => s + r.metricScore, 0) / reportRecords.length) + '%' : '—';
+    const scoredRecords = reportRecords.filter(r => r.metricScore !== null && r.metricScore !== undefined && r.metricScore !== '' && isFinite(Number(r.metricScore)));
+    const avgScore = scoredRecords.length
+      ? Math.round(scoredRecords.reduce((s, r) => s + Number(r.metricScore), 0) / scoredRecords.length) + '%'
+      : '—';
     const totalTimeSec = reportRecords.reduce((s, r) => s + r.timeSec, 0).toFixed(1) + 's';
 
     const elTotal = document.getElementById('hubTotalSessions');
@@ -3018,6 +3071,7 @@
     }
 
     renderHubTable(filtered);
+    if (playlist.length) renderPlaylistBar();   // 由子頁返回後同步「今日已完成」打勾
   }
 
   function switchHubFormat(fmt) {
@@ -3065,17 +3119,33 @@
     document.body.removeChild(ta);
   }
 
-  function toggleStudentMode() {
-    const isStudent = document.body.classList.toggle('student-mode');
+  function applyStudentMode(isStudent) {
+    document.body.classList.toggle('student-mode', !!isStudent);
     const btn = document.getElementById('modeToggleBtn');
     const sub = document.getElementById('heroSubtitle');
-    if (isStudent) {
-      btn.textContent = '🩺 治療師模式';
-      sub.textContent = '點選你想玩的挑戰遊戲吧！';
-      showToast('已切換為學生互動模式');
-    } else {
-      btn.textContent = '🧒 學生模式';
-      sub.textContent = '依臨床參考架構（Frame of Reference）與訓練目標分類，支援難度分級與平板觸控操作';
+    if (btn) btn.textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+    if (sub) sub.textContent = isStudent
+      ? '點選你想玩的挑戰遊戲吧！'
+      : '依臨床參考架構（Frame of Reference）與訓練目標分類，支援難度分級與平板觸控操作';
+    try { localStorage.setItem(UI_MODE_KEY, isStudent ? 'student' : 'clinician'); } catch (e) {}
+  }
+
+  function toggleStudentMode() {
+    const isStudent = !document.body.classList.contains('student-mode');
+    applyStudentMode(isStudent);
+    showToast(isStudent ? '已切換為學生互動模式' : '已切換為治療師模式');
+  }
+
+  /* 由子分頁返回時，依 URL / localStorage 還原個案與介面模式 */
+  function restoreContextFromURL() {
+    let p;
+    try { p = new URLSearchParams(window.location.search); } catch (e) { p = new URLSearchParams(''); }
+    const ui = p.get('ui') || localStorage.getItem(UI_MODE_KEY) || '';
+    if (ui === 'student' || ui === 'clinician') applyStudentMode(ui === 'student');
+    const stu = (p.get('student') || '').trim();
+    if (stu) {
+      const input = document.getElementById('studentTagInput');
+      if (input && !input.value.trim()) input.value = stu;
     }
   }
 
@@ -3179,6 +3249,41 @@
     }).join('');
   }
 
+  function savePlaylistToStorage() {
+    try {
+      localStorage.setItem(PLAYLIST_KEY, JSON.stringify(playlist.map(p => p.id)));
+    } catch (e) {}
+  }
+
+  function loadPlaylistFromStorage() {
+    try {
+      const raw = localStorage.getItem(PLAYLIST_KEY);
+      if (!raw) return;
+      const ids = JSON.parse(raw);
+      if (!Array.isArray(ids)) return;
+      playlist = ids
+        .map(id => ACTIVITIES.find(a => a.id === id))
+        .filter(Boolean);
+    } catch (e) {}
+  }
+
+  /** 今日已有紀錄的 activityId 集合（未登入時回傳空集合，唔會亂打勾） */
+  function getTodayCompletedActivityIds() {
+    const done = new Set();
+    try {
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const startTs = start.getTime();
+      collectAllCrossPageRecords().forEach(r => {
+        if (Number(r.ts) >= startTs) {
+          const slug = String(r.sourceKey || '').replace(/^ot-/, '').replace(/-history.*$/, '');
+          if (slug) done.add(slug);
+        }
+      });
+    } catch (e) {}
+    return done;
+  }
+
   function togglePlaylistItem(actId) {
     const idx = playlist.findIndex(p => p.id === actId);
     if (idx >= 0) playlist.splice(idx, 1);
@@ -3186,12 +3291,14 @@
       const act = ACTIVITIES.find(a => a.id === actId);
       if (act) playlist.push(act);
     }
+    savePlaylistToStorage();
     renderPlaylistBar();
     renderActivities();
   }
 
   function clearPlaylist() {
     playlist = [];
+    savePlaylistToStorage();
     renderPlaylistBar();
     renderActivities();
   }
@@ -3204,14 +3311,20 @@
       return;
     }
     bar.classList.add('visible');
-    const chips = playlist.map((item, i) =>
-      `<span class="playlist-chip"><strong>${i + 1}.</strong> ${item.icon} ${item.title}<button type="button" onclick="togglePlaylistItem('${item.id}')">✕</button></span>`
-    ).join('');
-    itemsBox.innerHTML = `<span style="font-size:13px;font-weight:700;">📋 今日排程 (${playlist.length})：</span>` + chips;
+    const doneToday = getTodayCompletedActivityIds();
+    const chips = playlist.map((item, i) => {
+      const done = doneToday.has(item.id);
+      return `<span class="playlist-chip${done ? ' done' : ''}"><strong>${i + 1}.</strong> ${item.icon} ${item.title}${done ? ' ✓ 今日已完成' : ''}<button type="button" class="clinician-only" onclick="togglePlaylistItem('${item.id}')">✕</button></span>`;
+    }).join('');
+    const remain = playlist.filter(p => !doneToday.has(p.id)).length;
+    itemsBox.innerHTML = `<span style="font-size:13px;font-weight:700;">📋 今日排程 (${playlist.length}${remain < playlist.length ? `，剩 ${remain} 項` : ''})：</span>` + chips;
   }
 
   function launchFirstInPlaylist() {
-    if (playlist.length > 0) openLaunchModal(playlist[0].id);
+    if (!playlist.length) return;
+    const doneToday = getTodayCompletedActivityIds();
+    const next = playlist.find(p => !doneToday.has(p.id)) || playlist[0];
+    openLaunchModal(next.id);
   }
 
   function openLaunchModal(actId) {
@@ -3260,6 +3373,8 @@
       params.set('ownerId', owner.ownerId);
       params.set('therapist', owner.email);
     }
+    params.set('ui', document.body.classList.contains('student-mode') ? 'student' : 'clinician');
+    params.set('return', 'index.html');
 
     const targetUrl = `${pendingLaunchActivity.file}?${params.toString()}`;
     closeLaunchModal();
@@ -3294,8 +3409,11 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     renderAuthUI();
+    restoreContextFromURL();
+    loadPlaylistFromStorage();
     renderCaseDropdown();
     renderCategoryPills();
+    renderPlaylistBar();
     renderActivities();
     syncAllRecordsNow();
   });
