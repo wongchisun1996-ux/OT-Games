@@ -372,6 +372,16 @@
     .control-bar { padding:10px 12px; }
     .custom-input-box input { min-width:140px; }
   }
+  /* ==== 學生模式（由 OT 串接層的 ?ui=student 控制）==== */
+  body.student-mode .control-group,
+  body.student-mode .custom-input-box,
+  body.student-mode .history-panel,
+  body.student-mode .clinician-only { display: none !important; }
+
+  .history-table { width:100%; border-collapse:collapse; font-size:.86rem; }
+  .history-table th, .history-table td { padding:6px 8px; border-bottom:1px solid rgba(0,0,0,.08); text-align:center; white-space:nowrap; }
+  .history-table th { background:rgba(0,0,0,.03); font-weight:700; }
+  .history-table-wrap { overflow-x:auto; }
 </style>
 </head>
 <body>
@@ -385,6 +395,7 @@
     </div>
   </div>
   <div class="nav-right">
+    <button class="btn btn-ghost-light" id="studentModeBtn">🧒 學生模式</button>
     <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
     <button class="btn btn-ghost-light" id="btnResetSession">🔄 重設本輪</button>
   </div>
@@ -573,7 +584,7 @@
     <div class="soap-box" id="soapSummaryText"></div>
 
     <div class="history-panel" id="historyPanel" style="display:none;">
-      <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
+      <h3>📈 歷次紀錄（本裝置｜最多保存 200 筆縱向追蹤）</h3>
       <div class="history-table-wrap">
         <table class="history-table" id="historyTable"></table>
       </div>
@@ -584,7 +595,7 @@
     </div>
 
     <div class="summary-actions">
-      <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-primary clinician-only" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
       <button class="btn btn-success" id="btnRetryAll">🔄 重新練習本組字詞</button>
       <a href="index.html#vmi-writing" class="btn btn-secondary">← 返回視動整合與書寫前奏</a>
     </div>
@@ -594,13 +605,214 @@
 
 <div class="toast" id="toast"></div>
 
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       導航契約：index.html → 子頁 ?diff=&mode=&student=&ownerId=&therapist=&ui=&return=
+       回寫契約：localStorage['ot-<activityId>-history-v1'] = [ 紀錄物件, ... ]
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;          // 與主頁雲端合併上限一致，避免回寫時截斷雲端紀錄
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+
+    /** 統一讀取跨頁上下文；URL 優先，其次 localStorage */
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff,
+        mode: mode,
+        ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+
+    /** 返回主頁時帶回個案與介面模式，主頁據此還原上下文 */
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+
+    function makeId() {
+      return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function num(v) {
+      if (v === null || v === undefined || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) {
+        var n = num(arguments[i]);
+        if (n !== null) return n;
+      }
+      return null;
+    }
+
+    function sortDesc(arr) {
+      return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); });
+    }
+
+    /**
+     * 寫入一筆訓練紀錄。meta = { id, name, domain }
+     * 會自動補齊 moduleKey / moduleName / domainShort / ownerId / createdBy / ts / recordId
+     */
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct,
+          src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) {
+        rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      }
+      if (rec.timeSec === undefined || rec.timeSec === null) {
+        rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      }
+
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        // 同一次寫入避免重複
+        var exists = arr.some(function (r) { return r && r.recordId === rec.recordId; });
+        if (!exists) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+
+    /**
+     * 舊鍵遷移到新鍵（一次性）。會為缺 ownerId 的紀錄補上目前登入者，
+     * 避免日後被別的帳號「認領」。
+     */
+    function migrateKey(oldKey, newKey) {
+      var moved = 0;
+      try {
+        var raw = localStorage.getItem(oldKey);
+        if (!raw) return 0;
+        var oldArr = JSON.parse(raw);
+        if (!Array.isArray(oldArr)) oldArr = [];
+        var cur = readJSON(newKey, []);
+        if (!Array.isArray(cur)) cur = [];
+        var c = context();
+        var seen = {};
+        cur.forEach(function (r) {
+          if (!r) return;
+          seen[(Number(r.ts) || 0) + '|' + (r.student || '')] = true;
+        });
+        oldArr.forEach(function (r) {
+          if (!r || typeof r !== 'object') return;
+          var sig = (Number(r.ts) || 0) + '|' + (r.student || '');
+          if (seen[sig]) return;
+          if (!r.ownerId && c.ownerId) {
+            r.ownerId = c.ownerId;
+            r.therapistId = c.ownerId;
+            r.createdBy = c.therapist;
+          }
+          cur.push(r);
+          seen[sig] = true;
+          moved++;
+        });
+        sortDesc(cur);
+        localStorage.setItem(newKey, JSON.stringify(cur.slice(0, MAX_RECORDS)));
+        localStorage.removeItem(oldKey);
+      } catch (e) { return 0; }
+      return moved;
+    }
+
+    return {
+      context: context,
+      applyUiMode: applyUiMode,
+      homeUrl: homeUrl,
+      bindHomeLinks: bindHomeLinks,
+      saveRecord: saveRecord,
+      loadRecords: loadRecords,
+      clearRecords: clearRecords,
+      migrateKey: migrateKey,
+      MAX_RECORDS: MAX_RECORDS
+    };
+  })();
+  </script>
+
 <script>
 (function () {
   'use strict';
 
   const BRIEF_MAX_CHARS = 150;
-  const MAX_HISTORY = 20;
-  const HISTORY_KEY = 'ot-vmi-char-writing-history-v1';
+
+  /* 跨頁契約 */
+  const MODULE_META = { id: 'vmi-character-writing', name: '中英文字形筆順與運筆訓練', domain: '視動與書寫' };
+  const LEGACY_HISTORY_KEY = 'ot-vmi-char-writing-history-v1';   // 舊鍵：slug 與 activityId 不對齊
+  const MAX_HISTORY = window.OT ? window.OT.MAX_RECORDS : 200;
+  const HISTORY_KEY = 'ot-vmi-character-writing-history-v1';
 
   /* ============================================================
      1. 內建離線中文字筆順向量庫（座標系 0..1000）
@@ -1909,6 +2121,7 @@
      13. 臨床總結報告與 SOAP 雙版本生成
      ============================================================ */
   function loadHistory() {
+    if (window.OT) return window.OT.loadRecords(MODULE_META.id);
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
       const arr = raw ? JSON.parse(raw) : [];
@@ -1917,10 +2130,70 @@
   }
 
   function saveHistory(record) {
+    if (window.OT) { window.OT.saveRecord(MODULE_META, record); return; }
     try {
       const arr = loadHistory();
       arr.unshift(record);
       localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+    } catch (e) {}
+  }
+
+  function asNum(v) {
+    return (v === null || v === undefined || v === '' || !isFinite(Number(v))) ? null : Number(v);
+  }
+
+  /** 主頁由雲端合併回來的紀錄欄位可能不全，統一補齊避免 NaN／null% */
+  function normalizeRecordForDisplay(raw) {
+    const h = Object.assign({}, raw);
+    if (asNum(h.strokeAcc) === null) {
+      const n = Number(h.metricScore);
+      if (isFinite(n)) h.strokeAcc = n;
+    }
+    if (asNum(h.totalErrs) === null) {
+      const n = Number(h.errs);
+      if (isFinite(n)) h.totalErrs = n;
+    }
+    if (asNum(h.totalTimeSec) === null) {
+      const n = Number(h.timeSec);
+      if (isFinite(n)) h.totalTimeSec = n;
+    }
+    if (asNum(h.smoothness) === null) h.smoothness = null;
+    return h;
+  }
+
+  /** 舊鍵（ot-vmi-char-writing-history-v1）紀錄補成跨頁契約欄位 */
+  function backfillLegacyFields() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return;
+      let changed = false;
+      arr.forEach(function (r) {
+        if (!r || typeof r !== 'object') return;
+        if (!r.recordId) {
+          r.recordId = 'r' + (Number(r.ts) || Date.now()).toString(36) + Math.random().toString(36).slice(2, 7);
+          changed = true;
+        }
+        if (r.metricScore === undefined || r.metricScore === null) {
+          const n = Number(r.strokeAcc);
+          if (isFinite(n)) { r.metricScore = n; changed = true; }
+        }
+        if (!r.metricLabel && r.metricScore !== undefined && r.metricScore !== null) {
+          r.metricLabel = '筆順' + r.metricScore + '%';
+          changed = true;
+        }
+        if (r.errs === undefined || r.errs === null) {
+          const n = Number(r.totalErrs);
+          if (isFinite(n)) { r.errs = n; changed = true; }
+        }
+        if (r.timeSec === undefined || r.timeSec === null) {
+          const n = Number(r.totalTimeSec);
+          if (isFinite(n)) { r.timeSec = Number(Number(n).toFixed(1)); changed = true; }
+        }
+        if (!r.moduleName) { r.moduleName = MODULE_META.name; r.domainShort = MODULE_META.domain; changed = true; }
+      });
+      if (changed) localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
     } catch (e) {}
   }
 
@@ -2080,7 +2353,8 @@
   window.switchSoapFormat = switchSoapFormat;
 
   function renderHistory(preloadedArr) {
-    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const arrRaw = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const arr = arrRaw.map(normalizeRecordForDisplay);
     if (!arr.length) {
       el.historyPanel.style.display = 'none';
       return;
@@ -2089,20 +2363,26 @@
 
     const modeShortMap = { stroke_order: '筆順描紅', free_trace: '自由運筆', memory_write: '記憶默寫' };
     const rows = arr.slice(0, 10).map(function (h, idx) {
-      const d = new Date(h.ts);
+      const d = new Date(Number(h.ts) || Date.now());
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' +
         String(d.getMinutes()).padStart(2, '0');
-      const mLabel = modeShortMap[h.practiceMode] || h.practiceMode;
+      const mLabel = modeShortMap[h.practiceMode] || h.practiceMode || '—';
       const tag = idx === 0 ? ' <strong style="color:var(--primary);">(本次)</strong>' : '';
+      const doneN = asNum(h.doneCount);
+      const totalN = asNum(h.totalCount);
+      const timeN = asNum(h.totalTimeSec);
+      const accN = asNum(h.strokeAcc);
+      const errN = asNum(h.totalErrs);
+      const smoothN = asNum(h.smoothness);
       return '<tr>' +
         '<td>' + ds + tag + '</td>' +
         '<td>' + mLabel + '</td>' +
-        '<td>' + h.doneCount + '/' + h.totalCount + '</td>' +
-        '<td>' + h.totalTimeSec + 's</td>' +
-        '<td>' + h.strokeAcc + '%</td>' +
-        '<td>' + h.totalErrs + '</td>' +
-        '<td>' + h.smoothness + '%</td>' +
+        '<td>' + (doneN === null ? '—' : doneN) + '/' + (totalN === null ? '—' : totalN) + '</td>' +
+        '<td>' + (timeN === null ? '—' : Number(timeN).toFixed(1) + 's') + '</td>' +
+        '<td>' + (accN === null ? '—' : accN + '%') + '</td>' +
+        '<td>' + (errN === null ? '—' : errN) + '</td>' +
+        '<td>' + (smoothN === null ? '—' : smoothN + '%') + '</td>' +
         '</tr>';
     }).join('');
 
@@ -2120,7 +2400,9 @@
   }
 
   function clearHistory() {
-    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    if (window.OT) { window.OT.clearRecords(MODULE_META.id); } else {
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    }
     renderHistory([]);
     renderSoapOutput(lastSessionCtx, lastSessionCtx ? [lastSessionCtx] : []);
     showToast('已清除本裝置的歷史紀錄');
@@ -2197,7 +2479,10 @@
     };
     lastSessionCtx = ctx;
 
-    saveHistory({
+    if (doneCount === 0) {
+      // 完全冇落筆時 strokeAcc 會被算成 100%，屬假陽性，唔寫入歷史污染日報
+      showToast('未完成任何字，本次不寫入歷史紀錄');
+    } else saveHistory({
       ts: Date.now(),
       student: state.student || '',
       practiceMode: state.practiceMode,
@@ -2207,7 +2492,16 @@
       totalTimeSec,
       strokeAcc,
       totalErrs,
-      smoothness
+      smoothness,
+      /* 跨頁契約欄位 */
+      metricScore: strokeAcc,
+      metricLabel: '筆順' + strokeAcc + '%',
+      errs: totalErrs,
+      timeSec: Number(Number(totalTimeSec).toFixed(1)),
+      detailText: ({ stroke_order: '筆順描紅', free_trace: '自由運筆', memory_write: '記憶默寫' }[state.practiceMode] || '筆順運筆') +
+        '｜完成' + doneCount + '/' + totalCount + '字' +
+        '｜筆順率' + strokeAcc + '%｜錯筆/出界' + totalErrs + '次' +
+        '｜平均偏離' + Number(avgDevPx).toFixed(1) + 'px｜平滑度' + smoothness + '%'
     });
 
     const allHistory = loadHistory();
@@ -2303,14 +2597,51 @@
   /* ============================================================
      15. 初始化啟動
      ============================================================ */
+  function applyStudentMode(isStudent) {
+    document.body.classList.toggle('student-mode', !!isStudent);
+    try { localStorage.setItem('ot-ui-mode-v1', isStudent ? 'student' : 'clinician'); } catch (e) {}
+    const btn = document.getElementById('studentModeBtn');
+    if (btn) btn.textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function toggleStudentMode() {
+    applyStudentMode(!document.body.classList.contains('student-mode'));
+  }
+
+  /** 返回主頁連結保留 #vmi-writing 錨點（OT.bindHomeLinks 只改 href，會吃掉 hash） */
+  function keepHomeHash() {
+    document.querySelectorAll('a[href^="index.html"], a[href$="#vmi-writing"]').forEach(function (a) {
+      const href = a.getAttribute('href') || '';
+      if (href.indexOf('#') === -1) a.setAttribute('href', href + '#vmi-writing');
+    });
+  }
+
   function init() {
+    if (window.OT) {
+      window.OT.migrateKey(LEGACY_HISTORY_KEY, HISTORY_KEY);
+      backfillLegacyFields();
+      // 本頁返回連結帶 #vmi-writing 錨點，先標記讓串接層接手再補回 hash
+      document.querySelectorAll('a[href^="index.html"]').forEach(function (a) {
+        a.setAttribute('data-ot-home', '1');
+      });
+      window.OT.bindHomeLinks();
+      keepHomeHash();
+      applyStudentMode(window.OT.context().ui === 'student');
+    } else {
+      applyStudentMode(false);
+    }
+
     const p = new URLSearchParams(window.location.search);
-    const student = p.get('student');
+    const ctx = window.OT ? window.OT.context() : { student: p.get('student') || '' };
+    const student = String(ctx.student || '').trim();
     const chars = p.get('chars');
     if (student) {
-      state.student = decodeURIComponent(student).slice(0, 24);
+      state.student = student.slice(0, 24);
       el.studentBadge.textContent = '個案：' + state.student;
     }
+
+    const smBtn = document.getElementById('studentModeBtn');
+    if (smBtn) smBtn.addEventListener('click', toggleStudentMode);
 
     bindEvents();
     requestAnimationFrame(() => {
