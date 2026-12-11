@@ -636,7 +636,7 @@
 
       <div class="card">
         <div class="card-header">⚙️ 訓練難度設定</div>
-        <div class="control-group">
+        <div class="control-group clinician-only">
           <label for="diffSelect">難度分級（任務複雜度與啟動干擾）</label>
           <select id="diffSelect" onchange="resetSession()">
             <option value="easy">初階：單一明確微步驟（3 個任務）</option>
@@ -645,7 +645,7 @@
           </select>
         </div>
 
-        <div class="control-group">
+        <div class="control-group clinician-only">
           <label for="modeSelect">提示與計時模式</label>
           <select id="modeSelect" onchange="resetSession()">
             <option value="practice">引導模式（含微步驟提示與即時鼓勵）</option>
@@ -748,7 +748,7 @@
 
       <!-- 歷次紀錄（本裝置） -->
       <div class="history-panel clinician-only" id="historyPanel" style="display:none;">
-        <h4>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h4>
+        <h4>📈 歷次紀錄（本裝置｜最多保存 200 筆縱向追蹤）</h4>
         <div class="history-table-wrap">
           <table class="history-table" id="historyTable"></table>
         </div>
@@ -782,10 +782,211 @@
 
   <div class="toast" id="toast"></div>
 
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       導航契約：index.html → 子頁 ?diff=&mode=&student=&ownerId=&therapist=&ui=&return=
+       回寫契約：localStorage['ot-<activityId>-history-v1'] = [ 紀錄物件, ... ]
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;          // 與主頁雲端合併上限一致，避免回寫時截斷雲端紀錄
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+
+    /** 統一讀取跨頁上下文；URL 優先，其次 localStorage */
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff,
+        mode: mode,
+        ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+
+    /** 返回主頁時帶回個案與介面模式，主頁據此還原上下文 */
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+
+    function makeId() {
+      return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function num(v) {
+      if (v === null || v === undefined || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) {
+        var n = num(arguments[i]);
+        if (n !== null) return n;
+      }
+      return null;
+    }
+
+    function sortDesc(arr) {
+      return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); });
+    }
+
+    /**
+     * 寫入一筆訓練紀錄。meta = { id, name, domain }
+     * 會自動補齊 moduleKey / moduleName / domainShort / ownerId / createdBy / ts / recordId
+     */
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct,
+          src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) {
+        rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      }
+      if (rec.timeSec === undefined || rec.timeSec === null) {
+        rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      }
+
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        // 同一次寫入避免重複
+        var exists = arr.some(function (r) { return r && r.recordId === rec.recordId; });
+        if (!exists) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+
+    /**
+     * 舊鍵遷移到新鍵（一次性）。會為缺 ownerId 的紀錄補上目前登入者，
+     * 避免日後被別的帳號「認領」。
+     */
+    function migrateKey(oldKey, newKey) {
+      var moved = 0;
+      try {
+        var raw = localStorage.getItem(oldKey);
+        if (!raw) return 0;
+        var oldArr = JSON.parse(raw);
+        if (!Array.isArray(oldArr)) oldArr = [];
+        var cur = readJSON(newKey, []);
+        if (!Array.isArray(cur)) cur = [];
+        var c = context();
+        var seen = {};
+        cur.forEach(function (r) {
+          if (!r) return;
+          seen[(Number(r.ts) || 0) + '|' + (r.student || '')] = true;
+        });
+        oldArr.forEach(function (r) {
+          if (!r || typeof r !== 'object') return;
+          var sig = (Number(r.ts) || 0) + '|' + (r.student || '');
+          if (seen[sig]) return;
+          if (!r.ownerId && c.ownerId) {
+            r.ownerId = c.ownerId;
+            r.therapistId = c.ownerId;
+            r.createdBy = c.therapist;
+          }
+          cur.push(r);
+          seen[sig] = true;
+          moved++;
+        });
+        sortDesc(cur);
+        localStorage.setItem(newKey, JSON.stringify(cur.slice(0, MAX_RECORDS)));
+        localStorage.removeItem(oldKey);
+      } catch (e) { return 0; }
+      return moved;
+    }
+
+    return {
+      context: context,
+      applyUiMode: applyUiMode,
+      homeUrl: homeUrl,
+      bindHomeLinks: bindHomeLinks,
+      saveRecord: saveRecord,
+      loadRecords: loadRecords,
+      clearRecords: clearRecords,
+      migrateKey: migrateKey,
+      MAX_RECORDS: MAX_RECORDS
+    };
+  })();
+  </script>
+
 <script>
   const BRIEF_MAX_CHARS = 150;
-  const HISTORY_KEY = 'ot-ef-rocket-initiation-history-v1';
-  const MAX_HISTORY = 20;
+
+  /* ===== OT 跨頁契約 ===== */
+  const MODULE_META = { id: 'ef-task-initiation', name: '火箭點火倒數：5秒啟動任務艙', domain: '執行功能' };
+  const HISTORY_KEY = 'ot-ef-task-initiation-history-v1';
+  const LEGACY_HISTORY_KEY = 'ot-ef-rocket-initiation-history-v1';
+  const MAX_HISTORY = (window.OT ? window.OT.MAX_RECORDS : 200);
 
   const DIFF_SHORT = {
     easy: '初階',
@@ -793,14 +994,16 @@
     hard: '挑戰'
   };
 
+  const OT_CTX = window.OT ? window.OT.context() : { diff: '', mode: '', student: '', ui: 'clinician' };
   const urlParams = new URLSearchParams(window.location.search);
-  const rawStudent = (urlParams.get('student') || '').trim();
-  const studentLabel = rawStudent ? decodeURIComponent(rawStudent).slice(0, 24) : '';
-  if (urlParams.get('diff') && ['easy', 'medium', 'hard'].includes(urlParams.get('diff'))) {
-    document.getElementById('diffSelect').value = urlParams.get('diff');
+  const studentLabel = String(OT_CTX.student || urlParams.get('student') || '').trim().slice(0, 24);
+  const _diff = OT_CTX.diff || urlParams.get('diff');
+  const _mode = OT_CTX.mode || urlParams.get('mode');
+  if (_diff && ['easy', 'medium', 'hard'].includes(_diff)) {
+    document.getElementById('diffSelect').value = _diff;
   }
-  if (urlParams.get('mode') && ['practice', 'timed'].includes(urlParams.get('mode'))) {
-    document.getElementById('modeSelect').value = urlParams.get('mode');
+  if (_mode && ['practice', 'timed'].includes(_mode)) {
+    document.getElementById('modeSelect').value = _mode;
   }
   if (studentLabel) {
     document.getElementById('studentBadge').textContent = `個案：${studentLabel}`;
@@ -871,6 +1074,8 @@
     hesitations: 0
   };
 
+  let sessionStartAt = 0;
+
   let lastSessionSnapshot = null;
   let soapFormat = 'brief'; // 'brief' | 'detail'
 
@@ -882,9 +1087,15 @@
     showToast._t = setTimeout(() => t.classList.remove('show'), 2400);
   }
 
+  function applyStudentMode(isStudent) {
+    document.body.classList.toggle('student-mode', !!isStudent);
+    try { localStorage.setItem('ot-ui-mode-v1', isStudent ? 'student' : 'clinician'); } catch (e) {}
+    const btn = document.getElementById('studentModeBtn');
+    if (btn) btn.textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
   function toggleStudentMode() {
-    const isStudent = document.body.classList.toggle('student-mode');
-    document.getElementById('studentModeBtn').textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+    applyStudentMode(!document.body.classList.contains('student-mode'));
   }
 
   function updateThrustUI() {
@@ -926,6 +1137,7 @@
 
   function startSession() {
     resetSession();
+    sessionStartAt = Date.now();
     currentIdx = 1;
     loadTask(currentIdx);
   }
@@ -1235,6 +1447,7 @@
     }
 
     const notesPlain = notes.join(' ');
+    const launchedText = `${stats.launched}/${totalTasks}項`;
     const snapshot = {
       ts: Date.now(),
       student: studentLabel,
@@ -1246,7 +1459,12 @@
       avgDelay: avgDelayNum,
       microAcc,
       hesitations: stats.hesitations,
-      notesText: notesPlain
+      notesText: notesPlain,
+      metricScore: launchRate,
+      metricLabel: `啟動${launchRate}%`,
+      errs: stats.hesitations,
+      timeSec: sessionStartAt ? Number(((Date.now() - sessionStartAt) / 1000).toFixed(1)) : null,
+      detailText: `${DIFF_SHORT[document.getElementById('diffSelect').value] || ''}｜${launchedText}｜啟動率${launchRate}%｜平均延遲${avgDelayStr}s｜微步驟辨識${microAcc}%｜猶豫重試${stats.hesitations}次｜耗時${sessionStartAt ? Number(((Date.now() - sessionStartAt) / 1000).toFixed(1)) : '-'}秒`
     };
 
     lastSessionSnapshot = snapshot;
@@ -1264,6 +1482,7 @@
   }
 
   function loadHistory() {
+    if (window.OT) return window.OT.loadRecords(MODULE_META.id);
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
       const arr = raw ? JSON.parse(raw) : [];
@@ -1272,6 +1491,7 @@
   }
 
   function saveHistory(record) {
+    if (window.OT) { window.OT.saveRecord(MODULE_META, record); return; }
     try {
       const arr = loadHistory();
       arr.unshift(record);
@@ -1279,8 +1499,27 @@
     } catch (e) {}
   }
 
+  /** 主頁由雲端合併回來的紀錄會少幾個欄位，統一在這裡補齊，避免表格出現 NaN */
+  function normalizeRecordForDisplay(raw) {
+    const h = Object.assign({}, raw);
+    if (h.launchRate === undefined || h.launchRate === null || h.launchRate === '') {
+      const n = Number(h.metricScore);
+      if (isFinite(n)) h.launchRate = n;
+    }
+    if (h.hesitations === undefined || h.hesitations === null) {
+      const n = Number(h.errs);
+      if (isFinite(n)) h.hesitations = n;
+    }
+    return h;
+  }
+
+  function asNum(v) {
+    return (v === null || v === undefined || v === '' || !isFinite(Number(v))) ? null : Number(v);
+  }
+
   function renderHistory(preloadedArr) {
-    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const arrRaw = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const arr = arrRaw.map(normalizeRecordForDisplay);
     const panel = document.getElementById('historyPanel');
     if (!arr.length) {
       panel.style.display = 'none';
@@ -1289,17 +1528,22 @@
     panel.style.display = 'block';
 
     const rows = arr.slice(0, 10).map((h, i) => {
-      const d = new Date(h.ts);
+      const d = new Date(Number(h.ts) || Date.now());
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
       const tag = i === 0 ? ' <strong style="color:#fb923c;">(本次)</strong>' : '';
+      const diffTxt = DIFF_SHORT[h.diff] || h.diff || '-';
+      const launch = asNum(h.launchRate);
+      const delay = asNum(h.avgDelay);
+      const micro = asNum(h.microAcc);
+      const hes = asNum(h.hesitations);
       return `<tr>
         <td>${ds}${tag}</td>
-        <td>${DIFF_SHORT[h.diff] || h.diff}</td>
-        <td>${h.launchRate}%</td>
-        <td>${Number(h.avgDelay).toFixed(1)}s</td>
-        <td>${h.microAcc}%</td>
-        <td>${h.hesitations} 次</td>
+        <td>${diffTxt}</td>
+        <td>${launch === null ? '-' : launch + '%'}</td>
+        <td>${delay === null ? '-' : delay.toFixed(1) + 's'}</td>
+        <td>${micro === null ? '-' : micro + '%'}</td>
+        <td>${hes === null ? '-' : hes + ' 次'}</td>
       </tr>`;
     }).join('');
 
@@ -1323,7 +1567,9 @@
   }
 
   function clearHistory() {
-    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    if (window.OT) { window.OT.clearRecords(MODULE_META.id); } else {
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    }
     renderHistory([]);
     if (lastSessionSnapshot) {
       renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
@@ -1347,7 +1593,23 @@
     document.getElementById('resultModal').classList.remove('open');
   }
 
-  window.addEventListener('DOMContentLoaded', resetSession);
+  function boot() {
+    if (window.OT) {
+      window.OT.migrateKey(LEGACY_HISTORY_KEY, HISTORY_KEY);
+      window.OT.bindHomeLinks();
+      applyStudentMode(window.OT.context().ui === 'student');
+    } else {
+      applyStudentMode(false);
+    }
+    resetSession();
+    renderHistory(loadHistory());
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 </script>
 </body>
 </html>
