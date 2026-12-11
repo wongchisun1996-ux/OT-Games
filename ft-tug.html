@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拉鋸拔河｜挫折忍受</title>
+<style>
+
+  :root{
+    --bg:#0b1220; --card:#141d31; --card2:#1b2540; --line:#2a3854; --text:#e8eefc; --muted:#93a4c4;
+    --accent:#4f8cff; --accent2:#22c55e; --warn:#f59e0b; --bad:#ef4444; --gold:#fbbf24;
+    --radius:16px;
+  }
+  body[data-theme="hero"]{ --bg:#0a1024; --card:#121c36; --card2:#182546; --line:#27395f; --accent:#4f8cff; --gold:#fbbf24; }
+  body[data-theme="princess"]{ --bg:#1b0f22; --card:#2a1733; --card2:#351d42; --line:#4d2a5e; --accent:#ec4899; --gold:#fcd34d; }
+  body[data-theme="neutral"]{ --bg:#0d1a15; --card:#13261e; --card2:#183026; --line:#28503f; --accent:#22c55e; --gold:#f59e0b; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 50% -10%, rgba(79,140,255,.18), transparent 60%), var(--bg);
+    color:var(--text); font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif; min-height:100vh;}
+  header.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;
+    background:rgba(10,16,32,.86);backdrop-filter:blur(10px)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .logo{font-size:26px;filter:drop-shadow(0 0 10px rgba(79,140,255,.45))}
+  .brand h1{font-size:18px;margin:0;letter-spacing:.5px}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer;transition:.18s;font-weight:600}
+  .btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#7c3aed);border-color:transparent;color:#fff}
+  .btn-outline{background:transparent}
+  .btn-accent{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:transparent;color:#04240f}
+  .btn-ghost{background:transparent;font-size:13px;padding:8px 10px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  main{max-width:1080px;margin:0 auto;padding:16px 16px 60px}
+  .panel{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .control-group{display:flex;align-items:center;gap:8px}
+  .control-group label{font-size:12px;color:var(--muted)}
+  .seg{display:flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+  .seg button{background:transparent;border:0;color:var(--muted);padding:7px 12px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+  .seg button.active{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(79,140,255,.35)}
+  .hud{display:flex;gap:14px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+  .hud strong{color:var(--text);font-size:15px}
+  .stage{min-height:420px;display:flex;flex-direction:column;gap:14px}
+  .intro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:40px 16px;color:var(--muted)}
+  .intro .big{font-size:40px}
+  .intro h2{margin:0;color:var(--text);font-size:20px}
+  .prompt{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+  .prompt .target{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(0,0,0,.22);border:1px dashed var(--line);border-radius:14px;padding:10px}
+  .prompt .target small{font-size:11px;color:var(--muted)}
+  .options{display:grid;gap:12px;justify-content:center}
+  .options.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .options.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .options.cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .options.cols-8{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media (max-width:760px){ .options.cols-4,.options.cols-5,.options.cols-6,.options.cols-8{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .opt{background:rgba(0,0,0,.2);border:2px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;min-height:112px}
+  .opt:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .opt.correct{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,197,94,.25) inset}
+  .opt.wrong{border-color:var(--bad);opacity:.75}
+  .opt.reveal{border-color:var(--accent2);border-style:dashed}
+  .progressbar{height:8px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+  .progressbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  .pairs{display:grid;gap:10px;justify-content:center}
+  .card{aspect-ratio:1/1;background:linear-gradient(160deg,var(--card2),var(--card));border:2px solid var(--line);border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.18s;position:relative;overflow:hidden}
+  .card .back{font-size:26px;opacity:.7}
+  .card.flip{background:rgba(0,0,0,.28)}
+  .card.matched{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(34,197,94,.35) inset;cursor:default}
+  .card.matched::after{content:"✓";position:absolute;top:4px;right:6px;font-size:12px;color:var(--accent2)}
+  .result{display:none;gap:16px}
+  .result.show{display:flex;flex-wrap:wrap}
+  .result .score{flex:1 1 240px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .result .score .num{font-size:44px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .result .score .lbl{font-size:12px;color:var(--muted)}
+  .soap-box{margin-top:12px}
+  .soap-box textarea{width:100%;min-height:150px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font-size:13px;line-height:1.6;resize:vertical}
+  .row-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .history-panel{margin-top:14px}
+  .history-panel table{width:100%;border-collapse:collapse;font-size:12px}
+  .history-panel th,.history-panel td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;color:var(--muted)}
+  .history-panel th{color:var(--text);font-weight:600;background:rgba(0,0,0,.18)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0f172a;border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  body.student-mode .clinician-only,
+  body.student-mode .soap-box,
+  body.student-mode .history-panel{display:none !important}
+  .theme-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .kbd{font-family:ui-monospace,monospace;font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+  .status-line{font-size:12px;color:var(--muted);text-align:center}
+  .assess-banner{display:none;margin-bottom:12px;border:1px dashed var(--gold);background:rgba(251,191,36,.08);color:var(--gold);border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.6}
+  body.assess-mode .assess-banner{display:block}
+  body.assess-mode .opt.correct,body.assess-mode .opt.wrong,body.assess-mode .opt.reveal{box-shadow:none;border-color:var(--line);opacity:1;border-style:solid}
+  body.assess-mode .key-btn.hit,body.assess-mode .key-btn.miss{box-shadow:none;border-color:var(--line)}
+  body.assess-mode .slot.ok,body.assess-mode .slot.no{border-color:var(--line)}
+  body.assess-mode .card.matched::after{content:""}
+  .assess-note{font-size:12px;color:var(--gold);margin-top:8px;display:none}
+  body.assess-mode .assess-note{display:block}
+
+  /* ---- 記憶／順序共用 ---- */
+  .grid-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .gear-grid{display:grid;gap:12px;justify-content:center}
+  .gear-grid.cols-4{grid-template-columns:repeat(4,92px)}
+  .gear-grid.cols-5{grid-template-columns:repeat(5,92px)}
+  .gear-grid.cols-6{grid-template-columns:repeat(6,88px)}
+  .gear-grid.cols-8{grid-template-columns:repeat(8,74px)}
+  .gear-item{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;aspect-ratio:1/1;color:var(--gold)}
+  .gear-item.hidden{color:transparent;border-style:dashed;background:rgba(0,0,0,.35)}
+  .gear-item.hidden svg{opacity:0}
+  .cd-bar{width:min(520px,100%);height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+  .cd-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .1s linear}
+  .big-hint{font-size:15px;color:var(--text);text-align:center}
+  .big-hint b{color:var(--gold)}
+
+  /* ---- 賓客 ---- */
+  .guest-grid{display:grid;gap:10px;justify-content:center}
+  .guest-grid.g8{grid-template-columns:repeat(4,96px)}
+  .guest-grid.g12{grid-template-columns:repeat(6,86px)}
+  .guest-grid.g20{grid-template-columns:repeat(5,80px)}
+  .guest{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:14px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .probe-box{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .probe-card{width:170px;height:170px;border:2px solid var(--line);border-radius:18px;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+  .judge-row{display:flex;gap:14px}
+  .judge-row .btn{min-width:132px;padding:14px 18px;font-size:15px}
+  .btn-old{background:linear-gradient(135deg,#22c55e,#15803d);border-color:transparent;color:#04240f}
+  .btn-new{background:linear-gradient(135deg,#f59e0b,#b45309);border-color:transparent;color:#1f1200}
+  .trial-dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:520px}
+  .trial-dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.16)}
+  .trial-dots i.ok{background:var(--accent2)}
+  .trial-dots i.no{background:var(--bad)}
+
+  /* ---- 連招 ---- */
+  .seq-stage{display:flex;align-items:center;justify-content:center;gap:14px;min-height:150px}
+  .seq-tile{width:96px;height:96px;border-radius:18px;background:rgba(0,0,0,.25);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;opacity:.25;transition:.16s}
+  .seq-tile.on{opacity:1;transform:scale(1.1);box-shadow:0 0 0 3px rgba(79,140,255,.35), 0 10px 30px rgba(0,0,0,.4)}
+  .keypad{display:grid;grid-template-columns:repeat(6,78px);gap:10px;justify-content:center}
+  .key-btn{aspect-ratio:1/1;border-radius:16px;background:rgba(0,0,0,.24);border:2px solid var(--line);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.14s}
+  .key-btn:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .key-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+  .key-btn.hit{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,197,94,.3) inset}
+  .key-btn.miss{border-color:var(--bad)}
+  .order-strip{display:flex;gap:8px;justify-content:center;min-height:44px;align-items:center;flex-wrap:wrap}
+  .order-strip span{font-size:13px;color:var(--muted)}
+
+  /* ---- 舞步 ---- */
+  .dance-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .opt.gear-opt{color:var(--gold)}
+  .dance-card{width:96px;height:96px;border-radius:16px;border:2px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:.16s;font-size:12px;color:var(--muted)}
+  .dance-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .dance-card.picked{opacity:.28;pointer-events:none}
+  .dance-card.show-order{border-color:var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.25) inset}
+  .slot-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .slot{width:78px;height:78px;border:2px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);background:rgba(0,0,0,.18);position:relative}
+  .slot.filled{border-style:solid}
+  .slot.ok{border-color:var(--accent2)}
+  .slot.no{border-color:var(--bad)}
+  .slot .no-badge{position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:50%;background:var(--card);border:1px solid var(--line);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+
+/* ===== FT 挫折忍受共用樣式 ===== */
+.ft-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:rgba(16,24,40,.96);border:1px solid var(--line);
+  color:var(--text);padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.ft-toast.show{opacity:1;transform:translate(-50%,0)}
+.ft-modal{position:fixed;inset:0;background:rgba(4,8,16,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:120;padding:16px}
+.ft-modal-box{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:20px;padding:22px;max-width:640px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.ft-modal-box h3{margin:0 0 6px;font-size:19px}
+.ft-sub{color:var(--muted);font-size:13px;margin:6px 0 14px}
+.ft-faces{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ft-face{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:86px;transition:.15s}
+.ft-face:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ft-face .e{font-size:30px;line-height:1}
+.ft-face .t{font-size:12px;color:var(--muted)}
+.ft-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(max-width:640px){.ft-deck{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ft-card{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:16px;padding:14px 10px;color:var(--text);cursor:pointer;display:flex;flex-direction:column;gap:5px;align-items:center;transition:.15s}
+.ft-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ft-card .i{font-size:24px}
+.ft-card b{font-size:14px}
+.ft-card small{font-size:11px;color:var(--muted);line-height:1.35}
+.breath .breath-circle{width:150px;height:150px;margin:16px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(120,190,255,.85),rgba(79,140,255,.45));display:flex;align-items:center;justify-content:center;transform:scale(.7);transition:transform 1s ease-in-out;color:#04122b;font-weight:800}
+.ft-lane{position:relative;height:280px;border-radius:18px;background:linear-gradient(180deg,rgba(10,16,32,.6),rgba(20,30,52,.6));border:1px solid var(--line);overflow:hidden}
+.ft-blk{position:absolute;height:26px;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.35);background:linear-gradient(160deg,#8ab4ff,#4f8cff)}
+.ft-blk.gold{background:linear-gradient(160deg,#fde68a,#f59e0b)}
+.ft-dust{position:absolute;inset:0;pointer-events:none}
+.ft-mosaic{display:grid;gap:4px;justify-content:center;margin:0 auto}
+.ft-tile{width:54px;height:54px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.ft-tile.locked{background:rgba(0,0,0,.45);border:2px dashed var(--line);color:var(--muted)}
+.ft-q{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.ft-q .opt{min-height:78px;min-width:92px;padding:10px}
+.ft-rope-wrap{position:relative;height:120px;display:flex;align-items:center;justify-content:center}
+.ft-track{position:relative;width:100%;height:26px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--line);overflow:visible}
+.ft-knot{position:absolute;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:linear-gradient(160deg,#fde68a,#f59e0b);box-shadow:0 0 16px rgba(251,191,36,.6)}
+.ft-goal{position:absolute;right:6px;top:-6px;font-size:11px;color:var(--accent2)}
+.ft-pads{display:flex;gap:14px;margin-top:14px}
+.ft-pad{flex:1;background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.ft-pad .who{font-size:13px;color:var(--muted);margin-bottom:8px}
+.ft-pad button{width:100%}
+.ft-pad.turn{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.18)}
+.ft-board{display:grid;gap:6px;justify-content:center;margin:0 auto}
+.ft-cell{width:72px;height:72px;border-radius:12px;background:rgba(0,0,0,.25);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;transition:.15s}
+.ft-cell:hover{border-color:var(--accent)}
+.ft-cell.x{background:rgba(79,140,255,.18);border-color:var(--accent)}
+.ft-cell.o{background:rgba(236,72,153,.16);border-color:#ec4899}
+.ft-cell.win{box-shadow:0 0 0 3px var(--gold) inset}
+.ft-items{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.ft-item{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center;min-width:96px}
+.ft-item.done{opacity:.45;text-decoration:line-through}
+.ft-item .big{font-size:26px}
+.ft-item small{display:block;font-size:11px;color:var(--muted)}
+.ft-zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.ft-zone{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;transition:.15s}
+.ft-zone:hover{border-color:var(--accent)}
+.ft-zone .zt{font-size:14px;font-weight:700;margin-bottom:6px}
+.ft-zone .bars{display:flex;gap:3px}
+.ft-zone .bars i{flex:1;height:14px;border-radius:3px;background:rgba(255,255,255,.08)}
+.ft-zone .bars i.on{background:linear-gradient(180deg,#7dd3fc,#4f8cff)}
+.ft-zone .meta{font-size:11px;color:var(--muted);margin-top:6px}
+.ft-zone.done{border-color:var(--accent2)}
+.result{display:none}
+.result.show{display:block}
+#resDetail{color:var(--muted);font-size:13px;margin-top:6px}
+#resSoap{width:100%;min-height:96px;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:10px;font-size:12.5px;line-height:1.7;margin-top:10px;resize:vertical}
+.ft-hist{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.ft-hist th,.ft-hist td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;color:var(--muted)}
+.ft-hist td:nth-child(3){color:var(--text);font-weight:700}
+.ft-empty{text-align:center;color:var(--muted);padding:14px}
+.assess-mode .ft-toast{opacity:0 !important}
+.ft-note{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6}
+.ft-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:6px}
+.ft-players{display:flex;gap:6px;flex-wrap:wrap}
+.ft-players button{background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:7px 11px;font-size:13px;cursor:pointer}
+.ft-players button.active{background:var(--accent);border-color:transparent;color:#fff;font-weight:700}.result .score{display:flex;flex-direction:column;gap:4px}
+.result .soap{margin-top:12px}
+.result .soap label{font-size:12px;color:var(--muted)}
+.result .hist-wrap{margin-top:12px}
+.result .hist-wrap label{font-size:12px;color:var(--muted)}
+
+</style>
+</head>
+<body data-theme="hero">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🪢</span>
+    <div>
+      <h1>拉鋸拔河</h1>
+      <p>挫折忍受｜雙人合作</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn btn-ghost clinician-only" id="studentModeBtn">學生模式</button>
+    <a class="btn btn-ghost" href="index.html" data-ot-home>← 返回主頁</a>
+  </div>
+</header>
+
+<main>
+  <div class="assess-banner" id="assessBanner" style="display:none">評估模式：固定流程、關閉自動提示；分數僅供臨床觀察，並非常模。</div>
+
+  <section class="panel controls">
+    <div class="control-group">
+      <label>主題</label>
+      <div class="seg" id="themeSeg">
+        <button type="button" data-theme="hero">🦸 超人</button>
+        <button type="button" data-theme="princess">👑 公主</button>
+        <button type="button" data-theme="neutral">🦊 探險</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>難度</label>
+      <div class="seg" id="diffSeg"><button type="button" class="active">難度</button></div>
+    </div>
+    <div class="control-group">
+      <label>人數</label>
+      <div class="ft-players" id="playerSeg"><button type="button" data-n="2" class="active">2 人</button></div>
+    </div>
+    <div class="control-group">
+      <button type="button" class="btn btn-primary" id="btnStart">▶ 開始</button>
+      <button type="button" class="btn btn-outline" id="btnReset">↺ 重設</button>
+    </div>
+    <div class="hud">
+      <span>進度 <strong id="hudProgress">0 / 0</strong></span>
+      <span>失敗 <strong id="hudScore">0</strong></span>
+      <span>用時 <strong id="hudTimer">0.0s</strong></span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="controls" style="justify-content:flex-start">
+      <button type="button" class="btn btn-outline" id="btnCope">🃏 策略卡</button>
+      <button type="button" class="btn btn-outline" id="btnAnger">😤 我好嬲</button>
+      <button type="button" class="btn btn-outline" id="btnHelp">🖐️ 我想停</button>
+      <span class="ft-note">用策略卡不扣分；「我想停」即時結束、不扣分，並記為主動求助。</span>
+    </div>
+  </section>
+
+  <section class="panel stage" id="stage">
+    <div class="progressbar"><i id="progressFill"></i></div>
+    <div id="stageBody">
+      <div class="intro">
+        <div class="big">🪢</div>
+        <h2>拉鋸拔河</h2>
+        <p>兩個人一齊把繩拉過線。每隔幾秒會「滑手」倒退，要靠另一位補位止血。分數只看團隊有沒有過線。</p>
+        <p class="status-line">選好主題，按「開始」。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel result" id="resultPanel">
+    <div class="score">
+      <div class="num" id="resScore">0</div>
+      <div class="lbl" id="resLbl">任務完成度</div>
+      <div id="resDetail"></div>
+    </div>
+    <div class="soap">
+      <label>SOAP【挫折忍受觀察】（可複製到病歷）</label>
+      <textarea id="resSoap"></textarea>
+    </div>
+    <div class="hist-wrap">
+      <label>本頁最近紀錄</label>
+      <table class="ft-hist"><thead><tr><th>時間</th><th>個案</th><th>分數</th><th>細節</th></tr></thead>
+        <tbody id="histBody"></tbody></table>
+    </div>
+  </section>
+</main>
+
+<script>
+
+
+  window.OT = (function () {
+    'use strict';
+
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;          // 與主頁雲端合併上限一致，避免回寫時截斷雲端紀錄
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+
+    /** 統一讀取跨頁上下文；URL 優先，其次 localStorage */
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff,
+        mode: mode,
+        ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+
+    /** 返回主頁時帶回個案與介面模式，主頁據此還原上下文 */
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+
+    function makeId() {
+      return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function num(v) {
+      if (v === null || v === undefined || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) {
+        var n = num(arguments[i]);
+        if (n !== null) return n;
+      }
+      return null;
+    }
+
+    function sortDesc(arr) {
+      return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); });
+    }
+
+    /**
+     * 寫入一筆訓練紀錄。meta = { id, name, domain }
+     * 會自動補齊 moduleKey / moduleName / domainShort / ownerId / createdBy / ts / recordId
+     */
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct,
+          src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) {
+        rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      }
+      if (rec.timeSec === undefined || rec.timeSec === null) {
+        rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      }
+
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        // 同一次寫入避免重複
+        var exists = arr.some(function (r) { return r && r.recordId === rec.recordId; });
+        if (!exists) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+
+    /**
+     * 舊鍵遷移到新鍵（一次性）。會為缺 ownerId 的紀錄補上目前登入者，
+     * 避免日後被別的帳號「認領」。
+     */
+    function migrateKey(oldKey, newKey) {
+      var moved = 0;
+      try {
+        var raw = localStorage.getItem(oldKey);
+        if (!raw) return 0;
+        var oldArr = JSON.parse(raw);
+        if (!Array.isArray(oldArr)) oldArr = [];
+        var cur = readJSON(newKey, []);
+        if (!Array.isArray(cur)) cur = [];
+        var c = context();
+        var seen = {};
+        cur.forEach(function (r) {
+          if (!r) return;
+          seen[(Number(r.ts) || 0) + '|' + (r.student || '')] = true;
+        });
+        oldArr.forEach(function (r) {
+          if (!r || typeof r !== 'object') return;
+          var sig = (Number(r.ts) || 0) + '|' + (r.student || '');
+          if (seen[sig]) return;
+          if (!r.ownerId && c.ownerId) {
+            r.ownerId = c.ownerId;
+            r.therapistId = c.ownerId;
+            r.createdBy = c.therapist;
+          }
+          cur.push(r);
+          seen[sig] = true;
+          moved++;
+        });
+        sortDesc(cur);
+        localStorage.setItem(newKey, JSON.stringify(cur.slice(0, MAX_RECORDS)));
+        localStorage.removeItem(oldKey);
+      } catch (e) { return 0; }
+      return moved;
+    }
+
+    return {
+      context: context,
+      applyUiMode: applyUiMode,
+      homeUrl: homeUrl,
+      bindHomeLinks: bindHomeLinks,
+      saveRecord: saveRecord,
+      loadRecords: loadRecords,
+      clearRecords: clearRecords,
+      migrateKey: migrateKey,
+      MAX_RECORDS: MAX_RECORDS
+    };
+  })();
+  
+
+</script>
+<script>
+/* ===== FT 挫折忍受共用層 v1（單人／雙人／多人同屏輪流） ===== */
+window.FT = (function () {
+  'use strict';
+
+  var ctx = OT.context();
+  var DIFF = ctx.diff || 'easy';                       // easy / medium / hard（主頁傳入）
+  var DIFF_LABEL = { easy: '初小', medium: '高小', hard: '中學' };
+  var ASSESS = /(^|[?&])mode=assess(&|$)/.test(location.search);
+  var SCALE = DIFF === 'easy' ? 3 : 5;                 // 情緒自評點數：初小 3 點
+  var META = { id: 'ft-tug', name: '拉鋸拔河', domain: '挫折忍受' };
+  var HISTORY_KEY = 'ot-ft-tug-history-v1';
+
+  var COPING = [
+    { id: 'breath', icon: '🌬️', name: '深呼吸', hint: '吸 4 秒・停 4 秒・呼 6 秒' },
+    { id: 'count', icon: '3️⃣', name: '數三下', hint: '慢慢數 1、2、3' },
+    { id: 'name', icon: '💬', name: '講出來', hint: '講一句我而家嘅感覺' },
+    { id: 'switch', icon: '🔁', name: '換個方法', hint: '試另一個做法' },
+    { id: 'help', icon: '🙋', name: '請人幫手', hint: '同治療師或隊友講' },
+    { id: 'rest', icon: '☕', name: '休息 10 秒', hint: '停一停，唔扣分' }
+  ];
+
+  var S = {
+    running: false,
+    t0: 0,
+    attempt: 0,
+    fails: 0,
+    consecFails: 0,
+    anger: 0,
+    help: 0,
+    retries: [],
+    coping: [],
+    affectBefore: null,
+    affectAfter: null,
+    lastFailAt: 0,
+    ensure: 0,
+    bandLevel: 1,
+    recent: []
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, html) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (html !== undefined) d.innerHTML = html;
+    return d;
+  }
+  function now() { return Date.now(); }
+  function median(a) {
+    if (!a.length) return 0;
+    var b = a.slice().sort(function (x, y) { return x - y; });
+    var m = Math.floor(b.length / 2);
+    return b.length % 2 ? b[m] : Math.round((b[m - 1] + b[m]) / 2);
+  }
+
+  /* ---------- 介面 ---------- */
+  function toast(msg, ms) {
+    var t = $('ftToast');
+    if (!t) { t = el('div', 'ft-toast'); t.id = 'ftToast'; document.body.appendChild(t); }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, ms || 2200);
+  }
+
+  function setHud(o) {
+    if (o.idx !== undefined) $('hudProgress').textContent = o.idx + ' / ' + (o.total || 0);
+    if (o.fails !== undefined) $('hudScore').textContent = o.fails;
+    if (o.time !== undefined) $('hudTimer').textContent = o.time.toFixed(1) + 's';
+  }
+  function tickTimer() {
+    if (!S.running) return;
+    setHud({ time: (now() - S.t0) / 1000 });
+    S.timer = setTimeout(tickTimer, 200);
+  }
+  function progress(cur, total) {
+    $('progressFill').style.width = (total ? Math.min(100, cur / total * 100) : 0) + '%';
+    setHud({ idx: cur, total: total });
+  }
+
+  /* ---------- 情緒自評 ---------- */
+  var FACE5 = [
+    { v: 1, f: '😫', t: '好難受' }, { v: 2, f: '😕', t: '唔舒服' }, { v: 3, f: '😐', t: '一般' },
+    { v: 4, f: '🙂', t: '幾好' }, { v: 5, f: '😄', t: '好輕鬆' }
+  ];
+  var FACE3 = [{ v: 1, f: '😫', t: '唔舒服' }, { v: 2, f: '😐', t: '一般' }, { v: 3, f: '🙂', t: '幾好' }];
+
+  function askAffect(phase, cb) {
+    var list = SCALE === 3 ? FACE3 : FACE5;
+    var wrap = el('div', 'ft-modal');
+    wrap.innerHTML = '<div class="ft-modal-box"><h3>' + (phase === 'before' ? '開始前，你而家心情點？' : '玩完啦，你而家心情點？') +
+      '</h3><p class="ft-sub">點一個最接近嘅表情（唔會影響分數）</p><div class="ft-faces"></div></div>';
+    var row = wrap.querySelector('.ft-faces');
+    list.forEach(function (it) {
+      var b = el('button', 'ft-face', '<span class="e">' + it.f + '</span><span class="t">' + it.t + '</span>');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (phase === 'before') S.affectBefore = it.v; else S.affectAfter = it.v;
+        document.body.removeChild(wrap);
+        if (cb) cb(it.v);
+      });
+      row.appendChild(b);
+    });
+    document.body.appendChild(wrap);
+  }
+  function askAffectInline(cb) { askAffect('before', cb); }
+
+  /* ---------- 策略卡 ---------- */
+  function copingDeck(force, cb) {
+    var wrap = el('div', 'ft-modal');
+    wrap.innerHTML = '<div class="ft-modal-box"><h3>' + (force ? '停一停，揀一張卡' : '要用策略卡嗎？') +
+      '</h3><p class="ft-sub">用卡唔會扣分；揀完我哋再試一次</p><div class="ft-deck"></div>' +
+      (force ? '' : '<button type="button" class="btn btn-ghost" id="ftDeckSkip">唔用，直接再試</button>') + '</div>';
+    var deck = wrap.querySelector('.ft-deck');
+    COPING.forEach(function (c) {
+      var b = el('button', 'ft-card', '<span class="i">' + c.icon + '</span><b>' + c.name + '</b><small>' + c.hint + '</small>');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        S.coping.push(c.id);
+        document.body.removeChild(wrap);
+        if (c.id === 'breath') breathing(2, function () { if (cb) cb(c); });
+        else if (c.id === 'rest') breathing(1, function () { if (cb) cb(c); }, '休息中…');
+        else { toast('已用「' + c.name + '」'); if (cb) cb(c); }
+      });
+      deck.appendChild(b);
+    });
+    if (!force) {
+      wrap.querySelector('#ftDeckSkip').addEventListener('click', function () {
+        document.body.removeChild(wrap);
+        if (cb) cb(null);
+      });
+    }
+    document.body.appendChild(wrap);
+    if (force) S.copingForced = (S.copingForced || 0) + 1;
+  }
+
+  function breathing(rounds, done, title) {
+    var wrap = el('div', 'ft-modal');
+    wrap.innerHTML = '<div class="ft-modal-box breath"><h3>' + (title || '跟我一齊呼吸') +
+      '</h3><div class="breath-circle"><span>吸氣</span></div><p class="ft-sub" id="breathHint">跟住圓圈放大縮細</p></div>';
+    document.body.appendChild(wrap);
+    var circle = wrap.querySelector('.breath-circle');
+    var hint = wrap.querySelector('#breathHint');
+    var steps = [{ t: '吸氣 4 秒', s: 1.25, d: 4000 }, { t: '停一停 4 秒', s: 1.25, d: 4000 }, { t: '呼氣 6 秒', s: .7, d: 6000 }];
+    var i = 0, total = rounds * 3;
+    function step() {
+      if (i >= total) { document.body.removeChild(wrap); if (done) done(); return; }
+      var st = steps[i % 3];
+      circle.style.transition = 'transform ' + (st.d / 1000) + 's ease-in-out';
+      circle.style.transform = 'scale(' + st.s + ')';
+      hint.textContent = st.t;
+      i++;
+      setTimeout(step, st.d);
+    }
+    step();
+  }
+
+  /* ---------- 安全閥 ---------- */
+  function fail(info) {
+    S.fails++;
+    S.consecFails++;
+    S.recent.push(1);
+    if (S.recent.length > 5) S.recent.shift();
+    S.lastFailAt = now();
+    setHud({ fails: S.fails });
+    adaptBand();
+
+    var needCoping = S.consecFails >= 3 && !S.copingThisStreak;
+    if (needCoping) {
+      S.copingThisStreak = true;
+      copingDeck(true, function () {
+        if (info && info.after) info.after();
+      });
+      return { forcedCoping: true };
+    }
+    if (S.affectBefore !== null && S.affectBefore <= 2 && S.consecFails >= 2) {
+      S.ensure++;
+      toast('我哋調低一級，下一回合會容易啲', 2600);
+      if (info && info.soften) info.soften();
+      return { softened: true };
+    }
+    return {};
+  }
+  function success() {
+    S.consecFails = 0;
+    S.copingThisStreak = false;
+    S.recent.push(0);
+    if (S.recent.length > 5) S.recent.shift();
+    adaptBand();
+    if (S.lastFailAt) {
+      S.retries.push(now() - S.lastFailAt);
+      S.lastFailAt = 0;
+    }
+  }
+  function adaptBand() {
+    if (S.recent.length < 4) return;
+    var rate = S.recent.filter(function (x) { return x === 1; }).length / S.recent.length;
+    var before = S.bandLevel;
+    if (rate < 0.4) S.bandLevel = Math.min(5, S.bandLevel + 1);
+    else if (rate > 0.6) S.bandLevel = Math.max(1, S.bandLevel - 1);
+    if (S.bandLevel !== before && typeof window.onBandChange === 'function') window.onBandChange(S.bandLevel);
+  }
+  function anger() {
+    S.anger++;
+    toast('記低咗：你覺得好嬲。可以揀張卡，或者繼續', 2200);
+    if (S.anger >= 4) breathing(2, null, '我哋一齊休息 10 秒');
+  }
+
+  /* ---------- 結束與紀錄 ---------- */
+  function buildSoap(m) {
+    var lines = [];
+    lines.push('【挫折忍受觀察】本局失敗 ' + m.fails + ' 次');
+    if (m.retryMedian) lines.push('失敗後中位再試時間 ' + (m.retryMedian / 1000).toFixed(1) + ' 秒');
+    if (m.coping.length) lines.push('使用策略卡 ' + m.coping.length + ' 次（' + m.copingNames + '）');
+    if (m.affectBefore && m.affectAfter) lines.push('情緒自評 ' + m.affectBefore + '→' + m.affectAfter + '（' + SCALE + ' 點量表）');
+    if (m.helpSeeking) lines.push('主動求助 ' + m.helpSeeking + ' 次');
+    lines.push(m.quit ? '個案主動結束，未出現破壞或離座行為' : '完成整局，未出現放棄行為');
+    if (m.extra) lines.push(String(m.extra).replace(/[。；]$/, ''));
+    return lines.join('；') + '。';
+  }
+
+  function finish(o) {
+    if (!o._affectDone) {
+      var oo = {};
+      for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) oo[k] = o[k];
+      oo._affectDone = true;
+      S.running = false;
+      clearTimeout(S.timer);
+      askAffect('after', function () { finish(oo); });
+      return;
+    }
+    S.running = false;
+    clearTimeout(S.timer);
+    var sec = (now() - S.t0) / 1000;
+    var m = {
+      score: Math.max(0, Math.min(100, Math.round(o.score || 0))),
+      label: o.label || '任務完成度',
+      fails: S.fails,
+      attempts: S.attempt,
+      retryMedian: median(S.retries),
+      coping: S.coping.slice(),
+      copingNames: S.coping.map(function (id) {
+        var c = COPING.filter(function (x) { return x.id === id; })[0];
+        return c ? c.name : id;
+      }).join('、'),
+      affectBefore: S.affectBefore,
+      affectAfter: S.affectAfter,
+      helpSeeking: S.help + (o.quit ? 1 : 0),
+      quit: !!o.quit,
+      extra: o.extra || ''
+    };
+    var detail = (o.detail || '') +
+      (o.detail ? '｜' : '') +
+      '失敗 ' + m.fails + ' 次' +
+      '｜重試 ' + (m.retryMedian ? (m.retryMedian / 1000).toFixed(1) + 's' : '—') +
+      '｜策略 ' + m.coping.length + '/6' +
+      '｜情緒 ' + (m.affectBefore || '-') + '→' + (m.affectAfter || '-');
+
+    var soap = buildSoap(m);
+    $('resScore').textContent = m.score;
+    $('resLbl').textContent = m.label;
+    $('resDetail').textContent = detail;
+    $('resSoap').value = soap;
+    $('resultPanel').classList.add('show');
+
+    OT.saveRecord(META, {
+      metricScore: m.score,
+      metricLabel: m.label,
+      detailText: detail,
+      errs: m.fails,
+      timeSec: Number(sec.toFixed(1)),
+      soap: soap,
+      ft: {
+        fails: m.fails, retryMedianMs: m.retryMedian, coping: m.coping,
+        affectBefore: m.affectBefore, affectAfter: m.affectAfter,
+        helpSeeking: m.helpSeeking, quit: m.quit, bandLevel: S.bandLevel,
+        players: o.players || 1
+      }
+    });
+    renderHistory();
+    if (o.after) o.after();
+  }
+
+  function renderHistory() {
+    var arr = OT.loadRecords(META.id).slice(0, 8);
+    var tb = $('histBody');
+    if (!tb) return;
+    tb.innerHTML = arr.length ? arr.map(function (r) {
+      var d = new Date(Number(r.ts) || Date.now());
+      var t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      return '<tr><td>' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + t + '</td><td>' + (r.student || '—') +
+        '</td><td>' + (r.metricScore == null ? '—' : r.metricScore) + '</td><td>' + (r.detailText || '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="ft-empty">尚無紀錄</td></tr>';
+  }
+
+  function resetAll() {
+    S.running = false;
+    clearTimeout(S.timer);
+    S.attempt = 0; S.fails = 0; S.consecFails = 0; S.anger = 0; S.help = 0;
+    S.retries = []; S.coping = []; S.affectBefore = null; S.affectAfter = null;
+    S.lastFailAt = 0; S.ensure = 0; S.bandLevel = 1; S.recent = []; S.copingThisStreak = false;
+    $('resultPanel').classList.remove('show');
+    progress(0, 0);
+    setHud({ fails: 0, time: 0 });
+  }
+
+  /* ---------- 玩家名單（雙人／多人同屏輪流） ---------- */
+  function players(n) {
+    var list = [];
+    for (var i = 1; i <= n; i++) list.push('玩家 ' + i);
+    return list;
+  }
+
+  /* ---------- 綁定 ---------- */
+  function bind(opts) {
+    var o = opts || {};
+    document.querySelectorAll('#themeSeg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.body.dataset.theme = b.dataset.theme;
+        document.querySelectorAll('#themeSeg button').forEach(function (x) { x.classList.toggle('active', x === b); });
+        try { localStorage.setItem('ot-theme-' + META.id, b.dataset.theme); } catch (e) {}
+      });
+    });
+    var saved = 'hero';
+    try { saved = localStorage.getItem('ot-theme-' + META.id) || 'hero'; } catch (e) {}
+    document.body.dataset.theme = saved;
+    document.querySelectorAll('#themeSeg button').forEach(function (x) { x.classList.toggle('active', x.dataset.theme === saved); });
+
+    if (ASSESS) {
+      document.body.classList.add('assess-mode');
+      $('assessBanner').style.display = 'block';
+    }
+    var ds = document.getElementById('diffSeg');
+    if (ds) ds.querySelector('button').textContent = DIFF_LABEL[DIFF] || '初小';
+    OT.applyUiMode();
+    OT.bindHomeLinks();
+
+    $('btnStart').addEventListener('click', function () {
+      if (S.running) return;
+      resetAll();
+      askAffect('before', function () {
+        S.running = true;
+        S.t0 = now();
+        tickTimer();
+        if (o.start) o.start();
+      });
+    });
+    $('btnReset').addEventListener('click', function () {
+      resetAll();
+      if (o.reset) o.reset();
+      else location.reload();
+    });
+    var ab = $('btnAnger');
+    if (ab) ab.addEventListener('click', anger);
+    var cb = $('btnCope');
+    if (cb) cb.addEventListener('click', function () { copingDeck(false, null); });
+    var hb = $('btnHelp');
+    if (hb) hb.addEventListener('click', function () {
+      S.help++;
+      if (o.quit) o.quit();
+    });
+    renderHistory();
+  }
+
+  return {
+    META: META, DIFF: DIFF, DIFF_LABEL: DIFF_LABEL, ASSESS: ASSESS, SCALE: SCALE,
+    COPING: COPING, state: S,
+    bind: bind, resetAll: resetAll, toast: toast, progress: progress, setHud: setHud,
+    fail: fail, success: success, anger: anger, finish: finish,
+    askAffect: askAffect, copingDeck: copingDeck, breathing: breathing,
+    bandLevel: function () { return S.bandLevel; },
+    players: players, renderHistory: renderHistory
+  };
+})();
+</script>
+<script>
+/* 拉鋸拔河：雙人合作。滑手要對方補位，訓練把指責變成合作 */
+(function () {
+  'use strict';
+  var p = 0, holding = { 1: false, 2: false }, running = false, raf, t0 = 0;
+  var slips = 0, refills = 0, cheers = 0, slipTimer = null, refillUntil = 0, refillWho = 0, deadline = 0;
+
+  function render() {
+    document.getElementById('stageBody').innerHTML =
+      '<div class="prompt"><span>兩人一齊按住「拉」，把金色結拉過右邊終點。中途會<b>滑手</b>，要靠另一位按「補位」止血。</span></div>' +
+      '<div class="ft-rope-wrap"><div class="ft-track" id="track">' +
+      '<span class="ft-goal">終點 ▶</span><div class="ft-knot" id="knot" style="left:50%"></div></div></div>' +
+      '<div class="ft-pads">' +
+      '<div class="ft-pad" id="pad1"><div class="who">玩家 1</div>' +
+      '<button type="button" class="btn btn-primary" id="pull1">🪢 按住拉</button>' +
+      '<button type="button" class="btn btn-outline" id="fill1" style="display:none;margin-top:8px">🤝 補位</button>' +
+      '<button type="button" class="btn btn-ghost" id="cheer1" style="margin-top:6px">📣 打氣</button></div>' +
+      '<div class="ft-pad" id="pad2"><div class="who">玩家 2</div>' +
+      '<button type="button" class="btn btn-primary" id="pull2">🪢 按住拉</button>' +
+      '<button type="button" class="btn btn-outline" id="fill2" style="display:none;margin-top:8px">🤝 補位</button>' +
+      '<button type="button" class="btn btn-ghost" id="cheer2" style="margin-top:6px">📣 打氣</button></div>' +
+      '</div><p class="ft-note" id="tugNote">分數只看團隊有冇過線，唔會分個人高低。</p>';
+    bindHold(1); bindHold(2);
+    ['1', '2'].forEach(function (n) {
+      document.getElementById('cheer' + n).addEventListener('click', function () {
+        cheers++;
+        FT.toast('玩家 ' + n + '：唔緊要，我哋一齊！');
+      });
+      document.getElementById('fill' + n).addEventListener('click', function () { refill(n); });
+    });
+    p = 0; slips = 0; refills = 0; cheers = 0;
+    draw();
+    t0 = Date.now(); deadline = t0 + 90000;
+    running = true;
+    var last = performance.now();
+    cancelAnimationFrame(raf);
+    (function loop(t) {
+      if (!running) return;
+      var dt = Math.min(60, t - last); last = t;
+      var gain = 0;
+      if (holding[1]) gain += 5.5 * dt / 1000;
+      if (holding[2]) gain += 5.5 * dt / 1000;
+      if (gain) { p = Math.min(100, p + gain); draw(); }
+      if (p >= 100) return win();
+      if (Date.now() > deadline) return timeoutEnd();
+      raf = requestAnimationFrame(loop);
+    })(last);
+    scheduleSlip();
+  }
+
+  function bindHold(n) {
+    var b = document.getElementById('pull' + n);
+    var on = function (e) { e.preventDefault(); holding[n] = true; document.getElementById('pad' + n).classList.add('turn'); };
+    var off = function () { holding[n] = false; document.getElementById('pad' + n).classList.remove('turn'); };
+    b.addEventListener('pointerdown', on);
+    b.addEventListener('pointerup', off);
+    b.addEventListener('pointerleave', off);
+    b.addEventListener('pointercancel', off);
+  }
+
+  function draw() {
+    var knot = document.getElementById('knot');
+    if (!knot) return;
+    knot.style.left = ((p + 100) / 2) + '%';
+    FT.progress(Math.max(0, Math.round(p)), 100);
+  }
+
+  function scheduleSlip() {
+    clearTimeout(slipTimer);
+    slipTimer = setTimeout(function () {
+      if (!running) return;
+      slips++;
+      p = Math.max(-100, p - 18);
+      draw();
+      refillWho = Math.random() < 0.5 ? 1 : 2;
+      refillUntil = Date.now() + 3500;
+      var btn = document.getElementById('fill' + refillWho);
+      btn.style.display = 'inline-block';
+      FT.toast('滑手！玩家 ' + refillWho + ' 快按補位', 2600);
+      setTimeout(function () {
+        if (!running) return;
+        if (Date.now() < refillUntil && btn.style.display !== 'none') {
+          btn.style.display = 'none';
+          p = Math.max(-100, p - 8);
+          draw();
+          FT.fail();
+        }
+        scheduleSlip();
+      }, 3600);
+    }, 3500 + Math.random() * 2000);
+  }
+
+  function refill(n) {
+    if (Date.now() > refillUntil) return;
+    document.getElementById('fill' + n).style.display = 'none';
+    refillUntil = 0;
+    refills++;
+    p = Math.min(100, p + 14);
+    draw();
+    FT.success();
+    FT.toast('補位成功，止血！');
+  }
+
+  function stop() {
+    running = false; clearTimeout(slipTimer); cancelAnimationFrame(raf);
+    holding[1] = holding[2] = false;
+  }
+
+  function win() {
+    stop();
+    FT.finish({
+      score: 100,
+      label: '團隊過線',
+      detail: '滑手 ' + slips + ' 次｜補位成功 ' + refills + ' 次｜打氣 ' + cheers + ' 次',
+      extra: '兩人合作把結拉過終點；滑手 ' + slips + ' 次中成功補位 ' + refills + ' 次。'
+    });
+  }
+
+  function timeoutEnd() {
+    stop();
+    FT.finish({
+      score: Math.max(0, Math.round(p)),
+      label: '拉過線進度',
+      detail: '進度 ' + Math.round(p) + '%｜滑手 ' + slips + ' 次｜補位 ' + refills + ' 次',
+      extra: '90 秒內拉到 ' + Math.round(p) + '%，未過線但持續嘗試。'
+    });
+  }
+
+  window.onBandChange = function () { };
+
+  window.addEventListener('DOMContentLoaded', function () {
+    FT.bind({
+      start: function () { render(); },
+      reset: function () { stop(); },
+      quit: function () {
+        stop();
+        FT.finish({
+          score: Math.max(0, Math.round(p)),
+          label: '拉過線進度',
+          detail: '主動結束｜進度 ' + Math.round(p) + '%',
+          quit: true,
+          extra: '由個案主動提出結束。'
+        });
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
