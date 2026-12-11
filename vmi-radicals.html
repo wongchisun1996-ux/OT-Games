@@ -393,6 +393,15 @@
   @media (prefers-reduced-motion:reduce) {
     * { animation-duration:.01ms !important; transition-duration:.01ms !important; }
   }
+  /* ==== 學生模式（由 OT 串接層的 ?ui=student 控制）==== */
+  body.student-mode .control-group,
+  body.student-mode .history-panel,
+  body.student-mode .clinician-only { display: none !important; }
+
+  .history-table { width:100%; border-collapse:collapse; font-size:.86rem; }
+  .history-table th, .history-table td { padding:6px 8px; border-bottom:1px solid rgba(0,0,0,.08); text-align:center; white-space:nowrap; }
+  .history-table th { background:rgba(0,0,0,.03); font-weight:700; }
+  .history-table-wrap { overflow-x:auto; }
 </style>
 </head>
 <body>
@@ -403,6 +412,7 @@
     <div class="module-title">🀄 漢字部件結構拼砌</div>
   </div>
   <div class="nav-right">
+    <button class="btn btn-ghost-light" id="studentModeBtn">🧒 學生模式</button>
     <button class="btn btn-ghost-light" id="soundToggleBtn">🔊 音效：開</button>
     <button class="btn btn-ghost-light" id="btnRestartTop">🔄 重新開始</button>
   </div>
@@ -525,7 +535,7 @@
     <div class="soap-box" id="soapSummaryText"></div>
 
     <div class="history-panel" id="historyPanel" style="display:none;">
-      <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
+      <h3>📈 歷次紀錄（本裝置｜最多保存 200 筆縱向追蹤）</h3>
       <div class="history-table-wrap">
         <table class="history-table" id="historyTable"></table>
       </div>
@@ -536,7 +546,7 @@
     </div>
 
     <div class="summary-actions">
-      <button class="btn btn-primary" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-primary clinician-only" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
       <button class="btn btn-success" id="btnRetry">🔄 再練一輪</button>
       <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
     </div>
@@ -546,12 +556,213 @@
 
 <div class="toast" id="toast"></div>
 
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       導航契約：index.html → 子頁 ?diff=&mode=&student=&ownerId=&therapist=&ui=&return=
+       回寫契約：localStorage['ot-<activityId>-history-v1'] = [ 紀錄物件, ... ]
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;          // 與主頁雲端合併上限一致，避免回寫時截斷雲端紀錄
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+
+    /** 統一讀取跨頁上下文；URL 優先，其次 localStorage */
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff,
+        mode: mode,
+        ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+
+    /** 返回主頁時帶回個案與介面模式，主頁據此還原上下文 */
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+
+    function makeId() {
+      return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function num(v) {
+      if (v === null || v === undefined || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) {
+        var n = num(arguments[i]);
+        if (n !== null) return n;
+      }
+      return null;
+    }
+
+    function sortDesc(arr) {
+      return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); });
+    }
+
+    /**
+     * 寫入一筆訓練紀錄。meta = { id, name, domain }
+     * 會自動補齊 moduleKey / moduleName / domainShort / ownerId / createdBy / ts / recordId
+     */
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct,
+          src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) {
+        rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      }
+      if (rec.timeSec === undefined || rec.timeSec === null) {
+        rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      }
+
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        // 同一次寫入避免重複
+        var exists = arr.some(function (r) { return r && r.recordId === rec.recordId; });
+        if (!exists) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+
+    /**
+     * 舊鍵遷移到新鍵（一次性）。會為缺 ownerId 的紀錄補上目前登入者，
+     * 避免日後被別的帳號「認領」。
+     */
+    function migrateKey(oldKey, newKey) {
+      var moved = 0;
+      try {
+        var raw = localStorage.getItem(oldKey);
+        if (!raw) return 0;
+        var oldArr = JSON.parse(raw);
+        if (!Array.isArray(oldArr)) oldArr = [];
+        var cur = readJSON(newKey, []);
+        if (!Array.isArray(cur)) cur = [];
+        var c = context();
+        var seen = {};
+        cur.forEach(function (r) {
+          if (!r) return;
+          seen[(Number(r.ts) || 0) + '|' + (r.student || '')] = true;
+        });
+        oldArr.forEach(function (r) {
+          if (!r || typeof r !== 'object') return;
+          var sig = (Number(r.ts) || 0) + '|' + (r.student || '');
+          if (seen[sig]) return;
+          if (!r.ownerId && c.ownerId) {
+            r.ownerId = c.ownerId;
+            r.therapistId = c.ownerId;
+            r.createdBy = c.therapist;
+          }
+          cur.push(r);
+          seen[sig] = true;
+          moved++;
+        });
+        sortDesc(cur);
+        localStorage.setItem(newKey, JSON.stringify(cur.slice(0, MAX_RECORDS)));
+        localStorage.removeItem(oldKey);
+      } catch (e) { return 0; }
+      return moved;
+    }
+
+    return {
+      context: context,
+      applyUiMode: applyUiMode,
+      homeUrl: homeUrl,
+      bindHomeLinks: bindHomeLinks,
+      saveRecord: saveRecord,
+      loadRecords: loadRecords,
+      clearRecords: clearRecords,
+      migrateKey: migrateKey,
+      MAX_RECORDS: MAX_RECORDS
+    };
+  })();
+  </script>
+
 <script>
 (function () {
   'use strict';
 
   const BRIEF_MAX_CHARS = 150;
-  const MAX_HISTORY = 20;
+
+  /* 跨頁契約 */
+  const MODULE_META = { id: 'vmi-radicals', name: '漢字部件結構拼砌工坊', domain: '視動與書寫' };
+  const LEGACY_HISTORY_KEY = 'ot-radicals-history-v1';   // 舊鍵：slug 與 activityId 不對齊
+  const MAX_HISTORY = window.OT ? window.OT.MAX_RECORDS : 200;
 
   /* ============================================================
      1. 題庫設定
@@ -633,7 +844,7 @@
   let lastSessionCtx = null;
   let soapFormat = 'brief'; // 'brief' | 'detail'
 
-  const HISTORY_KEY = 'ot-radicals-history-v1';
+  const HISTORY_KEY = 'ot-vmi-radicals-history-v1';
 
   /* ============================================================
      3. DOM 快取
@@ -754,10 +965,11 @@
      5. 初始化與參數
      ============================================================ */
   function initFromURL() {
+    const ctx = window.OT ? window.OT.context() : { diff: '', student: '' };
     const p = new URLSearchParams(window.location.search);
-    const diff = p.get('diff');
-    const mode = p.get('mode');
-    const student = p.get('student');
+    const diff = ctx.diff || p.get('diff');
+    const mode = p.get('mode') || ctx.mode;
+    const student = String(ctx.student || p.get('student') || '').trim();
 
     if (diff && DIFFICULTY[diff]) cfg.diff = diff;
     if (mode) {
@@ -765,7 +977,18 @@
       if (mode === 'practice') cfg.mode = 'training';
       if (mode === 'timed') cfg.mode = 'assessment';
     }
-    if (student) cfg.student = decodeURIComponent(student).slice(0, 24);
+    if (student) cfg.student = student.slice(0, 24);
+  }
+
+  function applyStudentMode(isStudent) {
+    document.body.classList.toggle('student-mode', !!isStudent);
+    try { localStorage.setItem('ot-ui-mode-v1', isStudent ? 'student' : 'clinician'); } catch (e) {}
+    const btn = document.getElementById('studentModeBtn');
+    if (btn) btn.textContent = isStudent ? '🩺 治療師模式' : '🧒 學生模式';
+  }
+
+  function toggleStudentMode() {
+    applyStudentMode(!document.body.classList.contains('student-mode'));
   }
 
   function applyConfigToUI() {
@@ -1283,7 +1506,17 @@
       acc,
       errors: totalErrors,
       attempts: totalAttempts,
-      firstDelay: Math.round(firstActionTime)
+      firstDelay: Math.round(firstActionTime),
+      /* 跨頁契約欄位 */
+      metricScore: acc,
+      metricLabel: '準確' + acc + '%',
+      errs: totalErrors,
+      timeSec: Number((total / 1000).toFixed(1)),
+      detailText: (DIFFICULTY[cfg.diff] ? DIFFICULTY[cfg.diff].label : cfg.diff) +
+        '｜' + (MODE_LABEL[cfg.mode] || cfg.mode) +
+        '｜完成' + correctTrials + '/' + totalTrials + '題' +
+        '｜準確率' + acc + '%｜錯誤' + totalErrors + '次｜操作' + totalAttempts + '次' +
+        '｜首擊' + firstDelay + '秒'
     });
 
     const allHistory = loadHistory();
@@ -1300,6 +1533,7 @@
      10. 歷史紀錄
      ============================================================ */
   function loadHistory() {
+    if (window.OT) return window.OT.loadRecords(MODULE_META.id);
     try {
       const raw = localStorage.getItem(HISTORY_KEY);
       const arr = raw ? JSON.parse(raw) : [];
@@ -1308,6 +1542,7 @@
   }
 
   function saveHistory(record) {
+    if (window.OT) { window.OT.saveRecord(MODULE_META, record); return; }
     try {
       const arr = loadHistory();
       arr.unshift(record);
@@ -1315,8 +1550,67 @@
     } catch (e) {}
   }
 
+  function asNum(v) {
+    return (v === null || v === undefined || v === '' || !isFinite(Number(v))) ? null : Number(v);
+  }
+
+  /** 主頁由雲端合併回來的紀錄欄位可能不全，統一補齊避免 NaN／null% */
+  function normalizeRecordForDisplay(raw) {
+    const h = Object.assign({}, raw);
+    if (asNum(h.acc) === null) {
+      const n = Number(h.metricScore);
+      if (isFinite(n)) h.acc = n;
+    }
+    if (asNum(h.errors) === null) {
+      const n = Number(h.errs);
+      if (isFinite(n)) h.errors = n;
+    }
+    if (asNum(h.total) === null) {
+      const n = Number(h.timeSec);
+      if (isFinite(n)) h.total = n * 1000;
+    }
+    return h;
+  }
+
+  /** 舊鍵（ot-radicals-history-v1）紀錄補成跨頁契約欄位 */
+  function backfillLegacyFields() {
+    try {
+      const raw = localStorage.getItem(HISTORY_KEY);
+      if (!raw) return;
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return;
+      let changed = false;
+      arr.forEach(function (r) {
+        if (!r || typeof r !== 'object') return;
+        if (!r.recordId) {
+          r.recordId = 'r' + (Number(r.ts) || Date.now()).toString(36) + Math.random().toString(36).slice(2, 7);
+          changed = true;
+        }
+        if (r.metricScore === undefined || r.metricScore === null) {
+          const n = Number(r.acc);
+          if (isFinite(n)) { r.metricScore = n; changed = true; }
+        }
+        if (!r.metricLabel && r.metricScore !== undefined && r.metricScore !== null) {
+          r.metricLabel = '準確' + r.metricScore + '%';
+          changed = true;
+        }
+        if (r.errs === undefined || r.errs === null) {
+          const n = Number(r.errors);
+          if (isFinite(n)) { r.errs = n; changed = true; }
+        }
+        if (r.timeSec === undefined || r.timeSec === null) {
+          const n = Number(r.total);
+          if (isFinite(n)) { r.timeSec = Number((n / 1000).toFixed(1)); changed = true; }
+        }
+        if (!r.moduleName) { r.moduleName = MODULE_META.name; r.domainShort = MODULE_META.domain; changed = true; }
+      });
+      if (changed) localStorage.setItem(HISTORY_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
   function renderHistory(preloadedArr) {
-    const arr = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const arrRaw = Array.isArray(preloadedArr) ? preloadedArr : loadHistory();
+    const arr = arrRaw.map(normalizeRecordForDisplay);
     if (!arr.length) {
       el.historyPanel.style.display = 'none';
       return;
@@ -1324,19 +1618,23 @@
     el.historyPanel.style.display = 'block';
 
     const rows = arr.slice(0, 10).map(function (h, idx) {
-      const d = new Date(h.ts);
+      const d = new Date(Number(h.ts) || Date.now());
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' +
         String(d.getMinutes()).padStart(2, '0');
-      const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label.split('（')[0] : h.diff;
+      const diffLabel = DIFFICULTY[h.diff] ? DIFFICULTY[h.diff].label.split('（')[0] : (h.diff || '—');
       const tag = idx === 0 ? ' <strong style="color:var(--primary);">(本次)</strong>' : '';
+      const totalMs = asNum(h.total);
+      const accN = asNum(h.acc);
+      const errN = asNum(h.errors);
+      const attN = asNum(h.attempts);
       return '<tr>' +
         '<td>' + ds + tag + '</td>' +
-        '<td>' + diffLabel + '</td>' +
-        '<td>' + fmtSec(h.total) + 's</td>' +
-        '<td>' + h.acc + '%</td>' +
-        '<td>' + h.errors + '</td>' +
-        '<td>' + h.attempts + '</td>' +
+        '<td>' + (diffLabel || '—') + '</td>' +
+        '<td>' + (totalMs === null ? '—' : fmtSec(totalMs) + 's') + '</td>' +
+        '<td>' + (accN === null ? '—' : accN + '%') + '</td>' +
+        '<td>' + (errN === null ? '—' : errN) + '</td>' +
+        '<td>' + (attN === null ? '—' : attN) + '</td>' +
         '</tr>';
     }).join('');
 
@@ -1353,7 +1651,9 @@
   }
 
   function clearHistory() {
-    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    if (window.OT) { window.OT.clearRecords(MODULE_META.id); } else {
+      try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    }
     renderHistory([]);
     renderSoapOutput(lastSessionCtx, lastSessionCtx ? [lastSessionCtx] : []);
     showToast('已清除本裝置的歷史紀錄');
@@ -1421,6 +1721,8 @@
      12. 事件綁定
      ============================================================ */
   function bindEvents() {
+    const smBtn = document.getElementById('studentModeBtn');
+    if (smBtn) smBtn.addEventListener('click', toggleStudentMode);
     el.diffSelect.addEventListener('change', (e) => {
       cfg.diff = e.target.value;
       prepareIdleState();
@@ -1472,6 +1774,14 @@
     if (booted) return;
     booted = true;
 
+    if (window.OT) {
+      window.OT.migrateKey(LEGACY_HISTORY_KEY, HISTORY_KEY);
+      backfillLegacyFields();
+      window.OT.bindHomeLinks();
+      applyStudentMode(window.OT.context().ui === 'student');
+    } else {
+      applyStudentMode(false);
+    }
     initFromURL();
     applyConfigToUI();
     bindEvents();
