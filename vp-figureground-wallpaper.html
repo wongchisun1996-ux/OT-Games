@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>花園壁紙尋寶｜視覺知覺訓練</title>
+<style>
+  :root{
+    --bg:#0b1220; --card:#141d31; --card2:#1b2540; --line:#2a3854; --text:#e8eefc; --muted:#93a4c4;
+    --accent:#4f8cff; --accent2:#22c55e; --warn:#f59e0b; --bad:#ef4444; --gold:#fbbf24;
+    --radius:16px;
+  }
+  body[data-theme="hero"]{ --bg:#0a1024; --card:#121c36; --card2:#182546; --line:#27395f; --accent:#4f8cff; --gold:#fbbf24; }
+  body[data-theme="princess"]{ --bg:#1b0f22; --card:#2a1733; --card2:#351d42; --line:#4d2a5e; --accent:#ec4899; --gold:#fcd34d; }
+  body[data-theme="neutral"]{ --bg:#0d1a15; --card:#13261e; --card2:#183026; --line:#28503f; --accent:#22c55e; --gold:#f59e0b; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 50% -10%, rgba(79,140,255,.18), transparent 60%), var(--bg);
+    color:var(--text); font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif; min-height:100vh;}
+  header.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;
+    background:rgba(10,16,32,.86);backdrop-filter:blur(10px)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand .logo{font-size:26px;filter:drop-shadow(0 0 10px rgba(79,140,255,.45))}
+  .brand h1{font-size:18px;margin:0;letter-spacing:.5px}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer;transition:.18s;font-weight:600}
+  .btn:hover{transform:translateY(-1px);border-color:var(--accent)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#7c3aed);border-color:transparent;color:#fff}
+  .btn-outline{background:transparent}
+  .btn-accent{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:transparent;color:#04240f}
+  .btn-ghost{background:transparent;font-size:13px;padding:8px 10px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  main{max-width:1080px;margin:0 auto;padding:16px 16px 60px}
+  .panel{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:14px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .control-group{display:flex;align-items:center;gap:8px}
+  .control-group label{font-size:12px;color:var(--muted)}
+  .seg{display:flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+  .seg button{background:transparent;border:0;color:var(--muted);padding:7px 12px;border-radius:9px;cursor:pointer;font-size:13px;font-weight:600}
+  .seg button.active{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(79,140,255,.35)}
+  .hud{display:flex;gap:14px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+  .hud strong{color:var(--text);font-size:15px}
+  .stage{min-height:420px;display:flex;flex-direction:column;gap:14px}
+  .intro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:40px 16px;color:var(--muted)}
+  .intro .big{font-size:40px}
+  .intro h2{margin:0;color:var(--text);font-size:20px}
+  .prompt{display:flex;align-items:center;gap:12px;justify-content:center;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+  .prompt .target{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(0,0,0,.22);border:1px dashed var(--line);border-radius:14px;padding:10px}
+  .prompt .target small{font-size:11px;color:var(--muted)}
+  .options{display:grid;gap:12px;justify-content:center}
+  .options.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .options.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .options.cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .options.cols-8{grid-template-columns:repeat(4,minmax(0,1fr))}
+  @media (max-width:760px){ .options.cols-4,.options.cols-5,.options.cols-6,.options.cols-8{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .opt{background:rgba(0,0,0,.2);border:2px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;min-height:112px}
+  .opt:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .opt.correct{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,197,94,.25) inset}
+  .opt.wrong{border-color:var(--bad);opacity:.75}
+  .opt.reveal{border-color:var(--accent2);border-style:dashed}
+  .progressbar{height:8px;background:rgba(255,255,255,.07);border-radius:99px;overflow:hidden}
+  .progressbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+  .pairs{display:grid;gap:10px;justify-content:center}
+  .card{aspect-ratio:1/1;background:linear-gradient(160deg,var(--card2),var(--card));border:2px solid var(--line);border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.18s;position:relative;overflow:hidden}
+  .card .back{font-size:26px;opacity:.7}
+  .card.flip{background:rgba(0,0,0,.28)}
+  .card.matched{border-color:var(--accent2);box-shadow:0 0 0 2px rgba(34,197,94,.35) inset;cursor:default}
+  .card.matched::after{content:"✓";position:absolute;top:4px;right:6px;font-size:12px;color:var(--accent2)}
+  .result{display:none;gap:16px}
+  .result.show{display:flex;flex-wrap:wrap}
+  .result .score{flex:1 1 240px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .result .score .num{font-size:44px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .result .score .lbl{font-size:12px;color:var(--muted)}
+  .soap-box{margin-top:12px}
+  .soap-box textarea{width:100%;min-height:150px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px;font-size:13px;line-height:1.6;resize:vertical}
+  .row-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .history-panel{margin-top:14px}
+  .history-panel table{width:100%;border-collapse:collapse;font-size:12px}
+  .history-panel th,.history-panel td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;color:var(--muted)}
+  .history-panel th{color:var(--text);font-weight:600;background:rgba(0,0,0,.18)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0f172a;border:1px solid var(--line);color:var(--text);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  body.student-mode .clinician-only,
+  body.student-mode .soap-box,
+  body.student-mode .history-panel{display:none !important}
+  .theme-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .kbd{font-family:ui-monospace,monospace;font-size:11px;padding:2px 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+  .status-line{font-size:12px;color:var(--muted);text-align:center}
+  .assess-banner{display:none;margin-bottom:12px;border:1px dashed var(--gold);background:rgba(251,191,36,.08);color:var(--gold);border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.6}
+  body.assess-mode .assess-banner{display:block}
+  body.assess-mode .opt.correct,body.assess-mode .opt.wrong,body.assess-mode .opt.reveal{box-shadow:none;border-color:var(--line);opacity:1;border-style:solid}
+  body.assess-mode .key-btn.hit,body.assess-mode .key-btn.miss{box-shadow:none;border-color:var(--line)}
+  body.assess-mode .slot.ok,body.assess-mode .slot.no{border-color:var(--line)}
+  body.assess-mode .card.matched::after{content:""}
+  .assess-note{font-size:12px;color:var(--gold);margin-top:8px;display:none}
+  body.assess-mode .assess-note{display:block}
+
+  /* ---- 拼合任務 ---- */
+  .puzzle-wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:flex-start}
+  .fig-grid{display:grid;grid-template-columns:repeat(6,40px);grid-template-rows:repeat(6,40px);gap:3px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .fig-cell{border-radius:5px;background:transparent}
+  .fig-cell.solid{background:linear-gradient(160deg,#64748b,#475569);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+  .fig-cell.hole{border:2px dashed var(--gold);background:rgba(251,191,36,.10)}
+  .pieces{display:grid;gap:12px;grid-template-columns:repeat(3,110px);justify-content:center}
+  .piece{background:rgba(0,0,0,.22);border:2px solid var(--line);border-radius:14px;padding:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+  .piece:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .piece.correct{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(34,197,94,.25) inset}
+  .piece.wrong{border-color:var(--bad);opacity:.8}
+  .piece.reveal{border-color:var(--accent2);border-style:dashed}
+
+  /* ---- 萬花筒 ---- */
+  .kal-grid{display:grid;gap:10px;justify-content:center}
+  .kal-grid.n8{grid-template-columns:repeat(4,104px)}
+  .kal-grid.n12{grid-template-columns:repeat(4,100px)}
+  .kal-grid.n16{grid-template-columns:repeat(4,96px)}
+  .kal-cell{aspect-ratio:1/1;border:2px solid var(--line);border-radius:14px;background:rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+  .kal-cell:hover{border-color:var(--accent)}
+  .kal-cell.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.25) inset}
+  .kal-cell.miss{border-color:var(--bad)}
+  .kal-cell.got{border-color:var(--accent2)}
+
+  /* ---- 壁紙尋寶 ---- */
+  .wall-wrap{position:relative;width:100%;max-width:720px;margin:0 auto;border-radius:16px;overflow:hidden;border:2px solid var(--line);background:#12301f}
+  .wall-wrap svg{display:block;width:100%;height:auto;cursor:crosshair}
+  .wall-hud{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .wall-hud b{color:var(--text)}
+  .fg-target{cursor:pointer}
+  .fg-target.found{opacity:.25;pointer-events:none}
+  .wall-miss{animation:wallShake .25s}
+  @keyframes wallShake{0%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}100%{transform:translateX(0)}}
+</style>
+</head>
+<body data-theme="hero">
+<body data-theme="hero">
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🌿</span>
+    <div>
+      <h1>花園壁紙尋寶</h1>
+      <p>TVPS-4｜主題背景 ・ 視覺知覺</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button type="button" class="btn btn-ghost clinician-only" id="studentModeBtn">學生模式</button>
+    <a class="btn btn-ghost" href="index.html" data-ot-home>← 返回主頁</a>
+  </div>
+</header>
+
+<main>
+  <div class="assess-banner" id="assessBanner">評估模式：固定題數、無即時回饋；分數僅供臨床觀察，並非 TVPS-4 常模。</div>
+  <section class="panel controls">
+    <div class="control-group">
+      <label>主題</label>
+      <div class="seg" id="themeSeg">
+        <button type="button" data-theme="hero">🦸 超人</button>
+        <button type="button" data-theme="princess">👑 公主</button>
+        <button type="button" data-theme="neutral">🦊 探險</button>
+      </div>
+    </div>
+    <div class="control-group clinician-only">
+      <label>難度</label>
+      <div class="seg" id="diffSeg">
+        <button type="button" data-diff="junior">初小</button>
+        <button type="button" data-diff="senior">高小</button>
+        <button type="button" data-diff="teen">中學</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <button type="button" class="btn btn-primary" id="btnStart">▶ 開始訓練</button>
+      <button type="button" class="btn btn-outline" id="btnReset">↺ 重設</button>
+    </div>
+    <div class="hud">
+      <span>進度 <strong id="hudProgress">0 / 0</strong></span>
+      <span>正確 <strong id="hudScore">0</strong></span>
+      <span>用時 <strong id="hudTimer">0.0s</strong></span>
+    </div>
+  </section>
+
+  <section class="panel stage" id="stage">
+    <div class="progressbar"><i id="progressFill"></i></div>
+    <div id="stageBody">
+      <div class="intro">
+        <div class="big">🌿</div>
+        <h2>花園壁紙尋寶</h2>
+        <p>在 4–8 個徽章中找出與標準完全相同的一個；干擾項只在缺口位置、線條粗細或內裡圖形上有微差。</p>
+        <p class="status-line">選好主題與難度，按「開始訓練」。單局約 1–2 分鐘。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel result" id="resultPanel">
+    <div class="score">
+      <div class="num" id="resScore">0</div>
+      <div class="lbl" id="resLbl">核心指標</div>
+    </div>
+    <div class="score">
+      <div class="num" id="resCorrect">0</div>
+      <div class="lbl">答對題數</div>
+    </div>
+    <div class="score">
+      <div class="num" id="resTime">0s</div>
+      <div class="lbl">總用時</div>
+    </div>
+    <div class="assess-note" id="assessNote">評估模式：本局為固定題組觀察，無即時回饋；分數未經常模換算，不可與 TVPS-4 常規分數比較。</div>
+    <div class="soap-box">
+      <textarea id="soapText" readonly></textarea>
+      <div class="row-actions">
+        <button type="button" class="btn btn-outline clinician-only" id="btnCopySoap">📋 複製 SOAP 紀錄</button>
+      </div>
+      <div class="history-panel" id="historyPanel" style="display:none;">
+        <div class="row-actions" style="justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;">歷次紀錄</strong>
+          <button type="button" class="btn btn-outline" id="btnClearHistory">🗑 清除紀錄</button>
+        </div>
+        <div style="overflow:auto;margin-top:8px;">
+          <table id="historyTable">
+            <thead><tr><th>時間</th><th>個案</th><th>指標</th><th>細項</th><th>用時</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+
+<!-- ============================================================
+     OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+     導航契約：index.html → 子頁 ?diff=&mode=&student=&ownerId=&therapist=&ui=&return=
+     回寫契約：localStorage['ot-<activityId>-history-v1'] = [ 紀錄物件, ... ]
+     ============================================================ -->
+<script>
+
+  window.OT = (function () {
+    'use strict';
+
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;          // 與主頁雲端合併上限一致，避免回寫時截斷雲端紀錄
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+
+    /** 統一讀取跨頁上下文；URL 優先，其次 localStorage */
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff,
+        mode: mode,
+        ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+
+    /** 返回主頁時帶回個案與介面模式，主頁據此還原上下文 */
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+
+    function makeId() {
+      return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function num(v) {
+      if (v === null || v === undefined || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) {
+        var n = num(arguments[i]);
+        if (n !== null) return n;
+      }
+      return null;
+    }
+
+    function sortDesc(arr) {
+      return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); });
+    }
+
+    /**
+     * 寫入一筆訓練紀錄。meta = { id, name, domain }
+     * 會自動補齊 moduleKey / moduleName / domainShort / ownerId / createdBy / ts / recordId
+     */
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct,
+          src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) {
+        rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      }
+      if (rec.timeSec === undefined || rec.timeSec === null) {
+        rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      }
+
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        // 同一次寫入避免重複
+        var exists = arr.some(function (r) { return r && r.recordId === rec.recordId; });
+        if (!exists) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+
+    /**
+     * 舊鍵遷移到新鍵（一次性）。會為缺 ownerId 的紀錄補上目前登入者，
+     * 避免日後被別的帳號「認領」。
+     */
+    function migrateKey(oldKey, newKey) {
+      var moved = 0;
+      try {
+        var raw = localStorage.getItem(oldKey);
+        if (!raw) return 0;
+        var oldArr = JSON.parse(raw);
+        if (!Array.isArray(oldArr)) oldArr = [];
+        var cur = readJSON(newKey, []);
+        if (!Array.isArray(cur)) cur = [];
+        var c = context();
+        var seen = {};
+        cur.forEach(function (r) {
+          if (!r) return;
+          seen[(Number(r.ts) || 0) + '|' + (r.student || '')] = true;
+        });
+        oldArr.forEach(function (r) {
+          if (!r || typeof r !== 'object') return;
+          var sig = (Number(r.ts) || 0) + '|' + (r.student || '');
+          if (seen[sig]) return;
+          if (!r.ownerId && c.ownerId) {
+            r.ownerId = c.ownerId;
+            r.therapistId = c.ownerId;
+            r.createdBy = c.therapist;
+          }
+          cur.push(r);
+          seen[sig] = true;
+          moved++;
+        });
+        sortDesc(cur);
+        localStorage.setItem(newKey, JSON.stringify(cur.slice(0, MAX_RECORDS)));
+        localStorage.removeItem(oldKey);
+      } catch (e) { return 0; }
+      return moved;
+    }
+
+    return {
+      context: context,
+      applyUiMode: applyUiMode,
+      homeUrl: homeUrl,
+      bindHomeLinks: bindHomeLinks,
+      saveRecord: saveRecord,
+      loadRecords: loadRecords,
+      clearRecords: clearRecords,
+      migrateKey: migrateKey,
+      MAX_RECORDS: MAX_RECORDS
+    };
+  })();
+  
+</script>
+<script>
+
+
+  const MODULE_META = { id: 'vp-figureground-wallpaper', name: '花園壁紙尋寶', domain: '視覺知覺' };
+  const HISTORY_KEY = 'ot-vp-figureground-wallpaper-history-v1';
+  const LEGACY_HISTORY_KEY = '';
+  const MAX_HISTORY = window.OT ? window.OT.MAX_RECORDS : 200;
+  const ASSESS_TOTAL = 0;
+
+  const THEME_LABEL = { hero:'超人', princess:'公主', neutral:'探險' };
+  const THEME_ICON  = { hero:'🦸', princess:'👑', neutral:'🦊' };
+  const DIFF_LABEL  = { junior:'初小', senior:'高小', teen:'中學' };
+
+  const App = {
+    theme: 'hero',
+    diff: 'junior',
+    assess: false,
+    running: false,
+    startAt: 0,
+    timer: null,
+    progress: { idx: 0, total: 0, correct: 0, errs: 0 },
+    result: null,
+
+    toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(this._toastTimer);
+      this._toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    },
+
+    setTheme(theme) {
+      if (!THEME_LABEL[theme]) return;
+      this.theme = theme;
+      document.body.dataset.theme = theme;
+      document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+    },
+
+    setDiff(diff) {
+      if (!DIFF_LABEL[diff]) return;
+      this.diff = diff;
+      document.querySelectorAll('#diffSeg button').forEach(b => b.classList.toggle('active', b.dataset.diff === diff));
+    },
+
+    startTimer() {
+      clearInterval(this.timer);
+      this.startAt = Date.now();
+      this.timer = setInterval(() => {
+        const el = document.getElementById('hudTimer');
+        if (el) el.textContent = ((Date.now() - this.startAt) / 1000).toFixed(1) + 's';
+      }, 100);
+    },
+
+    stopTimer() { clearInterval(this.timer); this.timer = null; },
+
+    elapsed() { return Math.max(0, (Date.now() - this.startAt) / 1000); },
+
+    setProgress() {
+      const p = this.progress;
+      document.getElementById('hudProgress').textContent = `${Math.min(p.idx, p.total)} / ${p.total}`;
+      document.getElementById('hudScore').textContent = p.correct;
+      const pct = p.total ? (p.idx / p.total) * 100 : 0;
+      document.getElementById('progressFill').style.width = Math.min(100, pct) + '%';
+    },
+
+    resetProgress(total) {
+      this.progress = { idx: 0, total: total, correct: 0, errs: 0 };
+      this.setProgress();
+    },
+
+    finish(payload) {
+      this.running = false;
+      this.stopTimer();
+      const sec = this.elapsed();
+      const rec = Object.assign({
+        student: (window.OT && OT.context().student) || '',
+        timeSec: Number(sec.toFixed(1))
+      }, payload);
+      this.result = rec;
+      if (window.OT) window.OT.saveRecord(MODULE_META, rec);
+      else {
+        try {
+          const arr = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+          arr.unshift(rec);
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
+        } catch (e) {}
+      }
+      this.renderResult(rec);
+      this.renderHistory();
+      this.buildSoap(rec);
+      if (this.assess) this.toast('本局為評估模式，結果已記錄');
+    },
+
+    renderResult(rec) {
+      const panel = document.getElementById('resultPanel');
+      panel.classList.add('show');
+      const score = (rec.metricScore === null || rec.metricScore === undefined) ? '—' : Math.round(rec.metricScore);
+      document.getElementById('resScore').textContent = score;
+      document.getElementById('resLbl').textContent = rec.metricLabel || '核心指標';
+      document.getElementById('resCorrect').textContent = rec.correctCount !== undefined ? rec.correctCount : this.progress.correct;
+      document.getElementById('resTime').textContent = (rec.timeSec || 0).toFixed(1) + 's';
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    },
+
+    buildSoap(rec) {
+      const c = window.OT ? OT.context() : { student:'', therapist:'' };
+      const stu = rec.student || c.student || '未填寫';
+      const lines = [
+        `【S】個案「${stu}」於${DIFF_LABEL[this.diff]}程度、${THEME_LABEL[this.theme]}主題下完成「${MODULE_META.name}」${this.progress.total} 題。`,
+        `【O】核心指標 ${rec.metricLabel || '—'}；答對 ${rec.correctCount !== undefined ? rec.correctCount : this.progress.correct}/${this.progress.total}，錯誤／誤選 ${rec.errs || 0} 次，總用時 ${(rec.timeSec||0).toFixed(1)} 秒。`,
+        `【A】${this.interpret(rec)}`,
+        `【P】建議：${this.plan(rec)}`
+      ];
+      if (this.assess) lines.push(`【備註】本局為固定 ${this.progress.total} 題觀察模式，過程中無即時對錯回饋；分數未經常模換算，不可與 TVPS-4 常規分數比較。`);
+      document.getElementById('soapText').value = lines.join('\n');
+    },
+
+    interpret(rec) {
+      const s = rec.metricScore === null ? null : Number(rec.metricScore);
+      if (s === null) return '本局未取得可比較分數，暫不評估表現水平。';
+      if (s >= 90) return '正確率達精熟水平，掃描策略穩定，未見明顯衝動反應。';
+      if (s >= 75) return '表現中上，偶有細節遺漏，提示後可自行修正。';
+      if (s >= 60) return '表現初階，需口語提示協助系統掃描，錯誤多集中在相似干擾項。';
+      return '表現未達基準，出現較多猜答或隨機點選，建議降低難度並加強示範。';
+    },
+
+    plan(rec) {
+      const s = rec.metricScore === null ? 0 : Number(rec.metricScore);
+      if (s >= 90) return '提升一級難度或縮短呈現時間，並將策略類化至紙本找不同、抄寫校對。';
+      if (s >= 75) return '維持現行難度，加入「先看邊框再看細節」的口語自我提示。';
+      return '下調一級難度、放大刺激並減少選項數量，先累積成功經驗再加干擾。';
+    },
+
+    renderHistory() {
+      const panel = document.getElementById('historyPanel');
+      const tbody = document.querySelector('#historyTable tbody');
+      if (!panel || !tbody) return;
+      let rows = [];
+      if (window.OT) rows = OT.loadRecords(MODULE_META.id);
+      else { try { rows = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); } catch (e) { rows = []; } }
+      rows = (rows || []).slice(0, 20);
+      panel.style.display = rows.length ? 'block' : 'none';
+      tbody.innerHTML = rows.map(r => {
+        const d = new Date(Number(r.ts) || Date.now());
+        const t = `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const score = (r.metricScore === null || r.metricScore === undefined) ? '未計分' : Number(r.metricScore).toFixed(0) + '%';
+        return `<tr><td>${t}</td><td>${r.student || '—'}</td><td>${score}</td><td>${r.detailText || r.metricLabel || '—'}</td><td>${r.timeSec ? Number(r.timeSec).toFixed(1) + 's' : '—'}</td></tr>`;
+      }).join('');
+    },
+
+    bind() {
+      document.querySelectorAll('#themeSeg button').forEach(btn => {
+        btn.addEventListener('click', () => this.setTheme(btn.dataset.theme));
+      });
+      document.querySelectorAll('#diffSeg button').forEach(btn => {
+        btn.addEventListener('click', () => this.setDiff(btn.dataset.diff));
+      });
+      document.getElementById('btnStart').addEventListener('click', () => this.begin());
+      document.getElementById('btnReset').addEventListener('click', () => this.reset());
+      document.getElementById('btnCopySoap').addEventListener('click', () => {
+        const txt = document.getElementById('soapText').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => this.toast('已複製 SOAP 紀錄'), () => this.toast('複製失敗'));
+        } else { this.toast('此瀏覽器不支援自動複製'); }
+      });
+      document.getElementById('btnClearHistory').addEventListener('click', () => {
+        if (!confirm('確定清除此模組在本機的歷次紀錄？（雲端紀錄需在主頁刪除）')) return;
+        if (window.OT) OT.clearRecords(MODULE_META.id);
+        else { try { localStorage.removeItem(HISTORY_KEY); } catch (e) {} }
+        this.renderHistory();
+        this.toast('已清除本機紀錄');
+      });
+      document.getElementById('studentModeBtn').addEventListener('click', () => {
+        const isStudent = !document.body.classList.contains('student-mode');
+        document.body.classList.toggle('student-mode', isStudent);
+        try { localStorage.setItem('ot-ui-mode-v1', isStudent ? 'student' : 'clinician'); } catch (e) {}
+        this.toast(isStudent ? '已切換學生模式' : '已切換治療師模式');
+      });
+    },
+
+    reset() {
+      this.stopTimer();
+      this.running = false;
+      document.getElementById('resultPanel').classList.remove('show');
+      document.getElementById('stageBody').innerHTML = `<div class="intro"><div class="big">🌿</div><h2>花園壁紙尋寶</h2><p>在層層疊疊的花園壁紙紋樣中，限時找出藏在裡面小寶物；點錯會記錄一次誤點。</p><p class="status-line">選好主題與難度，按「開始訓練」。</p></div>`;
+      this.resetProgress(0);
+      if (typeof Game !== 'undefined' && Game.reset) Game.reset();
+    },
+
+    begin() {
+      if (this.running) return;
+      document.getElementById('resultPanel').classList.remove('show');
+      this.running = true;
+      this.resetProgress(gameTotal(this.diff));
+      this.startTimer();
+      Game.start(this.diff, this.theme);
+    }
+  };
+
+  function boot() {
+    App.bind();
+    if (window.OT) {
+      const c = OT.context();
+      const map = { easy:'junior', medium:'senior', hard:'teen', junior:'junior', senior:'senior', teen:'teen' };
+      const qs = new URLSearchParams(location.search);
+      App.setTheme(qs.get('theme') || 'hero');
+      App.assess = qs.get('mode') === 'assess' && !Game.assessUnsupported;
+      document.body.classList.toggle('assess-mode', App.assess);
+      if (qs.get('mode') === 'assess' && Game.assessUnsupported) {
+        setTimeout(() => App.toast('此模組以即時配對進行，暫不支援評估模式'), 600);
+      }
+      if (App.assess) {
+        const bn = document.getElementById('assessBanner');
+        if (bn) bn.textContent = `評估模式：固定 ${ASSESS_TOTAL} 題、過程中無即時對錯回饋；分數僅供臨床觀察，並非 TVPS-4 常模。`;
+      }
+      const rawDiff = new URLSearchParams(location.search).get('diff') || '';
+      App.setDiff(map[c.diff] || map[rawDiff] || 'junior');
+      OT.applyUiMode();
+      OT.bindHomeLinks();
+      if (LEGACY_HISTORY_KEY) OT.migrateKey(LEGACY_HISTORY_KEY, HISTORY_KEY);
+    } else {
+      App.setTheme('hero'); App.setDiff('junior');
+    }
+    App.renderHistory();
+  }
+  function gameTotal(diff) {
+    if (App.assess) return ASSESS_TOTAL;
+    return (typeof Game !== 'undefined' && Game.totalRounds) ? Game.totalRounds(diff) : 0;
+  }
+
+  function mulberry(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', boot);
+
+  const WALL_TARGETS = {
+    ladybug: '<g><ellipse cx="0" cy="0" rx="11" ry="13" fill="#dc2626"/><circle cx="0" cy="-13" r="6" fill="#111827"/><circle cx="-5" cy="-4" r="2.4" fill="#111827"/><circle cx="5" cy="3" r="2.4" fill="#111827"/><line x1="0" y1="-8" x2="0" y2="12" stroke="#111827" stroke-width="1.6"/></g>',
+    key: '<g><circle cx="-10" cy="-6" r="6" fill="none" stroke="#facc15" stroke-width="3"/><rect x="-5" y="-7.5" width="18" height="3" fill="#facc15"/><rect x="6" y="-7.5" width="3" height="7" fill="#facc15"/><rect x="11" y="-7.5" width="3" height="6" fill="#facc15"/></g>',
+    star: '<polygon points="0,-13 4,-4 13,-4 6,2 9,11 0,6 -9,11 -6,2 -13,-4 -4,-4" fill="#fbbf24"/>',
+    mushroom: '<g><path d="M-12 -1 A12 11 0 0 1 12 -1 Z" fill="#ef4444"/><rect x="-4" y="-1" width="8" height="11" rx="3" fill="#fde68a"/><circle cx="-5" cy="-6" r="2" fill="#fff7ed"/><circle cx="4" cy="-4" r="1.6" fill="#fff7ed"/></g>',
+    bell: '<g><path d="M-9 6 C-9 -6 9 -6 9 6 Z" fill="#f59e0b"/><rect x="-11" y="6" width="22" height="3" rx="1.5" fill="#f59e0b"/><circle cx="0" cy="11" r="2.5" fill="#b45309"/></g>',
+    butterfly: '<g><path d="M0 0 C-12 -10 -16 4 -3 6 Z" fill="#a78bfa"/><path d="M0 0 C12 -10 16 4 3 6 Z" fill="#a78bfa"/><rect x="-1" y="-6" width="2" height="14" rx="1" fill="#4c1d95"/></g>'
+  };
+
+  const WALL_NAME = { ladybug: '瓢蟲', key: '鑰匙', star: '星星', mushroom: '蘑菇', bell: '鈴鐺', butterfly: '蝴蝶' };
+
+  function wallBG(w, h, n, seed) {
+    const rnd = mulberry(seed);
+    let out = '';
+    const tones = ['#14532d', '#166534', '#15803d', '#065f46', '#1f7a4d'];
+    for (let i = 0; i < n; i++) {
+      const x = rnd() * w, y = rnd() * h;
+      const r = 5 + rnd() * 14;
+      const rot = rnd() * 360;
+      const tone = tones[Math.floor(rnd() * tones.length)];
+      if (i % 3 === 0) {
+        out += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(r * 1.5).toFixed(1)}" ry="${r.toFixed(1)}" fill="${tone}" opacity=".85" transform="rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+      } else if (i % 3 === 1) {
+        out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} q ${(r).toFixed(1)} ${(-r).toFixed(1)} ${(r * 2).toFixed(1)} 0 q ${(-r).toFixed(1)} ${(r).toFixed(1)} ${(-r * 2).toFixed(1)} 0 Z" fill="${tone}" opacity=".8"/>`;
+      } else {
+        out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * 0.55).toFixed(1)}" fill="${tone}" opacity=".9"/>`;
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      const x = rnd() * w;
+      out += `<path d="M${x.toFixed(1)} 0 C ${(x + 40).toFixed(1)} ${(h * 0.3).toFixed(1)} ${(x - 30).toFixed(1)} ${(h * 0.6).toFixed(1)} ${(x + 10).toFixed(1)} ${h}" fill="none" stroke="#0f3d24" stroke-width="3" opacity=".55"/>`;
+    }
+    return out;
+  }
+
+  const Game = {
+    assessUnsupported: true,
+    totalRounds(diff) { return 1; },
+    reset() { if (this.tick) { clearInterval(this.tick); this.tick = null; } },
+
+    cfg() {
+      if (this.diff === 'junior') return { targets: 3, decoys: 70, limit: 60 };
+      if (this.diff === 'senior') return { targets: 4, decoys: 95, limit: 75 };
+      return { targets: 5, decoys: 120, limit: 90 };
+    },
+
+    start(diff, theme) {
+      this.diff = diff; this.theme = theme;
+      const c = this.cfg();
+      this.total = 1;
+      this.found = 0; this.misses = 0; this.finished = false;
+      const W = 720, H = 470;
+      const keys = Object.keys(WALL_TARGETS);
+      for (let i = keys.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [keys[i], keys[j]] = [keys[j], keys[i]]; }
+      const spots = [];
+      let guard = 0;
+      while (spots.length < c.targets && guard < 500) {
+        guard++;
+        const x = 40 + Math.random() * (W - 80);
+        const y = 40 + Math.random() * (H - 80);
+        if (spots.some(s => Math.hypot(s.x - x, s.y - y) < 110)) continue;
+        spots.push({ x, y, key: keys[spots.length] });
+      }
+      this.spots = spots;
+
+      document.getElementById('stageBody').innerHTML = `
+        <div class="wall-hud">
+          <span>目標 <b id="wallFound">0</b> / ${c.targets}</span>
+          <span>誤點 <b id="wallMiss">0</b></span>
+          <span>剩餘 <b id="wallLeft">${c.limit}</b> 秒</span>
+        </div>
+        <div class="big-hint">在花園壁紙裡找出這 ${c.targets} 件寶物：${spots.map(s => WALL_NAME[s.key]).join('、')}</div>
+        <div class="wall-wrap" id="wallWrap">
+          <svg viewBox="0 0 ${W} ${H}" id="wallSvg">
+            ${wallBG(W, H, c.decoys, Date.now() % 9999)}
+            ${spots.map((s, i) => `<g class="fg-target" data-t="${i}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${(Math.random() * 40 - 20).toFixed(0)})">${WALL_TARGETS[s.key]}</g>`).join('')}
+          </svg>
+        </div>
+        <div class="status-line" id="fbLine">點中寶物就得分，點錯會記一次誤點</div>`;
+      document.getElementById('wallSvg').addEventListener('click', (e) => this.hit(e));
+      App.progress.idx = 0;
+      App.progress.total = c.targets;
+      App.setProgress();
+
+      const deadline = Date.now() + c.limit * 1000;
+      this.tick = setInterval(() => {
+        const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+        const el = document.getElementById('wallLeft');
+        if (el) el.textContent = String(left);
+        if (left <= 0 && !this.finished) this.finish('timeout');
+      }, 250);
+
+      window.__game = {
+        spots: () => this.spots.map((s, i) => ({ i, x: s.x, y: s.y })),
+        tapAt: (i) => {
+          const el = document.querySelector(`.fg-target[data-t="${i}"]`);
+          if (el) el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        },
+        state: () => ({ found: this.found, misses: this.misses, targets: this.cfg().targets })
+      };
+    },
+
+    hit(e) {
+      if (this.finished) return;
+      const g = e.target.closest ? e.target.closest('.fg-target') : null;
+      const fb = document.getElementById('fbLine');
+      if (!g) {
+        this.misses++;
+        const m = document.getElementById('wallMiss');
+        if (m) m.textContent = String(this.misses);
+        const wrap = document.getElementById('wallWrap');
+        if (wrap) { wrap.classList.remove('wall-miss'); void wrap.offsetWidth; wrap.classList.add('wall-miss'); }
+        return;
+      }
+      if (g.classList.contains('found')) return;
+      g.classList.add('found');
+      this.found++;
+      const f = document.getElementById('wallFound');
+      if (f) f.textContent = String(this.found);
+      App.progress.idx = this.found;
+      App.progress.correct = this.found;
+      App.setProgress();
+      if (fb) fb.textContent = `找到 ${this.found} / ${this.cfg().targets}`;
+      if (this.found >= this.cfg().targets) this.finish('done');
+    },
+
+    finish(reason) {
+      if (this.finished || !App.running) return;
+      this.finished = true;
+      if (this.tick) { clearInterval(this.tick); this.tick = null; }
+      const c = this.cfg();
+      const sec = App.elapsed();
+      const rate = Math.round((this.found / c.targets) * 100);
+      App.finish({
+        metricScore: rate,
+        metricLabel: `尋寶完成率 ${rate}%`,
+        detailText: `找到 ${this.found}/${c.targets}｜誤點 ${this.misses}｜${reason === 'timeout' ? '時間到' : '全部找到'}`,
+        errs: this.misses,
+        correctCount: this.found,
+        timeSec: Number(sec.toFixed(1))
+      });
+    }
+  };
+
+</script>
+</body>
+</html>
