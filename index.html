@@ -1045,6 +1045,8 @@
   const ACTIVE_STUDENT_KEY = 'ot-active-student-v1';
   const UI_MODE_KEY = 'ot-ui-mode-v1';
   const PLAYLIST_KEY = 'ot-playlist-v1';   // 今日排程（只存 activityId，返回主頁唔會清空）
+  const CLOUD_SYNC_KEY = 'ot-cloud-synced-v1';   // 已上傳雲端嘅紀錄簽名（moduleKey|ts|student），避免每次重傳全量
+  const CLOUD_SYNC_BATCH = 20;                   // 每次 saveRecords 批量大小（GAS 上限 100）
 
   const CATEGORIES = [
     { id: 'vp', name: '視覺知覺與空間認知', shortName: '視覺知覺', icon: '👁️', themeClass: 'theme-vp', desc: '訓練視覺區辨、形狀恆常、主題背景分離、空間關係與視覺完形能力' },
@@ -2059,31 +2061,7 @@
       return;
     }
     try {
-      for (let i = 0; i < myLocalRecords.length; i++) {
-        const r = myLocalRecords[i];
-        await callGasApi({
-          action: 'saveRecord',
-          ts: r.ts,
-          student: r.student || '未填寫',
-          ownerId: currentOwner.ownerId,
-          therapistId: currentOwner.ownerId,
-          createdBy: currentOwner.email,
-          moduleKey: r.moduleKey,
-          moduleName: r.moduleName,
-          domainShort: r.domainShort,
-          metricScore: r.metricScore,
-          metricLabel: r.metricLabel,
-          detailText: r.detailText,
-          timeSec: r.timeSec,
-          errs: r.errs,
-          deltaSam: r.deltaSam,
-          raw: Object.assign({}, r.raw, {
-            ownerId: currentOwner.ownerId,
-            therapistId: currentOwner.ownerId,
-            createdBy: currentOwner.email
-          })
-        });
-      }
+      const uploadStat = await uploadLocalRecordsToCloud(myLocalRecords, currentOwner);
 
       const caseRes = await callGasApi({ action: 'listCases', ownerId: currentOwner.ownerId, createdBy: currentOwner.email });
       if (Array.isArray(caseRes.cases)) {
@@ -2115,7 +2093,8 @@
         student: 'ALL',
         ownerId: currentOwner.ownerId,
         therapistId: currentOwner.ownerId,
-        createdBy: currentOwner.email
+        createdBy: currentOwner.email,
+        limit: 4000
       });
       if (Array.isArray(recRes.records)) {
         const strictlyMine = recRes.records.filter(cr => isRecordOwnedByCurrentUser(cr, currentOwner));
@@ -2123,11 +2102,108 @@
       }
 
       refreshDailyHub();
-      showToast(`已完成「${currentOwner.name || currentOwner.email}」名下歷次紀錄同步`);
+      const pendingNote = uploadStat && uploadStat.pending ? `，${uploadStat.pending} 筆待下次同步` : '';
+      showToast(`已完成「${currentOwner.name || currentOwner.email}」名下歷次紀錄同步（上傳 ${uploadStat ? uploadStat.uploaded : 0} 筆${pendingNote}）`);
     } catch (err) {
       refreshDailyHub();
       showToast('雲端同步提示：' + err.message);
     }
+  }
+
+  /** 紀錄簽名：模組 + 時間戳 + 個案，用作「已上傳」標記 */
+  function cloudRecordSignature(r) {
+    return [r.moduleKey || r.sourceKey || '', Number(r.ts) || 0, String(r.student || '').trim()].join('|');
+  }
+
+  function readCloudSyncedSet() {
+    try {
+      const raw = localStorage.getItem(CLOUD_SYNC_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function writeCloudSyncedSet(set) {
+    try {
+      const arr = Array.from(set).slice(-4000);
+      localStorage.setItem(CLOUD_SYNC_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function toCloudRecordPayload(r, owner) {
+    return {
+      ts: r.ts,
+      student: r.student || '未填寫',
+      ownerId: owner.ownerId,
+      therapistId: owner.ownerId,
+      createdBy: owner.email,
+      moduleKey: r.moduleKey || r.sourceKey,
+      moduleName: r.moduleName,
+      domainShort: r.domainShort,
+      metricScore: r.metricScore,      // null = 未計分，後端會存空白而非 0
+      metricLabel: r.metricLabel,
+      detailText: r.detailText,
+      timeSec: r.timeSec,
+      errs: r.errs,
+      deltaSam: r.deltaSam,
+      raw: Object.assign({}, r.raw, {
+        ownerId: owner.ownerId,
+        therapistId: owner.ownerId,
+        createdBy: owner.email
+      })
+    };
+  }
+
+  /**
+   * 增量上傳：只傳未同步過的紀錄，優先走 saveRecords 批量（20 筆／次）；
+   * 若後端仍係舊版（無 saveRecords）則自動回退逐筆 saveRecord。
+   * 每次同步最多處理 200 筆，其餘留待下次，避免長請求。
+   */
+  async function uploadLocalRecordsToCloud(records, owner) {
+    const synced = readCloudSyncedSet();
+    const unsynced = records.filter(r => !synced.has(cloudRecordSignature(r)));
+    if (!unsynced.length) return { uploaded: 0, skipped: records.length, pending: 0 };
+
+    const queue = unsynced.slice(0, 200);
+    const pending = unsynced.length - queue.length;
+    let uploaded = 0;
+    let batchSupported = true;
+
+    for (let i = 0; i < queue.length; i += CLOUD_SYNC_BATCH) {
+      const chunk = queue.slice(i, i + CLOUD_SYNC_BATCH);
+      let done = false;
+
+      if (batchSupported) {
+        try {
+          await callGasApi({
+            action: 'saveRecords',
+            records: chunk.map(r => toCloudRecordPayload(r, owner))
+          });
+          chunk.forEach(r => synced.add(cloudRecordSignature(r)));
+          uploaded += chunk.length;
+          done = true;
+        } catch (err) {
+          if (/未知的 OT 平台指令|Unknown action|saveRecords/i.test(err.message || '')) {
+            batchSupported = false;   // 舊部署：改用逐筆
+          } else {
+            throw err;
+          }
+        }
+      }
+
+      if (!done) {
+        for (const r of chunk) {
+          await callGasApi(Object.assign({ action: 'saveRecord' }, toCloudRecordPayload(r, owner)));
+          synced.add(cloudRecordSignature(r));
+          uploaded += 1;
+        }
+      }
+    }
+
+    writeCloudSyncedSet(synced);
+    return { uploaded: uploaded, skipped: records.length - queue.length, pending: pending };
   }
 
   function mergeCloudIntoLocalCaches(cloudRecords, currentOwner) {
@@ -2908,6 +2984,11 @@
         showToast('雲端刪除同步提示：' + err.message);
       }
     }
+    try {
+      const synced = readCloudSyncedSet();
+      ownedTargets.forEach(r => synced.delete(cloudRecordSignature(r)));
+      writeCloudSyncedSet(synced);
+    } catch (e) {}
     ownedTargets.forEach(r => selectedRecordKeys.delete(getRecordUniqueKey(r)));
     aiReportCache = null;
     refreshDailyHub();
