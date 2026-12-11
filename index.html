@@ -388,6 +388,7 @@
     .theme-att { background: #dcfce7; color: #15803d; }
     .theme-vmi { background: #fce7f3; color: #be185d; }
     .theme-sr { background: #ccfbf1; color: #0f766e; }
+    .theme-ft { background: #ffedd5; color: #9a3412; }
 
     .daily-hub-panel {
       background: var(--card);
@@ -1054,7 +1055,8 @@
     { id: 'ef', name: '執行功能與後設認知介入 (Executive Function)', shortName: '執行功能', icon: '⚡', themeClass: 'theme-ef', desc: '基於 CO-OP、認知神經康復與 Dawson & Guare 執行功能架構，涵蓋專注力、抑制、工作記憶、彈性、情緒調節、啟動、時間管理、規劃、組織、堅持力與後設認知' },
     { id: 'att', name: '注意力與處理速度', shortName: '注意力訓練', icon: '🎯', themeClass: 'theme-att', desc: '提升持續性注意力、選擇性注意力、快速命名（RAN）與系統化視覺搜尋' },
     { id: 'vmi', name: '視動整合與書寫前奏', shortName: '視動與書寫', icon: '✍️', themeClass: 'theme-vmi', desc: '訓練手眼協調、軌跡運筆控制、幾何仿畫與中英文字形筆順空間佈局' },
-    { id: 'sr', name: '感覺調節與社交情緒', shortName: '情緒與調節', icon: '🌿', themeClass: 'theme-sr', desc: '協助課室前視覺節律呼吸放鬆、警醒度自我調節與社交情緒線索辨識' }
+    { id: 'sr', name: '感覺調節與社交情緒', shortName: '情緒與調節', icon: '🌿', themeClass: 'theme-sr', desc: '協助課室前視覺節律呼吸放鬆、警醒度自我調節與社交情緒線索辨識' },
+    { id: 'ft', name: '挫折忍受與情緒調節 (Frustration Tolerance)', shortName: '挫折忍受', icon: '🔥', themeClass: 'theme-ft', desc: '以「可控失敗」設計訓練挫折忍受：40–60% 失敗帶、策略卡、安全閥、重試延遲與情緒自評紀錄；支援單人、雙人及 3–6 人同屏輪流' }
   ];
 
   const ACTIVITIES = [
@@ -1091,7 +1093,13 @@
     { id: 'vmi-trace', category: 'vmi', title: '精準軌跡運筆迷宮', icon: '🖊️', ages: ['kinder', 'junior'], ageLabel: '幼稚園 – 初小', forRef: 'Motor Control & Visual-Motor Integration FOR', skills: ['手眼協調', '運筆穩定度', '視覺動作整合'], desc: '使用觸控筆或手指沿著漸窄的直線、波浪與折線軌道滑行，維持在邊界內穩定前進。', rationale: '訓練手腕與手指遠端精細動作控制與視覺回饋微調，為運筆寫字奠定穩定度。', file: 'vmi-trace.html' },
     { id: 'vmi-radicals', category: 'vmi', title: '漢字部件結構拼砌工坊', icon: '🀄', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Visual-Motor & Cognitive-Perceptual FOR', skills: ['中文字形空間結構', '部件比例配置'], desc: '觀察目標中文字的左右、上下或包圍結構，將偏旁與部件拖曳至九宮格正確比例位置。', rationale: '改善中文字體鬆散、部件比例失衡或超出格線的書寫空間佈局問題。', file: 'vmi-radicals.html' },
     { id: 'vmi-character-writing', category: 'vmi', title: '中英文字形筆順與運筆訓練', icon: '🖌️', ages: ['junior', 'senior'], ageLabel: '小學至高中', forRef: 'Motor Learning & Visual-Motor Integration FOR', skills: ['中英文筆順動作規劃', '運筆軌跡控制', '視動空間佈局'], desc: '支援繁體中文與英文字母筆順動畫示範、逐筆描紅、自由運筆及治療師自訂字詞自動生成練習。', rationale: '透過筆順序列化提示與米字格／四線格視覺鷹架，改善中英文字形筆順倒置、運筆偏離與空間配置失衡問題。', file: 'vmi-character-writing.html' },
-    { id: 'sr-breathing', category: 'sr', title: '潮汐泡泡節律呼吸', icon: '🫧', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Sensory Integration & Self-Regulation FOR', skills: ['警醒度調節', '深呼吸自律放鬆'], desc: '跟隨畫面光球緩慢擴張吸氣、停頓、收縮吐氣的視覺節律，幫助高張力情緒降溫。', rationale: '作為課室轉銜或情緒激動時的自我調節（Self-Regulation）工具，協助恢復專注學習狀態。', file: 'sr-breathing.html' }
+    { id: 'sr-breathing', category: 'sr', title: '潮汐泡泡節律呼吸', icon: '🫧', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Sensory Integration & Self-Regulation FOR', skills: ['警醒度調節', '深呼吸自律放鬆'], desc: '跟隨畫面光球緩慢擴張吸氣、停頓、收縮吐氣的視覺節律，幫助高張力情緒降溫。', rationale: '作為課室轉銜或情緒激動時的自我調節（Self-Regulation）工具，協助恢復專注學習狀態。', file: 'sr-breathing.html' },
+    { id: 'ft-tower', category: 'ft', ft: true, title: '搖搖塔', icon: '🧱', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 單人', skills: ['挫折忍受', '不可控失敗', '重試延遲'], desc: '把積木疊到 4–6 層，中途塔會搖晃，倒下後自己決定幾時再試；量度失敗後願不願意很快回來。', rationale: '以「非人為、不可控」的倒塌作第一課挫折，降低自責；記錄重試延遲與策略卡使用，作為挫折忍受的入門模組。', file: 'ft-tower.html' },
+    { id: 'ft-almost', category: 'ft', ft: true, title: '差一塊', icon: '🧩', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 單人', skills: ['延遲滿足', '接受幾乎成功', '堅持'], desc: '拼圖永遠差最後一塊，要答對小題才解鎖；答錯只換一題，已拼好的部分不會消失。', rationale: '把「差一點」結構化，訓練在接近成功時的耐受力；答錯不損失進度，避免習得性無助。', file: 'ft-almost.html' },
+    { id: 'ft-tug', category: 'ft', ft: true, title: '拉鋸拔河', icon: '🪢', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 雙人合作', skills: ['合作調節', '互相支援', '責任歸因'], desc: '兩人一齊把繩拉過終點，中途會「滑手」倒退，要靠另一位按補位止血；只計團隊，不分個人高低。', rationale: '挫折來源是「隊友／自己拖累團隊」，最容易引發指責；以補位取代懲罰，把歸因導向合作。', file: 'ft-tug.html' },
+    { id: 'ft-duel', category: 'ft', ft: true, title: '連線對決', icon: '⚔️', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 雙人競爭', skills: ['接受輸', '賽後再參與', '復盤'], desc: '輪流落子先連線者贏；輸方一定有兩條路：再嚟一局，或者睇吓邊步可以更好並講一句「下次我會…」。', rationale: '真實輸贏是必要條件，關鍵在輸之後有路可走；不設排行榜，避免把挫敗變成評價。', file: 'ft-duel.html' },
+    { id: 'ft-bid', category: 'ft', ft: true, title: '拍賣王', icon: '🔨', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 多人競爭 3–6 人', skills: ['落敗後再參與', '輪流等待', '延遲滿足'], desc: '每人 10 枚金幣競投 5 件寶物，每件只有一人投到；投不到的人下一件繼續，仍可幫寶物評分。', rationale: '連續落敗＋旁觀他人得獎是門診最典型的挫折情境；保留「評分權」令落敗者不被邊緣化。', file: 'ft-bid.html' },
+    { id: 'ft-storm', category: 'ft', ft: true, title: '風暴修堡', icon: '🌪️', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 多人合作 3–6 人', skills: ['重建能力', '跨區支援', '團隊情緒'], desc: '一齊砌好四區堡壘，每 8–12 秒一場風暴吹走部分磚；吹走的部分可以再砌，自己區好了可去幫人。', rationale: '挫折來自「努力被抹掉」，設計成抹掉可修、且有人陪你修，訓練重建而非放棄。', file: 'ft-storm.html' }
   ];
 
   const KNOWN_HISTORY_SOURCES = [
@@ -3316,7 +3324,7 @@
               <div class="activity-icon ${cat.themeClass}">${act.icon}</div>
               <div class="badges-right">
                 <span class="domain-badge ${cat.themeClass}">${cat.shortName}</span>
-                ${act.tvps ? `<span class="age-badge clinician-only">TVPS-4｜${act.tvps}</span>` : ''}
+                ${act.ft ? `<span class="age-badge clinician-only">挫折忍受</span>` : act.tvps ? `<span class="age-badge clinician-only">TVPS-4｜${act.tvps}</span>` : ''}
                 <span class="age-badge clinician-only">${act.ageLabel}</span>
                 ${act.forRef ? `<span class="for-badge clinician-only">${act.forRef}</span>` : ''}
               </div>
