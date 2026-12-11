@@ -654,6 +654,12 @@
       .metric-box .val { font-size: 20px; }
       .summary-card { padding: 18px; }
     }
+    /* 學生模式（OT 統一串接層）：隱藏治療師專用區塊 */
+    body.student-mode .control-bar .control-group:first-child,
+    body.student-mode .soap-toolbar,
+    body.student-mode .soap-box,
+    body.student-mode .history-panel,
+    body.student-mode #btnCopySoap { display: none !important; }
   </style>
 </head>
 <body>
@@ -794,7 +800,7 @@
 
       <!-- 歷次紀錄（本裝置） -->
       <div class="history-panel" id="historyPanel" style="display:none;">
-        <h3>📈 歷次紀錄（本裝置｜最多保存 20 筆縱向追蹤）</h3>
+        <h3>📈 歷次紀錄（本裝置｜最多保存 200 筆縱向追蹤）</h3>
         <div class="history-table-wrap">
           <table class="history-table" id="historyTable"></table>
         </div>
@@ -805,7 +811,7 @@
       </div>
 
       <div class="summary-actions">
-        <button type="button" class="btn btn-primary" onclick="copySoapNote()">📋 複製目前版本 SOAP</button>
+        <button type="button" class="btn btn-primary" id="btnCopySoap" onclick="copySoapNote()">📋 複製目前版本 SOAP</button>
         <button type="button" class="btn btn-success" onclick="restartSession()">🔄 再練一輪</button>
         <a href="index.html" class="btn btn-secondary">← 返回訓練總覽</a>
       </div>
@@ -813,6 +819,203 @@
   </main>
 
   <div class="toast" id="toast"></div>
+
+<!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       導航契約：index.html → 子頁 ?diff=&mode=&student=&ownerId=&therapist=&ui=&return=
+       回寫契約：localStorage['ot-<activityId>-history-v1'] = [ 紀錄物件, ... ]
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;          // 與主頁雲端合併上限一致，避免回寫時截斷雲端紀錄
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    }
+
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+
+    /** 統一讀取跨頁上下文；URL 優先，其次 localStorage */
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff,
+        mode: mode,
+        ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+
+    /** 返回主頁時帶回個案與介面模式，主頁據此還原上下文 */
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+
+    function makeId() {
+      return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function num(v) {
+      if (v === null || v === undefined || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) {
+        var n = num(arguments[i]);
+        if (n !== null) return n;
+      }
+      return null;
+    }
+
+    function sortDesc(arr) {
+      return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); });
+    }
+
+    /**
+     * 寫入一筆訓練紀錄。meta = { id, name, domain }
+     * 會自動補齊 moduleKey / moduleName / domainShort / ownerId / createdBy / ts / recordId
+     */
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct,
+          src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) {
+        rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      }
+      if (rec.timeSec === undefined || rec.timeSec === null) {
+        rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      }
+
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        // 同一次寫入避免重複
+        var exists = arr.some(function (r) { return r && r.recordId === rec.recordId; });
+        if (!exists) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+
+    /**
+     * 舊鍵遷移到新鍵（一次性）。會為缺 ownerId 的紀錄補上目前登入者，
+     * 避免日後被別的帳號「認領」。
+     */
+    function migrateKey(oldKey, newKey) {
+      var moved = 0;
+      try {
+        var raw = localStorage.getItem(oldKey);
+        if (!raw) return 0;
+        var oldArr = JSON.parse(raw);
+        if (!Array.isArray(oldArr)) oldArr = [];
+        var cur = readJSON(newKey, []);
+        if (!Array.isArray(cur)) cur = [];
+        var c = context();
+        var seen = {};
+        cur.forEach(function (r) {
+          if (!r) return;
+          seen[(Number(r.ts) || 0) + '|' + (r.student || '')] = true;
+        });
+        oldArr.forEach(function (r) {
+          if (!r || typeof r !== 'object') return;
+          var sig = (Number(r.ts) || 0) + '|' + (r.student || '');
+          if (seen[sig]) return;
+          if (!r.ownerId && c.ownerId) {
+            r.ownerId = c.ownerId;
+            r.therapistId = c.ownerId;
+            r.createdBy = c.therapist;
+          }
+          cur.push(r);
+          seen[sig] = true;
+          moved++;
+        });
+        sortDesc(cur);
+        localStorage.setItem(newKey, JSON.stringify(cur.slice(0, MAX_RECORDS)));
+        localStorage.removeItem(oldKey);
+      } catch (e) { return 0; }
+      return moved;
+    }
+
+    return {
+      context: context,
+      applyUiMode: applyUiMode,
+      homeUrl: homeUrl,
+      bindHomeLinks: bindHomeLinks,
+      saveRecord: saveRecord,
+      loadRecords: loadRecords,
+      clearRecords: clearRecords,
+      migrateKey: migrateKey,
+      MAX_RECORDS: MAX_RECORDS
+    };
+  })();
+  </script>
 
 <script>
   const THEMES = {
@@ -893,6 +1096,12 @@
     }
   };
 
+  const DIFF_SHORT = {
+    'easy': '初階',
+    'medium': '進階',
+    'hard': '挑戰'
+  };
+
   const RULE_SHORT = {
     'classic': '綠行紅停',
     'reverse': '規則反轉',
@@ -900,13 +1109,18 @@
   };
 
   const BRIEF_MAX_CHARS = 150;
-  const HISTORY_KEY = 'ot-space-gonogo-history-v1';
-  const MAX_HISTORY = 20;
+
+  /* ===== OT 跨頁契約 ===== */
+  const MODULE_META = { id: 'ef-gonogo', name: '太空交通燈：衝動煞車王', domain: '執行功能' };
+  const HISTORY_KEY = 'ot-ef-gonogo-history-v1';
+  const LEGACY_HISTORY_KEY = 'ot-space-gonogo-history-v1';
+  const MAX_HISTORY = (window.OT ? window.OT.MAX_RECORDS : 200);
 
   let soundEnabled = true;
   let audioCtx = null;
   let studentLabel = '';
   let sessionRunId = 0;
+  let sessionStartAt = 0;
 
   let trialQueue = [];
   let currentTrialIdx = 0;
@@ -999,16 +1213,17 @@
   }
 
   function initFromUrl() {
+    const ctx = window.OT ? window.OT.context() : { diff: '', mode: '', student: '', ui: 'clinician' };
     const params = new URLSearchParams(window.location.search);
-    const diff = params.get('diff');
-    const mode = params.get('mode');
-    const student = params.get('student');
+    const diff = ctx.diff || params.get('diff');
+    const mode = ctx.mode || params.get('mode');
+    const student = ctx.student || params.get('student');
 
     if (diff && ['easy', 'medium', 'hard'].includes(diff)) {
       document.getElementById('diffSelect').value = diff;
     }
     if (student) {
-      studentLabel = decodeURIComponent(student).slice(0, 24);
+      studentLabel = String(student).slice(0, 24);
       document.getElementById('studentBadge').textContent = `個案：${studentLabel}`;
     }
     document.getElementById('modeBadgeText').textContent =
@@ -1104,6 +1319,7 @@
 
   function restartSession() {
     clearTimeout(stepTimeoutId);
+    sessionStartAt = Date.now();
     const runId = ++sessionRunId;
 
     updateRuleBannerAndLegends();
@@ -1552,9 +1768,29 @@
     document.getElementById('sumMeanRt').textContent = hasGoRt ? `${rtStats.meanSec.toFixed(2)}s` : '-';
     document.getElementById('sumRtSd').textContent = hasGoRt ? `${rtStats.sdSec.toFixed(2)}s` : '-';
 
+    const recRule = (RULE_SHORT[document.getElementById('ruleModeSelect').value] || document.getElementById('ruleModeSelect').value);
+    const recDiff = document.getElementById('diffSelect').value;
+    const recTimeSec = sessionStartAt ? Math.max(1, Math.round((Date.now() - sessionStartAt) / 1000)) : null;
+    const recDetail = [
+      recRule,
+      DIFF_SHORT[recDiff] || recDiff,
+      `抑制率${inhibitRate}%`,
+      `Go正確${goAcc}%`,
+      `衝動誤按${commissionErrors}次`,
+      `漏按${omissionErrors}次`,
+      `搶拍${isiPrematureTaps}次`,
+      `均反應${hasGoRt ? rtStats.meanSec.toFixed(2) + '秒' : '-'}`,
+      `SD${hasGoRt ? rtStats.sdSec.toFixed(2) + '秒' : '-'}`
+    ].join('｜');
+
     const currentRecord = {
       ts: Date.now(),
       student: studentLabel,
+      metricScore: inhibitRate,
+      metricLabel: `抑制${inhibitRate}%`,
+      detailText: recDetail,
+      errs: commissionErrors + omissionErrors + isiPrematureTaps,
+      timeSec: recTimeSec,
       ruleMode: document.getElementById('ruleModeSelect').value,
       diff: document.getElementById('diffSelect').value,
       inhibitRate,
@@ -1591,11 +1827,31 @@
   }
 
   function saveHistory(record) {
+    if (window.OT) {
+      window.OT.saveRecord(MODULE_META, record);
+      return;
+    }
     try {
       const arr = loadHistory();
       arr.unshift(record);
       localStorage.setItem(HISTORY_KEY, JSON.stringify(arr.slice(0, MAX_HISTORY)));
     } catch (e) {}
+  }
+
+  /** 主頁雲端合併回來的精簡紀錄可能缺欄位，渲染前先補齊避免 NaN / undefined */
+  function normalizeRecordForDisplay(h, i) {
+    const r = Object.assign({}, h);
+    r.ts = Number(r.ts) || 0;
+    const num = (v) => (v === undefined || v === null || isNaN(Number(v))) ? null : Number(v);
+    if (num(r.inhibitRate) === null) r.inhibitRate = num(r.metricScore);
+    r.inhibitRate = num(r.inhibitRate);
+    r.goAcc = num(r.goAcc);
+    r.commissionErrors = num(r.commissionErrors);
+    r.omissionErrors = num(r.omissionErrors);
+    r.meanSec = num(r.meanSec);
+    r.sdSec = num(r.sdSec);
+    r.ruleMode = r.ruleMode || '';
+    return r;
   }
 
   function renderHistory(preloadedArr) {
@@ -1608,19 +1864,21 @@
     panel.style.display = 'block';
 
     const modeMap = { classic: '綠行紅停', reverse: '規則反轉', conditional: '雙重條件' };
-    const rows = arr.slice(0, 12).map((h, i) => {
-      const d = new Date(h.ts);
+    const rows = arr.slice(0, 12).map((raw, i) => {
+      const h = normalizeRecordForDisplay(raw, i);
+      const d = new Date(h.ts || Date.now());
       const ds = (d.getMonth() + 1) + '/' + d.getDate() + ' ' +
         String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-      const rtStr = (h.meanSec !== null && h.meanSec !== undefined) ? `${Number(h.meanSec).toFixed(2)}s` : '-';
-      const sdStr = (h.sdSec !== null && h.sdSec !== undefined) ? `${Number(h.sdSec).toFixed(2)}s` : '-';
+      const pct = (v) => (v === null) ? '-' : `${v}%`;
+      const rtStr = (h.meanSec !== null) ? `${h.meanSec.toFixed(2)}s` : '-';
+      const sdStr = (h.sdSec !== null) ? `${h.sdSec.toFixed(2)}s` : '-';
       const tag = i === 0 ? ' <strong style="color:#d97706;">(本次)</strong>' : '';
       return `<tr>
         <td>${ds}${tag}</td>
-        <td>${modeMap[h.ruleMode] || h.ruleMode}</td>
-        <td>${h.inhibitRate}%</td>
-        <td>${h.goAcc}%</td>
-        <td>${h.commissionErrors} 次</td>
+        <td>${modeMap[h.ruleMode] || h.ruleMode || '-'}</td>
+        <td>${pct(h.inhibitRate)}</td>
+        <td>${pct(h.goAcc)}</td>
+        <td>${h.commissionErrors === null ? '-' : h.commissionErrors + ' 次'}</td>
         <td>${rtStr}</td>
         <td>${sdStr}</td>
       </tr>`;
@@ -1646,7 +1904,8 @@
   }
 
   function clearHistory() {
-    try { localStorage.removeItem(HISTORY_KEY); } catch (e) {}
+    if (window.OT) window.OT.clearRecords(MODULE_META.id);
+    else { try { localStorage.removeItem(HISTORY_KEY); } catch (e) {} }
     renderHistory([]);
     if (lastSessionSnapshot) {
       renderSoapOutput(lastSessionSnapshot, [lastSessionSnapshot]);
@@ -1689,10 +1948,22 @@
     }
   });
 
-  window.addEventListener('DOMContentLoaded', () => {
+  function boot() {
+    if (window.OT) {
+      window.OT.migrateKey(LEGACY_HISTORY_KEY, HISTORY_KEY);
+      document.body.classList.toggle('student-mode', window.OT.context().ui === 'student');
+      window.OT.bindHomeLinks();
+    }
     initFromUrl();
     restartSession();
-  });
+    try { renderHistory(loadHistory()); } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 </script>
 </body>
 </html>
