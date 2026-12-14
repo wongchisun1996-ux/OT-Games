@@ -113,6 +113,8 @@
     .btn-outline:hover:not(:disabled) { background: var(--primary-soft); }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
     .btn-secondary:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-warning { background: var(--warning); color: #ffffff; }
+    .btn-warning:hover:not(:disabled) { background: #b45309; }
     .btn-hint {
       background: var(--warning-bg);
       color: #b45309;
@@ -292,6 +294,310 @@
       white-space: nowrap;
     }
 
+    /* ============================================================
+       🎬 情境步驟執行動畫劇場 (Execution Animation Theater)
+       ============================================================ */
+    .exec-theater {
+      display: none;
+      border-radius: 16px;
+      border: 2.5px solid #7dd3fc;
+      background: #ffffff;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.15);
+      animation: theaterIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .exec-theater.open {
+      display: block;
+    }
+    @keyframes theaterIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .theater-topbar {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .theater-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .theater-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .theater-mini-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s;
+    }
+    .theater-mini-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* 情境視覺舞台 */
+    .scene-stage {
+      position: relative;
+      padding: 20px 20px 16px 20px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      overflow: hidden;
+      transition: background 0.3s ease;
+    }
+    .scene-stage.theme-morning_school { background: linear-gradient(180deg, #fef3c7 0%, #e0f2fe 100%); }
+    .scene-stage.theme-library_borrow { background: linear-gradient(180deg, #fef9c3 0%, #f1f5f9 100%); }
+    .scene-stage.theme-science_plant { background: linear-gradient(180deg, #dcfce7 0%, #f0fdf4 100%); }
+    .scene-stage.theme-afternoon_errands { background: linear-gradient(180deg, #ffedd5 0%, #e0f2fe 100%); }
+    .scene-stage.theme-handwash_lunch { background: linear-gradient(180deg, #cffafe 0%, #f0f9ff 100%); }
+    .scene-stage.theme-making_sandwich { background: linear-gradient(180deg, #fef3c7 0%, #fff7ed 100%); }
+    .scene-stage.theme-exam_prep { background: linear-gradient(180deg, #e0e7ff 0%, #f8fafc 100%); }
+    .scene-stage.theme-bus_trip { background: linear-gradient(180deg, #bae6fd 0%, #e2e8f0 100%); }
+    .scene-stage.theme-art_cleanup { background: linear-gradient(180deg, #fce7f3 0%, #f0f9ff 100%); }
+    .scene-stage.theme-grocery_recycle { background: linear-gradient(180deg, #d1fae5 0%, #ecfdf5 100%); }
+
+    .scene-backdrop-props {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 26px;
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+      padding: 0 8px;
+    }
+
+    /* 主角與當前步驟動作氣泡 */
+    .stage-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      z-index: 2;
+    }
+    .actor-box {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+      flex-shrink: 0;
+    }
+    .actor-box.anim-walk { animation: actorHop 0.45s ease-in-out infinite alternate; }
+    .actor-box.anim-win {
+      border-color: var(--success);
+      background: var(--success-bg);
+      animation: actorCelebrate 0.6s ease-in-out infinite alternate;
+    }
+    .actor-box.anim-fail {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      animation: actorShake 0.4s ease-in-out 2;
+    }
+    .actor-reaction {
+      position: absolute;
+      top: -10px;
+      right: -10px;
+      font-size: 24px;
+      background: #ffffff;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .actor-reaction.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes actorHop {
+      from { transform: translateY(0) rotate(-3deg); }
+      to { transform: translateY(-8px) rotate(3deg); }
+    }
+    @keyframes actorCelebrate {
+      from { transform: scale(1) translateY(0); }
+      to { transform: scale(1.1) translateY(-10px); }
+    }
+    @keyframes actorShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px) rotate(-5deg); }
+      75% { transform: translateX(8px) rotate(5deg); }
+    }
+
+    .action-bubble {
+      flex: 1;
+      min-width: 240px;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #bae6fd;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .action-bubble.step-ok {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+    .action-bubble.step-err {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+    .action-bubble-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-hover);
+      margin-bottom: 4px;
+    }
+    .action-bubble.step-ok .action-bubble-head { color: var(--success); }
+    .action-bubble.step-err .action-bubble-head { color: var(--danger); }
+    .action-bubble-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .action-bubble-emoji {
+      font-size: 30px;
+      display: inline-block;
+      animation: emojiPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes emojiPop {
+      from { transform: scale(0.4); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .action-bubble-note {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .action-bubble.step-err .action-bubble-note { color: #991b1b; }
+    .action-bubble.step-ok .action-bubble-note { color: #065f46; }
+
+    /* 路徑進度軌道 */
+    .stage-track-wrap {
+      position: relative;
+      padding: 10px 14px 4px 14px;
+      z-index: 2;
+    }
+    .stage-track-line {
+      position: relative;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      margin: 14px 16px;
+    }
+    .stage-track-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #10b981);
+      transition: width 0.35s ease, background 0.2s ease;
+    }
+    .stage-track-fill.has-error {
+      background: linear-gradient(90deg, #0284c7, #ef4444);
+    }
+    .stage-nodes {
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+      margin-top: -26px;
+      padding: 0 4px;
+    }
+    .stage-node {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--muted);
+      transition: all 0.22s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .stage-node.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 0 5px rgba(2, 132, 199, 0.2);
+    }
+    .stage-node.passed {
+      border-color: var(--success);
+      background: var(--success);
+      color: #ffffff;
+    }
+    .stage-node.failed {
+      border-color: var(--danger);
+      background: var(--danger);
+      color: #ffffff;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 5px rgba(220, 38, 38, 0.2);
+    }
+
+    /* 劇場底部結果操作列 */
+    .theater-footer {
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .theater-status-msg {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .theater-footer-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     /* 雙區規劃工作台 */
     .planner-workspace {
       display: grid;
@@ -355,6 +661,12 @@
       background: #ffffff;
       box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
     }
+    .plan-slot-row.slot-playing {
+      border-color: var(--indigo) !important;
+      background: var(--indigo-bg) !important;
+      transform: scale(1.015);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.18);
+    }
     .plan-slot-row.slot-correct {
       border-color: var(--success) !important;
       background: var(--success-bg) !important;
@@ -375,6 +687,10 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+    .plan-slot-row.slot-playing .step-num-badge {
+      background: var(--indigo);
+      color: #ffffff;
     }
     .plan-slot-row.slot-correct .step-num-badge {
       background: var(--success);
@@ -820,6 +1136,54 @@
         <div class="strategy-badge" id="strategyBadge">CO-OP 策略：停 → 想 → 排 → 檢查</div>
       </div>
 
+      <!-- 🎬 情境步驟執行動畫劇場 -->
+      <div class="exec-theater" id="execTheater" aria-live="polite">
+        <div class="theater-topbar">
+          <div class="theater-title">
+            <span>🎬</span>
+            <span id="theaterTitle">情境執行模擬動畫</span>
+          </div>
+          <div class="theater-controls">
+            <button type="button" class="theater-mini-btn" id="animSpeedBtn" onclick="toggleAnimSpeed()">⏩ 速度：正常</button>
+            <button type="button" class="theater-mini-btn" id="animSkipBtn" onclick="skipAnimation()">⏭️ 略過動畫</button>
+          </div>
+        </div>
+
+        <div class="scene-stage" id="sceneStage">
+          <div class="scene-backdrop-props" id="sceneProps">
+            <span>🏠</span><span>➡️</span><span>🏫</span>
+          </div>
+
+          <div class="stage-center">
+            <div class="actor-box" id="actorBox">
+              <span id="actorAvatar">🧒</span>
+              <span class="actor-reaction" id="actorReaction">✨</span>
+            </div>
+
+            <div class="action-bubble" id="actionBubble">
+              <div class="action-bubble-head" id="bubbleHead">準備執行計畫...</div>
+              <div class="action-bubble-body">
+                <span class="action-bubble-emoji" id="bubbleEmoji">🗺️</span>
+                <span id="bubbleText">即將依序執行您安排的步驟</span>
+              </div>
+              <div class="action-bubble-note" id="bubbleNote">請觀察每一步是否符合情境與先後邏輯</div>
+            </div>
+          </div>
+
+          <div class="stage-track-wrap">
+            <div class="stage-track-line">
+              <div class="stage-track-fill" id="stageTrackFill"></div>
+            </div>
+            <div class="stage-nodes" id="stageNodes"></div>
+          </div>
+        </div>
+
+        <div class="theater-footer">
+          <div class="theater-status-msg" id="theaterStatusMsg">正在模擬執行步驟中...</div>
+          <div class="theater-footer-btns" id="theaterFooterBtns"></div>
+        </div>
+      </div>
+
       <!-- 雙區規劃工作台 -->
       <div class="planner-workspace">
         <!-- 左側：我的執行計畫清單 -->
@@ -845,7 +1209,7 @@
       <div class="arena-actions">
         <button type="button" class="btn btn-outline" id="selfCheckBtn" onclick="runSelfCheck()">🔍 自我檢核提示</button>
         <button type="button" class="btn btn-secondary" id="clearPlanBtn" onclick="clearCurrentPlan()">🗑️ 清空重排</button>
-        <button type="button" class="btn btn-success btn-submit-plan" id="submitPlanBtn" onclick="submitPlan()" disabled>✅ 提交執行計畫</button>
+        <button type="button" class="btn btn-success btn-submit-plan" id="submitPlanBtn" onclick="submitPlan()" disabled>🎬 提交並播放執行動畫</button>
       </div>
 
       <!-- 即時回饋條 -->
@@ -1135,6 +1499,19 @@
     troubleshoot: '干擾重組'
   };
 
+  const SCENE_VISUALS = {
+    morning_school: { actor: '🧒', props: ['🛏️', '🪥', '🥣', '🎒', '🚌'] },
+    library_borrow: { actor: '🧒', props: ['🏛️', '📥', '💻', '📚', '🪪'] },
+    science_plant: { actor: '👩‍🔬', props: ['🥤', '☁️', '🫘', '💧', '☀️'] },
+    afternoon_errands: { actor: '🧒', props: ['📝', '📮', '✏️', '🛒', '🏠'] },
+    handwash_lunch: { actor: '🧒', props: ['👕', '💦', '🫧', '🧻', '🍱'] },
+    making_sandwich: { actor: '👩‍🍳', props: ['🧼', '🍞', '🥬', '🧀', '🥪'] },
+    exam_prep: { actor: '🧒', props: ['🧹', '✏️', '📑', '✍️', '🎒'] },
+    bus_trip: { actor: '🚌', props: ['💳', '🚏', '💺', '🔔', '🏛️'] },
+    art_cleanup: { actor: '🎨', props: ['🖼️', '🚰', '🧻', '🧰', '🧼'] },
+    grocery_recycle: { actor: '♻️', props: ['📦', '🚰', '🦶', '🗂️', '🧼'] }
+  };
+
   const SCENARIO_BANK = [
     {
       id: 'morning_school',
@@ -1373,6 +1750,12 @@
   let lastSessionSnapshot = null;
   let soapFormat = 'brief'; // 'brief' | 'detail'
 
+  /* 🎬 動畫播放狀態 */
+  let animSpeedFast = false;
+  let animPlaybackRunId = 0;
+  let animTimerId = null;
+  let animResultContext = null; // 暫存本次驗證結果，供「略過動畫」或「返回調整／下一題」使用
+
   function playTone(type) {
     if (!soundEnabled) return;
     try {
@@ -1397,6 +1780,14 @@
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
         osc.start(now);
         osc.stop(now + 0.1);
+      } else if (type === 'stepOk') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.07);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.18);
       } else if (type === 'win') {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(587.33, now);
@@ -1510,8 +1901,19 @@
     return result.slice(0, cfg.totalTrials);
   }
 
+  function cancelExecutionAnimation() {
+    animPlaybackRunId++;
+    if (animTimerId) {
+      clearTimeout(animTimerId);
+      animTimerId = null;
+    }
+    const theater = document.getElementById('execTheater');
+    if (theater) theater.classList.remove('open');
+  }
+
   function restartSession() {
     sessionRunId++;
+    cancelExecutionAnimation();
     const cfg = getDiffConfig();
     totalTrials = cfg.totalTrials;
     currentTrialIdx = 0;
@@ -1540,6 +1942,7 @@
   }
 
   function loadTrial() {
+    cancelExecutionAnimation();
     if (currentTrialIdx >= totalTrials) {
       finishSession();
       return;
@@ -1612,7 +2015,7 @@
     }
   }
 
-  function renderWorkspace(slotStatuses = null) {
+  function renderWorkspace(slotStatuses = null, playingIdx = -1) {
     const slotsList = document.getElementById('planSlotsList');
     const cardsPool = document.getElementById('cardsPool');
     slotsList.innerHTML = '';
@@ -1627,8 +2030,9 @@
       const row = document.createElement('div');
       row.className = 'plan-slot-row';
       if (cardId) row.classList.add('filled');
-      if (slotStatuses && slotStatuses[i] === 'correct') row.classList.add('slot-correct');
-      if (slotStatuses && slotStatuses[i] === 'wrong') row.classList.add('slot-wrong');
+      if (i === playingIdx) row.classList.add('slot-playing');
+      else if (slotStatuses && slotStatuses[i] === 'correct') row.classList.add('slot-correct');
+      else if (slotStatuses && slotStatuses[i] === 'wrong') row.classList.add('slot-wrong');
 
       const numBadge = `<div class="step-num-badge">${i + 1}</div>`;
 
@@ -1693,7 +2097,7 @@
     if (trialLocked) return;
     const emptyIdx = placedCardIds.indexOf(null);
     if (emptyIdx === -1) {
-      showToast('計畫清單已排滿！可先調整順序或按「提交執行計畫」');
+      showToast('計畫清單已排滿！可先調整順序或按「提交並播放執行動畫」');
       return;
     }
 
@@ -1775,8 +2179,13 @@
     if (remaining > 0) {
       fb.textContent = `🔍 自我檢核提示：目前排入的步驟方向都很合理！還差 ${remaining} 個步驟就完成囉。`;
     } else {
-      fb.textContent = '🔍 自我檢核提示：所有步驟都已排入且邏輯通順，可以按「✅ 提交執行計畫」囉！';
+      fb.textContent = '🔍 自我檢核提示：所有步驟都已排入且邏輯通順，可以按「🎬 提交並播放執行動畫」囉！';
     }
+  }
+
+  function toggleAnimSpeed() {
+    animSpeedFast = !animSpeedFast;
+    document.getElementById('animSpeedBtn').textContent = animSpeedFast ? '⏩ 速度：快速' : '⏩ 速度：正常';
   }
 
   function submitPlan() {
@@ -1803,11 +2212,13 @@
       }
     }
 
+    const isSuccess = correctSlotsInThisCheck === requiredStepCount;
+
     if (attemptCountOnTrial === 1) {
       totalStepSlotsEvaluated += requiredStepCount;
       totalStepSlotsCorrect += correctSlotsInThisCheck;
 
-      if (correctSlotsInThisCheck === requiredStepCount) {
+      if (isSuccess) {
         firstAttemptSuccessCount++;
       } else {
         if (hasDistractorInThisCheck) distractorIntrusionErrors++;
@@ -1819,42 +2230,276 @@
       document.getElementById('liveFirstAcc').textContent = `${firstAccPct}%`;
     }
 
-    if (correctSlotsInThisCheck === requiredStepCount) {
-      trialLocked = true;
-      document.getElementById('selfCheckBtn').disabled = true;
-      document.getElementById('clearPlanBtn').disabled = true;
-      document.getElementById('submitPlanBtn').disabled = true;
-
-      const totalElapsed = Date.now() - trialStartTime;
+    let totalElapsed = 0;
+    if (isSuccess) {
+      totalElapsed = Date.now() - trialStartTime;
       totalTimesMs.push(totalElapsed);
       const meanTotal = totalTimesMs.reduce((a, b) => a + b, 0) / totalTimesMs.length;
       document.getElementById('liveAvgTotal').textContent = `${(meanTotal / 1000).toFixed(1)}s`;
+    }
 
-      playTone('win');
-      renderWorkspace(statuses);
+    // 鎖定操作並開始依個案步驟播動畫
+    trialLocked = true;
+    document.getElementById('selfCheckBtn').disabled = true;
+    document.getElementById('clearPlanBtn').disabled = true;
+    document.getElementById('submitPlanBtn').disabled = true;
 
-      const fb = document.getElementById('feedbackStrip');
-      fb.className = 'feedback-strip fb-hit';
-      fb.textContent = attemptCountOnTrial === 1
-        ? `✅ 一次規劃全對！步驟邏輯完全正確（總用時 ${(totalElapsed / 1000).toFixed(1)} 秒）`
-        : `✅ 修正後完成正確計畫！（總用時 ${(totalElapsed / 1000).toFixed(1)} 秒）`;
+    animResultContext = {
+      runId,
+      isSuccess,
+      statuses,
+      hasDistractorInThisCheck,
+      totalElapsed
+    };
 
-      setTimeout(() => {
-        if (runId !== sessionRunId) return;
-        currentTrialIdx++;
-        loadTrial();
-      }, 1250);
-    } else {
-      playTone('wrong');
-      renderWorkspace(statuses);
+    startExecutionAnimation(animResultContext);
+  }
 
-      const fb = document.getElementById('feedbackStrip');
-      fb.className = 'feedback-strip fb-miss';
-      if (hasDistractorInThisCheck) {
-        fb.textContent = `❌ 紅色標記的步驟中有「干擾項」或位置不對喔！請按 ✕ 移除干擾項或用 ↑↓ 調整順序後再提交。`;
-      } else {
-        fb.textContent = `❌ 綠色步驟位置正確，紅色步驟的先後順序還需要調整！請用 ↑↓ 交換位置後再試一次。`;
+  function startExecutionAnimation(ctx) {
+    const playId = ++animPlaybackRunId;
+    const theater = document.getElementById('execTheater');
+    const stage = document.getElementById('sceneStage');
+    const propsEl = document.getElementById('sceneProps');
+    const actorBox = document.getElementById('actorBox');
+    const actorAvatar = document.getElementById('actorAvatar');
+    const actorReaction = document.getElementById('actorReaction');
+    const bubble = document.getElementById('actionBubble');
+    const bubbleHead = document.getElementById('bubbleHead');
+    const bubbleEmoji = document.getElementById('bubbleEmoji');
+    const bubbleText = document.getElementById('bubbleText');
+    const bubbleNote = document.getElementById('bubbleNote');
+    const trackFill = document.getElementById('stageTrackFill');
+    const nodesEl = document.getElementById('stageNodes');
+    const statusMsg = document.getElementById('theaterStatusMsg');
+    const footerBtns = document.getElementById('theaterFooterBtns');
+
+    const visual = SCENE_VISUALS[currentTask.id] || { actor: '🧒', props: ['📍', '➡️', '🏁'] };
+
+    document.getElementById('theaterTitle').textContent = `🎬 情境模擬：${currentTask.title}`;
+    stage.className = `scene-stage theme-${currentTask.id}`;
+    propsEl.innerHTML = visual.props.map(p => `<span>${p}</span>`).join('');
+    actorAvatar.textContent = visual.actor;
+    actorBox.className = 'actor-box anim-walk';
+    actorReaction.classList.remove('show');
+    trackFill.className = 'stage-track-fill';
+    trackFill.style.width = '0%';
+    document.getElementById('animSkipBtn').style.display = 'inline-block';
+    footerBtns.innerHTML = '';
+    statusMsg.textContent = '正在依您排定的步驟順序模擬執行...';
+
+    // 建立路徑節點
+    nodesEl.innerHTML = '';
+    for (let i = 0; i < requiredStepCount; i++) {
+      const node = document.createElement('div');
+      node.className = 'stage-node';
+      node.id = `stageNode_${i}`;
+      node.textContent = String(i + 1);
+      nodesEl.appendChild(node);
+    }
+
+    theater.classList.add('open');
+    theater.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    const partialStatuses = Array(requiredStepCount).fill(null);
+
+    function playStep(stepIdx) {
+      if (playId !== animPlaybackRunId || ctx.runId !== sessionRunId) return;
+
+      if (stepIdx >= requiredStepCount) {
+        finishAnimationSuccess(ctx);
+        return;
       }
+
+      const card = availableCards.find(c => c.id === placedCardIds[stepIdx]);
+      const isStepOk = ctx.statuses[stepIdx] === 'correct';
+      const nodeEl = document.getElementById(`stageNode_${stepIdx}`);
+
+      // 高亮左側清單正在執行的該步驟
+      renderWorkspace(partialStatuses, stepIdx);
+
+      // 進度條與節點
+      const pct = requiredStepCount > 1 ? Math.round((stepIdx / (requiredStepCount - 1)) * 100) : 100;
+      trackFill.style.width = `${pct}%`;
+      if (nodeEl) nodeEl.classList.add('active');
+
+      // 氣泡切換動畫
+      bubble.className = 'action-bubble';
+      bubbleHead.textContent = `正在執行第 ${stepIdx + 1} / ${requiredStepCount} 步`;
+      bubbleEmoji.textContent = card.emoji;
+      bubbleEmoji.style.animation = 'none';
+      void bubbleEmoji.offsetWidth;
+      bubbleEmoji.style.animation = '';
+      bubbleText.textContent = card.text;
+      bubbleNote.textContent = '模擬動作進行中...';
+      actorReaction.classList.remove('show');
+
+      const stepInspectDelay = animSpeedFast ? 420 : 850;
+      const stepNextDelay = animSpeedFast ? 520 : 1050;
+
+      animTimerId = setTimeout(() => {
+        if (playId !== animPlaybackRunId || ctx.runId !== sessionRunId) return;
+
+        if (isStepOk) {
+          playTone('stepOk');
+          partialStatuses[stepIdx] = 'correct';
+          if (nodeEl) {
+            nodeEl.classList.remove('active');
+            nodeEl.classList.add('passed');
+            nodeEl.textContent = '✓';
+          }
+          bubble.classList.add('step-ok');
+          bubbleHead.textContent = `第 ${stepIdx + 1} 步執行順利 ✓`;
+          bubbleNote.textContent = '太棒了！這個步驟符合情境與先後順序。';
+          actorReaction.textContent = '✅';
+          actorReaction.classList.add('show');
+          renderWorkspace(partialStatuses, -1);
+
+          animTimerId = setTimeout(() => playStep(stepIdx + 1), stepNextDelay);
+        } else {
+          // 遇到錯誤步驟：停在該步驟並播放失敗動畫與原因提示
+          playTone('wrong');
+          partialStatuses[stepIdx] = 'wrong';
+          if (nodeEl) {
+            nodeEl.classList.remove('active');
+            nodeEl.classList.add('failed');
+            nodeEl.textContent = '✕';
+          }
+          trackFill.classList.add('has-error');
+          actorBox.className = 'actor-box anim-fail';
+          actorReaction.textContent = '😵';
+          actorReaction.classList.add('show');
+
+          bubble.classList.add('step-err');
+          if (card.isDistractor) {
+            bubbleHead.textContent = `第 ${stepIdx + 1} 步卡關了！（混入干擾步驟）`;
+            bubbleNote.textContent = `哎呀！「${card.text}」不符合這個任務的條件或安全規則，需要移除喔！`;
+          } else if (stepIdx === 0 && card.correctOrder > 0) {
+            bubbleHead.textContent = `第 ${stepIdx + 1} 步卡關了！（還沒做好準備）`;
+            bubbleNote.textContent = `直接做「${card.text}」太快了，前面應該還有需要先完成的準備步驟喔！`;
+          } else {
+            bubbleHead.textContent = `第 ${stepIdx + 1} 步卡關了！（順序需要調整）`;
+            bubbleNote.textContent = `執行到「${card.text}」時發現前後順序不對，請返回調整步驟順序！`;
+          }
+
+          finishAnimationError(ctx, stepIdx);
+        }
+      }, stepInspectDelay);
+    }
+
+    playStep(0);
+  }
+
+  function finishAnimationSuccess(ctx) {
+    if (ctx.runId !== sessionRunId) return;
+    playTone('win');
+    document.getElementById('animSkipBtn').style.display = 'none';
+
+    const actorBox = document.getElementById('actorBox');
+    const actorReaction = document.getElementById('actorReaction');
+    const bubble = document.getElementById('actionBubble');
+    const bubbleHead = document.getElementById('bubbleHead');
+    const bubbleEmoji = document.getElementById('bubbleEmoji');
+    const bubbleText = document.getElementById('bubbleText');
+    const bubbleNote = document.getElementById('bubbleNote');
+    const trackFill = document.getElementById('stageTrackFill');
+    const statusMsg = document.getElementById('theaterStatusMsg');
+    const footerBtns = document.getElementById('theaterFooterBtns');
+
+    trackFill.style.width = '100%';
+    actorBox.className = 'actor-box anim-win';
+    actorReaction.textContent = '🎉';
+    actorReaction.classList.add('show');
+
+    bubble.className = 'action-bubble step-ok';
+    bubbleHead.textContent = '全部步驟順利完成！';
+    bubbleEmoji.textContent = '🏆';
+    bubbleText.textContent = `成功完成「${currentTask.title}」`;
+    bubbleNote.textContent = attemptCountOnTrial === 1
+      ? `一次規劃全對！（思考與排程用時 ${(ctx.totalElapsed / 1000).toFixed(1)} 秒）`
+      : `修正後成功完成！（總用時 ${(ctx.totalElapsed / 1000).toFixed(1)} 秒）`;
+
+    renderWorkspace(ctx.statuses, -1);
+
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip fb-hit';
+    fb.textContent = attemptCountOnTrial === 1
+      ? `✅ 一次規劃全對！動畫驗證通過（用時 ${(ctx.totalElapsed / 1000).toFixed(1)} 秒），即將進入下一題！`
+      : `✅ 修正後完成正確計畫！動畫驗證通過，即將進入下一題！`;
+
+    statusMsg.textContent = '🎉 計畫執行成功！即將自動進入下一題...';
+    footerBtns.innerHTML = `<button type="button" class="btn btn-success" onclick="proceedToNextTrial()">➡️ 立即進入下一題</button>`;
+
+    animTimerId = setTimeout(() => {
+      if (ctx.runId !== sessionRunId) return;
+      proceedToNextTrial();
+    }, 1600);
+  }
+
+  function finishAnimationError(ctx, failedStepIdx) {
+    if (ctx.runId !== sessionRunId) return;
+    document.getElementById('animSkipBtn').style.display = 'none';
+
+    renderWorkspace(ctx.statuses, -1);
+
+    const fb = document.getElementById('feedbackStrip');
+    fb.className = 'feedback-strip fb-miss';
+    if (ctx.hasDistractorInThisCheck) {
+      fb.textContent = `❌ 動畫執行到第 ${failedStepIdx + 1} 步受阻！紅色標記中有「干擾項」或順序錯誤，請返回調整後再播一次動畫。`;
+    } else {
+      fb.textContent = `❌ 動畫執行到第 ${failedStepIdx + 1} 步受阻！綠色步驟位置正確，請返回用 ↑↓ 調整紅色步驟順序後再試一次。`;
+    }
+
+    document.getElementById('theaterStatusMsg').textContent = `⚠️ 第 ${failedStepIdx + 1} 步未能順利執行，請返回調整步驟順序！`;
+    document.getElementById('theaterFooterBtns').innerHTML = `
+      <button type="button" class="btn btn-warning" onclick="returnToEditSteps()">↩️ 返回調整步驟</button>
+    `;
+  }
+
+  function returnToEditSteps() {
+    cancelExecutionAnimation();
+    trialLocked = false;
+    document.getElementById('selfCheckBtn').disabled = false;
+    document.getElementById('clearPlanBtn').disabled = false;
+    if (animResultContext && animResultContext.statuses) {
+      renderWorkspace(animResultContext.statuses, -1);
+    } else {
+      renderWorkspace();
+    }
+    showToast('請修改紅色標記的步驟後，再按「提交並播放執行動畫」');
+  }
+
+  function proceedToNextTrial() {
+    cancelExecutionAnimation();
+    currentTrialIdx++;
+    loadTrial();
+  }
+
+  function skipAnimation() {
+    if (!animResultContext || animResultContext.runId !== sessionRunId) return;
+    animPlaybackRunId++;
+    if (animTimerId) {
+      clearTimeout(animTimerId);
+      animTimerId = null;
+    }
+
+    if (animResultContext.isSuccess) {
+      proceedToNextTrial();
+    } else {
+      const firstErrIdx = animResultContext.statuses.indexOf('wrong');
+      const card = availableCards.find(c => c.id === placedCardIds[Math.max(0, firstErrIdx)]);
+      const bubble = document.getElementById('actionBubble');
+      const actorBox = document.getElementById('actorBox');
+      const actorReaction = document.getElementById('actorReaction');
+
+      actorBox.className = 'actor-box anim-fail';
+      actorReaction.textContent = '😵';
+      actorReaction.classList.add('show');
+      bubble.className = 'action-bubble step-err';
+      document.getElementById('bubbleHead').textContent = `第 ${firstErrIdx + 1} 步需要調整`;
+      document.getElementById('bubbleEmoji').textContent = card ? card.emoji : '⚠️';
+      document.getElementById('bubbleText').textContent = card ? card.text : '步驟順序有誤';
+      document.getElementById('bubbleNote').textContent = '已標記紅色錯誤位置，請返回調整步驟。';
+      finishAnimationError(animResultContext, Math.max(0, firstErrIdx));
     }
   }
 
@@ -1997,6 +2642,7 @@
   }
 
   function finishSession() {
+    cancelExecutionAnimation();
     playTone('complete');
     document.getElementById('progressFill').style.width = '100%';
 
