@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>漢字拆解拼字機｜OT 讀寫障礙與字形結構訓練</title>
+<style>
+  :root {
+    --iron: #1f1712; --brass: #d97706; --brass-light: #fef3c7; --copper: #b45309;
+    --parchment: #fdf6e3; --ink: #291d14; --muted: #786655; --border: #d6c3a5;
+    --ok: #15803d; --err: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: radial-gradient(circle at top, #2c2018 0%, #16100c 100%);
+    color: var(--parchment); min-height: 100dvh; padding-bottom: 40px;
+  }
+  .navbar {
+    background: #120c08; border-bottom: 2px solid var(--copper); padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-btn { background: rgba(217,119,6,.2); color: #fde68a; border: 1px solid var(--brass); text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+  .module-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; color: #fef3c7; }
+  .tag-pill { background: #92400e; color: #fde68a; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 800; border: 1px solid #f59e0b; }
+  .nav-right { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+  .btn-ghost { background: rgba(255,255,255,.08); color: #fde68a; border: 1px solid rgba(253,230,138,.28); }
+  .btn-brass { background: linear-gradient(180deg, #f59e0b, #b45309); color: #fff; box-shadow: 0 4px 12px rgba(217,119,6,.35); border: 1px solid #fde68a; }
+  .btn-secondary { background: #3b2d23; color: #fde68a; border: 1px solid #6b5240; }
+
+  .control-bar {
+    background: #241a13; border-bottom: 1px solid #4a3728; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select { padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--copper); background: #16100c; color: #fef3c7; font-size: 13px; font-weight: 700; font-family: inherit; }
+  .student-pill { background: rgba(217,119,6,.22); color: #fde68a; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; border: 1px solid var(--copper); }
+
+  .container { max-width: 900px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+  .gauge-strip {
+    background: #241a13; border: 2px solid #5c4330; border-radius: 14px; padding: 12px 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .machine-card {
+    background: linear-gradient(180deg, #2b1f17 0%, #1c140e 100%);
+    border: 3px solid var(--copper); border-radius: 22px; padding: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 24px rgba(217,119,6,.1);
+  }
+  .blueprint-clue {
+    background: var(--parchment); color: var(--ink); border: 2.5px dashed var(--copper);
+    border-radius: 14px; padding: 14px 18px; text-align: center; margin-bottom: 18px;
+  }
+  .clue-phrase { font-size: 20px; font-weight: 900; }
+  .clue-sub { font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 700; }
+
+  .claws-layout {
+    display: grid; grid-template-columns: 1fr 160px 1fr; gap: 14px; align-items: center;
+  }
+  @media (max-width: 680px) { .claws-layout { grid-template-columns: 1fr; } }
+  .claw-box {
+    background: #140e0a; border: 2px solid #5c4330; border-radius: 16px; padding: 14px; text-align: center;
+  }
+  .claw-title { font-size: 13px; font-weight: 800; color: #fbbf24; margin-bottom: 10px; }
+  .parts-grid { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+  .part-gear {
+    width: 66px; height: 66px; border-radius: 14px; border: 2px solid #785a40;
+    background: #2d2118; color: #fef3c7; font-size: 28px; font-weight: 900;
+    cursor: pointer; transition: .15s; display: flex; align-items: center; justify-content: center;
+  }
+  .part-gear:hover { border-color: #fbbf24; }
+  .part-gear.selected { background: var(--brass); color: #fff; border-color: #fef3c7; transform: scale(1.06); box-shadow: 0 0 14px rgba(245,158,11,.5); }
+
+  .furnace-core {
+    background: radial-gradient(circle, #451a03 0%, #1c0d04 100%);
+    border: 3px solid #f59e0b; border-radius: 20px; padding: 16px 10px; text-align: center;
+  }
+  .fusion-preview {
+    font-size: 30px; font-weight: 900; color: #fde68a; min-height: 46px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 10px;
+  }
+  .feedback-strip {
+    margin-top: 16px; border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 800;
+    text-align: center; background: #140e0a; border: 1.5px solid #5c4330; color: #fde68a;
+  }
+  .feedback-strip.ok { background: #064e3b; border-color: #34d399; color: #a7f3d0; }
+  .feedback-strip.err { background: #450a0a; border-color: #f87171; color: #fecaca; }
+
+  .summary-card { display: none; background: #241a13; border: 2px solid var(--copper); border-radius: 20px; padding: 24px; }
+  .summary-card.show { display: block; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
+  .metric-box { background: #140e0a; border: 1px solid #5c4330; border-radius: 12px; padding: 14px; text-align: center; }
+  .metric-box .val { font-size: 22px; font-weight: 900; color: #fbbf24; }
+  .metric-box .lbl { font-size: 12px; color: #d6c3a5; font-weight: 700; margin-top: 4px; }
+  .soap-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .soap-mode-switch { display: inline-flex; background: #140e0a; padding: 3px; border-radius: 9px; gap: 3px; }
+  .mode-tab-btn { border: none; background: transparent; color: #d6c3a5; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mode-tab-btn.active { background: var(--brass); color: #fff; }
+  .soap-box { background: #140e0a; border: 1px solid #5c4330; border-radius: 12px; padding: 16px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin-bottom: 16px; color: #fef3c7; }
+  .history-panel { background: #140e0a; border: 1px solid #5c4330; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .history-table-wrap { overflow-x: auto; }
+  .history-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .history-table th, .history-table td { padding: 8px; border-bottom: 1px solid #3b2d23; text-align: center; white-space: nowrap; }
+  .summary-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--brass); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 800; transform: translateY(80px); opacity: 0; transition: .25s; z-index: 999; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  body.student-mode .control-group, body.student-mode .history-panel, body.student-mode .clinician-only { display: none !important; }
+</style>
+</head>
+<body>
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn" data-ot-home="1">← 返回訓練總覽</a>
+    <div class="module-title">⚙️ 漢字拆解拼字機 <span class="tag-pill">P1–P4｜讀寫障礙部件覺識</span></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost" id="studentModeBtn">🧒 學生模式</button>
+    <button class="btn btn-ghost" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost" id="btnReset">🔄 重啟鍋爐</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+    <label style="font-weight:800;">機械難度：</label>
+    <select id="diffSelect">
+      <option value="easy">初階（2×2 部件｜常用形旁）</option>
+      <option value="medium" selected>進階（3×3 部件｜形聲配對）</option>
+      <option value="hard">挑戰（4×4 部件｜形近字干擾）</option>
+    </select>
+  </div>
+</div>
+
+<main class="container">
+  <div class="gauge-strip" id="statusStrip">
+    <div style="font-weight:900;color:#fbbf24;" id="roundText">⚙️ 第 1 / 6 題合體任務</div>
+    <div style="display:flex;gap:14px;font-size:13px;font-weight:800;">
+      <span>⏱️ <span id="liveTime">0.0s</span></span>
+      <span>✅ 拼對：<span id="liveOk">0</span></span>
+      <span>⚠️ 誤配：<span id="liveErr">0</span></span>
+    </div>
+  </div>
+
+  <div class="machine-card" id="arenaCard">
+    <div class="blueprint-clue">
+      <div class="clue-phrase" id="cluePhrase">目標詞語：＿＿水（清澈的水）</div>
+      <div class="clue-sub" id="clueSub">請從左右機械夾各選 1 個部件，拼出正確的漢字！</div>
+    </div>
+
+    <div class="claws-layout">
+      <div class="claw-box">
+        <div class="claw-title">🔧 左機械夾：形旁（表意）</div>
+        <div class="parts-grid" id="leftParts"></div>
+      </div>
+
+      <div class="furnace-core">
+        <div style="font-size:12px;color:#fbbf24;font-weight:800;margin-bottom:6px;">🔥 蒸汽合體爐</div>
+        <div class="fusion-preview" id="fusionPreview">？ ＋ ？</div>
+        <button class="btn btn-brass" id="btnForge">⚙️ 啟動合體</button>
+      </div>
+
+      <div class="claw-box">
+        <div class="claw-title">🔧 右機械夾：聲旁／部件</div>
+        <div class="parts-grid" id="rightParts"></div>
+      </div>
+    </div>
+
+    <div class="feedback-strip" id="feedbackStrip">選擇左邊形旁與右邊部件，再按下「⚙️ 啟動合體」！</div>
+  </div>
+
+  <div class="summary-card" id="summaryCard">
+    <div style="text-align:center;">
+      <div style="font-size:40px;">🔩</div>
+      <h2>蒸汽拼字工坊任務完成！</h2>
+      <p style="color:#d6c3a5;font-size:14px;">漢字部件覺識、形義配對與正字法記憶評估</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box"><div class="val" id="sumAcc">100%</div><div class="lbl">一次合體正確率</div></div>
+      <div class="metric-box"><div class="val" id="sumTime">0.0s</div><div class="lbl">總操作時間</div></div>
+      <div class="metric-box"><div class="val" id="sumErr">0</div><div class="lbl">誤配次數</div></div>
+    </div>
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span style="font-size:12px;font-weight:700;color:#d6c3a5;" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
+    <div class="soap-box" id="soapSummaryText"></div>
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3 style="font-size:14px;margin-bottom:10px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+      <div class="history-table-wrap"><table class="history-table" id="historyTable"></table></div>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除紀錄</button>
+      </div>
+    </div>
+    <div class="summary-actions">
+      <button class="btn btn-brass clinician-only" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-secondary" id="btnRetry">🔄 再拼一輪</button>
+      <a href="index.html" class="btn btn-secondary" data-ot-home="1">← 返回訓練總覽</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+<script>
+(function () {
+  'use strict';
+  const MODULE_META = { id: 'vmi-radical-steampunk', name: '漢字拆解拼字機', domain: '視動與書寫' };
+  const BRIEF_MAX = 150;
+
+  const ITEMS = [
+    { target: '清', phrase: '＿＿水（清澈乾淨的水）', l: '氵', r: '青', lPool: ['氵','火','木','訁'], rPool: ['青','包','主','皮'], tip: '「氵」表示與水有關，加上「青」讀音就是「清」。' },
+    { target: '晴', phrase: '＿＿天（太陽出來的好天氣）', l: '日', r: '青', lPool: ['日','氵','目','口'], rPool: ['青','巴','且','丁'], tip: '「日」代表太陽，所以「晴」天是日字旁。' },
+    { target: '請', phrase: '＿＿問（禮貌地開口詢問）', l: '訁', r: '青', lPool: ['訁','扌','氵','心'], rPool: ['青','主','皮','包'], tip: '「訁」代表說話，開口詢問要用言字旁「請」。' },
+    { target: '抱', phrase: '擁＿＿（用手臂環抱）', l: '扌', r: '包', lPool: ['扌','足','氵','火'], rPool: ['包','青','皮','古'], tip: '「扌」表示手部動作，用手環抱就是「抱」。' },
+    { target: '跑', phrase: '賽＿＿（用雙腳快速奔跑）', l: '足', r: '包', lPool: ['足','扌','口','木'], rPool: ['包','青','丁','主'], tip: '「足」代表腳，用腳奔跑是足字旁「跑」。' },
+    { target: '泡', phrase: '水＿＿（水裡冒出的氣泡）', l: '氵', r: '包', lPool: ['氵','火','足','扌'], rPool: ['包','青','皮','古'], tip: '水裡的氣泡和液體有關，所以是三點水「泡」。' },
+    { target: '燒', phrase: '燃＿＿（用火點燃）', l: '火', r: '堯', lPool: ['火','氵','木','土'], rPool: ['堯','青','包','主'], tip: '「火」字旁代表燃燒與熱度。' },
+    { target: '橋', phrase: '木＿＿（木頭搭的橋樑）', l: '木', r: '喬', lPool: ['木','氵','石','金'], rPool: ['喬','青','包','皮'], tip: '早期橋樑多以木材搭建，所以是「木」字旁「橋」。' }
+  ];
+
+  let diff = 'medium', student = '', soundOn = true;
+  let list = [], idx = 0, selL = '', selR = '', okCount = 0, errCount = 0;
+  let startTime = 0, timerIv = null, soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+  const $ = id => document.getElementById(id);
+  function showToast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+  function beep(f, d) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (_) {}
+  }
+
+  function startSession() {
+    diff = $('diffSelect').value;
+    list = ITEMS.slice().sort(() => Math.random() - 0.5).slice(0, 6);
+    idx = 0; okCount = 0; errCount = 0;
+    startTime = performance.now();
+    clearInterval(timerIv);
+    timerIv = setInterval(() => {
+      $('liveTime').textContent = ((performance.now() - startTime) / 1000).toFixed(1) + 's';
+    }, 200);
+    $('summaryCard').classList.remove('show');
+    $('arenaCard').style.display = 'block';
+    $('statusStrip').style.display = 'flex';
+    loadQ();
+  }
+
+  function loadQ() {
+    const q = list[idx];
+    selL = ''; selR = '';
+    const count = diff === 'easy' ? 2 : (diff === 'medium' ? 3 : 4);
+    const lOpts = q.lPool.slice(0, count).sort(() => Math.random() - 0.5);
+    const rOpts = q.rPool.slice(0, count).sort(() => Math.random() - 0.5);
+
+    $('roundText').textContent = `⚙️ 第 ${idx + 1} / ${list.length} 題合體任務`;
+    $('liveOk').textContent = okCount;
+    $('liveErr').textContent = errCount;
+    $('cluePhrase').textContent = '目標詞語：' + q.phrase;
+    $('fusionPreview').textContent = '？ ＋ ？';
+
+    $('leftParts').innerHTML = lOpts.map(p => `<button type="button" class="part-gear" data-side="L" data-val="${p}">${p}</button>`).join('');
+    $('rightParts').innerHTML = rOpts.map(p => `<button type="button" class="part-gear" data-side="R" data-val="${p}">${p}</button>`).join('');
+    document.querySelectorAll('.part-gear').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const side = btn.getAttribute('data-side'), val = btn.getAttribute('data-val');
+        document.querySelectorAll(`.part-gear[data-side="${side}"]`).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        if (side === 'L') selL = val; else selR = val;
+        $('fusionPreview').textContent = `${selL || '？'} ＋ ${selR || '？'}`;
+        beep(480, 0.05);
+      });
+    });
+    $('feedbackStrip').className = 'feedback-strip';
+    $('feedbackStrip').textContent = '選擇左邊形旁與右邊部件，再按下「⚙️ 啟動合體」！';
+  }
+
+  function forge() {
+    if (!selL || !selR) { showToast('請先各選一個左部件與右部件！'); return; }
+    const q = list[idx];
+    if (selL === q.l && selR === q.r) {
+      okCount++;
+      beep(800, 0.12);
+      $('liveOk').textContent = okCount;
+      $('fusionPreview').textContent = `${q.l}＋${q.r} ＝ ${q.target}`;
+      $('feedbackStrip').className = 'feedback-strip ok';
+      $('feedbackStrip').textContent = `✅ 合體成功！「${q.target}」— ${q.tip}`;
+      setTimeout(() => {
+        if (idx < list.length - 1) { idx++; loadQ(); }
+        else finishGame();
+      }, 900);
+    } else {
+      errCount++;
+      beep(200, 0.15);
+      $('liveErr').textContent = errCount;
+      $('feedbackStrip').className = 'feedback-strip err';
+      $('feedbackStrip').textContent = `💨 蒸汽漏氣了！提示：${q.tip}`;
+    }
+  }
+
+  function finishGame() {
+    clearInterval(timerIv);
+    const timeSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+    const acc = Math.max(0, Math.round((list.length / (list.length + errCount)) * 100));
+    $('sumAcc').textContent = acc + '%';
+    $('sumTime').textContent = timeSec + 's';
+    $('sumErr').textContent = errCount;
+
+    lastCtx = { student, diff, acc, timeSec, errCount, total: list.length };
+    if (window.OT) {
+      window.OT.saveRecord(MODULE_META, {
+        ts: Date.now(), student, diff, accuracy: acc, errs: errCount, timeSec,
+        metricScore: acc, metricLabel: '拼字' + acc + '%',
+        detailText: `難度:${diff}｜正確率${acc}%｜誤配${errCount}次｜耗時${timeSec}s`
+      });
+    }
+    renderSoap();
+    renderHistory();
+    $('arenaCard').style.display = 'none';
+    $('statusStrip').style.display = 'none';
+    $('summaryCard').classList.add('show');
+  }
+
+  function renderSoap() {
+    if (!lastCtx) return;
+    const hist = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    const n = hist.length;
+    $('btnSoapBrief').classList.toggle('active', soapFormat === 'brief');
+    $('btnSoapDetail').classList.toggle('active', soapFormat === 'detail');
+    let text = '';
+    if (soapFormat === 'brief') {
+      const s = lastCtx.student ? `(${lastCtx.student})` : '';
+      text = `【OT漢字拼字機】${s}${lastCtx.diff}｜準${lastCtx.acc}%、誤${lastCtx.errCount}。累計${n}次；${lastCtx.acc >= 85 ? '形聲部件配對穩定' : '加強形旁語義線索'}。`;
+      if (text.length > BRIEF_MAX) text = text.slice(0, BRIEF_MAX - 1) + '。';
+      $('soapCharMeta').textContent = `字數：${text.length} / ${BRIEF_MAX} 字`;
+    } else {
+      const today = new Date().toISOString().split('T')[0];
+      text = [
+        '【OT 臨床訓練紀錄：漢字拆解拼字機（讀寫障礙部件覺識）】',
+        `日期：${today}${lastCtx.student ? ' ｜ 個案：' + lastCtx.student : ''}`,
+        `表現數據：完成 ${lastCtx.total} 字形聲拆解拼合，一次正確率 ${lastCtx.acc}%，誤配 ${lastCtx.errCount} 次，總時間 ${lastCtx.timeSec} 秒。`,
+        `臨床觀察：${lastCtx.acc >= 85 ? '個案能掌握形旁表意與聲旁表音組合規則，正字法部件辨識穩定。' : '個案在形近部件區辨較易混淆，建議持續配合部首語義聯想記憶練習。'}`,
+        `累計紀錄：本裝置共 ${n} 筆縱向紀錄。`
+      ].join('\n');
+      $('soapCharMeta').textContent = `字數：${text.length} 字（詳細版）`;
+    }
+    $('soapSummaryText').textContent = text;
+  }
+
+  window.switchSoapFormat = fmt => { soapFormat = fmt; renderSoap(); };
+
+  function renderHistory() {
+    const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    if (!arr.length) { $('historyPanel').style.display = 'none'; return; }
+    $('historyPanel').style.display = 'block';
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(Number(h.ts) || Date.now());
+      const ds = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      return `<tr><td>${ds}${i===0?' <b>(本次)</b>':''}</td><td>${h.diff||'—'}</td><td>${h.metricScore ?? h.accuracy ?? '—'}%</td><td>${h.errs ?? 0}</td><td>${h.timeSec ?? '—'}s</td></tr>`;
+    }).join('');
+    $('historyTable').innerHTML = '<thead><tr><th>時間</th><th>難度</th><th>正確率</th><th>誤配</th><th>時間</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function init() {
+    if (window.OT) {
+      window.OT.bindHomeLinks();
+      const c = window.OT.context();
+      student = c.student;
+      if (student) $('studentBadge').textContent = '個案：' + student;
+      if (c.diff) $('diffSelect').value = c.diff;
+      document.body.classList.toggle('student-mode', c.ui === 'student');
+      $('studentModeBtn').textContent = c.ui === 'student' ? '🩺 治療師模式' : '🧒 學生模式';
+    }
+    $('studentModeBtn').addEventListener('click', () => {
+      const isS = !document.body.classList.contains('student-mode');
+      document.body.classList.toggle('student-mode', isS);
+      try { localStorage.setItem('ot-ui-mode-v1', isS ? 'student' : 'clinician'); } catch (e) {}
+      $('studentModeBtn').textContent = isS ? '🩺 治療師模式' : '🧒 學生模式';
+    });
+    $('soundToggleBtn').addEventListener('click', () => { soundOn = !soundOn; $('soundToggleBtn').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; });
+    $('diffSelect').addEventListener('change', startSession);
+    $('btnReset').addEventListener('click', startSession);
+    $('btnRetry').addEventListener('click', startSession);
+    $('btnForge').addEventListener('click', forge);
+    $('btnCopySoap').addEventListener('click', () => navigator.clipboard?.writeText($('soapSummaryText').textContent).then(() => showToast('已複製 SOAP 紀錄')));
+    $('btnClearHistory').addEventListener('click', () => { window.OT?.clearRecords(MODULE_META.id); renderHistory(); showToast('已清除紀錄'); });
+    startSession();
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
