@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>超市精明採購員｜OT 生活認知與數量訓練</title>
+<style>
+  :root {
+    --mint: #059669; --mint-soft: #ecfdf5; --mint-dark: #064e3b;
+    --receipt: #fefce8; --receipt-border: #fde047;
+    --bg: #f1f5f9; --card: #ffffff; --ink: #1e293b; --muted: #64748b; --border: #e2e8f0;
+    --danger: #dc2626; --danger-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: var(--bg); color: var(--ink); min-height: 100dvh; padding-bottom: 40px;
+  }
+  .navbar {
+    background: var(--mint-dark); color: #fff; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-btn { background: rgba(255,255,255,.15); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+  .module-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .tag-pill { background: #a7f3d0; color: #064e3b; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 800; }
+  .nav-right { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+  .btn-ghost { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+  .btn-primary { background: var(--mint); color: #fff; }
+  .btn-primary:hover { background: #047857; }
+  .btn-secondary { background: #e2e8f0; color: var(--ink); }
+
+  .control-bar {
+    background: #fff; border-bottom: 1px solid var(--border); padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select { padding: 6px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 13px; font-weight: 700; font-family: inherit; }
+  .student-pill { background: var(--mint-soft); color: var(--mint-dark); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+
+  .container { max-width: 960px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+  .status-strip {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .stats-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat-chip { background: #f8fafc; border: 1px solid var(--border); padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; }
+
+  .market-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+  @media (max-width: 720px) { .market-layout { grid-template-columns: 1fr; } }
+
+  .receipt-panel {
+    background: var(--receipt); border: 2px dashed var(--receipt-border); border-radius: 16px;
+    padding: 16px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .receipt-title { font-size: 16px; font-weight: 900; color: #854d0e; border-bottom: 1.5px dashed #eab308; padding-bottom: 8px; }
+  .list-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 6px 8px;
+    background: rgba(255,255,255,.75); border-radius: 10px; font-size: 14px; font-weight: 700;
+  }
+  .list-item.done { background: #dcfce7; color: #065f46; text-decoration: line-through; }
+
+  .shelf-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.05);
+  }
+  .shelf-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 12px; margin-top: 12px;
+  }
+  .product-card {
+    border: 2px solid var(--border); border-radius: 14px; padding: 12px 8px; text-align: center;
+    cursor: pointer; background: #f8fafc; transition: .15s; position: relative;
+  }
+  .product-card:hover { border-color: var(--mint); transform: translateY(-2px); background: #fff; }
+  .product-icon { font-size: 36px; }
+  .product-name { font-size: 13.5px; font-weight: 800; margin-top: 4px; }
+  .price-tag {
+    display: inline-block; margin-top: 4px; background: #fef08a; color: #854d0e;
+    padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 900;
+  }
+  .promo-badge {
+    position: absolute; top: -7px; right: -5px; background: #ef4444; color: #fff;
+    font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 999px;
+  }
+
+  .cart-bar {
+    margin-top: 16px; background: var(--mint-soft); border: 1.5px solid #a7f3d0; border-radius: 14px;
+    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .cart-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cart-chip {
+    background: #fff; border: 1px solid #6ee7b7; padding: 4px 10px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; cursor: pointer;
+  }
+
+  .cashier-box { display: none; text-align: center; padding: 10px 0; }
+  .cashier-box.active { display: block; }
+  .amount-due { font-size: 30px; font-weight: 900; color: var(--mint-dark); margin: 8px 0; }
+  .coins-tray { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; margin: 16px 0; }
+  .coin-btn {
+    width: 72px; height: 72px; border-radius: 50%; border: 3px solid #d97706;
+    background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b);
+    color: #78350f; font-size: 18px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 4px 10px rgba(217,119,6,.25); transition: .12s;
+  }
+  .coin-btn.bill {
+    width: 96px; height: 58px; border-radius: 10px; border-color: #2563eb;
+    background: linear-gradient(135deg, #dbeafe, #93c5fd); color: #1e3a8a;
+  }
+  .coin-btn:active { transform: scale(0.94); }
+  .paid-display {
+    display: inline-block; background: #f8fafc; border: 2px solid var(--border);
+    padding: 8px 18px; border-radius: 12px; font-size: 16px; font-weight: 800; margin-bottom: 12px;
+  }
+
+  .feedback-strip {
+    margin-top: 14px; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; font-weight: 800;
+    text-align: center; background: #f8fafc; border: 1px solid var(--border);
+  }
+  .feedback-strip.ok { background: #dcfce7; color: #065f46; border-color: #86efac; }
+  .feedback-strip.err { background: var(--danger-bg); color: #991b1b; border-color: #fca5a5; }
+
+  .summary-card { display: none; background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+  .summary-card.show { display: block; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
+  .metric-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+  .metric-box .val { font-size: 22px; font-weight: 900; color: var(--mint-dark); }
+  .metric-box .lbl { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .soap-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .soap-mode-switch { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 9px; gap: 3px; }
+  .mode-tab-btn { border: none; background: transparent; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mode-tab-btn.active { background: var(--mint); color: #fff; }
+  .soap-box { background: var(--mint-soft); border: 1px solid #a7f3d0; border-radius: 12px; padding: 16px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin-bottom: 16px; }
+  .history-panel { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .history-table-wrap { overflow-x: auto; }
+  .history-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .history-table th, .history-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+  .summary-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--mint-dark); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; transform: translateY(80px); opacity: 0; transition: .25s; z-index: 999; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  body.student-mode .control-group, body.student-mode .history-panel, body.student-mode .clinician-only { display: none !important; }
+</style>
+</head>
+<body>
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn" data-ot-home="1">← 返回訓練總覽</a>
+    <div class="module-title">🛒 超市精明採購員 <span class="tag-pill">P1–P3｜智力臨界 &amp; 生活功能</span></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost" id="studentModeBtn">🧒 學生模式</button>
+    <button class="btn btn-ghost" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost" id="btnReset">🔄 重新採購</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+    <label style="font-weight:800;">任務難度：</label>
+    <select id="diffSelect">
+      <option value="easy">初階（2 項清單｜整數金額＋即時加總提示）</option>
+      <option value="medium" selected>進階（3 項清單｜含特價干擾牌）</option>
+      <option value="hard">挑戰（4 項清單｜心算湊出剛好金額）</option>
+    </select>
+  </div>
+</div>
+
+<main class="container">
+  <div class="status-strip" id="statusStrip">
+    <div style="font-weight:900;font-size:15px;color:var(--mint-dark);" id="missionText">第 1 / 4 趟採購</div>
+    <div class="stats-badges">
+      <div class="stat-chip">⏱️ 時間：<span id="liveTime">0.0s</span></div>
+      <div class="stat-chip">✅ 完成任務：<span id="liveOk">0</span></div>
+      <div class="stat-chip">⚠️ 遺漏/算錯：<span id="liveErr">0</span></div>
+    </div>
+  </div>
+
+  <div class="market-layout" id="arenaCard">
+    <aside class="receipt-panel">
+      <div class="receipt-title">📝 媽媽的購物清單</div>
+      <div id="shoppingListBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="margin-top:auto;font-size:12px;color:#854d0e;line-height:1.5;">
+        💡 先在右側貨架拿齊商品，再按「前往結帳」並付清剛好金額！
+      </div>
+    </aside>
+
+    <section class="shelf-panel">
+      <div id="pickPhase">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="font-size:16px;">🏪 日系生鮮超市貨架</strong>
+          <span style="font-size:12.5px;color:var(--muted);">點擊商品放入購物籃</span>
+        </div>
+        <div class="shelf-grid" id="shelfGrid"></div>
+        <div class="cart-bar">
+          <div>
+            <strong style="font-size:13.5px;color:var(--mint-dark);">🛒 購物籃（點擊可放回）：</strong>
+            <div class="cart-chips" id="cartChips" style="margin-top:6px;"></div>
+          </div>
+          <button class="btn btn-primary" id="btnGoCheckout">💳 前往結帳</button>
+        </div>
+      </div>
+
+      <div class="cashier-box" id="payPhase">
+        <strong style="font-size:17px;">🧾 收銀台結帳</strong>
+        <div class="amount-due" id="amountDueText">應付金額：$0</div>
+        <div class="paid-display" id="paidDisplayText">已投入：$0</div>
+        <div class="coins-tray">
+          <button class="coin-btn" data-val="1">$1</button>
+          <button class="coin-btn" data-val="2">$2</button>
+          <button class="coin-btn" data-val="5">$5</button>
+          <button class="coin-btn bill" data-val="10">$10 紙幣</button>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="btnClearCoins">↩️ 清空重投硬幣</button>
+          <button class="btn btn-primary" id="btnConfirmPay">✅ 確認付款</button>
+        </div>
+      </div>
+
+      <div class="feedback-strip" id="feedbackStrip">請依左側清單拿取商品！</div>
+    </section>
+  </div>
+
+  <div class="summary-card" id="summaryCard">
+    <div style="text-align:center;">
+      <div style="font-size:40px;">🛍️</div>
+      <h2>超市採購任務完成！</h2>
+      <p style="color:var(--muted);font-size:14px;">工作記憶核對、金錢數量計算與 IADL 生活認知報告</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box"><div class="val" id="sumAcc">100%</div><div class="lbl">任務一次正確率</div></div>
+      <div class="metric-box"><div class="val" id="sumTime">0.0s</div><div class="lbl">總採購時間</div></div>
+      <div class="metric-box"><div class="val" id="sumPickErr">0</div><div class="lbl">選購錯漏次數</div></div>
+      <div class="metric-box"><div class="val" id="sumPayErr">0</div><div class="lbl">付款算錯次數</div></div>
+    </div>
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span style="font-size:12px;font-weight:700;color:var(--muted);" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
+    <div class="soap-box" id="soapSummaryText"></div>
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3 style="font-size:14px;margin-bottom:10px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+      <div class="history-table-wrap"><table class="history-table" id="historyTable"></table></div>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除紀錄</button>
+      </div>
+    </div>
+    <div class="summary-actions">
+      <button class="btn btn-primary clinician-only" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-secondary" id="btnRetry">🔄 再逛一次超市</button>
+      <a href="index.html" class="btn btn-secondary" data-ot-home="1">← 返回訓練總覽</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+<script>
+(function () {
+  'use strict';
+  const MODULE_META = { id: 'cog-supermarket', name: '超市精明採購員', domain: '生活認知與數量' };
+  const BRIEF_MAX = 150;
+
+  const CATALOG = [
+    { id: 'milk', icon: '🥛', name: '鮮奶', price: 8 },
+    { id: 'bread', icon: '🍞', name: '吐司', price: 6 },
+    { id: 'apple', icon: '🍎', name: '紅蘋果', price: 4 },
+    { id: 'egg', icon: '🥚', name: '雞蛋', price: 7 },
+    { id: 'juice', icon: '🧃', name: '柳橙汁', price: 5 },
+    { id: 'banana', icon: '🍌', name: '香蕉', price: 3 },
+    { id: 'cookie', icon: '🍪', name: '餅乾', price: 9 },
+    { id: 'cheese', icon: '🧀', name: '起司', price: 11 },
+    { id: 'water', icon: '💧', name: '礦泉水', price: 2 },
+    { id: 'riceball', icon: '🍙', name: '御飯糰', price: 6 }
+  ];
+
+  let diff = 'medium', student = '', soundOn = true;
+  let missions = [], mIdx = 0, cart = {}, paidSum = 0, coinCount = 0;
+  let okMissions = 0, pickErrs = 0, payErrs = 0, startTime = 0, timerIv = null;
+  let soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+  const $ = id => document.getElementById(id);
+  function showToast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+  function beep(f, d) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (_) {}
+  }
+
+  function buildMissions() {
+    const count = diff === 'easy' ? 3 : 4;
+    const itemNum = diff === 'easy' ? 2 : (diff === 'medium' ? 3 : 4);
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const pool = CATALOG.slice().sort(() => Math.random() - 0.5);
+      const targets = pool.slice(0, itemNum).map(p => ({
+        id: p.id, qty: diff === 'easy' ? 1 : (Math.random() < 0.45 ? 2 : 1)
+      }));
+      const shelfIds = pool.slice(0, diff === 'easy' ? 5 : 8).map(p => p.id);
+      out.push({ targets, shelfIds });
+    }
+    return out;
+  }
+
+  function startSession() {
+    diff = $('diffSelect').value;
+    missions = buildMissions();
+    mIdx = 0; okMissions = 0; pickErrs = 0; payErrs = 0;
+    startTime = performance.now();
+    clearInterval(timerIv);
+    timerIv = setInterval(() => {
+      $('liveTime').textContent = ((performance.now() - startTime) / 1000).toFixed(1) + 's';
+    }, 200);
+    $('summaryCard').classList.remove('show');
+    $('arenaCard').style.display = 'grid';
+    $('statusStrip').style.display = 'flex';
+    loadMission();
+  }
+
+  function loadMission() {
+    cart = {}; paidSum = 0; coinCount = 0;
+    $('missionText').textContent = `第 ${mIdx + 1} / ${missions.length} 趟採購`;
+    $('liveOk').textContent = okMissions;
+    $('liveErr').textContent = pickErrs + payErrs;
+    $('pickPhase').style.display = 'block';
+    $('payPhase').classList.remove('active');
+    renderList();
+    renderShelf();
+    renderCart();
+    $('feedbackStrip').className = 'feedback-strip';
+    $('feedbackStrip').textContent = '請依左側清單拿取商品，完成後按「前往結帳」！';
+  }
+
+  function renderList() {
+    const m = missions[mIdx];
+    $('shoppingListBox').innerHTML = m.targets.map(t => {
+      const p = CATALOG.find(x => x.id === t.id);
+      const cur = cart[t.id] || 0;
+      const done = cur === t.qty;
+      return `<div class="list-item ${done ? 'done' : ''}">
+        <span>${p.icon} ${p.name}（$${p.price}）</span>
+        <span>${cur} / ${t.qty}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function renderShelf() {
+    const m = missions[mIdx];
+    $('shelfGrid').innerHTML = m.shelfIds.map((id, idx) => {
+      const p = CATALOG.find(x => x.id === id);
+      const isDistractorPromo = diff !== 'easy' && !m.targets.some(t => t.id === id) && idx % 2 === 1;
+      return `<div class="product-card" data-pid="${p.id}">
+        ${isDistractorPromo ? '<span class="promo-badge">特價中</span>' : ''}
+        <div class="product-icon">${p.icon}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="price-tag">$${p.price}</div>
+      </div>`;
+    }).join('');
+    document.querySelectorAll('.product-card').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-pid');
+        cart[id] = (cart[id] || 0) + 1;
+        beep(640, 0.06);
+        renderList();
+        renderCart();
+      });
+    });
+  }
+
+  function renderCart() {
+    const box = $('cartChips');
+    const entries = Object.entries(cart).filter(([, q]) => q > 0);
+    if (!entries.length) { box.innerHTML = '<span style="font-size:12px;color:var(--muted);">購物籃空空的</span>'; return; }
+    box.innerHTML = entries.map(([id, q]) => {
+      const p = CATALOG.find(x => x.id === id);
+      return `<span class="cart-chip" data-pid="${id}">${p.icon} ${p.name} ×${q} ✕</span>`;
+    }).join('');
+    box.querySelectorAll('.cart-chip').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-pid');
+        if (cart[id] > 0) cart[id]--;
+        if (cart[id] === 0) delete cart[id];
+        beep(360, 0.05);
+        renderList();
+        renderCart();
+      });
+    });
+  }
+
+  function goCheckout() {
+    const m = missions[mIdx];
+    let ok = true;
+    for (const t of m.targets) {
+      if ((cart[t.id] || 0) !== t.qty) ok = false;
+    }
+    for (const [id, q] of Object.entries(cart)) {
+      if (q > 0 && !m.targets.some(t => t.id === id)) ok = false;
+    }
+    if (!ok) {
+      pickErrs++;
+      beep(200, 0.14);
+      $('liveErr').textContent = pickErrs + payErrs;
+      $('feedbackStrip').className = 'feedback-strip err';
+      $('feedbackStrip').textContent = '⚠️ 購物籃裡的品項或數量和清單不一致喔！請核對左側清單。';
+      return;
+    }
+    const due = m.targets.reduce((s, t) => s + CATALOG.find(x => x.id === t.id).price * t.qty, 0);
+    $('pickPhase').style.display = 'none';
+    $('payPhase').classList.add('active');
+    $('amountDueText').textContent = `應付總金額：$${due}`;
+    updatePaidDisplay();
+    $('feedbackStrip').className = 'feedback-strip';
+    $('feedbackStrip').textContent = '請點選硬幣或紙幣湊出剛好的金額！';
+  }
+
+  function updatePaidDisplay() {
+    if (diff === 'hard') {
+      $('paidDisplayText').textContent = `已投入：${coinCount} 枚硬幣／紙幣（心算模式隱藏總額）`;
+    } else {
+      $('paidDisplayText').textContent = `已投入：$${paidSum}`;
+    }
+  }
+
+  function confirmPayment() {
+    const m = missions[mIdx];
+    const due = m.targets.reduce((s, t) => s + CATALOG.find(x => x.id === t.id).price * t.qty, 0);
+    if (paidSum === due) {
+      okMissions++;
+      beep(820, 0.12);
+      $('liveOk').textContent = okMissions;
+      $('feedbackStrip').className = 'feedback-strip ok';
+      $('feedbackStrip').textContent = `✅ 結帳成功！剛好 $${due}，準備前往下一趟採購…`;
+      setTimeout(() => {
+        if (mIdx < missions.length - 1) { mIdx++; loadMission(); }
+        else finishGame();
+      }, 850);
+    } else {
+      payErrs++;
+      beep(200, 0.14);
+      $('liveErr').textContent = pickErrs + payErrs;
+      $('feedbackStrip').className = 'feedback-strip err';
+      $('feedbackStrip').textContent = paidSum < due
+        ? `⚠️ 金額不足（目前少了 $${due - paidSum}），請繼續投入！`
+        : `⚠️ 給太多了（超過了 $${paidSum - due}），請按「清空重投硬幣」！`;
+    }
+  }
+
+  function finishGame() {
+    clearInterval(timerIv);
+    const timeSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+    const totalSteps = missions.length * 2;
+    const totalErrs = pickErrs + payErrs;
+    const acc = Math.max(0, Math.round((totalSteps / (totalSteps + totalErrs)) * 100));
+    $('sumAcc').textContent = acc + '%';
+    $('sumTime').textContent = timeSec + 's';
+    $('sumPickErr').textContent = pickErrs;
+    $('sumPayErr').textContent = payErrs;
+
+    lastCtx = { student, diff, acc, timeSec, pickErrs, payErrs, totalErrs, count: missions.length };
+    if (window.OT) {
+      window.OT.saveRecord(MODULE_META, {
+        ts: Date.now(), student, diff, accuracy: acc, errs: totalErrs, pickErrs, payErrs, timeSec,
+        metricScore: acc, metricLabel: '採購' + acc + '%',
+        detailText: `難度:${diff}｜正確率${acc}%｜選購錯漏${pickErrs}次｜算錢錯${payErrs}次｜耗時${timeSec}s`
+      });
+    }
+    renderSoap();
+    renderHistory();
+    $('arenaCard').style.display = 'none';
+    $('statusStrip').style.display = 'none';
+    $('summaryCard').classList.add('show');
+  }
+
+  function renderSoap() {
+    if (!lastCtx) return;
+    const hist = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    const n = hist.length;
+    $('btnSoapBrief').classList.toggle('active', soapFormat === 'brief');
+    $('btnSoapDetail').classList.toggle('active', soapFormat === 'detail');
+    let text = '';
+    if (soapFormat === 'brief') {
+      const s = lastCtx.student ? `(${lastCtx.student})` : '';
+      text = `【OT超市採購】${s}${lastCtx.diff}｜準${lastCtx.acc}%、漏買${lastCtx.pickErrs}、算錯${lastCtx.payErrs}。累計${n}次；${lastCtx.payErrs > lastCtx.pickErrs ? '加強硬幣組合點算' : '維持清單核對習慣'}。`;
+      if (text.length > BRIEF_MAX) text = text.slice(0, BRIEF_MAX - 1) + '。';
+      $('soapCharMeta').textContent = `字數：${text.length} / ${BRIEF_MAX} 字`;
+    } else {
+      const today = new Date().toISOString().split('T')[0];
+      text = [
+        '【OT 臨床訓練紀錄：超市精明採購員（IADL 與生活數量計算）】',
+        `日期：${today}${lastCtx.student ? ' ｜ 個案：' + lastCtx.student : ''}`,
+        `表現數據：完成 ${lastCtx.count} 趟採購，一次正確率 ${lastCtx.acc}%，選購錯漏 ${lastCtx.pickErrs} 次，結帳算錯 ${lastCtx.payErrs} 次，總耗時 ${lastCtx.timeSec} 秒。`,
+        `臨床觀察：${lastCtx.payErrs > lastCtx.pickErrs ? '個案能正確核對購物清單，但於硬幣加總湊數時易出錯，建議加強 $10/$5/$1 組合概念。' : '個案在日常購物清單核對與付現計算表現穩定，具良好工具性日常生活功能潛力。'}`,
+        `累計紀錄：本裝置共 ${n} 筆縱向紀錄。`
+      ].join('\n');
+      $('soapCharMeta').textContent = `字數：${text.length} 字（詳細版）`;
+    }
+    $('soapSummaryText').textContent = text;
+  }
+
+  window.switchSoapFormat = fmt => { soapFormat = fmt; renderSoap(); };
+
+  function renderHistory() {
+    const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    if (!arr.length) { $('historyPanel').style.display = 'none'; return; }
+    $('historyPanel').style.display = 'block';
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(Number(h.ts) || Date.now());
+      const ds = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      return `<tr><td>${ds}${i===0?' <b>(本次)</b>':''}</td><td>${h.diff||'—'}</td><td>${h.metricScore ?? h.accuracy ?? '—'}%</td><td>${h.errs ?? 0}</td><td>${h.timeSec ?? '—'}s</td></tr>`;
+    }).join('');
+    $('historyTable').innerHTML = '<thead><tr><th>時間</th><th>難度</th><th>正確率</th><th>錯漏/算錯</th><th>時間</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function init() {
+    if (window.OT) {
+      window.OT.bindHomeLinks();
+      const c = window.OT.context();
+      student = c.student;
+      if (student) $('studentBadge').textContent = '個案：' + student;
+      if (c.diff) $('diffSelect').value = c.diff;
+      document.body.classList.toggle('student-mode', c.ui === 'student');
+      $('studentModeBtn').textContent = c.ui === 'student' ? '🩺 治療師模式' : '🧒 學生模式';
+    }
+    $('studentModeBtn').addEventListener('click', () => {
+      const isS = !document.body.classList.contains('student-mode');
+      document.body.classList.toggle('student-mode', isS);
+      try { localStorage.setItem('ot-ui-mode-v1', isS ? 'student' : 'clinician'); } catch (e) {}
+      $('studentModeBtn').textContent = isS ? '🩺 治療師模式' : '🧒 學生模式';
+    });
+    $('soundToggleBtn').addEventListener('click', () => { soundOn = !soundOn; $('soundToggleBtn').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; });
+    $('diffSelect').addEventListener('change', startSession);
+    $('btnReset').addEventListener('click', startSession);
+    $('btnRetry').addEventListener('click', startSession);
+    $('btnGoCheckout').addEventListener('click', goCheckout);
+    $('btnClearCoins').addEventListener('click', () => { paidSum = 0; coinCount = 0; updatePaidDisplay(); beep(320, 0.06); });
+    $('btnConfirmPay').addEventListener('click', confirmPayment);
+    document.querySelectorAll('.coin-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        paidSum += Number(btn.getAttribute('data-val'));
+        coinCount++;
+        beep(720, 0.05);
+        updatePaidDisplay();
+      });
+    });
+    $('btnCopySoap').addEventListener('click', () => navigator.clipboard?.writeText($('soapSummaryText').textContent).then(() => showToast('已複製 SOAP 紀錄')));
+    $('btnClearHistory').addEventListener('click', () => { window.OT?.clearRecords(MODULE_META.id); renderHistory(); showToast('已清除紀錄'); });
+    startSession();
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
