@@ -920,14 +920,14 @@
       <button type="button" class="btn btn-secondary btn-sm" onclick="closeAuthModal()">✕</button>
     </div>
     <div class="modal-body">
-      <div class="modal-field">
-        <label for="gsheetUrlInput">Google Apps Script Web App 網址</label>
+      <div class="modal-field" id="gasUrlField" style="display:none;">
+        <label for="gsheetUrlInput">Google Apps Script Web App 網址（管理員專用）</label>
         <input type="url" id="gsheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveGasUrl(this.value)" />
       </div>
       <div id="loginFormArea">
         <div class="modal-field">
           <label for="loginEmailInput">帳號（Email）</label>
-          <input type="email" id="loginEmailInput" value="wongchisun1996@gmail.com" />
+          <input type="email" id="loginEmailInput" value="" placeholder="請輸入登入帳號 Email" autocomplete="username" />
         </div>
         <div class="modal-field">
           <label for="loginPasswordInput">密碼</label>
@@ -1273,8 +1273,8 @@
     const loginArea = document.getElementById('loginFormArea');
     const infoArea = document.getElementById('loggedInInfoArea');
     const adminPanel = document.getElementById('adminUserPanel');
+    const gasUrlField = document.getElementById('gasUrlField');
     const urlInput = document.getElementById('gsheetUrlInput');
-    if (urlInput) urlInput.value = getGasUrl();
 
     const btnDeleteCase = document.getElementById('btnDeleteCase');
     const tagInput = document.getElementById('studentTagInput');
@@ -1300,6 +1300,8 @@
       if (loginArea) loginArea.style.display = 'none';
       if (infoArea) infoArea.style.display = 'block';
       if (adminPanel) adminPanel.style.display = isAdmin ? 'block' : 'none';
+      if (gasUrlField) gasUrlField.style.display = isAdmin ? 'block' : 'none';
+      if (urlInput) urlInput.value = isAdmin ? getGasUrl() : '';
       document.getElementById('curUserDisplay').textContent = `${session.user.name} (${session.user.email})`;
       document.getElementById('curRoleDisplay').textContent = `嚴格帳號隔離：僅限本人 (${session.user.email})`;
       if (isAdmin) loadAdminUserList();
@@ -1309,6 +1311,8 @@
       if (loginArea) loginArea.style.display = 'block';
       if (infoArea) infoArea.style.display = 'none';
       if (adminPanel) adminPanel.style.display = 'none';
+      if (gasUrlField) gasUrlField.style.display = 'none';
+      if (urlInput) urlInput.value = '';
     }
   }
 
@@ -1353,6 +1357,8 @@
     if (tagInput) tagInput.value = '';
     const stuSel = document.getElementById('hubStudentFilter');
     if (stuSel) stuSel.value = '__ALL__';
+    const emailEl = document.getElementById('loginEmailInput');
+    if (emailEl) emailEl.value = '';
     renderAuthUI();
     renderCaseDropdown();
     refreshDailyHub();
