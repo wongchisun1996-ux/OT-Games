@@ -118,6 +118,7 @@
   .stat-chip span { color:var(--primary-hover); }
   .stat-chip.good span { color:var(--success); }
   .stat-chip.bad span { color:var(--danger); }
+  .stat-chip.warn span { color:var(--warning); }
   .stat-chip.pressure span { color:var(--indigo); }
 
   .arena-card {
@@ -420,6 +421,7 @@
       <div class="stat-chip">⏱️ 時間：<span id="liveTime">—</span></div>
       <div class="stat-chip good">🎯 進度：<span id="liveProgress">0%</span></div>
       <div class="stat-chip bad">⚠️ 出界：<span id="liveOut">0</span></div>
+      <div class="stat-chip warn">✂️ 斷筆：<span id="liveBreaks">0</span></div>
       <div class="stat-chip pressure">✒️ 落筆壓力：<span id="livePressure">—</span></div>
     </div>
   </div>
@@ -485,6 +487,10 @@
       <div class="metric-box">
         <div class="val bad" id="sumOut">0</div>
         <div class="lbl">出界次數</div>
+      </div>
+      <div class="metric-box">
+        <div class="val warn" id="sumBreaks">0</div>
+        <div class="lbl">斷筆次數</div>
       </div>
       <div class="metric-box">
         <div class="val" id="sumOutDuration">—s</div>
@@ -902,6 +908,8 @@
   let startTime = 0;
   let endTime = 0;
   let outEvents = 0;
+  let strokeBreaks = 0;
+  let strokeBreakRatios = [];
   let outStartTime = 0;
   let outDuration = 0;
   let wasInBounds = true;
@@ -916,7 +924,6 @@
   /* 落筆壓力追蹤 */
   let currentPressure = 0;
   let sawPenInput = false;
-  let sawVariablePressure = false;
 
   let lastSessionCtx = null;
   let soapFormat = 'brief'; // 'brief' | 'detail'
@@ -945,6 +952,7 @@
     liveTime: $('liveTime'),
     liveProgress: $('liveProgress'),
     liveOut: $('liveOut'),
+    liveBreaks: $('liveBreaks'),
     livePressure: $('livePressure'),
     statusStrip: $('statusStrip'),
 
@@ -974,6 +982,7 @@
     sumAvgDist: $('sumAvgDist'),
     sumMaxDist: $('sumMaxDist'),
     sumOut: $('sumOut'),
+    sumBreaks: $('sumBreaks'),
     sumOutDuration: $('sumOutDuration'),
     sumSpeed: $('sumSpeed'),
     sumSmooth: $('sumSmooth'),
@@ -1459,7 +1468,6 @@
       drawCtx.moveTo(s0.nx * W, s0.ny * H);
       drawCtx.lineTo(s1.nx * W, s1.ny * H);
       drawCtx.strokeStyle = inBounds ? 'rgba(2,132,199,0.88)' : 'rgba(220,38,38,0.88)';
-      // 若有 Apple Pencil 壓力數據，筆觸粗細隨壓力動態變化
       drawCtx.lineWidth = (s1.hasPressure && s1.pressure !== null)
         ? (2.2 + s1.pressure * 6.0)
         : 4;
@@ -1547,7 +1555,6 @@
     }
     if (hasPressure) {
       currentPressure = Math.max(0, Math.min(1, pressureVal));
-      if (currentPressure !== 0.5) sawVariablePressure = true;
     }
 
     const near = findNearestDistSequential(x, y);
@@ -1616,7 +1623,7 @@
     drawUserTrace({ x, y }, isInBounds);
     updateHUD();
 
-    const pressHint = hasPressure ? `｜壓力 ${Math.round(currentPressure * 100)}%` : '';
+    const pressHint = (sawPenInput && currentPressure > 0) ? `｜壓力 ${Math.round(currentPressure * 100)}%` : '';
     if (!isInBounds) {
       el.feedbackStrip.className = 'feedback-strip fb-miss';
       el.feedbackStrip.textContent = '⚠️ 超出軌跡！請回到軌跡內（偏離 ' + Math.round(minDist) + ' px' + pressHint + '）';
@@ -1740,6 +1747,8 @@
     samples = [];
     maxProgressIdx = 0;
     outEvents = 0;
+    strokeBreaks = 0;
+    strokeBreakRatios = [];
     outDuration = 0;
     outStartTime = 0;
     sumDistPx = 0;
@@ -1755,7 +1764,6 @@
     activePointerType = '';
     currentPressure = 0;
     sawPenInput = false;
-    sawVariablePressure = false;
 
     const gen = generatePath(cfg.path);
     pathPoints = gen.pts;
@@ -1774,6 +1782,7 @@
     el.feedbackStrip.textContent = '請從綠色起點按下開始，沿軌跡滑至橙色終點';
     el.liveTime.textContent = '—';
     el.liveOut.textContent = '0';
+    if (el.liveBreaks) el.liveBreaks.textContent = '0';
     el.liveProgress.textContent = '0%';
     if (el.livePressure) el.livePressure.textContent = '—';
     el.progressText.textContent = '完成度 0%';
@@ -1789,6 +1798,8 @@
     samples = [];
     maxProgressIdx = 0;
     outEvents = 0;
+    strokeBreaks = 0;
+    strokeBreakRatios = [];
     outDuration = 0;
     outStartTime = 0;
     sumDistPx = 0;
@@ -1805,13 +1816,13 @@
     pausedByUp = false;
     currentPressure = 0;
     sawPenInput = false;
-    sawVariablePressure = false;
 
     drawCtx.clearRect(0, 0, canvasSize.w, canvasSize.h);
     el.startOverlay.classList.remove('show');
     el.countdownMask.classList.add('show');
     el.btnFinishHud.disabled = true;
     el.liveOut.textContent = '0';
+    if (el.liveBreaks) el.liveBreaks.textContent = '0';
     el.liveProgress.textContent = '0%';
     if (el.livePressure) el.livePressure.textContent = '—';
     el.progressText.textContent = '完成度 0%';
@@ -1921,7 +1932,7 @@
   }
 
   /* ============================================================
-     11. 指針事件（Apple Pencil 防手掌誤觸 + CoalescedEvents + 斷線恢復）
+     11. 指針事件（Apple Pencil 防手掌誤觸 + CoalescedEvents + iPadOS Safari 相容）
      ============================================================ */
   function getPointerPos(e) {
     const rect = el.drawCanvas.getBoundingClientRect();
@@ -1938,7 +1949,7 @@
     const pType = e.pointerType || 'mouse';
     const now = performance.now();
 
-    // 防手掌誤觸（Palm Rejection）：若 Apple Pencil 正在書寫或剛接觸不久，忽略手指/手掌 touch 事件
+    // 防手掌誤觸（Palm Rejection）：若 Apple Pencil 正在書寫或剛接觸不久，忽略手掌/手指 touch 事件
     if (pType === 'touch' && (activePointerType === 'pen' || (now - lastPenTimestamp < 1200))) {
       return;
     }
@@ -1986,8 +1997,8 @@
     if (!tracing) return;
     if (activePointerId !== null && e.pointerId !== activePointerId) return;
 
-    // 若非觸控裝置且 buttons===0，代表在畫布外放開了按鍵/懸浮，安全結束本次筆劃
-    if (e.pointerType !== 'touch' && e.buttons === 0) {
+    // 僅對滑鼠檢查 buttons===0（iPadOS Safari 上 Apple Pencil/Touch 的 pointermove 可能回報 buttons=0）
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
       endActiveStroke(e);
       return;
     }
@@ -2021,8 +2032,12 @@
     }
 
     if (runState === 'running') {
+      strokeBreaks++;
+      const curRatio = (typeof maxProgressIdx === 'number' && pathPx.length > 1) ? (maxProgressIdx / (pathPx.length - 1)) : 0;
+      strokeBreakRatios.push(curRatio);
+      if (el.liveBreaks) el.liveBreaks.textContent = strokeBreaks;
       el.feedbackStrip.className = 'feedback-strip fb-watch';
-      el.feedbackStrip.textContent = '⏸️ 已暫停，請於 5 秒內放回筆尖繼續完成軌跡…';
+      el.feedbackStrip.textContent = `⏸️ 偵測到第 ${strokeBreaks} 次斷筆，請於 5 秒內放回筆尖繼續完成軌跡…`;
       clearPausedTimer();
       pausedTimer = setTimeout(() => {
         if (runState === 'running' && !tracing) {
@@ -2065,6 +2080,7 @@
     const dShort = (DIFFICULTY[ctx.diff] && DIFFICULTY[ctx.diff].short) || ctx.diff || '';
     const comp = ctx.completion;
     const outCnt = ctx.outEvents;
+    const brkCnt = Number(ctx.strokeBreaks) || 0;
     const smooth = ctx.smoothness;
     const pStats = ctx.pressureStats || {};
     const pressBit = pStats.hasPressure ? `、壓${pStats.avgPct}%` : '';
@@ -2075,17 +2091,19 @@
 
     let planPart = outCnt >= 3 || comp < 70
       ? '搭節點引導與寬軌練控筆'
-      : (pStats.hasPressure && pStats.avgPct > 75
-        ? '引導放鬆握筆減少過重施力'
-        : (smooth < 80
-          ? '放慢速度練轉折穩定平滑'
-          : '維持流暢度並升階窄軌'));
+      : (brkCnt >= 2
+        ? '練習一筆到底運筆連貫性'
+        : (pStats.hasPressure && pStats.avgPct > 75
+          ? '引導放鬆握筆減少過重施力'
+          : (smooth < 80
+            ? '放慢速度練轉折穩定平滑'
+            : '維持流暢度並升階窄軌')));
 
     const stuPart = ctx.student ? `(${ctx.student})` : '';
-    let text = `【OT運筆軌跡】${stuPart}${pShort}·${dShort}｜完${comp}%、出${outCnt}、滑${smooth}%${pressBit}。${trendPart}；${planPart}。`;
+    let text = `【OT運筆軌跡】${stuPart}${pShort}·${dShort}｜完${comp}%、出${outCnt}、斷${brkCnt}、滑${smooth}%${pressBit}。${trendPart}；${planPart}。`;
 
     if (text.length > BRIEF_MAX_CHARS) {
-      text = `【OT運筆軌跡】${pShort}·${dShort}｜完${comp}%、出${outCnt}、滑${smooth}%${pressBit}。${trendPart}；${planPart}。`;
+      text = `【OT運筆軌跡】${pShort}·${dShort}｜完${comp}%、出${outCnt}、斷${brkCnt}、滑${smooth}%${pressBit}。${trendPart}；${planPart}。`;
     }
     if (text.length > BRIEF_MAX_CHARS) {
       text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
@@ -2112,6 +2130,10 @@
     const pRecords = records.filter(r => r.avgPressure !== null && r.avgPressure !== undefined && isFinite(Number(r.avgPressure)));
     const meanPressureNote = pRecords.length
       ? `、平均落筆壓力 ${(pRecords.reduce((s, r) => s + Number(r.avgPressure), 0) / pRecords.length).toFixed(0)}%`
+      : '';
+    const brkRecords = records.filter(r => r.strokeBreaks !== null && r.strokeBreaks !== undefined && isFinite(Number(r.strokeBreaks)));
+    const meanBreaksNote = brkRecords.length
+      ? `、平均斷筆 ${(brkRecords.reduce((s, r) => s + Number(r.strokeBreaks), 0) / brkRecords.length).toFixed(1)} 次（一筆完成率 ${Math.round((brkRecords.filter(r => Number(r.strokeBreaks) === 0 && r.reachedEnd !== false).length / brkRecords.length) * 100)}%）`
       : '';
 
     const chronological = records.slice().reverse();
@@ -2147,7 +2169,7 @@
     }
 
     return [
-      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均完成度 ${meanComp}%、平均出界 ${meanOut} 次、平均偏離 ${meanDist} px、平均平滑度 ${meanSmooth}%${meanPressureNote}。`,
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均完成度 ${meanComp}%、平均出界 ${meanOut} 次、平均偏離 ${meanDist} px、平均平滑度 ${meanSmooth}%${meanBreaksNote}${meanPressureNote}。`,
       `• 縱向進步趨勢：${trendDesc}；較首次（完成度 ${earliest.completion}%／出界 ${earliest.outEvents} 次／平滑度 ${earliest.smoothness}%）完成度${compDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(compDeltaFromFirst)}%、出界${outDeltaFromFirst <= 0 ? '減少' : '增加'} ${Math.abs(outDeltaFromFirst)} 次、平滑度${smoothDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(smoothDeltaFromFirst)}%。`
     ].join('\n');
   }
@@ -2156,7 +2178,8 @@
     if (!ctx) return '';
     const {
       total, completion, avgDist, maxDist,
-      outEvents, outDuration, speedAvg, speedCv, fatigue, outDist, smoothness, reachedEnd, distSD, pressureStats
+      outEvents, outDuration, strokeBreaks: brkCount = 0, strokeBreakRatios: brkRatios = [],
+      speedAvg, speedCv, fatigue, outDist, smoothness, reachedEnd, distSD, pressureStats
     } = ctx;
 
     const today = new Date().toISOString().split('T')[0];
@@ -2172,6 +2195,7 @@
     perfParts.push(`平均偏離 ${avgDist.toFixed(1)} px（SD = ${distSD.toFixed(1)} px）`);
     perfParts.push(`最大偏離 ${maxDist.toFixed(1)} px`);
     perfParts.push(`出界 ${outEvents} 次（累計 ${(outDuration / 1000).toFixed(2)} 秒）`);
+    perfParts.push(`中途斷筆 ${brkCount} 次（${brkCount === 0 && reachedEnd ? '一筆完成' : '非一筆完成，分段續寫'}）`);
     perfParts.push(`平均速度 ${Math.round(speedAvg)} px/s（CV = ${speedCv.toFixed(1)}%）`);
     perfParts.push(`軌跡平滑度 ${smoothness}%`);
     if (pressureStats && pressureStats.hasPressure) {
@@ -2209,6 +2233,14 @@
       } else {
         errParts.push(`前後段速度穩定（${Math.round(fatigue.earlyAvg)} → ${Math.round(fatigue.lateAvg)} px/s）`);
       }
+    }
+
+    if (brkCount === 0 && reachedEnd) {
+      errParts.push('全程一筆到底完成，運筆連貫性良好');
+    } else if (brkCount > 0) {
+      const segLabels = brkRatios.map(r => r < 0.33 ? '前段' : (r < 0.67 ? '中段' : '後段'));
+      const segText = segLabels.length ? `（分布於${segLabels.join('、')}）` : '';
+      errParts.push(`出現 ${brkCount} 次中途斷筆${segText}，提示在該區段可能因視覺重新定位、轉折停頓或手部耐力不足而抬筆`);
     }
 
     if (speedCv > 50) {
@@ -2318,6 +2350,10 @@
     el.sumAvgDist.textContent = avgDist.toFixed(1) + ' px';
     el.sumMaxDist.textContent = maxDistPx.toFixed(1) + ' px';
     el.sumOut.textContent = outEvents;
+    if (el.sumBreaks) {
+      el.sumBreaks.textContent = strokeBreaks === 0 && reachedEndFlag ? '0（一筆完成）' : `${strokeBreaks} 次`;
+      el.sumBreaks.className = 'val ' + (strokeBreaks === 0 && reachedEndFlag ? 'good' : (strokeBreaks <= 1 ? 'warn' : 'bad'));
+    }
     el.sumOutDuration.textContent = (outDuration / 1000).toFixed(2) + 's';
     el.sumSpeed.textContent = Math.round(speedStats.avg) + ' px/s';
     el.sumSmooth.textContent = smoothness + '%';
@@ -2339,6 +2375,8 @@
       maxDist: maxDistPx,
       outEvents,
       outDuration,
+      strokeBreaks,
+      strokeBreakRatios: strokeBreakRatios.slice(),
       speedAvg: speedStats.avg,
       speedCv: speedStats.cv,
       pressureStats,
@@ -2352,7 +2390,7 @@
     lastSessionCtx = ctx;
 
     const pressDetail = pressureStats.hasPressure
-      ? `｜筆壓均${pressureStats.avgPct}%（最大${pressureStats.maxPct}%、CV ${pressureStats.cvPct}%）`
+      ? `筆壓均${pressureStats.avgPct}%（最大${pressureStats.maxPct}%、CV ${pressureStats.cvPct}%）｜`
       : '';
 
     saveHistory({
@@ -2367,6 +2405,8 @@
       maxDist: Math.round(maxDistPx * 10) / 10,
       outEvents,
       outDuration: Math.round(outDuration),
+      strokeBreaks,
+      isOneStroke: strokeBreaks === 0 && reachedEndFlag,
       speed: Math.round(speedStats.avg),
       smoothness,
       avgPressure: pressureStats.avgPct,
@@ -2378,15 +2418,17 @@
       reachedEnd: reachedEndFlag,
       /* 跨頁契約欄位 */
       metricScore: completion,
-      metricLabel: '完成' + completion + '%',
+      metricLabel: pressureStats.hasPressure ? `完成${completion}%｜斷${strokeBreaks}｜壓${pressureStats.avgPct}%` : `完成${completion}%｜斷${strokeBreaks}`,
       errs: outEvents,
       timeSec: Number((total / 1000).toFixed(1)),
       detailText: (PATH_META[cfg.path] ? PATH_META[cfg.path].label : cfg.path) +
         '｜' + (DIFFICULTY[cfg.diff] ? DIFFICULTY[cfg.diff].label : cfg.diff) +
-        '｜' + (MODE_LABEL[cfg.mode] || cfg.mode) +
+        '｜斷筆' + strokeBreaks + '次' + (strokeBreaks === 0 && reachedEndFlag ? '（一筆完成）' : '') +
+        '｜' + pressDetail +
+        (MODE_LABEL[cfg.mode] || cfg.mode) +
         '｜完成度' + completion + '%｜出界' + outEvents + '次（' + (outDuration / 1000).toFixed(2) + '秒）' +
         '｜平均偏離' + avgDist.toFixed(1) + 'px｜最大' + maxDistPx.toFixed(1) + 'px' +
-        '｜速度' + Math.round(speedStats.avg) + 'px/s｜平滑度' + smoothness + '%' + pressDetail
+        '｜速度' + Math.round(speedStats.avg) + 'px/s｜平滑度' + smoothness + '%'
     });
 
     const allHistory = loadHistory();
@@ -2497,6 +2539,7 @@
       const totalMs = asNum(h.total);
       const compN = asNum(h.completion);
       const outN = asNum(h.outEvents);
+      const brkN = asNum(h.strokeBreaks);
       const avgN = asNum(h.avgDist);
       const smoothN = asNum(h.smoothness);
       const pressN = asNum(h.avgPressure);
@@ -2507,6 +2550,7 @@
         '<td>' + (totalMs === null ? '—' : fmtSec(totalMs) + 's') + '</td>' +
         '<td>' + (compN === null ? '—' : compN + '%') + '</td>' +
         '<td>' + (outN === null ? '—' : outN) + '</td>' +
+        '<td>' + (brkN === null ? '—' : (brkN === 0 && h.reachedEnd !== false ? '0 (一筆)' : brkN)) + '</td>' +
         '<td>' + (avgN === null ? '—' : avgN.toFixed(1) + ' px') + '</td>' +
         '<td>' + (smoothN === null ? '—' : smoothN + '%') + '</td>' +
         '<td>' + (pressN === null ? '—' : pressN + '%') + '</td>' +
@@ -2516,7 +2560,7 @@
     el.historyTable.innerHTML =
       '<thead><tr>' +
       '<th>時間</th><th>軌跡（學段）</th><th>難度</th><th>時間</th>' +
-      '<th>完成度</th><th>出界</th><th>平均偏離</th><th>平滑度</th><th>平均壓力</th>' +
+      '<th>完成度</th><th>出界</th><th>斷筆</th><th>平均偏離</th><th>平滑度</th><th>平均壓力</th>' +
       '</tr></thead><tbody>' + rows + '</tbody>';
   }
 
