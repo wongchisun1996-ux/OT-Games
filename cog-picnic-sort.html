@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>森林動物分類野餐｜OT 認知臨床訓練</title>
+<style>
+  :root {
+    --paper: #fdf8ef; --sage: #3f6e52; --sage-light: #e6f0ea; --sage-dark: #284b36;
+    --terra: #d97757; --honey: #eab308; --honey-bg: #fef9c3;
+    --ink: #2c3531; --muted: #64746b; --border: #e5dec9;
+    --danger: #dc2626; --danger-bg: #fee2e2; --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: radial-gradient(circle at top left, #eef5ec 0%, var(--paper) 55%, #f9efe2 100%);
+    color: var(--ink); min-height: 100dvh; padding-bottom: 40px;
+  }
+  .navbar {
+    background: var(--sage-dark); color: #fff; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    box-shadow: 0 3px 12px rgba(40, 75, 54, 0.18);
+  }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-btn {
+    background: rgba(255,255,255,.14); color: #fff; text-decoration: none;
+    padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  }
+  .module-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .tag-pill {
+    background: #fef3c7; color: #92400e; font-size: 11px; padding: 2px 9px;
+    border-radius: 999px; font-weight: 800;
+  }
+  .nav-right { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 8px 14px; border-radius: 12px; border: none; font-size: 13px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: inherit; transition: .15s;
+  }
+  .btn-ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+  .btn-primary { background: var(--sage); color: #fff; }
+  .btn-primary:hover { background: var(--sage-dark); }
+  .btn-secondary { background: #e8e1d1; color: var(--ink); }
+  .btn-hint { background: var(--honey-bg); color: #92400e; border: 1.5px solid #fcd34d; }
+
+  .control-bar {
+    background: rgba(255,255,255,.85); border-bottom: 1px solid var(--border);
+    padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    font-size: 13px;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select {
+    padding: 6px 10px; border-radius: 10px; border: 1.5px solid #cbd5c0;
+    background: #fff; font-size: 13px; font-weight: 700; color: var(--ink); font-family: inherit;
+  }
+  .student-pill {
+    background: var(--sage-light); color: var(--sage-dark); padding: 4px 12px;
+    border-radius: 999px; font-weight: 800; font-size: 12px;
+  }
+
+  .container { max-width: 900px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+  .status-strip {
+    background: #fff; border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    box-shadow: 0 4px 12px rgba(44,53,49,.05);
+  }
+  .stats-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+  .stat-chip {
+    background: var(--paper); border: 1.5px solid var(--border); padding: 6px 12px;
+    border-radius: 12px; font-size: 13px; font-weight: 800;
+  }
+  .arena-card {
+    background: #fffefb; border: 2.5px solid #dfd6c1; border-radius: 26px;
+    padding: 22px; box-shadow: 0 8px 24px rgba(63,110,82,.08);
+    position: relative;
+  }
+  .story-banner {
+    background: linear-gradient(135deg, #eef6ef, #fef9ec);
+    border: 2px dashed #9fc2ab; border-radius: 18px; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    margin-bottom: 18px;
+  }
+  .story-banner h2 { font-size: 18px; color: var(--sage-dark); }
+  .story-banner p { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+
+  .baskets-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px;
+  }
+  .animal-basket {
+    background: linear-gradient(180deg, #ffffff 0%, #f6f1e6 100%);
+    border: 2.5px solid #d5cab2; border-radius: 22px; padding: 16px;
+    text-align: center; cursor: pointer; transition: .18s; position: relative;
+  }
+  .animal-basket:hover { transform: translateY(-3px); border-color: var(--sage); }
+  .animal-basket.highlight-target { border-color: var(--honey); background: #fffbeb; box-shadow: 0 0 0 4px rgba(234,179,8,.25); }
+  .animal-basket.shake { animation: shake .35s; border-color: var(--danger); }
+  .animal-avatar { font-size: 46px; line-height: 1.1; margin-bottom: 6px; }
+  .animal-name { font-size: 16px; font-weight: 900; color: var(--sage-dark); }
+  .rule-badge {
+    display: inline-block; margin-top: 6px; padding: 5px 12px; border-radius: 999px;
+    background: var(--sage-light); color: var(--sage-dark); font-size: 13px; font-weight: 800;
+    border: 1px solid #b8d4c2;
+  }
+  .collected-mini {
+    margin-top: 10px; min-height: 28px; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; font-size: 20px;
+  }
+
+  .picnic-cloth {
+    background: repeating-linear-gradient(45deg, #fff5f5, #fff5f5 14px, #ffe4e6 14px, #ffe4e6 28px);
+    border: 2.5px solid #f5b7b1; border-radius: 22px; padding: 18px;
+  }
+  .cloth-title {
+    font-size: 14px; font-weight: 800; color: #9f1239; margin-bottom: 12px; text-align: center;
+    background: rgba(255,255,255,.88); display: inline-block; padding: 4px 14px; border-radius: 999px;
+  }
+  .food-tray {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 14px; min-height: 112px; align-items: center;
+  }
+  .food-card {
+    width: 110px; background: #fff; border: 2.5px solid #e5dec9; border-radius: 18px;
+    padding: 12px 8px; text-align: center; cursor: pointer; transition: .16s;
+    box-shadow: 0 4px 10px rgba(0,0,0,.06);
+  }
+  .food-card:hover { transform: translateY(-3px); border-color: var(--terra); }
+  .food-card.selected {
+    border-color: var(--sage); background: #ecfdf5; transform: scale(1.06);
+    box-shadow: 0 0 0 4px rgba(63,110,82,.22);
+  }
+  .food-icon { font-size: 40px; line-height: 1.1; }
+  .food-label { font-size: 13px; font-weight: 800; margin-top: 6px; color: var(--ink); }
+  .food-tags { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .feedback-strip {
+    margin-top: 16px; border-radius: 14px; padding: 12px 16px; font-size: 14px; font-weight: 800;
+    text-align: center; background: var(--sage-light); color: var(--sage-dark); border: 1.5px solid #b8d4c2;
+  }
+  .feedback-strip.err { background: var(--danger-bg); color: #991b1b; border-color: #fca5a5; }
+  .feedback-strip.hint { background: var(--honey-bg); color: #92400e; border-color: #fcd34d; }
+
+  .summary-card {
+    display: none; background: #fff; border: 2px solid var(--border); border-radius: 24px; padding: 24px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.07);
+  }
+  .summary-card.show { display: block; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
+  .metric-box { background: var(--paper); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+  .metric-box .val { font-size: 22px; font-weight: 900; color: var(--sage-dark); }
+  .metric-box .lbl { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .soap-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .soap-mode-switch { display: inline-flex; background: #e8e1d1; padding: 3px; border-radius: 10px; gap: 3px; }
+  .mode-tab-btn { border: none; background: transparent; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mode-tab-btn.active { background: var(--sage); color: #fff; }
+  .soap-box { background: #f4f8f5; border: 1.5px solid #c5dccb; border-radius: 14px; padding: 16px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin-bottom: 16px; }
+  .history-panel { background: var(--paper); border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .history-table-wrap { overflow-x: auto; }
+  .history-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .history-table th, .history-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; white-space: nowrap; }
+  .summary-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--sage-dark); color: #fff;
+    padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700;
+    transform: translateY(80px); opacity: 0; transition: .25s; z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  body.student-mode .control-group, body.student-mode .history-panel, body.student-mode .clinician-only { display: none !important; }
+</style>
+</head>
+<body>
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn" data-ot-home="1">← 返回訓練總覽</a>
+    <div class="module-title">🧺 森林動物分類野餐 <span class="tag-pill">K1–K3｜智力臨界 &amp; ASD</span></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost" id="studentModeBtn">🧒 學生模式</button>
+    <button class="btn btn-ghost" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost" id="btnReset">🔄 重新野餐</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+    <label style="font-weight:800;">分類難度：</label>
+    <select id="diffSelect">
+      <option value="easy">初階（2 隻動物｜單一顏色特徵）</option>
+      <option value="medium" selected>進階（3 隻動物｜食物類別與形狀）</option>
+      <option value="hard">挑戰（3 隻動物｜雙重屬性交集）</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <button class="btn btn-hint" id="btnHint">🌿 葉子精靈提示</button>
+  </div>
+</div>
+
+<main class="container">
+  <div class="status-strip" id="statusStrip">
+    <div style="font-weight:900;font-size:15px;color:var(--sage-dark);" id="roundText">第 1 / 6 關野餐</div>
+    <div class="stats-badges">
+      <div class="stat-chip">⏱️ 時間：<span id="liveTime">0.0s</span></div>
+      <div class="stat-chip">✅ 正確：<span id="liveOk">0</span></div>
+      <div class="stat-chip">⚠️ 誤分類：<span id="liveErr">0</span></div>
+    </div>
+  </div>
+
+  <div class="arena-card" id="arenaCard">
+    <div class="story-banner">
+      <div>
+        <h2 id="bannerTitle">🐻🐰 小動物們肚子餓了！請幫忙把食物放進正確的野餐籃</h2>
+        <p id="bannerDesc">先點選下方野餐布上的食物，再點一下對應的小動物野餐籃。</p>
+      </div>
+    </div>
+
+    <div class="baskets-grid" id="basketsGrid"></div>
+
+    <div class="picnic-cloth" style="text-align:center;">
+      <div class="cloth-title">🍎 待分類的野餐食物（點選食物後，再點上方動物籃子）</div>
+      <div class="food-tray" id="foodTray"></div>
+    </div>
+
+    <div class="feedback-strip" id="feedbackStrip">準備好了！請點選一個野餐食物吧！</div>
+  </div>
+
+  <div class="summary-card" id="summaryCard">
+    <div style="text-align:center;">
+      <div style="font-size:40px;">🎉</div>
+      <h2>森林野餐分類大成功！</h2>
+      <p style="color:var(--muted);font-size:14px;">具體概念分類、特徵辨識與自我修正能力報告</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box"><div class="val" id="sumAcc">100%</div><div class="lbl">首次分類正確率</div></div>
+      <div class="metric-box"><div class="val" id="sumTime">0.0s</div><div class="lbl">總完成時間</div></div>
+      <div class="metric-box"><div class="val" id="sumErr">0</div><div class="lbl">誤分類次數</div></div>
+      <div class="metric-box"><div class="val" id="sumHint">0</div><div class="lbl">精靈提示次數</div></div>
+    </div>
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span style="font-size:12px;font-weight:700;color:var(--muted);" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
+    <div class="soap-box" id="soapSummaryText"></div>
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3 style="font-size:14px;margin-bottom:10px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+      <div class="history-table-wrap"><table class="history-table" id="historyTable"></table></div>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除紀錄</button>
+      </div>
+    </div>
+    <div class="summary-actions">
+      <button class="btn btn-primary clinician-only" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-secondary" id="btnRetry">🔄 再玩一次</button>
+      <a href="index.html" class="btn btn-secondary" data-ot-home="1">← 返回訓練總覽</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+<script>
+(function () {
+  'use strict';
+  const MODULE_META = { id: 'cog-picnic-sort', name: '森林動物分類野餐', domain: '認知與分類' };
+  const BRIEF_MAX = 150;
+
+  const FOODS = [
+    { id: 'apple', icon: '🍎', name: '紅蘋果', color: '紅色', cat: '水果', shape: '圓形' },
+    { id: 'strawberry', icon: '🍓', name: '草莓', color: '紅色', cat: '水果', shape: '三角' },
+    { id: 'tomato', icon: '🍅', name: '番茄', color: '紅色', cat: '蔬菜', shape: '圓形' },
+    { id: 'banana', icon: '🍌', name: '香蕉', color: '黃色', cat: '水果', shape: '長條' },
+    { id: 'corn', icon: '🌽', name: '玉米', color: '黃色', cat: '蔬菜', shape: '長條' },
+    { id: 'lemon', icon: '🍋', name: '檸檬', color: '黃色', cat: '水果', shape: '圓形' },
+    { id: 'cheese', icon: '🧀', name: '起司', color: '黃色', cat: '點心', shape: '三角' },
+    { id: 'carrot', icon: '🥕', name: '紅蘿蔔', color: '橘色', cat: '蔬菜', shape: '長條' },
+    { id: 'orange', icon: '🍊', name: '橘子', color: '橘色', cat: '水果', shape: '圓形' },
+    { id: 'cookie', icon: '🍪', name: '曲奇餅', color: '棕色', cat: '點心', shape: '圓形' },
+    { id: 'cake', icon: '🍰', name: '草莓蛋糕', color: '紅色', cat: '點心', shape: '三角' },
+    { id: 'broccoli', icon: '🥦', name: '花椰菜', color: '綠色', cat: '蔬菜', shape: '圓形' }
+  ];
+
+  const ROUNDS_BY_DIFF = {
+    easy: [
+      { title: '小熊喜歡「紅色」的食物，兔子喜歡「黃色」的食物', baskets: [
+        { id: 'bear', icon: '🐻', name: '小熊', ruleLabel: '想要：紅色食物', match: f => f.color === '紅色' },
+        { id: 'rabbit', icon: '🐰', name: '小兔', ruleLabel: '想要：黃色食物', match: f => f.color === '黃色' }
+      ], items: ['apple', 'banana', 'strawberry', 'lemon'] },
+      { title: '圓滾滾的食物給小熊，長條形的食物給松鼠', baskets: [
+        { id: 'bear', icon: '🐻', name: '小熊', ruleLabel: '想要：圓圓的', match: f => f.shape === '圓形' },
+        { id: 'squirrel', icon: '🐿️', name: '松鼠', ruleLabel: '想要：長長的', match: f => f.shape === '長條' }
+      ], items: ['orange', 'carrot', 'tomato', 'corn'] },
+      { title: '把「紅色」和「橘色」食物分給不同朋友', baskets: [
+        { id: 'bear', icon: '🐻', name: '小熊', ruleLabel: '想要：紅色食物', match: f => f.color === '紅色' },
+        { id: 'fox', icon: '🦊', name: '小狐狸', ruleLabel: '想要：橘色食物', match: f => f.color === '橘色' }
+      ], items: ['apple', 'orange', 'tomato', 'carrot'] }
+    ],
+    medium: [
+      { title: '依「水果、蔬菜、點心」分類野餐籃', baskets: [
+        { id: 'bear', icon: '🐻', name: '小熊', ruleLabel: '水果類', match: f => f.cat === '水果' },
+        { id: 'rabbit', icon: '🐰', name: '小兔', ruleLabel: '蔬菜類', match: f => f.cat === '蔬菜' },
+        { id: 'squirrel', icon: '🐿️', name: '松鼠', ruleLabel: '點心類', match: f => f.cat === '點心' }
+      ], items: ['apple', 'broccoli', 'cookie', 'banana', 'carrot', 'cheese'] },
+      { title: '依「圓形、長條、三角形」分組野餐', baskets: [
+        { id: 'bear', icon: '🐻', name: '小熊', ruleLabel: '圓形食物', match: f => f.shape === '圓形' },
+        { id: 'rabbit', icon: '🐰', name: '小兔', ruleLabel: '長條食物', match: f => f.shape === '長條' },
+        { id: 'fox', icon: '🦊', name: '小狐狸', ruleLabel: '三角形食物', match: f => f.shape === '三角' }
+      ], items: ['orange', 'corn', 'cheese', 'strawberry', 'banana', 'tomato'] },
+      { title: '按顏色找到對應的小動物野餐籃', baskets: [
+        { id: 'bear', icon: '🐻', name: '小熊', ruleLabel: '紅色', match: f => f.color === '紅色' },
+        { id: 'rabbit', icon: '🐰', name: '小兔', ruleLabel: '黃色', match: f => f.color === '黃色' },
+        { id: 'fox', icon: '🦊', name: '小狐狸', ruleLabel: '綠色／橘色', match: f => f.color === '綠色' || f.color === '橘色' }
+      ], items: ['apple', 'lemon', 'broccoli', 'strawberry', 'cheese', 'carrot'] }
+    ],
+    hard: [
+      { title: '雙重條件挑戰：同時符合兩個特徵才可以放進去！', baskets: [
+        { id: 'bear', icon: '🐻', name: '小熊', ruleLabel: '紅色 ＋ 圓形', match: f => f.color === '紅色' && f.shape === '圓形' },
+        { id: 'rabbit', icon: '🐰', name: '小兔', ruleLabel: '黃色 ＋ 長條', match: f => f.color === '黃色' && f.shape === '長條' },
+        { id: 'squirrel', icon: '🐿️', name: '松鼠', ruleLabel: '其他（不符合前兩項）', match: f => !(f.color === '紅色' && f.shape === '圓形') && !(f.color === '黃色' && f.shape === '長條') }
+      ], items: ['apple', 'banana', 'strawberry', 'tomato', 'corn', 'cheese'] },
+      { title: '雙重條件挑戰：類別 ＋ 顏色交集', baskets: [
+        { id: 'bear', icon: '🐻', name: '小熊', ruleLabel: '紅色 ＋ 水果', match: f => f.color === '紅色' && f.cat === '水果' },
+        { id: 'rabbit', icon: '🐰', name: '小兔', ruleLabel: '黃色 ＋ 蔬菜', match: f => f.color === '黃色' && f.cat === '蔬菜' },
+        { id: 'fox', icon: '🦊', name: '小狐狸', ruleLabel: '其他食物', match: f => !(f.color === '紅色' && f.cat === '水果') && !(f.color === '黃色' && f.cat === '蔬菜') }
+      ], items: ['apple', 'tomato', 'corn', 'lemon', 'cake', 'strawberry'] }
+    ]
+  };
+
+  let diff = 'medium', student = '', soundOn = true;
+  let roundIdx = 0, rounds = [], remainingItems = [], selectedFoodId = null;
+  let okCount = 0, errCount = 0, hintCount = 0, totalItems = 0, startTime = 0, timerIv = null;
+  let soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+  const $ = id => document.getElementById(id);
+  function showToast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+  function beep(f, d) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (_) {}
+  }
+
+  function startSession() {
+    diff = $('diffSelect').value;
+    rounds = ROUNDS_BY_DIFF[diff] || ROUNDS_BY_DIFF.medium;
+    roundIdx = 0; okCount = 0; errCount = 0; hintCount = 0;
+    totalItems = rounds.reduce((s, r) => s + r.items.length, 0);
+    startTime = performance.now();
+    clearInterval(timerIv);
+    timerIv = setInterval(() => {
+      $('liveTime').textContent = ((performance.now() - startTime) / 1000).toFixed(1) + 's';
+    }, 200);
+    $('summaryCard').classList.remove('show');
+    $('arenaCard').style.display = 'block';
+    $('statusStrip').style.display = 'flex';
+    loadRound();
+  }
+
+  function loadRound() {
+    const r = rounds[roundIdx];
+    selectedFoodId = null;
+    remainingItems = r.items.map(id => Object.assign({}, FOODS.find(x => x.id === id)));
+    $('roundText').textContent = `第 ${roundIdx + 1} / ${rounds.length} 關野餐`;
+    $('bannerTitle').textContent = '🧺 ' + r.title;
+    $('liveOk').textContent = okCount;
+    $('liveErr').textContent = errCount;
+    renderBaskets(r);
+    renderFoods();
+    $('feedbackStrip').className = 'feedback-strip';
+    $('feedbackStrip').textContent = '請點選下方食物，再點上方對應的動物野餐籃！';
+  }
+
+  function renderBaskets(r) {
+    $('basketsGrid').innerHTML = r.baskets.map(b => `
+      <div class="animal-basket" data-bid="${b.id}">
+        <div class="animal-avatar">${b.icon}</div>
+        <div class="animal-name">${b.name}</div>
+        <div class="rule-badge">${b.ruleLabel}</div>
+        <div class="collected-mini" id="col-${b.id}"></div>
+      </div>
+    `).join('');
+    document.querySelectorAll('.animal-basket').forEach(el => {
+      el.addEventListener('click', () => onBasketTap(el.getAttribute('data-bid'), el));
+    });
+  }
+
+  function renderFoods() {
+    const tray = $('foodTray');
+    tray.innerHTML = remainingItems.map(f => `
+      <div class="food-card ${selectedFoodId === f.id ? 'selected' : ''}" data-fid="${f.id}">
+        <div class="food-icon">${f.icon}</div>
+        <div class="food-label">${f.name}</div>
+        <div class="food-tags">${diff === 'hard' ? `${f.color}・${f.shape}` : f.color}</div>
+      </div>
+    `).join('');
+    tray.querySelectorAll('.food-card').forEach(el => {
+      el.addEventListener('click', () => {
+        selectedFoodId = el.getAttribute('data-fid');
+        beep(520, 0.06);
+        renderFoods();
+        const f = remainingItems.find(x => x.id === selectedFoodId);
+        $('feedbackStrip').className = 'feedback-strip';
+        $('feedbackStrip').textContent = `已拿取「${f.name}」，請點擊要送給哪隻小動物！`;
+      });
+    });
+  }
+
+  function onBasketTap(bid, basketEl) {
+    if (!selectedFoodId) { showToast('請先點選下方的一個食物喔！'); return; }
+    const r = rounds[roundIdx];
+    const basket = r.baskets.find(b => b.id === bid);
+    const food = remainingItems.find(f => f.id === selectedFoodId);
+    if (!basket || !food) return;
+
+    document.querySelectorAll('.animal-basket').forEach(x => x.classList.remove('highlight-target'));
+    if (basket.match(food)) {
+      okCount++;
+      beep(740, 0.1);
+      $('col-' + bid).insertAdjacentHTML('beforeend', `<span>${food.icon}</span>`);
+      remainingItems = remainingItems.filter(f => f.id !== food.id);
+      selectedFoodId = null;
+      $('liveOk').textContent = okCount;
+      $('feedbackStrip').className = 'feedback-strip';
+      $('feedbackStrip').textContent = `✅ 答對了！「${food.name}」放進${basket.name}的野餐籃！`;
+      renderFoods();
+      if (remainingItems.length === 0) {
+        setTimeout(() => {
+          if (roundIdx < rounds.length - 1) { roundIdx++; loadRound(); }
+          else finishGame();
+        }, 700);
+      }
+    } else {
+      errCount++;
+      beep(210, 0.14);
+      $('liveErr').textContent = errCount;
+      basketEl.classList.add('shake');
+      setTimeout(() => basketEl.classList.remove('shake'), 380);
+      $('feedbackStrip').className = 'feedback-strip err';
+      $('feedbackStrip').textContent = `🌿 再看看喔！「${food.name}」（${food.color}、${food.shape}、${food.cat}）好像不是${basket.name}想要的！`;
+    }
+  }
+
+  function triggerHint() {
+    if (!remainingItems.length) return;
+    hintCount++;
+    const targetFood = selectedFoodId ? remainingItems.find(f => f.id === selectedFoodId) : remainingItems[0];
+    selectedFoodId = targetFood.id;
+    renderFoods();
+    const r = rounds[roundIdx];
+    const correctBasket = r.baskets.find(b => b.match(targetFood));
+    document.querySelectorAll('.animal-basket').forEach(x => x.classList.remove('highlight-target'));
+    if (correctBasket) {
+      const el = document.querySelector(`.animal-basket[data-bid="${correctBasket.id}"]`);
+      if (el) el.classList.add('highlight-target');
+      $('feedbackStrip').className = 'feedback-strip hint';
+      $('feedbackStrip').textContent = `🌿 葉子精靈提示：「${targetFood.name}」符合「${correctBasket.ruleLabel}」，可以放進發光的籃子喔！`;
+    }
+  }
+
+  function finishGame() {
+    clearInterval(timerIv);
+    const timeSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+    const acc = Math.max(0, Math.round((totalItems / (totalItems + errCount)) * 100));
+    $('sumAcc').textContent = acc + '%';
+    $('sumTime').textContent = timeSec + 's';
+    $('sumErr').textContent = errCount;
+    $('sumHint').textContent = hintCount;
+
+    lastCtx = { student, diff, acc, timeSec, errCount, hintCount, totalItems };
+    if (window.OT) {
+      window.OT.saveRecord(MODULE_META, {
+        ts: Date.now(), student, diff, accuracy: acc, errs: errCount, hintCount, timeSec,
+        metricScore: acc, metricLabel: '分類' + acc + '%',
+        detailText: `難度:${diff}｜首次正確率${acc}%｜誤分類${errCount}次｜提示${hintCount}次｜耗時${timeSec}s`
+      });
+    }
+    renderSoap();
+    renderHistory();
+    $('arenaCard').style.display = 'none';
+    $('statusStrip').style.display = 'none';
+    $('summaryCard').classList.add('show');
+  }
+
+  function renderSoap() {
+    if (!lastCtx) return;
+    const hist = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    const n = hist.length;
+    $('btnSoapBrief').classList.toggle('active', soapFormat === 'brief');
+    $('btnSoapDetail').classList.toggle('active', soapFormat === 'detail');
+    let text = '';
+    if (soapFormat === 'brief') {
+      const s = lastCtx.student ? `(${lastCtx.student})` : '';
+      text = `【OT野餐分類】${s}${lastCtx.diff}｜準${lastCtx.acc}%、誤${lastCtx.errCount}、提示${lastCtx.hintCount}。累計${n}次；${lastCtx.acc >= 85 ? '可升階雙重屬性分類' : '持續具體特徵提示練習'}。`;
+      if (text.length > BRIEF_MAX) text = text.slice(0, BRIEF_MAX - 1) + '。';
+      $('soapCharMeta').textContent = `字數：${text.length} / ${BRIEF_MAX} 字`;
+    } else {
+      const today = new Date().toISOString().split('T')[0];
+      text = [
+        '【OT 臨床訓練紀錄：森林動物分類野餐（具體概念與屬性分類）】',
+        `日期：${today}${lastCtx.student ? ' ｜ 個案：' + lastCtx.student : ''}`,
+        `表現數據：完成 ${lastCtx.totalItems} 項分類，首次正確率 ${lastCtx.acc}%，誤分類 ${lastCtx.errCount} 次，精靈提示 ${lastCtx.hintCount} 次，總時間 ${lastCtx.timeSec} 秒。`,
+        `臨床觀察：${lastCtx.acc >= 85 ? '個案能穩定辨識顏色、類別或雙重屬性線索完成分類，具良好概念類化能力。' : '個案在切換屬性條件時較易混淆，建議先以單一視覺特徵配合口語提示建立分類基線。'}`,
+        `累計紀錄：本裝置共 ${n} 筆縱向紀錄。`
+      ].join('\n');
+      $('soapCharMeta').textContent = `字數：${text.length} 字（詳細版）`;
+    }
+    $('soapSummaryText').textContent = text;
+  }
+
+  window.switchSoapFormat = fmt => { soapFormat = fmt; renderSoap(); };
+
+  function renderHistory() {
+    const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    if (!arr.length) { $('historyPanel').style.display = 'none'; return; }
+    $('historyPanel').style.display = 'block';
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(Number(h.ts) || Date.now());
+      const ds = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      return `<tr><td>${ds}${i===0?' <b>(本次)</b>':''}</td><td>${h.diff||'—'}</td><td>${h.metricScore ?? h.accuracy ?? '—'}%</td><td>${h.errs ?? 0}</td><td>${h.timeSec ?? '—'}s</td></tr>`;
+    }).join('');
+    $('historyTable').innerHTML = '<thead><tr><th>時間</th><th>難度</th><th>正確率</th><th>誤分類</th><th>時間</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function init() {
+    if (window.OT) {
+      window.OT.bindHomeLinks();
+      const c = window.OT.context();
+      student = c.student;
+      if (student) $('studentBadge').textContent = '個案：' + student;
+      if (c.diff) $('diffSelect').value = c.diff;
+      document.body.classList.toggle('student-mode', c.ui === 'student');
+      $('studentModeBtn').textContent = c.ui === 'student' ? '🩺 治療師模式' : '🧒 學生模式';
+    }
+    $('studentModeBtn').addEventListener('click', () => {
+      const isS = !document.body.classList.contains('student-mode');
+      document.body.classList.toggle('student-mode', isS);
+      try { localStorage.setItem('ot-ui-mode-v1', isS ? 'student' : 'clinician'); } catch (e) {}
+      $('studentModeBtn').textContent = isS ? '🩺 治療師模式' : '🧒 學生模式';
+    });
+    $('soundToggleBtn').addEventListener('click', () => { soundOn = !soundOn; $('soundToggleBtn').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; });
+    $('diffSelect').addEventListener('change', startSession);
+    $('btnReset').addEventListener('click', startSession);
+    $('btnRetry').addEventListener('click', startSession);
+    $('btnHint').addEventListener('click', triggerHint);
+    $('btnCopySoap').addEventListener('click', () => navigator.clipboard?.writeText($('soapSummaryText').textContent).then(() => showToast('已複製 SOAP 紀錄')));
+    $('btnClearHistory').addEventListener('click', () => { window.OT?.clearRecords(MODULE_META.id); renderHistory(); showToast('已清除紀錄'); });
+    startSession();
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
