@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>偵探線索推理牆｜OT 歸納推理與工作記憶整合</title>
+<style>
+  :root {
+    --noir: #18181b; --cork: #d4b483; --cork-dark: #a68554; --paper: #fafaf9;
+    --crimson: #dc2626; --ink: #18181b; --muted: #52525b; --border: #d4d4d8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: #27272a; color: #f4f4f5; min-height: 100dvh; padding-bottom: 40px;
+  }
+  .navbar {
+    background: #09090b; border-bottom: 2px solid var(--crimson); padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-btn { background: rgba(255,255,255,.12); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+  .module-title { font-size: 17px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .tag-pill { background: var(--crimson); color: #fff; font-size: 11px; padding: 2px 9px; border-radius: 4px; font-weight: 800; }
+  .nav-right { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: 8px; border: none; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+  .btn-ghost { background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.22); }
+  .btn-crimson { background: var(--crimson); color: #fff; }
+  .btn-secondary { background: #3f3f46; color: #fff; }
+
+  .control-bar {
+    background: #18181b; border-bottom: 1px solid #3f3f46; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select { padding: 6px 10px; border-radius: 6px; border: 1px solid #52525b; background: #27272a; color: #fff; font-size: 13px; font-weight: 700; font-family: inherit; }
+  .student-pill { background: #3f3f46; color: #fde68a; padding: 4px 10px; border-radius: 4px; font-weight: 800; font-size: 12px; }
+
+  .container { max-width: 940px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+  .hud-strip {
+    background: #18181b; border: 1px solid #3f3f46; border-radius: 10px; padding: 12px 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .corkboard {
+    background: repeating-radial-gradient(circle at 20% 20%, #d4b483, #caa672 18px);
+    border: 8px solid #523a28; border-radius: 14px; padding: 22px; color: var(--ink);
+    box-shadow: inset 0 0 30px rgba(0,0,0,.25), 0 12px 30px rgba(0,0,0,.4);
+  }
+  .clues-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px;
+  }
+  .clue-note {
+    background: #fef9c3; border: 1px solid #eab308; padding: 12px 14px; border-radius: 4px;
+    box-shadow: 2px 4px 8px rgba(0,0,0,.2); font-size: 13.5px; font-weight: 800; line-height: 1.5;
+    position: relative;
+  }
+  .clue-note::before {
+    content: '📌'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 16px;
+  }
+  .suspects-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px;
+  }
+  .suspect-card {
+    background: #fff; border: 2px solid #d4d4d8; border-radius: 6px; padding: 14px;
+    text-align: center; box-shadow: 3px 5px 10px rgba(0,0,0,.22); position: relative; transition: .15s;
+  }
+  .suspect-card.crossed { opacity: 0.45; filter: grayscale(1); }
+  .suspect-card.crossed::after {
+    content: '✕ 已排除'; position: absolute; top: 8px; right: 8px;
+    background: var(--crimson); color: #fff; font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 4px;
+  }
+  .suspect-avatar { font-size: 42px; margin-bottom: 4px; }
+  .suspect-name { font-size: 16px; font-weight: 900; }
+  .suspect-traits { font-size: 12.5px; color: var(--muted); margin: 6px 0 12px; line-height: 1.5; }
+  .suspect-btns { display: flex; flex-direction: column; gap: 6px; }
+
+  .feedback-strip {
+    margin-top: 16px; border-radius: 8px; padding: 11px 14px; font-size: 14px; font-weight: 800;
+    text-align: center; background: #18181b; color: #fef9c3;
+  }
+  .summary-card { display: none; background: #18181b; border: 1px solid #3f3f46; border-radius: 14px; padding: 24px; }
+  .summary-card.show { display: block; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
+  .metric-box { background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 14px; text-align: center; }
+  .metric-box .val { font-size: 22px; font-weight: 900; color: #fde68a; }
+  .metric-box .lbl { font-size: 12px; color: #a1a1aa; font-weight: 700; margin-top: 4px; }
+  .soap-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .soap-mode-switch { display: inline-flex; background: #27272a; padding: 3px; border-radius: 8px; gap: 3px; }
+  .mode-tab-btn { border: none; background: transparent; color: #a1a1aa; padding: 5px 11px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mode-tab-btn.active { background: var(--crimson); color: #fff; }
+  .soap-box { background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 16px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin-bottom: 16px; }
+  .history-panel { background: #27272a; border: 1px solid #3f3f46; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .history-table-wrap { overflow-x: auto; }
+  .history-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .history-table th, .history-table td { padding: 8px; border-bottom: 1px solid #3f3f46; text-align: center; white-space: nowrap; }
+  .summary-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--crimson); color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 13px; font-weight: 800; transform: translateY(80px); opacity: 0; transition: .25s; z-index: 999; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  body.student-mode .control-group, body.student-mode .history-panel, body.student-mode .clinician-only { display: none !important; }
+</style>
+</head>
+<body>
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn" data-ot-home="1">← 返回訓練總覽</a>
+    <div class="module-title">🕵️ 偵探線索推理牆 <span class="tag-pill">P4–中學｜高階邏輯與工作記憶</span></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost" id="studentModeBtn">🧒 學生模式</button>
+    <button class="btn btn-ghost" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost" id="btnReset">🔄 重啟案件</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+    <label style="font-weight:800;">案件難度：</label>
+    <select id="diffSelect">
+      <option value="easy">初階（3 名嫌疑人｜2 條線索）</option>
+      <option value="medium" selected>進階（4 名嫌疑人｜3 條線索）</option>
+      <option value="hard">挑戰（4 名嫌疑人｜4 條交叉否定線索）</option>
+    </select>
+  </div>
+</div>
+
+<main class="container">
+  <div class="hud-strip" id="statusStrip">
+    <div style="font-weight:900;color:#fde68a;" id="caseText">📁 案件 1 / 4</div>
+    <div style="display:flex;gap:14px;font-size:13px;font-weight:800;">
+      <span>⏱️ <span id="liveTime">0.0s</span></span>
+      <span>✅ 破案：<span id="liveOk">0</span></span>
+      <span>⚠️ 誤指：<span id="liveErr">0</span></span>
+    </div>
+  </div>
+
+  <div class="corkboard" id="arenaCard">
+    <h3 style="margin-bottom:14px;font-size:16px;">📌 證人線索卡（先用「排除」劃掉不可能的人，再指認真正犯人！）</h3>
+    <div class="clues-row" id="cluesRow"></div>
+    <div class="suspects-grid" id="suspectsGrid"></div>
+    <div class="feedback-strip" id="feedbackStrip">逐條比對黃色線索卡與嫌疑人特徵，找出唯一符合所有線索的人！</div>
+  </div>
+
+  <div class="summary-card" id="summaryCard">
+    <div style="text-align:center;">
+      <div style="font-size:40px;">🔦</div>
+      <h2>偵探推理結案報告</h2>
+      <p style="color:#a1a1aa;font-size:14px;">消去法歸納推理、工作記憶整合與抑制衝動猜測評估</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box"><div class="val" id="sumAcc">100%</div><div class="lbl">一次破案正確率</div></div>
+      <div class="metric-box"><div class="val" id="sumTime">0.0s</div><div class="lbl">總推理時間</div></div>
+      <div class="metric-box"><div class="val" id="sumErr">0</div><div class="lbl">誤指嫌疑人次數</div></div>
+    </div>
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span style="font-size:12px;font-weight:700;color:#a1a1aa;" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
+    <div class="soap-box" id="soapSummaryText"></div>
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3 style="font-size:14px;margin-bottom:10px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+      <div class="history-table-wrap"><table class="history-table" id="historyTable"></table></div>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除紀錄</button>
+      </div>
+    </div>
+    <div class="summary-actions">
+      <button class="btn btn-crimson clinician-only" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-secondary" id="btnRetry">🔄 再破一批案件</button>
+      <a href="index.html" class="btn btn-secondary" data-ot-home="1">← 返回訓練總覽</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+<script>
+(function () {
+  'use strict';
+  const MODULE_META = { id: 'ef-detective-wall', name: '偵探線索推理牆', domain: '執行功能與推理' };
+  const BRIEF_MAX = 150;
+
+  const CASES = [
+    {
+      clues: ['1. 犯人沒有戴眼鏡。', '2. 犯人拿著雨傘。', '3. 犯人沒有戴紅帽子。'],
+      suspects: [
+        { id: 'A', av: '🧑‍🦱', name: '阿明', traits: '紅帽｜戴眼鏡｜拿雨傘', culprit: false },
+        { id: 'B', av: '👩‍🦰', name: '小美', traits: '藍帽｜沒眼鏡｜拿雨傘', culprit: true },
+        { id: 'C', av: '🧔', name: '大偉', traits: '藍帽｜沒眼鏡｜拿公事包', culprit: false },
+        { id: 'D', av: '👱', name: '凱文', traits: '紅帽｜沒眼鏡｜拿雨傘', culprit: false }
+      ]
+    },
+    {
+      clues: ['1. 犯人坐在 2 號或 3 號座位。', '2. 犯人穿著黃色外套。', '3. 2 號座位的人戴著耳機，但犯人沒有戴耳機。'],
+      suspects: [
+        { id: 'A', av: '🧑', name: '1號・志豪', traits: '黃外套｜沒耳機', culprit: false },
+        { id: 'B', av: '👩', name: '2號・雅婷', traits: '黃外套｜戴耳機', culprit: false },
+        { id: 'C', av: '🧑‍🎓', name: '3號・子軒', traits: '黃外套｜沒耳機', culprit: true },
+        { id: 'D', av: '👨', name: '4號・家俊', traits: '黑外套｜沒耳機', culprit: false }
+      ]
+    },
+    {
+      clues: ['1. 犯人不是喝咖啡的人。', '2. 犯人戴著手錶。', '3. 拿鑰匙的人一定沒戴手錶，所以犯人沒拿鑰匙。', '4. 犯人帶著黑色背包。'],
+      suspects: [
+        { id: 'A', av: '👩', name: '思琪', traits: '喝茶｜戴手錶｜黑背包', culprit: true },
+        { id: 'B', av: '🧑', name: '浩然', traits: '喝咖啡｜戴手錶｜黑背包', culprit: false },
+        { id: 'C', av: '👨', name: '冠宇', traits: '喝茶｜沒手錶｜拿鑰匙', culprit: false },
+        { id: 'D', av: '👩‍💼', name: '佩珊', traits: '喝茶｜戴手錶｜紅背包', culprit: false }
+      ]
+    },
+    {
+      clues: ['1. 犯人喜歡貓咪。', '2. 犯人不會騎單車。', '3. 犯人住在雙數樓層（2樓或4樓）。'],
+      suspects: [
+        { id: 'A', av: '🧑‍🎨', name: '樂天', traits: '喜歡貓｜會騎單車｜2樓', culprit: false },
+        { id: 'B', av: '👩‍🔬', name: '心怡', traits: '喜歡狗｜不會單車｜4樓', culprit: false },
+        { id: 'C', av: '🧑‍🚀', name: '柏翰', traits: '喜歡貓｜不會單車｜3樓', culprit: false },
+        { id: 'D', av: '👩‍🍳', name: '詠晴', traits: '喜歡貓｜不會單車｜4樓', culprit: true }
+      ]
+    }
+  ];
+
+  let diff = 'medium', student = '', soundOn = true;
+  let cases = [], cIdx = 0, okCount = 0, errCount = 0, crossed = new Set();
+  let startTime = 0, timerIv = null, soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+  const $ = id => document.getElementById(id);
+  function showToast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+  function beep(f, d) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (_) {}
+  }
+
+  function startSession() {
+    diff = $('diffSelect').value;
+    cases = CASES.slice().sort(() => Math.random() - 0.5);
+    cIdx = 0; okCount = 0; errCount = 0;
+    startTime = performance.now();
+    clearInterval(timerIv);
+    timerIv = setInterval(() => {
+      $('liveTime').textContent = ((performance.now() - startTime) / 1000).toFixed(1) + 's';
+    }, 200);
+    $('summaryCard').classList.remove('show');
+    $('arenaCard').style.display = 'block';
+    $('statusStrip').style.display = 'flex';
+    loadCase();
+  }
+
+  function loadCase() {
+    const cs = cases[cIdx];
+    crossed = new Set();
+    $('caseText').textContent = `📁 案件 ${cIdx + 1} / ${cases.length}`;
+    $('liveOk').textContent = okCount;
+    $('liveErr').textContent = errCount;
+
+    const clueLimit = diff === 'easy' ? 2 : cs.clues.length;
+    $('cluesRow').innerHTML = cs.clues.slice(0, clueLimit).map(c => `<div class="clue-note">${c}</div>`).join('');
+
+    let susp = cs.suspects.slice();
+    if (diff === 'easy') {
+      const culprit = susp.find(s => s.culprit);
+      const others = susp.filter(s => !s.culprit).slice(0, 2);
+      susp = [culprit, ...others].sort(() => Math.random() - 0.5);
+    }
+
+    $('suspectsGrid').innerHTML = susp.map(s => `
+      <div class="suspect-card" id="susp-${s.id}">
+        <div class="suspect-avatar">${s.av}</div>
+        <div class="suspect-name">${s.name}</div>
+        <div class="suspect-traits">${s.traits}</div>
+        <div class="suspect-btns">
+          <button type="button" class="btn btn-secondary" data-act="cross" data-id="${s.id}">✂️ 排除／取消</button>
+          <button type="button" class="btn btn-crimson" data-act="accuse" data-id="${s.id}">🔍 指認犯人</button>
+        </div>
+      </div>
+    `).join('');
+
+    $('suspectsGrid').querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const act = btn.getAttribute('data-act'), sid = btn.getAttribute('data-id');
+        if (act === 'cross') {
+          if (crossed.has(sid)) crossed.delete(sid); else crossed.add(sid);
+          $('susp-' + sid).classList.toggle('crossed', crossed.has(sid));
+          beep(420, 0.05);
+        } else {
+          const target = susp.find(x => x.id === sid);
+          if (target && target.culprit) {
+            okCount++;
+            beep(800, 0.12);
+            $('liveOk').textContent = okCount;
+            $('feedbackStrip').textContent = `🎯 破案成功！「${target.name}」完全符合所有線索！`;
+            setTimeout(() => {
+              if (cIdx < cases.length - 1) { cIdx++; loadCase(); }
+              else finishGame();
+            }, 850);
+          } else {
+            errCount++;
+            beep(200, 0.14);
+            $('liveErr').textContent = errCount;
+            $('feedbackStrip').textContent = `❌ 「${target.name}」與某條線索矛盾喔，建議先用「排除」按鈕逐一篩選！`;
+          }
+        }
+      });
+    });
+    $('feedbackStrip').textContent = '逐條比對黃色線索卡與嫌疑人特徵，找出唯一符合所有線索的人！';
+  }
+
+  function finishGame() {
+    clearInterval(timerIv);
+    const timeSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+    const acc = Math.max(0, Math.round((cases.length / (cases.length + errCount)) * 100));
+    $('sumAcc').textContent = acc + '%';
+    $('sumTime').textContent = timeSec + 's';
+    $('sumErr').textContent = errCount;
+
+    lastCtx = { student, diff, acc, timeSec, errCount, total: cases.length };
+    if (window.OT) {
+      window.OT.saveRecord(MODULE_META, {
+        ts: Date.now(), student, diff, accuracy: acc, errs: errCount, timeSec,
+        metricScore: acc, metricLabel: '推理' + acc + '%',
+        detailText: `難度:${diff}｜破案率${acc}%｜誤指${errCount}次｜耗時${timeSec}s`
+      });
+    }
+    renderSoap();
+    renderHistory();
+    $('arenaCard').style.display = 'none';
+    $('statusStrip').style.display = 'none';
+    $('summaryCard').classList.add('show');
+  }
+
+  function renderSoap() {
+    if (!lastCtx) return;
+    const hist = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    const n = hist.length;
+    $('btnSoapBrief').classList.toggle('active', soapFormat === 'brief');
+    $('btnSoapDetail').classList.toggle('active', soapFormat === 'detail');
+    let text = '';
+    if (soapFormat === 'brief') {
+      const s = lastCtx.student ? `(${lastCtx.student})` : '';
+      text = `【OT偵探推理】${s}${lastCtx.diff}｜準${lastCtx.acc}%、誤指${lastCtx.errCount}、${lastCtx.timeSec}s。累計${n}次；${lastCtx.acc >= 85 ? '邏輯消去法運用穩定' : '引導逐條劃掉排除'}。`;
+      if (text.length > BRIEF_MAX) text = text.slice(0, BRIEF_MAX - 1) + '。';
+      $('soapCharMeta').textContent = `字數：${text.length} / ${BRIEF_MAX} 字`;
+    } else {
+      const today = new Date().toISOString().split('T')[0];
+      text = [
+        '【OT 臨床訓練紀錄：偵探線索推理牆（邏輯歸納與工作記憶整合）】',
+        `日期：${today}${lastCtx.student ? ' ｜ 個案：' + lastCtx.student : ''}`,
+        `表現數據：完成 ${lastCtx.total} 宗推理案件，一次破案率 ${lastCtx.acc}%，誤指 ${lastCtx.errCount} 次，總時間 ${lastCtx.timeSec} 秒。`,
+        `臨床觀察：${lastCtx.acc >= 85 ? '個案能系統化運用多條線索進行消去法推理，跨資訊整合表現良好。' : '個案在多條件交叉否定線索下易漏看條件，建議養成每讀一條線索即點擊「排除」的視覺外部化策略。'}`,
+        `累計紀錄：本裝置共 ${n} 筆縱向紀錄。`
+      ].join('\n');
+      $('soapCharMeta').textContent = `字數：${text.length} 字（詳細版）`;
+    }
+    $('soapSummaryText').textContent = text;
+  }
+
+  window.switchSoapFormat = fmt => { soapFormat = fmt; renderSoap(); };
+
+  function renderHistory() {
+    const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    if (!arr.length) { $('historyPanel').style.display = 'none'; return; }
+    $('historyPanel').style.display = 'block';
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(Number(h.ts) || Date.now());
+      const ds = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      return `<tr><td>${ds}${i===0?' <b>(本次)</b>':''}</td><td>${h.diff||'—'}</td><td>${h.metricScore ?? h.accuracy ?? '—'}%</td><td>${h.errs ?? 0}</td><td>${h.timeSec ?? '—'}s</td></tr>`;
+    }).join('');
+    $('historyTable').innerHTML = '<thead><tr><th>時間</th><th>難度</th><th>破案率</th><th>誤指</th><th>時間</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function init() {
+    if (window.OT) {
+      window.OT.bindHomeLinks();
+      const c = window.OT.context();
+      student = c.student;
+      if (student) $('studentBadge').textContent = '個案：' + student;
+      if (c.diff) $('diffSelect').value = c.diff;
+      document.body.classList.toggle('student-mode', c.ui === 'student');
+      $('studentModeBtn').textContent = c.ui === 'student' ? '🩺 治療師模式' : '🧒 學生模式';
+    }
+    $('studentModeBtn').addEventListener('click', () => {
+      const isS = !document.body.classList.contains('student-mode');
+      document.body.classList.toggle('student-mode', isS);
+      try { localStorage.setItem('ot-ui-mode-v1', isS ? 'student' : 'clinician'); } catch (e) {}
+      $('studentModeBtn').textContent = isS ? '🩺 治療師模式' : '🧒 學生模式';
+    });
+    $('soundToggleBtn').addEventListener('click', () => { soundOn = !soundOn; $('soundToggleBtn').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; });
+    $('diffSelect').addEventListener('change', startSession);
+    $('btnReset').addEventListener('click', startSession);
+    $('btnRetry').addEventListener('click', startSession);
+    $('btnCopySoap').addEventListener('click', () => navigator.clipboard?.writeText($('soapSummaryText').textContent).then(() => showToast('已複製 SOAP 紀錄')));
+    $('btnClearHistory').addEventListener('click', () => { window.OT?.clearRecords(MODULE_META.id); renderHistory(); showToast('已清除紀錄'); });
+    startSession();
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
