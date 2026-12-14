@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>企鵝平衡島：AI 視覺單腳穩定訓練｜OT 臨床介入平台</title>
+  <style>
+    :root {
+      --bg-top: #082032;
+      --bg-bot: #113a5d;
+      --ice-card: rgba(255, 255, 255, 0.94);
+      --ice-soft: #e6f4fa;
+      --ice-border: #bae6fd;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --gold: #f59e0b;
+      --ok: #10b981;
+      --warn: #ef4444;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 10px 16px;
+      background: rgba(8, 32, 50, 0.92);
+      border-bottom: 1px solid rgba(186, 230, 253, 0.2);
+      color: #f8fafc;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .btn-nav {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.12); color: #fff; text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
+      padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn-nav:hover { background: rgba(255,255,255,0.2); }
+    .title-text { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      background: rgba(255,255,255,0.12); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.25); border-radius: 999px;
+      padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .pill-btn.active { background: var(--gold); color: #1e293b; border-color: var(--gold); }
+
+    body.student-mode .clinician-only { display: none !important; }
+
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--ice-card);
+      border: 2px solid var(--ice-border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.25);
+      margin-bottom: 14px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .subtitle { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 14px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .grid-3 { grid-template-columns: 1fr; } }
+
+    .diff-btn {
+      border: 2px solid #cbd5e1; border-radius: 14px; background: #fff;
+      padding: 12px; text-align: left; cursor: pointer; transition: 0.15s;
+    }
+    .diff-btn.active { border-color: var(--accent); background: #f0f9ff; box-shadow: 0 4px 12px rgba(2,132,199,0.18); }
+    .diff-btn .d-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .diff-btn .d-desc { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.4; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff;
+      border: none; border-radius: 14px; padding: 12px 22px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(2,132,199,0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: #e2e8f0; color: #0f172a; border: none; border-radius: 12px;
+      padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .btn-ai {
+      background: linear-gradient(135deg, #7c3aed, #4f46e5); color: #fff;
+      border: none; border-radius: 12px; padding: 10px 16px;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+
+    .stage-layout {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; align-items: start;
+    }
+    @media (max-width: 860px) { .stage-layout { grid-template-columns: 1fr; } }
+
+    .cam-box {
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      background: #07131f; border-radius: 18px; overflow: hidden;
+      border: 3px solid #38bdf8;
+    }
+    .cam-box video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; transform: scaleX(-1);
+    }
+    .cam-box.rear video { transform: none; }
+    .cam-box.privacy video { opacity: 0.04; }
+    .cam-box canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none;
+    }
+    .cam-hud-top {
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      pointer-events: none; z-index: 5;
+    }
+    .hud-chip {
+      background: rgba(15, 23, 42, 0.78); color: #f8fafc;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .hud-chip.ok { background: rgba(16, 185, 129, 0.88); }
+    .hud-chip.warn { background: rgba(239, 68, 68, 0.88); }
+
+    .penguin-panel {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 55%, #0284c7 100%);
+      border-radius: 18px; padding: 16px; text-align: center;
+      border: 2px solid #7dd3fc; position: relative; overflow: hidden;
+    }
+    .penguin-stage { height: 150px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .ice-floe {
+      width: 170px; height: 28px; background: #fff; border-radius: 50%;
+      box-shadow: 0 8px 0 #7dd3fc; position: absolute; bottom: 8px;
+      transition: transform 0.12s ease-out;
+    }
+    .penguin-svg {
+      width: 108px; height: 108px; position: relative; z-index: 2;
+      transition: transform 0.12s ease-out; transform-origin: 50% 88%;
+    }
+    .timer-ring {
+      font-size: 34px; font-weight: 900; color: #0c4a6e; margin: 4px 0;
+    }
+    .progress-bar-bg {
+      height: 14px; background: rgba(255,255,255,0.65); border-radius: 999px; overflow: hidden;
+      border: 1px solid rgba(2,132,199,0.3);
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #10b981, #059669);
+      transition: width 0.12s linear;
+    }
+    .metric-row {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px;
+    }
+    .metric-box {
+      background: rgba(255,255,255,0.92); border-radius: 12px; padding: 8px 10px;
+      text-align: center;
+    }
+    .metric-val { font-size: 18px; font-weight: 900; color: #0369a1; }
+    .metric-lbl { font-size: 11px; color: #475569; font-weight: 700; }
+
+    .sim-controls {
+      margin-top: 10px; padding: 10px; background: #fef3c7; border: 1px dashed #f59e0b;
+      border-radius: 12px; display: none;
+    }
+    .sim-controls.show { display: block; }
+
+    .soap-tabs { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
+    .soap-tab {
+      border: 1.5px solid #cbd5e1; background: #fff; border-radius: 999px;
+      padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .soap-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .soap-box {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 14px; font-size: 14px; line-height: 1.65; white-space: pre-wrap;
+    }
+    .ai-box {
+      background: #f5f3ff; border: 1.5px solid #c4b5fd; border-radius: 14px;
+      padding: 14px; margin-top: 12px;
+    }
+    .snap-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .snap-strip img {
+      width: 110px; height: 82px; object-fit: cover; border-radius: 8px; border: 2px solid #a78bfa;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { color: #475569; font-weight: 800; background: #f8fafc; }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none;
+      transition: opacity 0.2s; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-nav" href="index.html" data-ot-home>← 返回訓練總覽</a>
+      <span class="title-text">🐧 企鵝平衡島：AI 單腳穩定訓練</span>
+    </div>
+    <div class="topbar-right">
+      <button id="btnStudentMode" class="pill-btn" type="button">🧒 學生模式</button>
+      <button id="btnSound" class="pill-btn active" type="button">🔊 音效：開</button>
+      <button id="btnRestartTop" class="pill-btn" type="button">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 1. 設定頁 -->
+    <section id="setupView" class="card">
+      <h1>🐧 歡迎來到企鵝平衡島</h1>
+      <p class="subtitle">
+        利用 iPad 鏡頭即時追蹤全身關節骨架，協助小企鵝在浮冰上單腳站穩！系統會自動量測<strong>左右腳維持秒數、軀幹側傾角、重心晃動幅度與落地次數</strong>，並可於結束後呼叫 AI 進行臨床動作觀察。
+      </p>
+
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:800; margin-bottom:8px;">選擇臨床難度（4 回合：左腳 ×2、右腳 ×2 交替）</div>
+        <div class="grid-3">
+          <button class="diff-btn" data-diff="easy" type="button">
+            <div class="d-title">🌱 初階：小企鵝學站（K1–K3）</div>
+            <div class="d-desc">每回合維持 5 秒｜容許軀幹傾角 ≤ 12°｜適合前庭覺初階訓練與幼兒</div>
+          </button>
+          <button class="diff-btn active" data-diff="medium" type="button">
+            <div class="d-title">❄️ 進階：浮冰守護者（P1–P3）</div>
+            <div class="d-desc">每回合維持 8 秒｜容許軀幹傾角 ≤ 8°｜訓練核心穩定與雙側對稱</div>
+          </button>
+          <button class="diff-btn" data-diff="hard" type="button">
+            <div class="d-title">🏔️ 高階：極地平衡大師（P4–中學）</div>
+            <div class="d-desc">每回合維持 12 秒｜容許軀幹傾角 ≤ 5°｜高精準姿勢控制與抗晃動</div>
+          </button>
+        </div>
+      </div>
+
+      <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:14px; padding:12px; margin-bottom:14px; font-size:13px; color:#0c4a6e;">
+        <strong>📷 iPad 擺放建議：</strong>請將 iPad 橫放立於腳架，距離個案約 <strong>1.8 – 2.5 公尺</strong>，確保頭頂至雙腳腳踝完整入鏡。支援一鍵切換「去識別純骨架模式」，保護個案隱私。
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+        <button id="btnStartCam" class="btn-primary" type="button">📷 開啟鏡頭並開始訓練</button>
+        <button id="btnStartSim" class="btn-secondary" type="button">🎮 無鏡頭模擬測試（觸控體驗）</button>
+        <span id="modelStatus" style="font-size:12px; color:#475569; font-weight:700;"></span>
+      </div>
+    </section>
+
+    <!-- 2. 訓練進行頁 -->
+    <section id="playView" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <span id="roundBadge" style="background:#0284c7; color:#fff; padding:4px 12px; border-radius:999px; font-size:13px; font-weight:800;">第 1 / 4 回合</span>
+          <span id="targetLegLabel" style="font-size:18px; font-weight:900; margin-left:8px; color:#0c4a6e;">請抬起【左腳】，右腳站穩！</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button id="btnPrivacy" class="btn-secondary" style="padding:6px 12px; font-size:12px;" type="button">🕶️ 去識別骨架：關</button>
+          <button id="btnFlipCam" class="btn-secondary" style="padding:6px 12px; font-size:12px;" type="button">🔁 切換前後鏡頭</button>
+          <button id="btnSkipRound" class="btn-secondary clinician-only" style="padding:6px 12px; font-size:12px;" type="button">⏭️ 結束本回合</button>
+        </div>
+      </div>
+
+      <div class="stage-layout">
+        <div>
+          <div id="camBox" class="cam-box">
+            <video id="camVideo" playsinline muted autoplay></video>
+            <canvas id="poseCanvas"></canvas>
+            <div class="cam-hud-top">
+              <span id="hudPose" class="hud-chip">等待偵測全身骨架...</span>
+              <span id="hudTilt" class="hud-chip">軀幹傾角: 0.0°</span>
+            </div>
+          </div>
+
+          <div id="simControls" class="sim-controls">
+            <div style="font-size:12px; font-weight:800; color:#92400e; margin-bottom:6px;">🎮 模擬測試模式（無鏡頭時手動控制姿態）</div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <label style="font-size:12px; font-weight:700;">
+                <input id="simLiftToggle" type="checkbox" checked /> 正在依指示抬起目標腳
+              </label>
+              <label style="font-size:12px; font-weight:700; flex:1; min-width:160px;">
+                模擬軀幹傾斜：<span id="simTiltVal">0°</span>
+                <input id="simTiltRange" type="range" min="-20" max="20" value="0" style="width:100%;" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="penguin-panel">
+          <div style="font-size:14px; font-weight:800; color:#0c4a6e;">🐧 企鵝即時平衡狀態</div>
+          <div class="penguin-stage">
+            <div id="iceFloe" class="ice-floe"></div>
+            <svg id="penguinSvg" class="penguin-svg" viewBox="0 0 120 120">
+              <ellipse cx="60" cy="70" rx="34" ry="40" fill="#1e293b"/>
+              <ellipse cx="60" cy="74" rx="22" ry="30" fill="#f8fafc"/>
+              <circle cx="48" cy="48" r="5" fill="#fff"/><circle cx="49" cy="48" r="2.5" fill="#0f172a"/>
+              <circle cx="72" cy="48" r="5" fill="#fff"/><circle cx="71" cy="48" r="2.5" fill="#0f172a"/>
+              <polygon points="54,56 66,56 60,64" fill="#f59e0b"/>
+              <ellipse cx="26" cy="68" rx="8" ry="18" transform="rotate(18 26 68)" fill="#1e293b"/>
+              <ellipse cx="94" cy="68" rx="8" ry="18" transform="rotate(-18 94 68)" fill="#1e293b"/>
+              <ellipse cx="47" cy="109" rx="10" ry="5" fill="#f59e0b"/>
+              <ellipse cx="73" cy="109" rx="10" ry="5" fill="#f59e0b"/>
+            </svg>
+          </div>
+          <div id="holdTimer" class="timer-ring">0.0 / 8.0 秒</div>
+          <div class="progress-bar-bg"><div id="holdBar" class="progress-bar-fill"></div></div>
+          <div id="liveFeedback" style="font-size:13px; font-weight:800; color:#0369a1; margin-top:8px;">請站進畫面中央，準備單腳站立！</div>
+
+          <div class="metric-row">
+            <div class="metric-box">
+              <div id="mTouchdowns" class="metric-val">0 次</div>
+              <div class="metric-lbl">本輪落地／失衡</div>
+            </div>
+            <div class="metric-box">
+              <div id="mSway" class="metric-val">0.0%</div>
+              <div class="metric-lbl">即時重心晃動</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 結算與 AI 臨床觀察頁 -->
+    <section id="resultView" class="card hidden">
+      <h2>🎉 企鵝平衡島訓練完成！</h2>
+      <div class="metric-row" style="grid-template-columns: repeat(4, 1fr); margin-bottom:14px;">
+        <div class="metric-box" style="background:#f0f9ff;">
+          <div id="rScore" class="metric-val">--%</div>
+          <div class="metric-lbl">整體穩定達成率</div>
+        </div>
+        <div class="metric-box" style="background:#f0f9ff;">
+          <div id="rLeftRight" class="metric-val">-- / --</div>
+          <div class="metric-lbl">左腳 / 右腳穩定</div>
+        </div>
+        <div class="metric-box" style="background:#f0f9ff;">
+          <div id="rAvgTilt" class="metric-val">--°</div>
+          <div class="metric-lbl">平均軀幹側傾</div>
+        </div>
+        <div class="metric-box" style="background:#f0f9ff;">
+          <div id="rTouchdowns" class="metric-val">-- 次</div>
+          <div class="metric-lbl">總落地失衡次數</div>
+        </div>
+      </div>
+
+      <!-- AI 視覺臨床觀察區 -->
+      <div class="ai-box clinician-only">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div style="font-weight:900; color:#5b21b6;">🤖 AI 臨床動作視覺觀察（關鍵影格 ＋ 生物力學分析）</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <input id="geminiKeyInput" type="password" placeholder="選填 Gemini API Key（留空則用內建規則 AI）" style="padding:6px 10px; border-radius:8px; border:1px solid #c4b5fd; font-size:12px; width:240px;" />
+            <button id="btnRunAi" class="btn-ai" type="button">✨ 產生 AI 動作觀察</button>
+          </div>
+        </div>
+        <div id="aiOutput" style="font-size:13.5px; line-height:1.65; color:#1e1b4b; white-space:pre-wrap;">尚未執行分析。點擊「產生 AI 動作觀察」即可結合關鍵影格與平衡數據產出臨床觀察。</div>
+        <div id="snapStrip" class="snap-strip"></div>
+      </div>
+
+      <!-- SOAP 報告區 -->
+      <div class="clinician-only" style="margin-top:16px;">
+        <div class="soap-tabs">
+          <button id="tabBrief" class="soap-tab active" type="button">📝 簡短版 (≤150字)</button>
+          <button id="tabDetail" class="soap-tab" type="button">📊 詳細版 (含歷次分析)</button>
+          <span id="charCount" style="font-size:12px; color:#64748b; font-weight:700; margin-left:auto;">字數：0 / 150 字</span>
+        </div>
+        <div id="soapText" class="soap-box"></div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+          <button id="btnCopySoap" class="btn-primary" type="button">📋 複製 SOAP 評估紀錄</button>
+          <button id="btnPlayAgain" class="btn-secondary" type="button">🔄 再練一輪</button>
+          <a class="btn-secondary" style="text-decoration:none;" href="index.html" data-ot-home>← 返回訓練總覽</a>
+        </div>
+      </div>
+
+      <div class="clinician-only" style="margin-top:18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+          <button id="btnClearHist" class="btn-secondary" style="padding:5px 10px; font-size:12px;" type="button">清除本裝置紀錄</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>時間</th><th>難度</th><th>穩定率</th><th>左/右腳</th><th>平均傾角</th><th>落地次數</th></tr>
+            </thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- window.OT 統一串接層 -->
+  <script>
+  window.OT = (function () {
+    var KEY_OWNER = 'ot_active_owner_v1';
+    var KEY_STUDENT = 'ot_active_student_v1';
+    var HOME_PAGE = 'index.html';
+    var MAX_RECORDS = 200;
+
+    function readJSON(k, fallback) {
+      try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function activeOwner() {
+      var o = readJSON(KEY_OWNER, null);
+      if (o && typeof o === 'object' && o.ownerId) return o;
+      return { ownerId: '', email: '', name: '' };
+    }
+    function context() {
+      var p = new URLSearchParams(window.location.search);
+      var owner = activeOwner();
+      var ui = p.get('ui') || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+
+  <script>
+  (function () {
+    'use strict';
+    const MODULE_META = { id: 'gm-penguin-balance', name: '企鵝平衡島：AI單腳穩定訓練', domain: '粗大動作與平衡' };
+    const CFG = {
+      easy:   { label: '初階 (5秒)', holdSec: 5,  maxTilt: 12, liftThresh: 0.035 },
+      medium: { label: '進階 (8秒)', holdSec: 8,  maxTilt: 8,  liftThresh: 0.050 },
+      hard:   { label: '高階 (12秒)', holdSec: 12, maxTilt: 5,  liftThresh: 0.065 }
+    };
+    const ROUNDS = [
+      { lift: 'left',  stand: '右腳', label: '抬起【左腳】，右腳站穩' },
+      { lift: 'right', stand: '左腳', label: '抬起【右腳】，左腳站穩' },
+      { lift: 'left',  stand: '右腳', label: '抬起【左腳】，右腳站穩' },
+      { lift: 'right', stand: '左腳', label: '抬起【右腳】，左腳站穩' }
+    ];
+
+    let diff = 'medium', student = '', soundOn = true, privacyMode = false, facingMode = 'user';
+    let simMode = false, running = false, stream = null, poseLandmarker = null, rafId = 0;
+    let roundIdx = 0, holdSecAccum = 0, roundStartTs = 0, lastFrameTs = 0, totalStartTs = 0;
+    let touchdowns = 0, wasHolding = false, tiltSamples = [], hipXSamples = [], snapshots = [];
+    let roundResults = [], aiObservation = '', soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+    const $ = id => document.getElementById(id);
+    function toast(msg) { $('toast').textContent = msg; $('toast').classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+    function beep(freq, dur) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq; o.type = 'sine';
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function initCtx() {
+      if (window.OT) {
+        const c = window.OT.context();
+        student = c.student || '';
+        if (c.diff && CFG[c.diff]) diff = c.diff;
+        window.OT.applyUiMode();
+        window.OT.bindHomeLinks();
+      }
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.diff === diff);
+        b.onclick = () => {
+          diff = b.dataset.diff;
+          document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff));
+        };
+      });
+      const savedKey = localStorage.getItem('ot-gemini-api-key') || '';
+      if (savedKey) $('geminiKeyInput').value = savedKey;
+    }
+
+    async function loadPoseModel() {
+      if (poseLandmarker) return poseLandmarker;
+      $('modelStatus').textContent = '⏳ 正在載入 AI 姿態偵測模型...';
+      const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      poseLandmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
+        baseOptions: {
+          modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+          delegate: 'GPU'
+        },
+        runningMode: 'VIDEO',
+        numPoses: 1
+      });
+      $('modelStatus').textContent = '✅ AI 姿態偵測就緒';
+      return poseLandmarker;
+    }
+
+    async function startCamera() {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: facingMode, width: { ideal: 640 }, height: { ideal: 480 } },
+        audio: false
+      });
+      const v = $('camVideo');
+      v.srcObject = stream;
+      $('camBox').classList.toggle('rear', facingMode === 'environment');
+      await v.play();
+    }
+
+    function beginSession(useSim) {
+      simMode = useSim;
+      roundIdx = 0; roundResults = []; snapshots = []; aiObservation = '';
+      totalStartTs = performance.now();
+      $('setupView').classList.add('hidden');
+      $('resultView').classList.add('hidden');
+      $('playView').classList.remove('hidden');
+      $('simControls').classList.toggle('show', simMode);
+      startRound();
+      running = true;
+      lastFrameTs = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function startRound() {
+      const r = ROUNDS[roundIdx];
+      holdSecAccum = 0; touchdowns = 0; wasHolding = false;
+      tiltSamples = []; hipXSamples = [];
+      roundStartTs = performance.now();
+      $('roundBadge').textContent = `第 ${roundIdx + 1} / ${ROUNDS.length} 回合`;
+      $('targetLegLabel').textContent = `請${r.label}！`;
+      $('mTouchdowns').textContent = '0 次';
+      $('mSway').textContent = '0.0%';
+      updatePenguinVisual(0, false);
+    }
+
+    function captureSnapshot() {
+      if (snapshots.length >= 3) return;
+      try {
+        const tmp = document.createElement('canvas');
+        tmp.width = 480; tmp.height = 360;
+        const ctx = tmp.getContext('2d');
+        if (!privacyMode && !simMode && $('camVideo').readyState >= 2) {
+          ctx.save();
+          if (facingMode === 'user') { ctx.translate(480, 0); ctx.scale(-1, 1); }
+          ctx.drawImage($('camVideo'), 0, 0, 480, 360);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#07131f'; ctx.fillRect(0, 0, 480, 360);
+        }
+        ctx.drawImage($('poseCanvas'), 0, 0, 480, 360);
+        snapshots.push(tmp.toDataURL('image/jpeg', 0.68));
+      } catch (e) {}
+    }
+
+    function drawSkeleton(ctx, lm, w, h, ok) {
+      const pairs = [[11,12],[11,23],[12,24],[23,24],[11,13],[13,15],[12,14],[14,16],[23,25],[25,27],[24,26],[26,28]];
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = ok ? '#10b981' : '#38bdf8';
+      pairs.forEach(([a, b]) => {
+        const pa = lm[a], pb = lm[b];
+        if (!pa || !pb) return;
+        const ax = (facingMode === 'user' ? 1 - pa.x : pa.x) * w;
+        const bx = (facingMode === 'user' ? 1 - pb.x : pb.x) * w;
+        ctx.beginPath(); ctx.moveTo(ax, pa.y * h); ctx.lineTo(bx, pb.y * h); ctx.stroke();
+      });
+      [0,11,12,15,16,23,24,25,26,27,28].forEach(i => {
+        const p = lm[i]; if (!p) return;
+        const px = (facingMode === 'user' ? 1 - p.x : p.x) * w;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(px, p.y * h, 6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    function updatePenguinVisual(tiltDeg, isBalanced) {
+      const clamped = Math.max(-22, Math.min(22, tiltDeg));
+      $('penguinSvg').style.transform = `rotate(${clamped}deg) scale(${isBalanced ? 1.05 : 1})`;
+      $('iceFloe').style.transform = `rotate(${clamped * 0.45}deg)`;
+      const target = CFG[diff].holdSec;
+      $('holdTimer').textContent = `${holdSecAccum.toFixed(1)} / ${target.toFixed(1)} 秒`;
+      $('holdBar').style.width = `${Math.min(100, (holdSecAccum / target) * 100)}%`;
+    }
+
+    function stdDev(arr) {
+      if (arr.length < 2) return 0;
+      const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
+      const v = arr.reduce((a, b) => a + (b - mean) ** 2, 0) / arr.length;
+      return Math.sqrt(v);
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const dt = Math.min(0.15, (now - lastFrameTs) / 1000);
+      lastFrameTs = now;
+
+      const canvas = $('poseCanvas');
+      const ctx = canvas.getContext('2d');
+      if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+        canvas.width = canvas.clientWidth || 640;
+        canvas.height = canvas.clientHeight || 480;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const rule = CFG[diff];
+      const r = ROUNDS[roundIdx];
+      let detected = false, liftedCorrect = false, tiltDeg = 0;
+
+      if (simMode) {
+        detected = true;
+        liftedCorrect = $('simLiftToggle').checked;
+        tiltDeg = Number($('simTiltRange').value) || 0;
+        $('simTiltVal').textContent = tiltDeg + '°';
+        hipXSamples.push(0.5 + (tiltDeg / 100));
+      } else if (poseLandmarker && $('camVideo').readyState >= 2) {
+        const res = poseLandmarker.detectForVideo($('camVideo'), now);
+        if (res && res.landmarks && res.landmarks[0]) {
+          const lm = res.landmarks[0];
+          detected = true;
+          const lSh = lm[11], rSh = lm[12], lHip = lm[23], rHip = lm[24], lAnk = lm[27], rAnk = lm[28];
+          const dx = rSh.x - lSh.x, dy = rSh.y - lSh.y;
+          tiltDeg = Math.abs(Math.atan2(dy, Math.abs(dx) || 0.001) * 180 / Math.PI);
+          const bodyH = Math.max(0.2, ((lAnk.y + rAnk.y) / 2) - ((lSh.y + rSh.y) / 2));
+          const ankDiff = (rAnk.y - lAnk.y) / bodyH; // >0 means left ankle is higher
+          liftedCorrect = r.lift === 'left' ? (ankDiff > rule.liftThresh) : (-ankDiff > rule.liftThresh);
+          hipXSamples.push((lHip.x + rHip.x) / 2);
+          drawSkeleton(ctx, lm, canvas.width, canvas.height, liftedCorrect && tiltDeg <= rule.maxTilt);
+        }
+      }
+
+      const absTilt = Math.abs(tiltDeg);
+      if (detected) {
+        tiltSamples.push(absTilt);
+        $('hudTilt').textContent = `軀幹傾角: ${absTilt.toFixed(1)}°`;
+      }
+
+      const isBalanced = detected && liftedCorrect && absTilt <= rule.maxTilt;
+      if (!detected) {
+        $('hudPose').textContent = '請退後一點，讓全身入鏡';
+        $('hudPose').className = 'hud-chip warn';
+        $('liveFeedback').textContent = '尚未偵測到完整骨架，請站在鏡頭中央';
+      } else if (!liftedCorrect) {
+        if (wasHolding) { touchdowns++; $('mTouchdowns').textContent = touchdowns + ' 次'; beep(240, 0.14); captureSnapshot(); }
+        wasHolding = false;
+        $('hudPose').textContent = `未抬起${r.lift === 'left' ? '左腳' : '右腳'}`;
+        $('hudPose').className = 'hud-chip warn';
+        $('liveFeedback').textContent = `請${r.label}，企鵝就會開始計時！`;
+      } else if (absTilt > rule.maxTilt) {
+        if (wasHolding) { touchdowns++; $('mTouchdowns').textContent = touchdowns + ' 次'; beep(240, 0.14); captureSnapshot(); }
+        wasHolding = false;
+        $('hudPose').textContent = '軀幹傾斜過大，請回正！';
+        $('hudPose').className = 'hud-chip warn';
+        $('liveFeedback').textContent = `軀幹傾斜 ${absTilt.toFixed(1)}°（需 ≤ ${rule.maxTilt}°），雙手打開保持平衡！`;
+      } else {
+        wasHolding = true;
+        holdSecAccum += dt;
+        $('hudPose').textContent = '姿勢穩定計時中 ✓';
+        $('hudPose').className = 'hud-chip ok';
+        $('liveFeedback').textContent = '太棒了！企鵝穩穩站在浮冰上，繼續保持！';
+        if (holdSecAccum >= rule.holdSec * 0.5 && snapshots.length < roundIdx + 1) captureSnapshot();
+      }
+
+      const swayPct = (stdDev(hipXSamples.slice(-40)) * 100);
+      $('mSway').textContent = swayPct.toFixed(1) + '%';
+      updatePenguinVisual(simMode ? tiltDeg : (liftedCorrect ? absTilt * 0.8 : 0), isBalanced);
+
+      if (holdSecAccum >= rule.holdSec) {
+        finishRound(true);
+        return;
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function finishRound(completed) {
+      const r = ROUNDS[roundIdx];
+      const rule = CFG[diff];
+      const avgTilt = tiltSamples.length ? tiltSamples.reduce((a, b) => a + b, 0) / tiltSamples.length : 0;
+      const sway = stdDev(hipXSamples) * 100;
+      const pct = Math.min(100, Math.round((holdSecAccum / rule.holdSec) * 100));
+      roundResults.push({
+        lift: r.lift, stand: r.stand, completed,
+        holdSec: Number(holdSecAccum.toFixed(1)),
+        targetSec: rule.holdSec,
+        pct, avgTilt: Number(avgTilt.toFixed(1)),
+        swayPct: Number(sway.toFixed(1)),
+        touchdowns
+      });
+      beep(completed ? 660 : 330, 0.18);
+      roundIdx++;
+      if (roundIdx < ROUNDS.length) {
+        toast(`完成第 ${roundIdx} 回合！準備換腳...`);
+        startRound();
+        lastFrameTs = performance.now();
+        rafId = requestAnimationFrame(loop);
+      } else {
+        finishSession();
+      }
+    }
+
+    function generateRuleAiObservation(summary) {
+      const diffGap = Math.abs(summary.leftPct - summary.rightPct);
+      const sideNote = diffGap >= 15
+        ? `左右側出現明顯不對稱（抬左腳/右腳穩定率差 ${diffGap}%），建議加強較弱側支撐腳的踝關節本體覺與臀中肌穩定。`
+        : '雙側單腳支撐表現尚稱對稱，無明顯單側偏廢。';
+      const tiltNote = summary.avgTilt > CFG[diff].maxTilt
+        ? `平均軀幹側傾達 ${summary.avgTilt}°，顯示維持姿勢時易出現上半身代償傾斜，建議練習時配合鏡面視覺回饋或雙手插腰提示。`
+        : `平均軀幹側傾控制於 ${summary.avgTilt}° 內，核心中線控制穩定。`;
+      return `【內建臨床生物力學分析】\n• 姿勢控制：整體穩定達成率 ${summary.scorePct}%，累計落地失衡 ${summary.totalTouchdowns} 次。\n• 代償與對稱性：${tiltNote}${sideNote}\n• 後續建議：若未輸入 Gemini API Key，系統已依骨架角度與重心軌跡自動完成分析；輸入 Key 可進一步對關鍵影格進行視覺質性觀察（如聳肩、膝內扣等）。`;
+    }
+
+    async function runAiObservation() {
+      if (!lastCtx) return;
+      const key = ($('geminiKeyInput').value || '').trim();
+      if (key) localStorage.setItem('ot-gemini-api-key', key);
+      if (!key || snapshots.length === 0) {
+        aiObservation = generateRuleAiObservation(lastCtx);
+        $('aiOutput').textContent = aiObservation;
+        renderSoap();
+        toast('已產生臨床生物力學觀察');
+        return;
+      }
+      $('aiOutput').textContent = '⏳ 正在呼叫 Gemini 視覺模型分析關鍵影格與動作表現...';
+      try {
+        const parts = [{
+          text: `你是一位資深兒童職能治療師（OT）。請根據以下個案在「企鵝平衡島（單腳站立訓練）」的數據與關鍵影格，提供簡潔專業的臨床動作觀察（繁體中文，約 120-180 字），包含：1. 姿勢與代償觀察（肩膀是否聳起、軀幹側傾、手臂平衡策略）2. 左右側表現差異 3. 臨床介入建議。\n數據：難度=${CFG[diff].label}、整體穩定率=${lastCtx.scorePct}%、抬左腳穩定=${lastCtx.leftPct}%、抬右腳穩定=${lastCtx.rightPct}%、平均軀幹傾角=${lastCtx.avgTilt}°、重心晃動=${lastCtx.avgSway}%、總落地=${lastCtx.totalTouchdowns}次。`
+        }];
+        snapshots.forEach(dataUrl => {
+          const b64 = dataUrl.split(',')[1];
+          if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
+        });
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        });
+        const json = await resp.json();
+        const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (txt) {
+          aiObservation = '【Gemini AI 視覺動作觀察】\n' + txt.trim();
+          $('aiOutput').textContent = aiObservation;
+          renderSoap();
+          toast('Gemini AI 視覺分析完成');
+        } else {
+          throw new Error(json?.error?.message || '無回傳文字');
+        }
+      } catch (err) {
+        aiObservation = generateRuleAiObservation(lastCtx) + `\n（註：視覺連線失敗：${err.message}）`;
+        $('aiOutput').textContent = aiObservation;
+        renderSoap();
+      }
+    }
+
+    function finishSession() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+
+      const totalSec = Number(((performance.now() - totalStartTs) / 1000).toFixed(1));
+      const scorePct = Math.round(roundResults.reduce((a, r) => a + r.pct, 0) / roundResults.length);
+      const leftR = roundResults.filter(r => r.lift === 'left');
+      const rightR = roundResults.filter(r => r.lift === 'right');
+      const leftPct = leftR.length ? Math.round(leftR.reduce((a, r) => a + r.pct, 0) / leftR.length) : 0;
+      const rightPct = rightR.length ? Math.round(rightR.reduce((a, r) => a + r.pct, 0) / rightR.length) : 0;
+      const avgTilt = Number((roundResults.reduce((a, r) => a + r.avgTilt, 0) / roundResults.length).toFixed(1));
+      const avgSway = Number((roundResults.reduce((a, r) => a + r.swayPct, 0) / roundResults.length).toFixed(1));
+      const totalTouchdowns = roundResults.reduce((a, r) => a + r.touchdowns, 0);
+
+      lastCtx = { scorePct, leftPct, rightPct, avgTilt, avgSway, totalTouchdowns, totalSec, diffLabel: CFG[diff].label };
+      aiObservation = generateRuleAiObservation(lastCtx);
+
+      if (window.OT) {
+        window.OT.saveRecord(MODULE_META, {
+          student, diff, diffLabel: CFG[diff].label,
+          metricScore: scorePct, errs: totalTouchdowns, timeSec: totalSec,
+          leftPct, rightPct, avgTilt, avgSway, simMode,
+          detailText: `企鵝平衡島(${CFG[diff].label})｜穩定${scorePct}%｜左${leftPct}%/右${rightPct}%｜傾角${avgTilt}°｜落地${totalTouchdowns}次`
+        });
+      }
+
+      $('rScore').textContent = scorePct + '%';
+      $('rLeftRight').textContent = `${leftPct}% / ${rightPct}%`;
+      $('rAvgTilt').textContent = avgTilt + '°';
+      $('rTouchdowns').textContent = totalTouchdowns + ' 次';
+      $('aiOutput').textContent = aiObservation;
+
+      const strip = $('snapStrip'); strip.innerHTML = '';
+      snapshots.forEach(src => { const img = document.createElement('img'); img.src = src; strip.appendChild(img); });
+
+      $('playView').classList.add('hidden');
+      $('resultView').classList.remove('hidden');
+      renderSoap();
+      renderHistory();
+    }
+
+    function renderSoap() {
+      if (!lastCtx) return;
+      const c = lastCtx;
+      const who = student ? `（${student}）` : '';
+      let txt = '';
+      if (soapFormat === 'brief') {
+        txt = `【OT企鵝平衡島】${who}${c.diffLabel}｜穩${c.scorePct}%（左${c.leftPct}%/右${c.rightPct}%）、傾${c.avgTilt}°、落${c.totalTouchdowns}次。${c.scorePct >= 80 ? '單腳站立核心穩定佳' : '需強化軀幹中線與踝部本體覺控制'}。`;
+        if (txt.length > 150) txt = txt.slice(0, 149) + '。';
+        $('charCount').textContent = `字數：${txt.length} / 150 字`;
+      } else {
+        txt = `【OT 粗大動作評估報告｜企鵝平衡島】${who}\n• 訓練參數：${c.diffLabel}（共 4 回合左右腳交替）｜總歷時 ${c.totalSec} 秒\n• 量化表現：整體穩定達成率 ${c.scorePct}%｜抬左腳 ${c.leftPct}%｜抬右腳 ${c.rightPct}%｜平均軀幹側傾 ${c.avgTilt}°｜重心晃動 ${c.avgSway}%｜落地失衡 ${c.totalTouchdowns} 次\n• ${aiObservation}`;
+        $('charCount').textContent = `字數：${txt.length} 字`;
+      }
+      $('soapText').textContent = txt;
+    }
+
+    function renderHistory() {
+      const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+      const tb = $('histBody'); tb.innerHTML = '';
+      if (!arr.length) { tb.innerHTML = '<tr><td colspan="6" style="color:#64748b;text-align:center;">尚無紀錄</td></tr>'; return; }
+      arr.slice(0, 20).forEach(r => {
+        const d = new Date(r.ts || Date.now());
+        const t = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel || r.diff || '-'}</td><td><strong>${r.metricScore ?? '-'}%</strong></td><td>${r.leftPct ?? '-'}% / ${r.rightPct ?? '-'}%</td><td>${r.avgTilt ?? '-'}°</td><td>${r.errs ?? 0} 次</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    $('btnStartCam').onclick = async () => {
+      try {
+        await startCamera();
+        await loadPoseModel();
+        beginSession(false);
+      } catch (e) {
+        toast('鏡頭或模型啟動失敗，已自動切換模擬測試模式');
+        beginSession(true);
+      }
+    };
+    $('btnStartSim').onclick = () => beginSession(true);
+    $('btnPrivacy').onclick = () => {
+      privacyMode = !privacyMode;
+      $('camBox').classList.toggle('privacy', privacyMode);
+      $('btnPrivacy').textContent = privacyMode ? '🕶️ 去識別骨架：開' : '🕶️ 去識別骨架：關';
+    };
+    $('btnFlipCam').onclick = async () => {
+      if (simMode) return;
+      facingMode = facingMode === 'user' ? 'environment' : 'user';
+      await startCamera();
+    };
+    $('btnSkipRound').onclick = () => finishRound(false);
+    $('btnRunAi').onclick = runAiObservation;
+    $('tabBrief').onclick = () => { soapFormat = 'brief'; $('tabBrief').classList.add('active'); $('tabDetail').classList.remove('active'); renderSoap(); };
+    $('tabDetail').onclick = () => { soapFormat = 'detail'; $('tabDetail').classList.add('active'); $('tabBrief').classList.remove('active'); renderSoap(); };
+    $('btnCopySoap').onclick = () => { navigator.clipboard.writeText($('soapText').textContent).then(() => toast('已複製 SOAP 評估紀錄')); };
+    $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+    $('btnRestartTop').onclick = () => {
+      running = false; cancelAnimationFrame(rafId);
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden');
+    };
+    $('btnClearHist').onclick = () => { if (window.OT) window.OT.clearRecords(MODULE_META.id); renderHistory(); toast('已清除本裝置紀錄'); };
+    $('btnStudentMode').onclick = () => {
+      document.body.classList.toggle('student-mode');
+      $('btnStudentMode').classList.toggle('active', document.body.classList.contains('student-mode'));
+    };
+    $('btnSound').onclick = () => {
+      soundOn = !soundOn;
+      $('btnSound').classList.toggle('active', soundOn);
+      $('btnSound').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關';
+    };
+
+    initCtx();
+  })();
+  </script>
+</body>
+</html>
