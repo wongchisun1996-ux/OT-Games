@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>雙側協調開合跳：AI 節律動作追蹤｜OT 臨床介入平台</title>
+  <style>
+    :root { --bg1:#062822; --bg2:#0f4c3a; --card:rgba(255,255,255,0.95); --accent:#059669; --text:#0f172a; --muted:#475569; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif; background:linear-gradient(160deg,var(--bg1),var(--bg2)); color:var(--text); min-height:100vh; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 16px; background:rgba(6,40,34,0.94); border-bottom:1px solid rgba(110,231,183,0.25); color:#fff; position:sticky; top:0; z-index:30; }
+    .topbar-left, .topbar-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn-nav, .pill-btn { background:rgba(255,255,255,0.12); color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,0.25); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .pill-btn.active { background:#f59e0b; color:#1e293b; border-color:#f59e0b; }
+    body.student-mode .clinician-only { display:none !important; }
+    .wrap { max-width:1040px; margin:0 auto; padding:14px; }
+    .card { background:var(--card); border-radius:20px; padding:18px; border:2px solid #a7f3d0; box-shadow:0 14px 32px rgba(0,0,0,0.3); margin-bottom:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    @media(max-width:720px){ .grid-3{grid-template-columns:1fr;} }
+    .diff-btn { border:2px solid #cbd5e1; border-radius:14px; background:#fff; padding:12px; text-align:left; cursor:pointer; }
+    .diff-btn.active { border-color:var(--accent); background:#ecfdf5; }
+    .btn-primary { background:linear-gradient(135deg,#10b981,#047857); color:#fff; border:none; border-radius:14px; padding:12px 22px; font-size:15px; font-weight:800; cursor:pointer; }
+    .btn-secondary { background:#e2e8f0; color:#0f172a; border:none; border-radius:12px; padding:9px 15px; font-size:13px; font-weight:700; cursor:pointer; }
+    .stage-layout { display:grid; grid-template-columns:1.5fr 1fr; gap:14px; align-items:start; }
+    @media(max-width:860px){ .stage-layout{grid-template-columns:1fr;} }
+    .cam-box { position:relative; width:100%; aspect-ratio:4/3; background:#041512; border-radius:18px; overflow:hidden; border:3px solid #34d399; }
+    .cam-box video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+    .cam-box.rear video { transform:none; }
+    .cam-box.privacy video { opacity:0.04; }
+    .cam-box canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .hud-top { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; gap:8px; pointer-events:none; z-index:5; }
+    .hud-chip { background:rgba(15,23,42,0.82); color:#f8fafc; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:800; }
+    .hud-chip.ok { background:rgba(16,185,129,0.9); }
+    .hud-chip.warn { background:rgba(239,68,68,0.9); }
+    .info-panel { background:linear-gradient(180deg,#ecfdf5,#d1fae5); border-radius:18px; padding:16px; border:2px solid #6ee7b7; text-align:center; }
+    .beat-circle { width:86px; height:86px; border-radius:50%; margin:8px auto; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; background:#fff; border:4px solid #10b981; transition:transform 0.1s; }
+    .beat-circle.pulse { transform:scale(1.18); background:#10b981; color:#fff; }
+    .metric-row { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:12px; }
+    .metric-box { background:#fff; border-radius:12px; padding:10px; text-align:center; }
+    .metric-val { font-size:20px; font-weight:900; color:#047857; }
+    .metric-lbl { font-size:11px; color:#475569; font-weight:700; }
+    .sim-controls { margin-top:10px; padding:10px; background:#fef3c7; border:1px dashed #f59e0b; border-radius:12px; display:none; }
+    .sim-controls.show { display:block; }
+    .soap-tabs { display:flex; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap; }
+    .soap-tab { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+    .soap-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .soap-box { background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; font-size:14px; line-height:1.65; white-space:pre-wrap; }
+    .ai-box { background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:14px; padding:14px; margin-top:12px; }
+    .snap-strip { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .snap-strip img { width:110px; height:82px; object-fit:cover; border-radius:8px; border:2px solid #34d399; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:8px 6px; border-bottom:1px solid #e2e8f0; text-align:left; }
+    th { background:#f8fafc; color:#475569; }
+    .hidden { display:none !important; }
+    .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.2s; z-index:99; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-nav" href="index.html" data-ot-home>← 返回訓練總覽</a>
+      <span style="font-size:16px;font-weight:800;">⚡ 雙側協調開合跳（Bilateral Coordination）</span>
+    </div>
+    <div class="topbar-right">
+      <button id="btnStudentMode" class="pill-btn" type="button">🧒 學生模式</button>
+      <button id="btnSound" class="pill-btn active" type="button">🔊 音效：開</button>
+      <button id="btnRestartTop" class="pill-btn" type="button">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="setupView" class="card">
+      <h1 style="margin:0 0 8px;">⚡ 雙側協調開合跳護盾</h1>
+      <p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px;">
+        專為發展性協調障礙（DCD）與雙側整合困難設計！跟隨節拍器完成「手腳同時打開 → 同時併攏」的開合跳，iPad 鏡頭會即時量測<strong>上下肢同步時間差（ms）</strong>與<strong>左右手臂對稱率</strong>。
+      </p>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <button class="diff-btn" data-diff="easy" type="button">
+          <div style="font-weight:800;">🌱 初階：慢速節拍（K1–P1）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">8 次開合跳｜60 BPM 慢拍｜寬鬆同步判定</div>
+        </button>
+        <button class="diff-btn active" data-diff="medium" type="button">
+          <div style="font-weight:800;">🔋 進階：標準能量（P2–P4）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">12 次開合跳｜75 BPM｜量度手腳同步誤差</div>
+        </button>
+        <button class="diff-btn" data-diff="hard" type="button">
+          <div style="font-weight:800;">🚀 高階：極速節律（P5–中學）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">16 次開合跳｜90 BPM｜高標準雙側對稱同步</div>
+        </button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="btnStartCam" class="btn-primary" type="button">📷 開啟鏡頭並開始訓練</button>
+        <button id="btnStartSim" class="btn-secondary" type="button">🎮 無鏡頭模擬測試</button>
+        <span id="modelStatus" style="font-size:12px;color:#475569;font-weight:700;"></span>
+      </div>
+    </section>
+
+    <section id="playView" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <span id="progBadge" style="background:#059669;color:#fff;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800;">0 / 12 次</span>
+          <span style="font-size:16px;font-weight:800;margin-left:8px;color:#064e3b;">跟隨節拍：雙手舉高張開 ＋ 雙腳跳開！</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btnPrivacy" class="btn-secondary" type="button">🕶️ 去識別骨架：關</button>
+          <button id="btnFlipCam" class="btn-secondary" type="button">🔁 切換前後鏡頭</button>
+          <button id="btnFinishEarly" class="btn-secondary clinician-only" type="button">⏹️ 結束結算</button>
+        </div>
+      </div>
+
+      <div class="stage-layout">
+        <div>
+          <div id="camBox" class="cam-box">
+            <video id="camVideo" playsinline muted autoplay></video>
+            <canvas id="poseCanvas"></canvas>
+            <div class="hud-top">
+              <span id="hudPose" class="hud-chip">等待偵測全身骨架...</span>
+              <span id="hudPhase" class="hud-chip">準備動作：併攏</span>
+            </div>
+          </div>
+          <div id="simControls" class="sim-controls">
+            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;">🎮 模擬測試模式</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="simSyncOk" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✅ 模擬完美同步開合跳 (+1)</button>
+              <button id="simDesync" class="btn-secondary" style="padding:8px 14px;font-size:13px;" type="button">⚠️ 模擬手腳不同步</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <div style="font-size:15px;font-weight:900;color:#064e3b;">🥁 節拍同步指示器</div>
+          <div id="beatCircle" class="beat-circle">開</div>
+          <div id="liveFeedback" style="font-size:13.5px;font-weight:700;color:#047857;min-height:38px;">站進畫面中央，跟著節拍張開手腳再併攏！</div>
+          <div class="metric-row">
+            <div class="metric-box"><div id="mReps" class="metric-val">0 / 12</div><div class="metric-lbl">完成開合跳</div></div>
+            <div class="metric-box"><div id="mSync" class="metric-val">-- ms</div><div class="metric-lbl">上下肢同步差</div></div>
+            <div class="metric-box"><div id="mSym" class="metric-val">--%</div><div class="metric-lbl">雙手對稱率</div></div>
+            <div class="metric-box"><div id="mErr" class="metric-val">0</div><div class="metric-lbl">不同步次數</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultView" class="card hidden">
+      <h2>🎉 雙側協調開合跳完成！</h2>
+      <div class="metric-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px;">
+        <div class="metric-box" style="background:#ecfdf5;"><div id="rScore" class="metric-val">--%</div><div class="metric-lbl">雙側協調完成率</div></div>
+        <div class="metric-box" style="background:#ecfdf5;"><div id="rSync" class="metric-val">-- ms</div><div class="metric-lbl">平均上下肢同步差</div></div>
+        <div class="metric-box" style="background:#ecfdf5;"><div id="rSym" class="metric-val">--%</div><div class="metric-lbl">左右手臂對稱率</div></div>
+        <div class="metric-box" style="background:#ecfdf5;"><div id="rErr" class="metric-val">0 次</div><div class="metric-lbl">不同步次數</div></div>
+      </div>
+
+      <div class="ai-box clinician-only">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div style="font-weight:900;color:#065f46;">🤖 AI 臨床動作視覺觀察</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input id="geminiKeyInput" type="password" placeholder="選填 Gemini API Key（留空則用內建規則 AI）" style="padding:6px 10px;border-radius:8px;border:1px solid #6ee7b7;font-size:12px;width:240px;" />
+            <button id="btnRunAi" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✨ 產生 AI 動作觀察</button>
+          </div>
+        </div>
+        <div id="aiOutput" style="font-size:13.5px;line-height:1.65;color:#064e3b;white-space:pre-wrap;"></div>
+        <div id="snapStrip" class="snap-strip"></div>
+      </div>
+
+      <div class="clinician-only" style="margin-top:16px;">
+        <div class="soap-tabs">
+          <button id="tabBrief" class="soap-tab active" type="button">📝 簡短版 (≤150字)</button>
+          <button id="tabDetail" class="soap-tab" type="button">📊 詳細版 (含歷次分析)</button>
+          <span id="charCount" style="font-size:12px;color:#64748b;font-weight:700;margin-left:auto;">字數：0 / 150 字</span>
+        </div>
+        <div id="soapText" class="soap-box"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button id="btnCopySoap" class="btn-primary" type="button">📋 複製 SOAP 評估紀錄</button>
+          <button id="btnPlayAgain" class="btn-secondary" type="button">🔄 再練一輪</button>
+          <a class="btn-secondary" style="text-decoration:none;" href="index.html" data-ot-home>← 返回訓練總覽</a>
+        </div>
+      </div>
+
+      <div class="clinician-only" style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+          <button id="btnClearHist" class="btn-secondary" style="padding:5px 10px;font-size:12px;" type="button">清除本裝置紀錄</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>時間</th><th>難度</th><th>完成率</th><th>同步差</th><th>對稱率</th><th>不同步</th></tr></thead><tbody id="histBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+
+  <script>
+  window.OT = (function () {
+    var KEY_OWNER = 'ot_active_owner_v1';
+    var KEY_STUDENT = 'ot_active_student_v1';
+    var HOME_PAGE = 'index.html';
+    var MAX_RECORDS = 200;
+
+    function readJSON(k, fallback) {
+      try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function activeOwner() {
+      var o = readJSON(KEY_OWNER, null);
+      if (o && typeof o === 'object' && o.ownerId) return o;
+      return { ownerId: '', email: '', name: '' };
+    }
+    function context() {
+      var p = new URLSearchParams(window.location.search);
+      var owner = activeOwner();
+      var ui = p.get('ui') || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const MODULE_META = { id: 'gm-bilateral-jump', name: '雙側協調開合跳（Bilateral Coordination）', domain: '粗大動作與雙側協調' };
+    const CFG = {
+      easy:   { label: '初階 (60 BPM / 8次)', target: 8,  bpm: 60, maxGapMs: 420 },
+      medium: { label: '進階 (75 BPM / 12次)', target: 12, bpm: 75, maxGapMs: 300 },
+      hard:   { label: '高階 (90 BPM / 16次)', target: 16, bpm: 90, maxGapMs: 220 }
+    };
+    let diff = 'medium', student = '', soundOn = true, privacyMode = false, facingMode = 'user';
+    let simMode = false, running = false, stream = null, poseLandmarker = null, rafId = 0, beatIv = null;
+    let reps = 0, desyncErrs = 0, syncGaps = [], symVals = [], snapshots = [], totalStartTs = 0;
+    let armOpenTs = 0, legOpenTs = 0, isOpenState = false, beatPhase = 0;
+    let aiObservation = '', soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+    const $ = id => document.getElementById(id);
+    function toast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+    function beep(f, d) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      } catch (e) {}
+    }
+
+    function initCtx() {
+      if (window.OT) {
+        const c = window.OT.context(); student = c.student || '';
+        if (c.diff && CFG[c.diff]) diff = c.diff;
+        window.OT.applyUiMode(); window.OT.bindHomeLinks();
+      }
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.diff === diff);
+        b.onclick = () => { diff = b.dataset.diff; document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff)); };
+      });
+      const k = localStorage.getItem('ot-gemini-api-key') || ''; if (k) $('geminiKeyInput').value = k;
+    }
+
+    async function loadPoseModel() {
+      if (poseLandmarker) return poseLandmarker;
+      $('modelStatus').textContent = '⏳ 正在載入 AI 姿態偵測模型...';
+      const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      poseLandmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: 'GPU' },
+        runningMode: 'VIDEO', numPoses: 1
+      });
+      $('modelStatus').textContent = '✅ AI 模型就緒';
+      return poseLandmarker;
+    }
+
+    async function startCamera() {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      $('camVideo').srcObject = stream;
+      $('camBox').classList.toggle('rear', facingMode === 'environment');
+      await $('camVideo').play();
+    }
+
+    function startMetronome() {
+      clearInterval(beatIv);
+      const ms = Math.round(60000 / CFG[diff].bpm);
+      beatIv = setInterval(() => {
+        if (!running) return;
+        beatPhase = 1 - beatPhase;
+        $('beatCircle').textContent = beatPhase ? '開' : '合';
+        $('beatCircle').classList.add('pulse');
+        setTimeout(() => $('beatCircle').classList.remove('pulse'), 140);
+        beep(beatPhase ? 520 : 390, 0.08);
+      }, ms);
+    }
+
+    function beginSession(useSim) {
+      simMode = useSim;
+      reps = 0; desyncErrs = 0; syncGaps = []; symVals = []; snapshots = [];
+      armOpenTs = 0; legOpenTs = 0; isOpenState = false;
+      totalStartTs = performance.now();
+      $('setupView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('playView').classList.remove('hidden');
+      $('simControls').classList.toggle('show', simMode);
+      updateLiveUI();
+      running = true;
+      startMetronome();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function updateLiveUI() {
+      const tgt = CFG[diff].target;
+      $('progBadge').textContent = `${reps} / ${tgt} 次`;
+      $('mReps').textContent = `${reps} / ${tgt}`;
+      $('mErr').textContent = desyncErrs;
+      const avgGap = syncGaps.length ? Math.round(syncGaps.reduce((a,b)=>a+b,0)/syncGaps.length) : null;
+      $('mSync').textContent = avgGap !== null ? avgGap + ' ms' : '-- ms';
+      const avgSym = symVals.length ? Math.round(symVals.reduce((a,b)=>a+b,0)/symVals.length) : null;
+      $('mSym').textContent = avgSym !== null ? avgSym + '%' : '--%';
+    }
+
+    function captureSnapshot() {
+      if (snapshots.length >= 3) return;
+      try {
+        const tmp = document.createElement('canvas'); tmp.width = 480; tmp.height = 360;
+        const c = tmp.getContext('2d');
+        if (!privacyMode && !simMode && $('camVideo').readyState >= 2) {
+          c.save(); if (facingMode === 'user') { c.translate(480,0); c.scale(-1,1); }
+          c.drawImage($('camVideo'),0,0,480,360); c.restore();
+        } else { c.fillStyle='#041512'; c.fillRect(0,0,480,360); }
+        c.drawImage($('poseCanvas'),0,0,480,360);
+        snapshots.push(tmp.toDataURL('image/jpeg', 0.68));
+      } catch (e) {}
+    }
+
+    function registerRep(gapMs, symPct) {
+      const ok = gapMs <= CFG[diff].maxGapMs;
+      syncGaps.push(gapMs); symVals.push(symPct);
+      if (ok) {
+        reps++; beep(720, 0.12);
+        $('liveFeedback').textContent = `✅ 同步良好（誤差 ${gapMs}ms）！繼續保持節奏！`;
+        if (reps === 2 || reps === Math.floor(CFG[diff].target / 2)) captureSnapshot();
+      } else {
+        desyncErrs++; beep(240, 0.14);
+        $('liveFeedback').textContent = `⚠️ 手腳不同步（誤差 ${gapMs}ms），試著手舉高時雙腳同時跳開！`;
+        captureSnapshot();
+      }
+      updateLiveUI();
+      if (reps >= CFG[diff].target) finishSession();
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const canvas = $('poseCanvas'), ctx = canvas.getContext('2d');
+      if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+        canvas.width = canvas.clientWidth || 640; canvas.height = canvas.clientHeight || 480;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!simMode && poseLandmarker && $('camVideo').readyState >= 2) {
+        const res = poseLandmarker.detectForVideo($('camVideo'), now);
+        if (res && res.landmarks && res.landmarks[0]) {
+          const lm = res.landmarks[0];
+          const mx = p => (facingMode === 'user' ? 1 - p.x : p.x) * canvas.width;
+          const my = p => p.y * canvas.height;
+          [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b]) => {
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(mx(lm[a]), my(lm[a])); ctx.lineTo(mx(lm[b]), my(lm[b])); ctx.stroke();
+          });
+          $('hudPose').textContent = '全身骨架追蹤中 ✓'; $('hudPose').className = 'hud-chip ok';
+
+          const armsUp = lm[15].y < lm[11].y && lm[16].y < lm[12].y;
+          const hipW = Math.max(0.05, Math.abs(lm[23].x - lm[24].x));
+          const ankW = Math.abs(lm[27].x - lm[28].x);
+          const legsApart = ankW > hipW * 1.45;
+          const sym = Math.max(0, Math.round(100 - Math.abs(lm[15].y - lm[16].y) * 260));
+
+          if (armsUp && !armOpenTs) armOpenTs = now;
+          if (legsApart && !legOpenTs) legOpenTs = now;
+
+          if (!isOpenState && armsUp && legsApart) {
+            isOpenState = true;
+            $('hudPhase').textContent = '狀態：張開！';
+            const gap = Math.min(900, Math.round(Math.abs(armOpenTs - legOpenTs)));
+            registerRep(gap, sym);
+            if (!running) return;
+          } else if (isOpenState && !armsUp && !legsApart) {
+            isOpenState = false; armOpenTs = 0; legOpenTs = 0;
+            $('hudPhase').textContent = '狀態：併攏';
+          }
+        } else {
+          $('hudPose').textContent = '請站進畫面中央'; $('hudPose').className = 'hud-chip warn';
+        }
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function buildRuleAi(c) {
+      return `【內建雙側協調生物力學分析】\n• 完成度與同步性：完成率 ${c.scorePct}%，上下肢平均同步時間差 ${c.avgGap} ms，左右手臂對稱率 ${c.avgSym}%。\n• 臨床判讀：${c.avgGap > 280 ? '上下肢啟動時序落差偏大（>280ms），常見手已舉起但下肢延遲外展，建議先以慢節拍分段口令練習。' : '上下肢與左右側同步節律良好，具備穩定雙側動作計畫能力。'}`;
+    }
+
+    async function runAi() {
+      if (!lastCtx) return;
+      const key = ($('geminiKeyInput').value || '').trim();
+      if (key) localStorage.setItem('ot-gemini-api-key', key);
+      if (!key || snapshots.length === 0) { aiObservation = buildRuleAi(lastCtx); $('aiOutput').textContent = aiObservation; renderSoap(); return; }
+      $('aiOutput').textContent = '⏳ 正在呼叫 Gemini 視覺模型分析開合跳協調度...';
+      try {
+        const parts = [{ text: `你是兒童職能治療師，請依據「雙側協調開合跳」數據與關鍵影格提供120-160字繁體中文臨床觀察（上下肢協調、手臂舉高對稱度、落地穩定與建議）。數據：完成率=${lastCtx.scorePct}%、同步差=${lastCtx.avgGap}ms、對稱率=${lastCtx.avgSym}%、不同步=${lastCtx.errs}次。` }];
+        snapshots.forEach(s => { const b = s.split(',')[1]; if (b) parts.push({ inline_data: { mime_type:'image/jpeg', data:b } }); });
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contents:[{ parts }] })
+        });
+        const j = await resp.json(); const t = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (t) { aiObservation = '【Gemini AI 視覺動作觀察】\n' + t.trim(); $('aiOutput').textContent = aiObservation; renderSoap(); }
+        else throw new Error(j?.error?.message || '無回應');
+      } catch (e) {
+        aiObservation = buildRuleAi(lastCtx) + `\n（註：視覺連線失敗：${e.message}）`;
+        $('aiOutput').textContent = aiObservation; renderSoap();
+      }
+    }
+
+    function finishSession() {
+      running = false; cancelAnimationFrame(rafId); clearInterval(beatIv);
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      const totalSec = Number(((performance.now() - totalStartTs) / 1000).toFixed(1));
+      const scorePct = Math.min(100, Math.round((reps / CFG[diff].target) * 100));
+      const avgGap = syncGaps.length ? Math.round(syncGaps.reduce((a,b)=>a+b,0)/syncGaps.length) : 0;
+      const avgSym = symVals.length ? Math.round(symVals.reduce((a,b)=>a+b,0)/symVals.length) : 100;
+      lastCtx = { scorePct, avgGap, avgSym, errs: desyncErrs, totalSec, diffLabel: CFG[diff].label };
+      aiObservation = buildRuleAi(lastCtx);
+
+      if (window.OT) {
+        window.OT.saveRecord(MODULE_META, {
+          student, diff, diffLabel: CFG[diff].label,
+          metricScore: scorePct, errs: desyncErrs, timeSec: totalSec, avgGap, avgSym, simMode,
+          detailText: `雙側開合跳(${CFG[diff].label})｜完成${scorePct}%｜同步差${avgGap}ms｜對稱${avgSym}%｜不同步${desyncErrs}次`
+        });
+      }
+      $('rScore').textContent = scorePct + '%'; $('rSync').textContent = avgGap + ' ms';
+      $('rSym').textContent = avgSym + '%'; $('rErr').textContent = desyncErrs + ' 次';
+      $('aiOutput').textContent = aiObservation;
+      const st = $('snapStrip'); st.innerHTML = '';
+      snapshots.forEach(s => { const i = document.createElement('img'); i.src = s; st.appendChild(i); });
+      $('playView').classList.add('hidden'); $('resultView').classList.remove('hidden');
+      renderSoap(); renderHistory();
+    }
+
+    function renderSoap() {
+      if (!lastCtx) return;
+      const c = lastCtx, who = student ? `（${student}）` : '';
+      let txt = soapFormat === 'brief'
+        ? `【OT雙側開合跳】${who}${c.diffLabel}｜完成${c.scorePct}%、同步差${c.avgGap}ms、對稱${c.avgSym}%。${c.avgGap > 280 ? '上下肢啟動同步待強化' : '雙側節律協調佳'}。`
+        : `【OT 雙側協調評估｜雙側協調開合跳】${who}\n• 訓練參數：${c.diffLabel}｜歷時 ${c.totalSec} 秒\n• 量化表現：完成率 ${c.scorePct}%｜上下肢平均同步差 ${c.avgGap} ms｜雙手對稱率 ${c.avgSym}%｜不同步 ${c.errs} 次\n• ${aiObservation}`;
+      if (soapFormat === 'brief' && txt.length > 150) txt = txt.slice(0, 149) + '。';
+      $('charCount').textContent = soapFormat === 'brief' ? `字數：${txt.length} / 150 字` : `字數：${txt.length} 字`;
+      $('soapText').textContent = txt;
+    }
+
+    function renderHistory() {
+      const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+      const tb = $('histBody'); tb.innerHTML = '';
+      if (!arr.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">尚無紀錄</td></tr>'; return; }
+      arr.slice(0, 20).forEach(r => {
+        const d = new Date(r.ts || Date.now());
+        const t = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel||r.diff||'-'}</td><td><strong>${r.metricScore??'-'}%</strong></td><td>${r.avgGap??'-'} ms</td><td>${r.avgSym??'-'}%</td><td>${r.errs??0} 次</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    $('btnStartCam').onclick = async () => { try { await startCamera(); await loadPoseModel(); beginSession(false); } catch(e) { toast('鏡頭啟動失敗，切換模擬模式'); beginSession(true); } };
+    $('btnStartSim').onclick = () => beginSession(true);
+    $('simSyncOk').onclick = () => registerRep(90 + Math.floor(Math.random()*70), 94);
+    $('simDesync').onclick = () => registerRep(460, 72);
+    $('btnFinishEarly').onclick = finishSession;
+    $('btnPrivacy').onclick = () => { privacyMode = !privacyMode; $('camBox').classList.toggle('privacy', privacyMode); $('btnPrivacy').textContent = privacyMode ? '🕶️ 去識別骨架：開' : '🕶️ 去識別骨架：關'; };
+    $('btnFlipCam').onclick = async () => { if (simMode) return; facingMode = facingMode === 'user' ? 'environment' : 'user'; await startCamera(); };
+    $('btnRunAi').onclick = runAi;
+    $('tabBrief').onclick = () => { soapFormat='brief'; $('tabBrief').classList.add('active'); $('tabDetail').classList.remove('active'); renderSoap(); };
+    $('tabDetail').onclick = () => { soapFormat='detail'; $('tabDetail').classList.add('active'); $('tabBrief').classList.remove('active'); renderSoap(); };
+    $('btnCopySoap').onclick = () => navigator.clipboard.writeText($('soapText').textContent).then(() => toast('已複製 SOAP 紀錄'));
+    $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+    $('btnRestartTop').onclick = () => { running=false; cancelAnimationFrame(rafId); clearInterval(beatIv); if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;} $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+    $('btnClearHist').onclick = () => { if(window.OT) window.OT.clearRecords(MODULE_META.id); renderHistory(); toast('已清除紀錄'); };
+    $('btnStudentMode').onclick = () => { document.body.classList.toggle('student-mode'); $('btnStudentMode').classList.toggle('active', document.body.classList.contains('student-mode')); };
+    $('btnSound').onclick = () => { soundOn=!soundOn; $('btnSound').classList.toggle('active', soundOn); $('btnSound').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; };
+    initCtx();
+  })();
+  </script>
+</body>
+</html>
