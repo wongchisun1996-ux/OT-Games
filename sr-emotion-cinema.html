@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>情緒表情電影院｜OT 社交認知與心智理論訓練</title>
+<style>
+  :root {
+    --velvet: #7c2d12; --velvet-dark: #431407; --gold: #f59e0b; --cream: #fff7ed;
+    --clay-bg: #ffedd5; --ink: #292524; --muted: #78716c; --border: #fed7aa;
+    --ok: #15803d; --err: #b91c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: linear-gradient(180deg, #fff7ed 0%, #fef3c7 100%);
+    color: var(--ink); min-height: 100dvh; padding-bottom: 40px;
+  }
+  .navbar {
+    background: var(--velvet-dark); color: #fff; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-btn { background: rgba(255,255,255,.15); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+  .module-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .tag-pill { background: #fde68a; color: #78350f; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 800; }
+  .nav-right { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: 12px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+  .btn-ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+  .btn-primary { background: var(--velvet); color: #fff; }
+  .btn-secondary { background: #e7e5e4; color: var(--ink); }
+  .btn-clue { background: #fef3c7; color: #92400e; border: 1.5px solid #f59e0b; }
+
+  .control-bar {
+    background: rgba(255,255,255,.9); border-bottom: 1px solid var(--border); padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select { padding: 6px 10px; border-radius: 10px; border: 1.5px solid #fdba74; font-size: 13px; font-weight: 700; font-family: inherit; }
+  .student-pill { background: var(--clay-bg); color: var(--velvet-dark); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+
+  .container { max-width: 880px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+  .filmstrip {
+    background: #1c1917; color: #fef3c7; border-radius: 14px; padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    border: 2px dashed #78716c;
+  }
+  .cinema-stage {
+    background: #fff; border: 4px solid var(--velvet); border-radius: 26px; padding: 22px;
+    box-shadow: 0 10px 28px rgba(124,45,18,.12);
+  }
+  .scene-box {
+    background: radial-gradient(circle at top, #fffbeb 0%, #ffedd5 100%);
+    border: 2px solid #fed7aa; border-radius: 20px; padding: 20px;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 18px;
+  }
+  .clay-face-wrap {
+    width: 148px; height: 148px; border-radius: 36px; background: #fff;
+    box-shadow: inset -6px -8px 14px rgba(217,119,6,.15), 0 8px 16px rgba(0,0,0,.08);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin: 0 auto;
+    border: 3px solid #fdba74;
+  }
+  .story-text-wrap { flex: 1; min-width: 240px; }
+  .story-tag { display: inline-block; background: var(--velvet); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .story-text { font-size: 17px; font-weight: 800; line-height: 1.55; color: var(--velvet-dark); }
+  .clue-box {
+    display: none; margin-top: 10px; background: #fef9c3; border: 1.5px solid #eab308;
+    border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #854d0e;
+  }
+  .clue-box.show { display: block; }
+
+  .question-title { font-size: 16px; font-weight: 900; color: var(--ink); margin-bottom: 12px; }
+  .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+  .opt-card {
+    background: #fffaf5; border: 2.5px solid #fed7aa; border-radius: 18px; padding: 14px;
+    cursor: pointer; text-align: center; transition: .15s; font-family: inherit;
+    box-shadow: 0 4px 10px rgba(0,0,0,.04);
+  }
+  .opt-card:hover { transform: translateY(-2px); border-color: var(--velvet); }
+  .opt-card.ok { background: #dcfce7; border-color: var(--ok); color: #14532d; }
+  .opt-card.err { background: #fee2e2; border-color: var(--err); color: #7f1d1d; }
+  .opt-emoji { font-size: 36px; margin-bottom: 4px; }
+  .opt-label { font-size: 14.5px; font-weight: 800; }
+
+  .feedback-strip {
+    margin-top: 14px; border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 800;
+    text-align: center; background: #fff7ed; border: 1.5px solid #fed7aa;
+  }
+  .summary-card { display: none; background: #fff; border: 2px solid var(--border); border-radius: 22px; padding: 24px; }
+  .summary-card.show { display: block; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
+  .metric-box { background: #fff7ed; border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+  .metric-box .val { font-size: 22px; font-weight: 900; color: var(--velvet); }
+  .metric-box .lbl { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .soap-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .soap-mode-switch { display: inline-flex; background: #e7e5e4; padding: 3px; border-radius: 10px; gap: 3px; }
+  .mode-tab-btn { border: none; background: transparent; padding: 5px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mode-tab-btn.active { background: var(--velvet); color: #fff; }
+  .soap-box { background: #fff7ed; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin-bottom: 16px; }
+  .history-panel { background: #fafaf9; border: 1px solid #e7e5e4; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  .history-table-wrap { overflow-x: auto; }
+  .history-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .history-table th, .history-table td { padding: 8px; border-bottom: 1px solid #e7e5e4; text-align: center; white-space: nowrap; }
+  .summary-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--velvet-dark); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 700; transform: translateY(80px); opacity: 0; transition: .25s; z-index: 999; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  body.student-mode .control-group, body.student-mode .history-panel, body.student-mode .clinician-only { display: none !important; }
+</style>
+</head>
+<body>
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn" data-ot-home="1">← 返回訓練總覽</a>
+    <div class="module-title">🎬 情緒表情電影院 <span class="tag-pill">K3–P4｜ASD 社交認知</span></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost" id="studentModeBtn">🧒 學生模式</button>
+    <button class="btn btn-ghost" id="soundToggleBtn">🔊 音效：開</button>
+    <button class="btn btn-ghost" id="btnReset">🔄 重新放映</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+    <label style="font-weight:800;">劇本難度：</label>
+    <select id="diffSelect">
+      <option value="easy">初階（基本情緒辨識｜3 選 1）</option>
+      <option value="medium" selected>進階（情緒辨識 ＋ 朋友合適回應）</option>
+      <option value="hard">挑戰（細微社交線索與心智推論）</option>
+    </select>
+  </div>
+  <div class="control-group">
+    <button class="btn btn-clue" id="btnClue">🔍 線索放大鏡</button>
+  </div>
+</div>
+
+<main class="container">
+  <div class="filmstrip" id="statusStrip">
+    <span style="font-weight:900;" id="sceneCounter">🎞️ 第 1 / 6 幕小劇場</span>
+    <div style="display:flex;gap:14px;font-size:13px;font-weight:800;">
+      <span>⏱️ <span id="liveTime">0.0s</span></span>
+      <span>✅ 正確：<span id="liveOk">0</span></span>
+      <span>⚠️ 誤判：<span id="liveErr">0</span></span>
+    </div>
+  </div>
+
+  <div class="cinema-stage" id="arenaCard">
+    <div class="scene-box">
+      <div class="clay-face-wrap" id="clayFaceSvg"></div>
+      <div class="story-text-wrap">
+        <span class="story-tag" id="storyTag">小劇場情境</span>
+        <div class="story-text" id="storyText"></div>
+        <div class="clue-box" id="clueBox"></div>
+      </div>
+    </div>
+
+    <div class="question-title" id="questionTitle">Q1. 主角現在的感覺是什麼？</div>
+    <div class="options-grid" id="optionsGrid"></div>
+    <div class="feedback-strip" id="feedbackStrip">先看看主角的眉毛、嘴巴和發生的事情，再選出答案！</div>
+  </div>
+
+  <div class="summary-card" id="summaryCard">
+    <div style="text-align:center;">
+      <div style="font-size:40px;">🎭</div>
+      <h2>情緒表情電影院放映結束！</h2>
+      <p style="color:var(--muted);font-size:14px;">臉部線索解讀、心智理論與社交應對能力評估</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box"><div class="val" id="sumAcc">100%</div><div class="lbl">一次辨識正確率</div></div>
+      <div class="metric-box"><div class="val" id="sumTime">0.0s</div><div class="lbl">總作答時間</div></div>
+      <div class="metric-box"><div class="val" id="sumErr">0</div><div class="lbl">誤判次數</div></div>
+      <div class="metric-box"><div class="val" id="sumClue">0</div><div class="lbl">放大鏡線索次數</div></div>
+    </div>
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span style="font-size:12px;font-weight:700;color:var(--muted);" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
+    <div class="soap-box" id="soapSummaryText"></div>
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3 style="font-size:14px;margin-bottom:10px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+      <div class="history-table-wrap"><table class="history-table" id="historyTable"></table></div>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除紀錄</button>
+      </div>
+    </div>
+    <div class="summary-actions">
+      <button class="btn btn-primary clinician-only" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-secondary" id="btnRetry">🔄 再看一次電影</button>
+      <a href="index.html" class="btn btn-secondary" data-ot-home="1">← 返回訓練總覽</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+<script>
+(function () {
+  'use strict';
+  const MODULE_META = { id: 'sr-emotion-cinema', name: '情緒表情電影院', domain: '情緒與社交認知' };
+  const BRIEF_MAX = 150;
+
+  function makeClaySvg(mood) {
+    const map = {
+      happy: { bg: '#fde68a', brow: 'M32 45 Q42 38 52 45 M68 45 Q78 38 88 45', mouth: 'M38 72 Q60 92 82 72', tear: '' },
+      sad: { bg: '#bfdbfe', brow: 'M32 48 Q42 44 52 40 M68 40 Q78 44 88 48', mouth: 'M40 82 Q60 66 80 82', tear: '<circle cx="40" cy="64" r="3.5" fill="#38bdf8"/>' },
+      angry: { bg: '#fecaca', brow: 'M32 38 L52 47 M88 38 L68 47', mouth: 'M40 80 Q60 68 80 80', tear: '' },
+      scared: { bg: '#e9d5ff', brow: 'M32 42 Q42 34 52 42 M68 42 Q78 34 88 42', mouth: '<ellipse cx="60" cy="76" rx="10" ry="12" fill="#7c2d12"/>', tear: '' },
+      surprised: { bg: '#fed7aa', brow: 'M32 38 Q42 30 52 38 M68 38 Q78 30 88 38', mouth: '<circle cx="60" cy="77" r="9" fill="#7c2d12"/>', tear: '' },
+      shy: { bg: '#fbcfe8', brow: 'M32 46 Q42 42 52 45 M68 45 Q78 42 88 46', mouth: 'M45 76 Q60 82 75 76', tear: '<circle cx="34" cy="65" r="6" fill="#f472b6" opacity=".55"/><circle cx="86" cy="65" r="6" fill="#f472b6" opacity=".55"/>' }
+    };
+    const c = map[mood] || map.happy;
+    const isShapeMouth = c.mouth.startsWith('<');
+    return `<svg viewBox="0 0 120 120" width="120" height="120">
+      <circle cx="60" cy="60" r="50" fill="${c.bg}" stroke="#d97706" stroke-width="3"/>
+      <path d="${c.brow}" stroke="#431407" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <circle cx="42" cy="56" r="5" fill="#292524"/><circle cx="78" cy="56" r="5" fill="#292524"/>
+      ${c.tear}
+      ${isShapeMouth ? c.mouth : `<path d="${c.mouth}" stroke="#431407" stroke-width="4.5" stroke-linecap="round" fill="none"/>`}
+    </svg>`;
+  }
+
+  const SCENES = [
+    {
+      mood: 'sad', tag: '意外失落', story: '小樂剛買的雪糕還沒吃到，就整球掉在地板上了。',
+      clue: '🔍 觀察：眉毛外側往下垂、嘴角向下彎，眼角還有一滴小眼淚！',
+      q1Opts: [
+        { e: '😢', label: '難過／失望', ok: true },
+        { e: '😄', label: '開心興奮', ok: false },
+        { e: '😲', label: '驚喜', ok: false }
+      ],
+      q2Opts: [
+        { e: '🧻', label: '拍拍他、遞紙巾並安慰他', ok: true },
+        { e: '😂', label: '指著地上的雪糕大笑', ok: false },
+        { e: '🏃', label: '不理他直接跑走', ok: false }
+      ]
+    },
+    {
+      mood: 'angry', tag: '被誤會了', story: '明明不是小宇弄壞積木，同學卻大聲說是他踩壞的。',
+      clue: '🔍 觀察：兩道眉毛緊緊向中間斜壓、嘴巴緊繃向下！',
+      q1Opts: [
+        { e: '😠', label: '生氣／委屈', ok: true },
+        { e: '😊', label: '害羞', ok: false },
+        { e: '😴', label: '想睡覺', ok: false }
+      ],
+      q2Opts: [
+        { e: '🗣️', label: '先請他冷靜深呼吸，再幫忙說明真相', ok: true },
+        { e: '👊', label: '跟著一起推倒別人的積木', ok: false },
+        { e: '🙈', label: '假裝沒看到', ok: false }
+      ]
+    },
+    {
+      mood: 'scared', tag: '突發聲響', story: '教室外面突然打了一個好大聲的雷，燈還閃了一下。',
+      clue: '🔍 觀察：眉毛高高抬起、嘴巴張得圓圓大大的！',
+      q1Opts: [
+        { e: '😨', label: '害怕／嚇一跳', ok: true },
+        { e: '😌', label: '平靜放鬆', ok: false },
+        { e: '😡', label: '生氣', ok: false }
+      ],
+      q2Opts: [
+        { e: '🤝', label: '說「別怕，我們一起等雷聲過去」', ok: true },
+        { e: '👻', label: '故意從後面再嚇他一次', ok: false },
+        { e: '📢', label: '大叫好吵', ok: false }
+      ]
+    },
+    {
+      mood: 'happy', tag: '努力成功', story: '小晴練習了好久的拼圖，終於完成最後一塊了！',
+      clue: '🔍 觀察：眉毛舒展、嘴角大大往上揚起彎成弧形！',
+      q1Opts: [
+        { e: '🥳', label: '開心／有成就感', ok: true },
+        { e: '😢', label: '難過', ok: false },
+        { e: '😰', label: '緊張害怕', ok: false }
+      ],
+      q2Opts: [
+        { e: '👏', label: '微笑稱讚他「你拼得好棒！」', ok: true },
+        { e: '💨', label: '伸手把拼圖弄亂', ok: false },
+        { e: '😒', label: '說這很簡單沒什麼', ok: false }
+      ]
+    },
+    {
+      mood: 'shy', tag: '社交場合', story: '老師在全班面前稱讚小安的畫很漂亮，大家都看著他。',
+      clue: '🔍 觀察：兩邊臉頰紅紅的、嘴角微微上揚帶點不好意思！',
+      q1Opts: [
+        { e: '😳', label: '害羞／不好意思', ok: true },
+        { e: '😡', label: '生氣想打人', ok: false },
+        { e: '😱', label: '驚恐', ok: false }
+      ],
+      q2Opts: [
+        { e: '👍', label: '給他一個溫暖的微笑與點頭鼓勵', ok: true },
+        { e: '👀', label: '一直盯著他問「你臉幹嘛這麼紅」', ok: false },
+        { e: '🙅', label: '說他畫得不好', ok: false }
+      ]
+    },
+    {
+      mood: 'surprised', tag: '意外驚喜', story: '打開書包時，發現媽媽偷偷放了一張貼紙小卡片在裡面。',
+      clue: '🔍 觀察：眉毛往上挑高、眼睛睜大、嘴巴呈 O 字形！',
+      q1Opts: [
+        { e: '😮', label: '驚訝／驚喜', ok: true },
+        { e: '😠', label: '憤怒', ok: false },
+        { e: '😔', label: '無聊', ok: false }
+      ],
+      q2Opts: [
+        { e: '💬', label: '好奇問「哇，媽媽寫了什麼給你？」', ok: true },
+        { e: '🗑️', label: '叫他把卡片丟掉', ok: false },
+        { e: '😠', label: '生氣為什麼自己沒有', ok: false }
+      ]
+    }
+  ];
+
+  let diff = 'medium', student = '', soundOn = true;
+  let scenes = [], sIdx = 0, step = 1, okCount = 0, errCount = 0, clueCount = 0, totalQ = 0;
+  let startTime = 0, timerIv = null, soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+  const $ = id => document.getElementById(id);
+  function showToast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+  function beep(f, d) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (_) {}
+  }
+
+  function startSession() {
+    diff = $('diffSelect').value;
+    scenes = SCENES.slice().sort(() => Math.random() - 0.5).slice(0, diff === 'easy' ? 4 : 6);
+    sIdx = 0; step = 1; okCount = 0; errCount = 0; clueCount = 0;
+    totalQ = scenes.length * (diff === 'easy' ? 1 : 2);
+    startTime = performance.now();
+    clearInterval(timerIv);
+    timerIv = setInterval(() => {
+      $('liveTime').textContent = ((performance.now() - startTime) / 1000).toFixed(1) + 's';
+    }, 200);
+    $('summaryCard').classList.remove('show');
+    $('arenaCard').style.display = 'block';
+    $('statusStrip').style.display = 'flex';
+    loadScene();
+  }
+
+  function loadScene() {
+    const sc = scenes[sIdx];
+    step = 1;
+    $('sceneCounter').textContent = `🎞️ 第 ${sIdx + 1} / ${scenes.length} 幕小劇場`;
+    $('liveOk').textContent = okCount;
+    $('liveErr').textContent = errCount;
+    $('clayFaceSvg').innerHTML = makeClaySvg(sc.mood);
+    $('storyTag').textContent = sc.tag;
+    $('storyText').textContent = sc.story;
+    $('clueBox').classList.remove('show');
+    $('clueBox').textContent = sc.clue;
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const sc = scenes[sIdx];
+    const opts = (step === 1 ? sc.q1Opts : sc.q2Opts).slice().sort(() => Math.random() - 0.5);
+    $('questionTitle').textContent = step === 1 ? 'Q1. 主角現在的感覺是什麼？' : 'Q2. 如果你是他的朋友，怎麼做最合適？';
+    $('optionsGrid').innerHTML = opts.map((o, i) => `
+      <button type="button" class="opt-card" data-ok="${o.ok ? '1' : '0'}">
+        <div class="opt-emoji">${o.e}</div>
+        <div class="opt-label">${o.label}</div>
+      </button>
+    `).join('');
+    $('optionsGrid').querySelectorAll('.opt-card').forEach(btn => {
+      btn.addEventListener('click', () => handleAnswer(btn));
+    });
+    $('feedbackStrip').textContent = step === 1 ? '觀察表情與故事情境，選出最符合的情緒！' : '想想怎麼回應會讓朋友感覺被理解與支持？';
+  }
+
+  function handleAnswer(btn) {
+    const isOk = btn.getAttribute('data-ok') === '1';
+    if (isOk) {
+      btn.classList.add('ok');
+      okCount++;
+      beep(780, 0.1);
+      $('liveOk').textContent = okCount;
+      if (step === 1 && diff !== 'easy') {
+        $('feedbackStrip').textContent = '✅ 辨識正確！接著想想朋友該怎麼回應：';
+        setTimeout(() => { step = 2; renderQuestion(); }, 650);
+      } else {
+        $('feedbackStrip').textContent = '🌟 太棒了！準備進入下一幕小劇場…';
+        setTimeout(() => {
+          if (sIdx < scenes.length - 1) { sIdx++; loadScene(); }
+          else finishGame();
+        }, 700);
+      }
+    } else {
+      btn.classList.add('err');
+      errCount++;
+      beep(210, 0.14);
+      $('liveErr').textContent = errCount;
+      $('feedbackStrip').textContent = '💡 差一點點！可以按右上角「🔍 線索放大鏡」看看表情特徵喔。';
+    }
+  }
+
+  function finishGame() {
+    clearInterval(timerIv);
+    const timeSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+    const acc = Math.max(0, Math.round((totalQ / (totalQ + errCount)) * 100));
+    $('sumAcc').textContent = acc + '%';
+    $('sumTime').textContent = timeSec + 's';
+    $('sumErr').textContent = errCount;
+    $('sumClue').textContent = clueCount;
+
+    lastCtx = { student, diff, acc, timeSec, errCount, clueCount, totalQ };
+    if (window.OT) {
+      window.OT.saveRecord(MODULE_META, {
+        ts: Date.now(), student, diff, accuracy: acc, errs: errCount, clueCount, timeSec,
+        metricScore: acc, metricLabel: '情緒' + acc + '%',
+        detailText: `難度:${diff}｜正確率${acc}%｜誤判${errCount}次｜線索放大鏡${clueCount}次｜耗時${timeSec}s`
+      });
+    }
+    renderSoap();
+    renderHistory();
+    $('arenaCard').style.display = 'none';
+    $('statusStrip').style.display = 'none';
+    $('summaryCard').classList.add('show');
+  }
+
+  function renderSoap() {
+    if (!lastCtx) return;
+    const hist = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    const n = hist.length;
+    $('btnSoapBrief').classList.toggle('active', soapFormat === 'brief');
+    $('btnSoapDetail').classList.toggle('active', soapFormat === 'detail');
+    let text = '';
+    if (soapFormat === 'brief') {
+      const s = lastCtx.student ? `(${lastCtx.student})` : '';
+      text = `【OT情緒電影院】${s}${lastCtx.diff}｜準${lastCtx.acc}%、誤${lastCtx.errCount}、線索${lastCtx.clueCount}。累計${n}次；${lastCtx.acc >= 85 ? '表情與社交應對穩定' : '加強臉部線索與換位思考'}。`;
+      if (text.length > BRIEF_MAX) text = text.slice(0, BRIEF_MAX - 1) + '。';
+      $('soapCharMeta').textContent = `字數：${text.length} / ${BRIEF_MAX} 字`;
+    } else {
+      const today = new Date().toISOString().split('T')[0];
+      text = [
+        '【OT 臨床訓練紀錄：情緒表情電影院（社交認知與心智理論）】',
+        `日期：${today}${lastCtx.student ? ' ｜ 個案：' + lastCtx.student : ''}`,
+        `表現數據：完成 ${lastCtx.totalQ} 題情境與情緒判讀，一次正確率 ${lastCtx.acc}%，誤判 ${lastCtx.errCount} 次，使用線索放大鏡 ${lastCtx.clueCount} 次，總時間 ${lastCtx.timeSec} 秒。`,
+        `臨床觀察：${lastCtx.acc >= 85 ? '個案能整合臉部表情線索與事件脈絡並選出合宜社交回應，心智理論推論表現良好。' : '個案在細微情緒區辨或社交回應選擇仍需視覺線索提示，建議配合具體眉眼特徵圖卡練習。'}`,
+        `累計紀錄：本裝置共 ${n} 筆縱向紀錄。`
+      ].join('\n');
+      $('soapCharMeta').textContent = `字數：${text.length} 字（詳細版）`;
+    }
+    $('soapSummaryText').textContent = text;
+  }
+
+  window.switchSoapFormat = fmt => { soapFormat = fmt; renderSoap(); };
+
+  function renderHistory() {
+    const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    if (!arr.length) { $('historyPanel').style.display = 'none'; return; }
+    $('historyPanel').style.display = 'block';
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(Number(h.ts) || Date.now());
+      const ds = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      return `<tr><td>${ds}${i===0?' <b>(本次)</b>':''}</td><td>${h.diff||'—'}</td><td>${h.metricScore ?? h.accuracy ?? '—'}%</td><td>${h.errs ?? 0}</td><td>${h.timeSec ?? '—'}s</td></tr>`;
+    }).join('');
+    $('historyTable').innerHTML = '<thead><tr><th>時間</th><th>難度</th><th>正確率</th><th>誤判</th><th>時間</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function init() {
+    if (window.OT) {
+      window.OT.bindHomeLinks();
+      const c = window.OT.context();
+      student = c.student;
+      if (student) $('studentBadge').textContent = '個案：' + student;
+      if (c.diff) $('diffSelect').value = c.diff;
+      document.body.classList.toggle('student-mode', c.ui === 'student');
+      $('studentModeBtn').textContent = c.ui === 'student' ? '🩺 治療師模式' : '🧒 學生模式';
+    }
+    $('studentModeBtn').addEventListener('click', () => {
+      const isS = !document.body.classList.contains('student-mode');
+      document.body.classList.toggle('student-mode', isS);
+      try { localStorage.setItem('ot-ui-mode-v1', isS ? 'student' : 'clinician'); } catch (e) {}
+      $('studentModeBtn').textContent = isS ? '🩺 治療師模式' : '🧒 學生模式';
+    });
+    $('soundToggleBtn').addEventListener('click', () => { soundOn = !soundOn; $('soundToggleBtn').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; });
+    $('diffSelect').addEventListener('change', startSession);
+    $('btnReset').addEventListener('click', startSession);
+    $('btnRetry').addEventListener('click', startSession);
+    $('btnClue').addEventListener('click', () => {
+      if (!$('clueBox').classList.contains('show')) { clueCount++; $('clueBox').classList.add('show'); beep(600, 0.08); }
+    });
+    $('btnCopySoap').addEventListener('click', () => navigator.clipboard?.writeText($('soapSummaryText').textContent).then(() => showToast('已複製 SOAP 紀錄')));
+    $('btnClearHistory').addEventListener('click', () => { window.OT?.clearRecords(MODULE_META.id); renderHistory(); showToast('已清除紀錄'); });
+    startSession();
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
