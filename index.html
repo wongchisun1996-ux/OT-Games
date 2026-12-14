@@ -389,6 +389,7 @@
     .theme-vmi { background: #fce7f3; color: #be185d; }
     .theme-sr { background: #ccfbf1; color: #0f766e; }
     .theme-ft { background: #ffedd5; color: #9a3412; }
+    .theme-gm { background: #e0f2fe; color: #0369a1; }
 
     .daily-hub-panel {
       background: var(--card);
@@ -1056,7 +1057,8 @@
     { id: 'att', name: '注意力與處理速度', shortName: '注意力訓練', icon: '🎯', themeClass: 'theme-att', desc: '提升持續性注意力、選擇性注意力、快速命名（RAN）與系統化視覺搜尋' },
     { id: 'vmi', name: '視動整合與書寫前奏', shortName: '視動與書寫', icon: '✍️', themeClass: 'theme-vmi', desc: '訓練手眼協調、軌跡運筆控制、幾何仿畫與中英文字形筆順空間佈局' },
     { id: 'sr', name: '感覺調節與社交情緒', shortName: '情緒與調節', icon: '🌿', themeClass: 'theme-sr', desc: '協助課室前視覺節律呼吸放鬆、警醒度自我調節與社交情緒線索辨識' },
-    { id: 'ft', name: '挫折忍受與情緒調節 (Frustration Tolerance)', shortName: '挫折忍受', icon: '🔥', themeClass: 'theme-ft', desc: '以「可控失敗」設計訓練挫折忍受：40–60% 失敗帶、策略卡、安全閥、重試延遲與情緒自評紀錄；支援單人、雙人及 3–6 人同屏輪流' }
+    { id: 'ft', name: '挫折忍受與情緒調節 (Frustration Tolerance)', shortName: '挫折忍受', icon: '🔥', themeClass: 'theme-ft', desc: '以「可控失敗」設計訓練挫折忍受：40–60% 失敗帶、策略卡、安全閥、重試延遲與情緒自評紀錄；支援單人、雙人及 3–6 人同屏輪流' },
+    { id: 'gm', name: '粗大動作與姿勢控制 (Gross Motor & AI Vision)', shortName: '粗大動作', icon: '🐧', themeClass: 'theme-gm', desc: '利用 iPad 鏡頭即時追蹤全身關節骨架與平衡穩定度，並可結合 AI 進行臨床動作觀察與代償分析' }
   ];
 
   const ACTIVITIES = [
@@ -1107,7 +1109,8 @@
     { id: 'ft-tug', category: 'ft', ft: true, title: '齊心拔河', icon: '🪢', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 雙人合作 vs 混沌怪', skills: ['合作調節', '互相支援', '責任歸因'], desc: '兩人同時按住一齊拉，把混沌怪拉過線；有人滑手另一位要在 3.5 秒內補位，兩人齊按住可儲「合體技」重擊。', rationale: '挫折來源係「隊友拖累」，配合英雄對戰框架把補位變成得分動作，將歸因導向合作而非指責。', file: 'ft-tug.html' },
     { id: 'ft-duel', category: 'ft', ft: true, title: '英雄連線對決', icon: '⚔️', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 雙人競爭（三局兩勝）', skills: ['接受輸', '賽後再參與', '策略思考'], desc: '⚡ 對 👑 輪流落子，先連線者贏；每人每局有一次 🛡 防護罩可以封死一格。輸方一定有三條路：再嚟一局、睇吓邊步可以更好、結束訓練。', rationale: '保留你指定要保留的對戰連線核心，加入角色、技能與三局兩勝，令輸贏有敘事張力；關鍵係輸之後一定有路可走。', file: 'ft-duel.html' },
     { id: 'ft-bid', category: 'ft', ft: true, title: '寶物爭奪戰', icon: '💎', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 多人競爭 3–6 人', skills: ['落敗後再參與', '風險判斷', '輪流等待'], desc: '每人 10 金幣，5 件寶物逐件秘密出價；有 🔍 偵察可以偷看星級，同價就石頭剪布。輸一件可以幫下一件評分再出價。', rationale: '連續落敗＋旁觀他人得獎係最典型挫折情境；用「奪寶」敘事＋偵察技能保留掌控感，避免無力感。', file: 'ft-bid.html' },
-    { id: 'ft-storm', category: 'ft', ft: true, title: '守城大作戰', icon: '🏰', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 多人合作 3–6 人', skills: ['重建能力', '跨區支援', '團隊情緒'], desc: '輪流撳四區加磚，擋住風暴魔王；每次風暴吹走兩區幾塊磚，補滿全城就重擊魔王。吹走嘅磚可以再砌，隊友可以幫手。', rationale: '挫折來自「努力被抹掉」，設計成抹掉可修、而且有人陪你修；用魔王血條把重建變成看得見的進度。', file: 'ft-storm.html' }
+    { id: 'ft-storm', category: 'ft', ft: true, title: '守城大作戰', icon: '🏰', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Frustration Tolerance · 多人合作 3–6 人', skills: ['重建能力', '跨區支援', '團隊情緒'], desc: '輪流撳四區加磚，擋住風暴魔王；每次風暴吹走兩區幾塊磚，補滿全城就重擊魔王。吹走嘅磚可以再砌，隊友可以幫手。', rationale: '挫折來自「努力被抹掉」，設計成抹掉可修、而且有人陪你修；用魔王血條把重建變成看得見的進度。', file: 'ft-storm.html' },
+    { id: 'gm-penguin-balance', category: 'gm', title: '企鵝平衡島：AI 單腳穩定訓練', icon: '🐧', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Sensory Integration & Motor Control FOR (AI Vision)', skills: ['單腳站立平衡', '核心姿勢控制', '雙側穩定對稱'], desc: '開啟 iPad 鏡頭即時偵測全身骨架，依指示輪流抬起左右腳協助企鵝站穩浮冰；支援去識別骨架模式與 AI 視覺動作觀察。', rationale: '結合端側姿態追蹤與 AI 臨床觀察，量化左右腳維持時間、軀幹側傾角與重心晃動，輔助評估前庭覺與姿勢控制能力。', file: 'gm-penguin-balance.html' }
   ];
 
   const KNOWN_HISTORY_SOURCES = [
@@ -1124,7 +1127,8 @@
     { key: 'ot-vmi-radical-steampunk-history-v1', moduleName: '漢字拆解拼字機', domain: 'vmi', domainShort: '視動與書寫' },
     { key: 'ot-cog-space-numberline-history-v1', moduleName: '太空能量數線橋', domain: 'ef', domainShort: '認知與數感' },
     { key: 'ot-ef-detective-wall-history-v1', moduleName: '偵探線索推理牆', domain: 'ef', domainShort: '執行功能與推理' },
-    { key: 'ot-vmi-blueprint-coop-history-v1', moduleName: '建築藍圖雙手協作', domain: 'vmi', domainShort: '視動與空間' }
+    { key: 'ot-vmi-blueprint-coop-history-v1', moduleName: '建築藍圖雙手協作', domain: 'vmi', domainShort: '視動與空間' },
+    { key: 'ot-gm-penguin-balance-history-v1', moduleName: '企鵝平衡島：AI單腳穩定訓練', domain: 'gm', domainShort: '粗大動作與平衡' }
   ];
 
   let selectedCategory = 'all';
