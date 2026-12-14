@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>精準軌跡運筆迷宮 (VMI Tracing)｜OT 臨床治療介入互動平台</title>
 <style>
   :root {
@@ -113,10 +113,12 @@
   .stat-chip {
     background:#f8fafc; border:1px solid var(--border); padding:6px 12px;
     border-radius:10px; font-size:13px; font-weight:700;
+    font-variant-numeric:tabular-nums;
   }
   .stat-chip span { color:var(--primary-hover); }
   .stat-chip.good span { color:var(--success); }
   .stat-chip.bad span { color:var(--danger); }
+  .stat-chip.pressure span { color:var(--indigo); }
 
   .arena-card {
     background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
@@ -155,6 +157,9 @@
   .canvas-wrap canvas {
     position:absolute; top:0; left:0;
     width:100%; height:100%; display:block;
+    touch-action:none;
+    user-select:none; -webkit-user-select:none;
+    -webkit-touch-callout:none;
   }
   #drawCanvas { cursor:crosshair; }
 
@@ -232,6 +237,7 @@
   .metric-box .val.good { color:var(--success); }
   .metric-box .val.bad { color:var(--danger); }
   .metric-box .val.warn { color:#b45309; }
+  .metric-box .val.indigo { color:var(--indigo); }
   .metric-box .lbl {
     font-size:12px; color:var(--muted); font-weight:700; margin-top:4px;
   }
@@ -414,6 +420,7 @@
       <div class="stat-chip">⏱️ 時間：<span id="liveTime">—</span></div>
       <div class="stat-chip good">🎯 進度：<span id="liveProgress">0%</span></div>
       <div class="stat-chip bad">⚠️ 出界：<span id="liveOut">0</span></div>
+      <div class="stat-chip pressure">✒️ 落筆壓力：<span id="livePressure">—</span></div>
     </div>
   </div>
 
@@ -421,7 +428,7 @@
     <div class="task-banner" id="taskBanner">
       <div>
         <div class="task-title" id="taskTitle">🎯 任務規則：從綠色起點沿軌跡滑動至橙色終點</div>
-        <div class="task-desc" id="taskDesc">保持筆尖（觸控筆／手指／滑鼠）在軌跡範圍內，避免超出邊界；遇交叉路徑時請依序沿線前進。</div>
+        <div class="task-desc" id="taskDesc">支援 Apple Pencil 防手掌誤觸與落筆壓力偵測；保持筆尖在軌跡範圍內，遇交叉路徑請依序沿線前進。</div>
       </div>
       <div class="phase-pill phase-watch" id="phasePill">👀 準備中…</div>
     </div>
@@ -432,7 +439,7 @@
 
       <div class="start-overlay show" id="startOverlay">
         <h3 id="overlayTitle">準備開始精準軌跡追蹤</h3>
-        <p id="overlayDesc">請從綠色起點按下，沿軌跡滑動至橙色終點。<br>過程中保持筆尖在軌跡範圍內，系統會即時偵測偏離距離與順序進度。</p>
+        <p id="overlayDesc">請從綠色起點按下，沿軌跡滑動至橙色終點。<br>過程中保持筆尖在軌跡範圍內，系統會即時偵測偏離距離、順序進度與落筆壓力。</p>
         <button class="btn btn-primary btn-lg" id="btnStart">🚀 開始訓練</button>
       </div>
 
@@ -455,7 +462,7 @@
     <div class="summary-header">
       <div style="font-size:38px;margin-bottom:6px;">🏆</div>
       <h2>精準軌跡運筆訓練完成！</h2>
-      <p style="color:var(--muted);font-size:14px;">以下為軌跡精準度、出界型態與速度平滑度分析</p>
+      <p style="color:var(--muted);font-size:14px;">以下為軌跡精準度、出界型態、速度平滑度與落筆壓力分析</p>
     </div>
 
     <div class="metrics-grid">
@@ -490,6 +497,18 @@
       <div class="metric-box">
         <div class="val" id="sumSmooth">—%</div>
         <div class="lbl">平滑度</div>
+      </div>
+      <div class="metric-box">
+        <div class="val indigo" id="sumAvgPressure">—</div>
+        <div class="lbl">平均落筆壓力</div>
+      </div>
+      <div class="metric-box">
+        <div class="val indigo" id="sumMaxPressure">—</div>
+        <div class="lbl">最大落筆壓力</div>
+      </div>
+      <div class="metric-box">
+        <div class="val indigo" id="sumPressureCv">—</div>
+        <div class="lbl">壓力穩定度 (CV)</div>
       </div>
     </div>
 
@@ -843,6 +862,7 @@
 
   const OUT_LIMIT_ASSESSMENT = 3;
   const SAMPLING_INTERVAL_MS = 35;
+  const PAUSE_TIMEOUT_MS = 5000;
 
   /* ============================================================
      2. 狀態
@@ -861,6 +881,8 @@
   let audioCtx = null;
   let booted = false;
   let reportTimer = null;
+  let countdownIv = null;
+  let countdownGoTimer = null;
 
   let pathPoints = [];
   let turnNodeIndices = [];
@@ -871,6 +893,9 @@
   let canvasSize = { w: 0, h: 0, dpr: 1 };
 
   let tracing = false;
+  let activePointerId = null;
+  let activePointerType = '';
+  let lastPenTimestamp = 0;
   let pausedByUp = false;
   let samples = [];
   let maxProgressIdx = 0;
@@ -887,6 +912,11 @@
   let lastSampleT = 0;
   let pausedTimer = null;
   let traceRafId = null;
+
+  /* 落筆壓力追蹤 */
+  let currentPressure = 0;
+  let sawPenInput = false;
+  let sawVariablePressure = false;
 
   let lastSessionCtx = null;
   let soapFormat = 'brief'; // 'brief' | 'detail'
@@ -915,6 +945,7 @@
     liveTime: $('liveTime'),
     liveProgress: $('liveProgress'),
     liveOut: $('liveOut'),
+    livePressure: $('livePressure'),
     statusStrip: $('statusStrip'),
 
     arenaCard: $('arenaCard'),
@@ -946,6 +977,9 @@
     sumOutDuration: $('sumOutDuration'),
     sumSpeed: $('sumSpeed'),
     sumSmooth: $('sumSmooth'),
+    sumAvgPressure: $('sumAvgPressure'),
+    sumMaxPressure: $('sumMaxPressure'),
+    sumPressureCv: $('sumPressureCv'),
     btnSoapBrief: $('btnSoapBrief'),
     btnSoapDetail: $('btnSoapDetail'),
     soapCharMeta: $('soapCharMeta'),
@@ -1025,6 +1059,16 @@
       pausedTimer = null;
     }
   }
+  function clearCountdownTimers() {
+    if (countdownIv) {
+      clearInterval(countdownIv);
+      countdownIv = null;
+    }
+    if (countdownGoTimer) {
+      clearTimeout(countdownGoTimer);
+      countdownGoTimer = null;
+    }
+  }
 
   /* ============================================================
      5. URL 參數與 UI 同步
@@ -1075,7 +1119,7 @@
     el.overlayTitle.textContent = `準備開始：${meta.label}`;
     el.overlayDesc.innerHTML =
       `適用學段：<strong>${meta.stage}</strong>｜訓練重點：${meta.focus}<br>` +
-      `請從綠色起點按下，沿軌跡穩定滑動至橙色終點。`;
+      `請從綠色起點按下，沿軌跡穩定滑動至橙色終點（支援 Apple Pencil 壓力偵測與防誤觸）。`;
   }
 
   /* ============================================================
@@ -1281,7 +1325,9 @@
      7. Canvas 尺寸 / 繪製
      ============================================================ */
   function resizeCanvas() {
+    if (el.arenaCard && el.arenaCard.style.display === 'none') return;
     const rect = el.canvasWrap.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
     const W = Math.max(240, rect.width);
     const H = Math.max(180, rect.height);
     const dpr = window.devicePixelRatio || 1;
@@ -1305,6 +1351,7 @@
 
   function drawBackground() {
     const W = canvasSize.w, H = canvasSize.h;
+    if (W <= 0 || H <= 0) return;
     bgCtx.clearRect(0, 0, W, H);
 
     bgCtx.fillStyle = '#fafbfc';
@@ -1412,7 +1459,10 @@
       drawCtx.moveTo(s0.nx * W, s0.ny * H);
       drawCtx.lineTo(s1.nx * W, s1.ny * H);
       drawCtx.strokeStyle = inBounds ? 'rgba(2,132,199,0.88)' : 'rgba(220,38,38,0.88)';
-      drawCtx.lineWidth = 4;
+      // 若有 Apple Pencil 壓力數據，筆觸粗細隨壓力動態變化
+      drawCtx.lineWidth = (s1.hasPressure && s1.pressure !== null)
+        ? (2.2 + s1.pressure * 6.0)
+        : 4;
       drawCtx.lineCap = 'round';
       drawCtx.lineJoin = 'round';
       drawCtx.stroke();
@@ -1422,8 +1472,9 @@
   }
 
   function drawCursor(x, y, inBounds) {
+    const ringRadius = sawPenInput && currentPressure > 0 ? (10 + currentPressure * 10) : 13;
     drawCtx.beginPath();
-    drawCtx.arc(x, y, 13, 0, 2 * Math.PI);
+    drawCtx.arc(x, y, ringRadius, 0, 2 * Math.PI);
     drawCtx.fillStyle = inBounds ? 'rgba(2,132,199,0.22)' : 'rgba(220,38,38,0.26)';
     drawCtx.fill();
     drawCtx.beginPath();
@@ -1481,11 +1532,23 @@
     return Math.min(100, Math.max(0, Math.round(ratio * 100)));
   }
 
-  function updateTracing(x, y) {
+  function updateTracing(x, y, pressureVal = null, pointerType = '', forceSample = false) {
     if (!tracing || runState !== 'running') return;
+    if (canvasSize.w <= 0 || canvasSize.h <= 0) return;
 
     const now = performance.now();
     const t = now - startTime;
+
+    const isPen = pointerType === 'pen';
+    const hasPressure = isPen && typeof pressureVal === 'number' && isFinite(pressureVal) && pressureVal > 0;
+    if (isPen) {
+      sawPenInput = true;
+      lastPenTimestamp = now;
+    }
+    if (hasPressure) {
+      currentPressure = Math.max(0, Math.min(1, pressureVal));
+      if (currentPressure !== 0.5) sawVariablePressure = true;
+    }
 
     const near = findNearestDistSequential(x, y);
     const minDist = near.dist;
@@ -1504,7 +1567,7 @@
     }
     wasInBounds = isInBounds;
 
-    if (t - lastSampleT >= SAMPLING_INTERVAL_MS || samples.length === 0) {
+    if (forceSample || t - lastSampleT >= SAMPLING_INTERVAL_MS || samples.length === 0) {
       const prev = samples[samples.length - 1];
       if (prev) {
         const dx = x - (prev.nx * canvasSize.w);
@@ -1517,7 +1580,9 @@
         t,
         dist: minDist,
         inBounds: isInBounds,
-        nearestIdx
+        nearestIdx,
+        pressure: hasPressure ? currentPressure : null,
+        hasPressure
       });
       sumDistPx += minDist;
       maxDistPx = Math.max(maxDistPx, minDist);
@@ -1528,9 +1593,10 @@
     const distToEnd = Math.hypot(x - endP.x, y - endP.y);
     const progressRatio = maxProgressIdx / Math.max(1, pathPx.length - 1);
 
-    if (progressRatio >= 0.85 && distToEnd <= Math.max(16, pathWidthPx * 1.4)) {
+    if (progressRatio >= 0.85 && distToEnd <= Math.max(18, pathWidthPx * 1.45)) {
       maxProgressIdx = pathPx.length - 1;
       tracing = false;
+      activePointerId = null;
       if (outStartTime > 0) { outDuration += Math.max(0, t - outStartTime); outStartTime = 0; }
       drawUserTrace({ x, y }, isInBounds);
       finishRun(true);
@@ -1539,6 +1605,7 @@
 
     if (cfg.mode === 'assessment' && outEvents >= OUT_LIMIT_ASSESSMENT) {
       tracing = false;
+      activePointerId = null;
       if (outStartTime > 0) { outDuration += Math.max(0, t - outStartTime); outStartTime = 0; }
       drawUserTrace({ x, y }, isInBounds);
       showToast('評估模式：出界已達 ' + OUT_LIMIT_ASSESSMENT + ' 次，訓練中止');
@@ -1549,12 +1616,13 @@
     drawUserTrace({ x, y }, isInBounds);
     updateHUD();
 
+    const pressHint = hasPressure ? `｜壓力 ${Math.round(currentPressure * 100)}%` : '';
     if (!isInBounds) {
       el.feedbackStrip.className = 'feedback-strip fb-miss';
-      el.feedbackStrip.textContent = '⚠️ 超出軌跡！請回到軌跡內（偏離 ' + Math.round(minDist) + ' px）';
+      el.feedbackStrip.textContent = '⚠️ 超出軌跡！請回到軌跡內（偏離 ' + Math.round(minDist) + ' px' + pressHint + '）';
     } else {
       el.feedbackStrip.className = 'feedback-strip';
-      el.feedbackStrip.textContent = '保持穩定，沿軌跡前進（偏離 ' + Math.round(minDist) + ' px｜進度 ' + computeCurrentCompletion() + '%）';
+      el.feedbackStrip.textContent = '保持穩定，沿軌跡前進（偏離 ' + Math.round(minDist) + ' px｜進度 ' + computeCurrentCompletion() + '%' + pressHint + '）';
     }
   }
 
@@ -1567,6 +1635,11 @@
     el.liveProgress.textContent = comp + '%';
     el.progressText.textContent = '完成度 ' + comp + '%';
     el.progressFill.style.width = comp + '%';
+    if (el.livePressure) {
+      el.livePressure.textContent = sawPenInput && currentPressure > 0
+        ? Math.round(currentPressure * 100) + '%'
+        : '—';
+    }
   }
 
   /* ============================================================
@@ -1589,6 +1662,33 @@
     const variance = speeds.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / speeds.length;
     const sd = Math.sqrt(variance);
     return { avg: mean, cv: mean > 0 ? (sd / mean) * 100 : 0 };
+  }
+
+  function calcPressureStats() {
+    const pSamples = samples.filter(s => s.hasPressure && typeof s.pressure === 'number' && s.pressure > 0);
+    if (!pSamples.length) {
+      return {
+        hasPressure: false,
+        avgPct: null,
+        maxPct: null,
+        minPct: null,
+        cvPct: null
+      };
+    }
+    const vals = pSamples.map(s => s.pressure * 100);
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const maxV = Math.max(...vals);
+    const minV = Math.min(...vals);
+    const variance = vals.reduce((s, v) => s + Math.pow(v - mean, 2), 0) / vals.length;
+    const sd = Math.sqrt(variance);
+    const cv = mean > 0 ? (sd / mean) * 100 : 0;
+    return {
+      hasPressure: true,
+      avgPct: Math.round(mean),
+      maxPct: Math.round(maxV),
+      minPct: Math.round(minV),
+      cvPct: Number(cv.toFixed(1))
+    };
   }
 
   function calcFatigue() {
@@ -1634,6 +1734,7 @@
     stopTracing();
     clearPausedTimer();
     clearReportTimer();
+    clearCountdownTimers();
     runState = 'idle';
 
     samples = [];
@@ -1650,6 +1751,11 @@
     lastSampleT = 0;
     lastPointerPos = null;
     pausedByUp = false;
+    activePointerId = null;
+    activePointerType = '';
+    currentPressure = 0;
+    sawPenInput = false;
+    sawVariablePressure = false;
 
     const gen = generatePath(cfg.path);
     pathPoints = gen.pts;
@@ -1669,6 +1775,7 @@
     el.liveTime.textContent = '—';
     el.liveOut.textContent = '0';
     el.liveProgress.textContent = '0%';
+    if (el.livePressure) el.livePressure.textContent = '—';
     el.progressText.textContent = '完成度 0%';
     el.progressFill.style.width = '0%';
   }
@@ -1676,6 +1783,7 @@
   function beginCountdown() {
     clearPausedTimer();
     clearReportTimer();
+    clearCountdownTimers();
     if (runState === 'countdown') return;
 
     samples = [];
@@ -1692,7 +1800,12 @@
     lastSampleT = 0;
     lastPointerPos = null;
     tracing = false;
+    activePointerId = null;
+    activePointerType = '';
     pausedByUp = false;
+    currentPressure = 0;
+    sawPenInput = false;
+    sawVariablePressure = false;
 
     drawCtx.clearRect(0, 0, canvasSize.w, canvasSize.h);
     el.startOverlay.classList.remove('show');
@@ -1700,6 +1813,7 @@
     el.btnFinishHud.disabled = true;
     el.liveOut.textContent = '0';
     el.liveProgress.textContent = '0%';
+    if (el.livePressure) el.livePressure.textContent = '—';
     el.progressText.textContent = '完成度 0%';
     el.progressFill.style.width = '0%';
 
@@ -1713,7 +1827,11 @@
     el.feedbackStrip.textContent = '請從綠色起點按下開始，沿軌跡滑至橙色終點';
     soundTick();
 
-    const iv = setInterval(() => {
+    countdownIv = setInterval(() => {
+      if (runState !== 'countdown') {
+        clearCountdownTimers();
+        return;
+      }
       n--;
       if (n > 0) {
         el.countdownNum.textContent = n;
@@ -1722,15 +1840,17 @@
         el.countdownNum.style.animation = '';
         soundTick();
       } else {
-        clearInterval(iv);
+        clearInterval(countdownIv);
+        countdownIv = null;
         el.countdownNum.textContent = 'GO!';
         beep(1046, 0.14, 'sine', 0.06);
-        setTimeout(beginRun, 380);
+        countdownGoTimer = setTimeout(beginRun, 380);
       }
     }, 800);
   }
 
   function beginRun() {
+    countdownGoTimer = null;
     if (runState !== 'countdown') return;
     el.countdownMask.classList.remove('show');
     runState = 'running';
@@ -1754,6 +1874,7 @@
     }
     stopTracing();
     clearPausedTimer();
+    clearCountdownTimers();
 
     el.phasePill.className = 'phase-pill phase-finish';
     el.phasePill.textContent = reachedEnd ? '🏁 已完成' : '🏁 已中止';
@@ -1772,6 +1893,7 @@
 
   function stopTracing() {
     tracing = false;
+    activePointerId = null;
     if (traceRafId) {
       cancelAnimationFrame(traceRafId);
       traceRafId = null;
@@ -1781,6 +1903,7 @@
   function abortRun() {
     if (runState === 'countdown') {
       runState = 'idle';
+      clearCountdownTimers();
       clearPausedTimer();
       prepareIdleState();
       return;
@@ -1789,6 +1912,7 @@
       return;
     }
     tracing = false;
+    activePointerId = null;
     if (outStartTime > 0 && startTime > 0) {
       outDuration += Math.max(0, performance.now() - startTime - outStartTime);
       outStartTime = 0;
@@ -1797,7 +1921,7 @@
   }
 
   /* ============================================================
-     11. 指針事件
+     11. 指針事件（Apple Pencil 防手掌誤觸 + CoalescedEvents + 斷線恢復）
      ============================================================ */
   function getPointerPos(e) {
     const rect = el.drawCanvas.getBoundingClientRect();
@@ -1809,8 +1933,26 @@
 
   function onPointerDown(e) {
     if (runState !== 'running') return;
-    if (tracing) return;
     if (pathPx.length < 2) return;
+
+    const pType = e.pointerType || 'mouse';
+    const now = performance.now();
+
+    // 防手掌誤觸（Palm Rejection）：若 Apple Pencil 正在書寫或剛接觸不久，忽略手指/手掌 touch 事件
+    if (pType === 'touch' && (activePointerType === 'pen' || (now - lastPenTimestamp < 1200))) {
+      return;
+    }
+
+    // 若原本被手指/手掌佔住，Apple Pencil 按下時允許立刻接管
+    if (tracing && activePointerId !== null && activePointerId !== e.pointerId) {
+      if (pType === 'pen' && activePointerType !== 'pen') {
+        try { el.drawCanvas.releasePointerCapture(activePointerId); } catch (_) {}
+        tracing = false;
+        activePointerId = null;
+      } else {
+        return;
+      }
+    }
 
     const { x, y } = getPointerPos(e);
 
@@ -1818,7 +1960,7 @@
       const start = pathPx[0];
       const dx = x - start.x;
       const dy = y - start.y;
-      if (Math.sqrt(dx * dx + dy * dy) > Math.max(24, pathWidthPx * 2.2)) {
+      if (Math.sqrt(dx * dx + dy * dy) > Math.max(32, pathWidthPx * 2.5)) {
         showToast('請從綠色起點開始');
         el.feedbackStrip.className = 'feedback-strip fb-miss';
         el.feedbackStrip.textContent = '⚠️ 請從綠色起點按下開始滑動';
@@ -1829,45 +1971,72 @@
     clearPausedTimer();
 
     tracing = true;
+    activePointerId = e.pointerId;
+    activePointerType = pType;
+    if (pType === 'pen') lastPenTimestamp = now;
     pausedByUp = false;
     lastPointerPos = { x, y };
     try { el.drawCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-    updateTracing(x, y);
+    updateTracing(x, y, e.pressure, pType, true);
     startTraceLoop();
   }
 
   function onPointerMove(e) {
     if (runState !== 'running') return;
-    const { x, y } = getPointerPos(e);
-    lastPointerPos = { x, y };
-    if (tracing) {
-      updateTracing(x, y);
+    if (!tracing) return;
+    if (activePointerId !== null && e.pointerId !== activePointerId) return;
+
+    // 若非觸控裝置且 buttons===0，代表在畫布外放開了按鍵/懸浮，安全結束本次筆劃
+    if (e.pointerType !== 'touch' && e.buttons === 0) {
+      endActiveStroke(e);
+      return;
+    }
+
+    const coalesced = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
+    const eventsToProcess = (coalesced && coalesced.length > 0) ? coalesced : [e];
+    for (let i = 0; i < eventsToProcess.length; i++) {
+      const ev = eventsToProcess[i];
+      const pos = getPointerPos(ev);
+      lastPointerPos = pos;
+      updateTracing(pos.x, pos.y, ev.pressure, e.pointerType || activePointerType, false);
+      if (!tracing || runState !== 'running') break;
     }
   }
 
-  function onPointerUp(e) {
+  function endActiveStroke(e) {
     if (!tracing) return;
+    if (e && activePointerId !== null && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
+
     tracing = false;
+    activePointerId = null;
     pausedByUp = true;
+    currentPressure = 0;
+    if (el.livePressure) el.livePressure.textContent = '—';
     if (traceRafId) {
       cancelAnimationFrame(traceRafId);
       traceRafId = null;
     }
-    try { el.drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (e && e.pointerId !== undefined) {
+      try { el.drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
 
-    clearPausedTimer();
-    pausedTimer = setTimeout(() => {
-      if (runState === 'running' && !tracing) {
-        finishRun(false);
-      }
-    }, 2000);
+    if (runState === 'running') {
+      el.feedbackStrip.className = 'feedback-strip fb-watch';
+      el.feedbackStrip.textContent = '⏸️ 已暫停，請於 5 秒內放回筆尖繼續完成軌跡…';
+      clearPausedTimer();
+      pausedTimer = setTimeout(() => {
+        if (runState === 'running' && !tracing) {
+          finishRun(false);
+        }
+      }, PAUSE_TIMEOUT_MS);
+    }
   }
 
   function startTraceLoop() {
     if (traceRafId) return;
     const loop = () => {
       if (!tracing || runState !== 'running') { traceRafId = null; return; }
-      if (lastPointerPos) updateTracing(lastPointerPos.x, lastPointerPos.y);
+      if (lastPointerPos) updateTracing(lastPointerPos.x, lastPointerPos.y, currentPressure, activePointerType, false);
       traceRafId = requestAnimationFrame(loop);
     };
     traceRafId = requestAnimationFrame(loop);
@@ -1877,17 +2046,18 @@
      12. 報告與 SOAP 雙版本生成
      ============================================================ */
   function getScopedRecords(current, allHistory) {
-    const curStu = current.student || cfg.student || '';
+    const curStu = (current && current.student) || cfg.student || '';
     const scoped = curStu
       ? allHistory.filter(function (r) { return (r.student || '') === curStu; })
       : allHistory;
-    return scoped.length > 0 ? scoped : [current];
+    return scoped.length > 0 ? scoped : (current ? [current] : []);
   }
 
   /**
    * 簡短版 OT 臨床訓練紀錄：嚴格控制在 BRIEF_MAX_CHARS（150字）以內
    */
   function buildBriefSoapText(ctx, allHistory) {
+    if (!ctx) return '';
     const records = getScopedRecords(ctx, allHistory);
     const n = records.length;
     const meta = PATH_META[ctx.path] || PATH_META.circle;
@@ -1896,6 +2066,8 @@
     const comp = ctx.completion;
     const outCnt = ctx.outEvents;
     const smooth = ctx.smoothness;
+    const pStats = ctx.pressureStats || {};
+    const pressBit = pStats.hasPressure ? `、壓${pStats.avgPct}%` : '';
 
     const trendPart = n > 1
       ? `累計${n}次均完${(records.reduce(function (s, r) { return s + (Number(r.completion) || 0); }, 0) / n).toFixed(0)}%`
@@ -1903,15 +2075,17 @@
 
     let planPart = outCnt >= 3 || comp < 70
       ? '搭節點引導與寬軌練控筆'
-      : (smooth < 80
-        ? '放慢速度練轉折穩定平滑'
-        : '維持流暢度並升階窄軌');
+      : (pStats.hasPressure && pStats.avgPct > 75
+        ? '引導放鬆握筆減少過重施力'
+        : (smooth < 80
+          ? '放慢速度練轉折穩定平滑'
+          : '維持流暢度並升階窄軌'));
 
     const stuPart = ctx.student ? `(${ctx.student})` : '';
-    let text = `【OT運筆軌跡】${stuPart}${pShort}·${dShort}｜完${comp}%、出${outCnt}、滑${smooth}%。${trendPart}；${planPart}。`;
+    let text = `【OT運筆軌跡】${stuPart}${pShort}·${dShort}｜完${comp}%、出${outCnt}、滑${smooth}%${pressBit}。${trendPart}；${planPart}。`;
 
     if (text.length > BRIEF_MAX_CHARS) {
-      text = `【OT運筆軌跡】${pShort}·${dShort}｜完${comp}%、出${outCnt}、滑${smooth}%。${trendPart}；${planPart}。`;
+      text = `【OT運筆軌跡】${pShort}·${dShort}｜完${comp}%、出${outCnt}、滑${smooth}%${pressBit}。${trendPart}；${planPart}。`;
     }
     if (text.length > BRIEF_MAX_CHARS) {
       text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
@@ -1926,7 +2100,7 @@
     if (n <= 1) {
       return [
         `• 累計訓練次數：本裝置第 1 次紀錄（基線建立期）。`,
-        `• 本次基線表現：完成度 ${ctx.completion}%、平均偏離 ${ctx.avgDist.toFixed(1)} px、出界 ${ctx.outEvents} 次、平滑度 ${ctx.smoothness}%、平均速度 ${Math.round(ctx.speedAvg)} px/s。`
+        `• 本次基線表現：完成度 ${ctx.completion}%、平均偏離 ${ctx.avgDist.toFixed(1)} px、出界 ${ctx.outEvents} 次、平滑度 ${ctx.smoothness}%、平均速度 ${Math.round(ctx.speedAvg)} px/s${ctx.pressureStats && ctx.pressureStats.hasPressure ? `、平均落筆壓力 ${ctx.pressureStats.avgPct}%` : ''}。`
       ].join('\n');
     }
 
@@ -1934,6 +2108,11 @@
     const meanOut = (records.reduce(function (s, r) { return s + (Number(r.outEvents) || 0); }, 0) / n).toFixed(1);
     const meanSmooth = (records.reduce(function (s, r) { return s + (Number(r.smoothness) || 0); }, 0) / n).toFixed(0);
     const meanDist = (records.reduce(function (s, r) { return s + (Number(r.avgDist) || 0); }, 0) / n).toFixed(1);
+
+    const pRecords = records.filter(r => r.avgPressure !== null && r.avgPressure !== undefined && isFinite(Number(r.avgPressure)));
+    const meanPressureNote = pRecords.length
+      ? `、平均落筆壓力 ${(pRecords.reduce((s, r) => s + Number(r.avgPressure), 0) / pRecords.length).toFixed(0)}%`
+      : '';
 
     const chronological = records.slice().reverse();
     const earliest = chronological[0];
@@ -1968,15 +2147,16 @@
     }
 
     return [
-      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均完成度 ${meanComp}%、平均出界 ${meanOut} 次、平均偏離 ${meanDist} px、平均平滑度 ${meanSmooth}%。`,
+      `• 累計追蹤統計（共 ${n} 次紀錄）：歷次平均完成度 ${meanComp}%、平均出界 ${meanOut} 次、平均偏離 ${meanDist} px、平均平滑度 ${meanSmooth}%${meanPressureNote}。`,
       `• 縱向進步趨勢：${trendDesc}；較首次（完成度 ${earliest.completion}%／出界 ${earliest.outEvents} 次／平滑度 ${earliest.smoothness}%）完成度${compDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(compDeltaFromFirst)}%、出界${outDeltaFromFirst <= 0 ? '減少' : '增加'} ${Math.abs(outDeltaFromFirst)} 次、平滑度${smoothDeltaFromFirst >= 0 ? '提升' : '變動'} ${Math.abs(smoothDeltaFromFirst)}%。`
     ].join('\n');
   }
 
   function buildDetailSoapText(ctx, allHistory) {
+    if (!ctx) return '';
     const {
       total, completion, avgDist, maxDist,
-      outEvents, outDuration, speedAvg, speedCv, fatigue, outDist, smoothness, reachedEnd, distSD
+      outEvents, outDuration, speedAvg, speedCv, fatigue, outDist, smoothness, reachedEnd, distSD, pressureStats
     } = ctx;
 
     const today = new Date().toISOString().split('T')[0];
@@ -1994,6 +2174,9 @@
     perfParts.push(`出界 ${outEvents} 次（累計 ${(outDuration / 1000).toFixed(2)} 秒）`);
     perfParts.push(`平均速度 ${Math.round(speedAvg)} px/s（CV = ${speedCv.toFixed(1)}%）`);
     perfParts.push(`軌跡平滑度 ${smoothness}%`);
+    if (pressureStats && pressureStats.hasPressure) {
+      perfParts.push(`Apple Pencil 落筆壓力：平均 ${pressureStats.avgPct}%（區間 ${pressureStats.minPct}%–${pressureStats.maxPct}%，CV = ${pressureStats.cvPct}%）`);
+    }
 
     const perfLine = `表現數據：${perfParts.join('，')}。`;
 
@@ -2030,6 +2213,18 @@
 
     if (speedCv > 50) {
       errParts.push(`速度變異係數 ${speedCv.toFixed(0)}% 偏高，反映運筆節奏不穩定，可能涉及速度調節或轉角煞車困難`);
+    }
+
+    if (pressureStats && pressureStats.hasPressure) {
+      if (pressureStats.avgPct > 75) {
+        errParts.push(`落筆壓力偏重（平均 ${pressureStats.avgPct}%），提示握筆過度用力或手指肌張力過高，長期書寫易致遠端肌群疲勞`);
+      } else if (pressureStats.avgPct < 18) {
+        errParts.push(`落筆壓力偏輕（平均 ${pressureStats.avgPct}%），反映筆尖觸覺／本體覺回饋較弱或握筆施力不足`);
+      } else if (pressureStats.cvPct > 45) {
+        errParts.push(`落筆壓力變異係數 ${pressureStats.cvPct}% 偏高，施力節奏起伏較大`);
+      } else {
+        errParts.push(`落筆施力穩定適中（平均 ${pressureStats.avgPct}%，CV ${pressureStats.cvPct}%）`);
+      }
     }
 
     const errLine = `錯誤與行為分析：${errParts.join('；')}。`;
@@ -2102,6 +2297,7 @@
     }
 
     const speedStats = calcSpeedStats();
+    const pressureStats = calcPressureStats();
     const fatigue = calcFatigue();
     const outDist = calcOutDistribution();
 
@@ -2127,6 +2323,10 @@
     el.sumSmooth.textContent = smoothness + '%';
     el.sumSmooth.className = 'val ' + (smoothness >= 85 ? 'good' : smoothness >= 65 ? 'warn' : 'bad');
 
+    el.sumAvgPressure.textContent = pressureStats.hasPressure ? `${pressureStats.avgPct}%` : '未偵測';
+    el.sumMaxPressure.textContent = pressureStats.hasPressure ? `${pressureStats.maxPct}%` : '未偵測';
+    el.sumPressureCv.textContent = pressureStats.hasPressure ? `${pressureStats.cvPct}%` : '—';
+
     const ctx = {
       student: cfg.student || '',
       path: cfg.path,
@@ -2141,6 +2341,7 @@
       outDuration,
       speedAvg: speedStats.avg,
       speedCv: speedStats.cv,
+      pressureStats,
       fatigue,
       outDist,
       smoothness,
@@ -2149,6 +2350,10 @@
     };
 
     lastSessionCtx = ctx;
+
+    const pressDetail = pressureStats.hasPressure
+      ? `｜筆壓均${pressureStats.avgPct}%（最大${pressureStats.maxPct}%、CV ${pressureStats.cvPct}%）`
+      : '';
 
     saveHistory({
       ts: Date.now(),
@@ -2164,6 +2369,11 @@
       outDuration: Math.round(outDuration),
       speed: Math.round(speedStats.avg),
       smoothness,
+      avgPressure: pressureStats.avgPct,
+      maxPressure: pressureStats.maxPct,
+      minPressure: pressureStats.minPct,
+      pressureCv: pressureStats.cvPct,
+      pointerType: sawPenInput ? 'pen' : (activePointerType || 'touch/mouse'),
       widthPx: Math.round(pathWidthPx * 2),
       reachedEnd: reachedEndFlag,
       /* 跨頁契約欄位 */
@@ -2176,7 +2386,7 @@
         '｜' + (MODE_LABEL[cfg.mode] || cfg.mode) +
         '｜完成度' + completion + '%｜出界' + outEvents + '次（' + (outDuration / 1000).toFixed(2) + '秒）' +
         '｜平均偏離' + avgDist.toFixed(1) + 'px｜最大' + maxDistPx.toFixed(1) + 'px' +
-        '｜速度' + Math.round(speedStats.avg) + 'px/s｜平滑度' + smoothness + '%'
+        '｜速度' + Math.round(speedStats.avg) + 'px/s｜平滑度' + smoothness + '%' + pressDetail
     });
 
     const allHistory = loadHistory();
@@ -2289,6 +2499,7 @@
       const outN = asNum(h.outEvents);
       const avgN = asNum(h.avgDist);
       const smoothN = asNum(h.smoothness);
+      const pressN = asNum(h.avgPressure);
       return '<tr>' +
         '<td>' + ds + tag + '</td>' +
         '<td>' + pathLabel + '</td>' +
@@ -2298,13 +2509,14 @@
         '<td>' + (outN === null ? '—' : outN) + '</td>' +
         '<td>' + (avgN === null ? '—' : avgN.toFixed(1) + ' px') + '</td>' +
         '<td>' + (smoothN === null ? '—' : smoothN + '%') + '</td>' +
+        '<td>' + (pressN === null ? '—' : pressN + '%') + '</td>' +
         '</tr>';
     }).join('');
 
     el.historyTable.innerHTML =
       '<thead><tr>' +
       '<th>時間</th><th>軌跡（學段）</th><th>難度</th><th>時間</th>' +
-      '<th>完成度</th><th>出界</th><th>平均偏離</th><th>平滑度</th>' +
+      '<th>完成度</th><th>出界</th><th>平均偏離</th><th>平滑度</th><th>平均壓力</th>' +
       '</tr></thead><tbody>' + rows + '</tbody>';
   }
 
@@ -2402,6 +2614,7 @@
       el.summaryCard.classList.remove('show');
       el.arenaCard.style.display = 'block';
       el.statusStrip.style.display = 'flex';
+      resizeCanvas();
       prepareIdleState();
     });
     if (el.btnRefreshSoap) el.btnRefreshSoap.addEventListener('click', refreshSoapFromHistory);
@@ -2410,11 +2623,12 @@
 
     el.drawCanvas.addEventListener('pointerdown', onPointerDown);
     el.drawCanvas.addEventListener('pointermove', onPointerMove);
-    el.drawCanvas.addEventListener('pointerup', onPointerUp);
-    el.drawCanvas.addEventListener('pointercancel', onPointerUp);
-    el.drawCanvas.addEventListener('pointerleave', () => {
-      if (tracing && lastPointerPos) {
-        updateTracing(lastPointerPos.x, lastPointerPos.y);
+    el.drawCanvas.addEventListener('pointerup', endActiveStroke);
+    el.drawCanvas.addEventListener('pointercancel', endActiveStroke);
+    el.drawCanvas.addEventListener('lostpointercapture', endActiveStroke);
+    el.drawCanvas.addEventListener('pointerleave', (e) => {
+      if (tracing && activePointerId === e.pointerId && lastPointerPos) {
+        updateTracing(lastPointerPos.x, lastPointerPos.y, e.pressure, e.pointerType || activePointerType, false);
       }
     });
 
@@ -2427,6 +2641,7 @@
       resizeTimer = setTimeout(() => {
         if (runState === 'running' || runState === 'countdown') {
           showToast('視窗尺寸變化，訓練已重置');
+          resizeCanvas();
           prepareIdleState();
         } else {
           resizeCanvas();
