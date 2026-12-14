@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>霓虹節奏打地鼠｜OT ADHD 反應抑制與節律專注</title>
+<style>
+  :root {
+    --bg: #070b14; --panel: #0f172a; --cyan: #00f5d4; --magenta: #f72585; --amber: #fee440;
+    --ink: #f8fafc; --muted: #94a3b8; --border: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: radial-gradient(circle at top, #131b31 0%, var(--bg) 70%);
+    color: var(--ink); min-height: 100dvh; padding-bottom: 40px;
+  }
+  .navbar {
+    background: rgba(15,23,42,.95); border-bottom: 1px solid #1e293b; padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .back-btn { background: rgba(0,245,212,.14); color: var(--cyan); border: 1px solid rgba(0,245,212,.35); text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+  .module-title { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .tag-pill { background: rgba(247,37,133,.2); color: #ff85b3; border: 1px solid rgba(247,37,133,.45); font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 800; }
+  .nav-right { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: 10px; border: none; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; transition: .15s; }
+  .btn-ghost { background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,.18); }
+  .btn-neon { background: var(--cyan); color: #041218; box-shadow: 0 0 14px rgba(0,245,212,.4); }
+  .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+
+  .control-bar {
+    background: #0b1120; border-bottom: 1px solid var(--border); padding: 10px 20px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px;
+  }
+  .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select { padding: 6px 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 13px; font-weight: 700; font-family: inherit; }
+  .student-pill { background: rgba(0,245,212,.14); color: var(--cyan); padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+
+  .container { max-width: 860px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 16px; }
+  .hud-strip {
+    background: var(--panel); border: 1px solid #1e293b; border-radius: 14px; padding: 12px 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .hud-chip { background: #070b14; border: 1px solid #1e293b; padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 800; }
+
+  .arena-card {
+    background: var(--panel); border: 2px solid #1e293b; border-radius: 22px; padding: 22px;
+    box-shadow: 0 0 32px rgba(0,245,212,.08); position: relative;
+  }
+  .rule-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: #070b14; border: 1px solid #1e293b; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
+  }
+  .pads-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 560px; margin: 0 auto;
+  }
+  .neon-pad {
+    aspect-ratio: 1 / 1; border-radius: 20px; background: #070b14;
+    border: 2.5px solid #1e293b; position: relative; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    user-select: none; overflow: hidden; transition: transform .08s;
+  }
+  .neon-pad:active { transform: scale(0.95); }
+  .neon-pad.go-active { border-color: var(--cyan); box-shadow: 0 0 22px rgba(0,245,212,.38), inset 0 0 18px rgba(0,245,212,.15); }
+  .neon-pad.nogo-active { border-color: var(--magenta); box-shadow: 0 0 22px rgba(247,37,133,.4), inset 0 0 18px rgba(247,37,133,.18); }
+  .beat-ring {
+    position: absolute; inset: 10px; border-radius: 50%; border: 3px solid transparent;
+    pointer-events: none; transition: transform .1s linear;
+  }
+  .pad-icon { font-size: 40px; z-index: 2; }
+  .pad-tag { font-size: 11px; font-weight: 800; margin-top: 4px; z-index: 2; letter-spacing: .5px; }
+
+  .feedback-strip {
+    margin-top: 18px; border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 800;
+    text-align: center; background: #070b14; border: 1px solid #1e293b; color: var(--cyan);
+  }
+  .feedback-strip.err { border-color: var(--magenta); color: #ff85b3; }
+
+  .summary-card { display: none; background: var(--panel); border: 1px solid #1e293b; border-radius: 20px; padding: 24px; }
+  .summary-card.show { display: block; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 18px 0; }
+  .metric-box { background: #070b14; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; text-align: center; }
+  .metric-box .val { font-size: 22px; font-weight: 900; color: var(--cyan); }
+  .metric-box .lbl { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+  .soap-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .soap-mode-switch { display: inline-flex; background: #070b14; padding: 3px; border-radius: 9px; gap: 3px; }
+  .mode-tab-btn { border: none; background: transparent; color: #94a3b8; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mode-tab-btn.active { background: var(--cyan); color: #041218; }
+  .soap-box { background: #070b14; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; font-size: 13px; line-height: 1.8; white-space: pre-wrap; margin-bottom: 16px; color: #e2e8f0; }
+  .history-panel { background: #070b14; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .history-table-wrap { overflow-x: auto; }
+  .history-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .history-table th, .history-table td { padding: 8px; border-bottom: 1px solid #1e293b; text-align: center; white-space: nowrap; }
+  .summary-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--cyan); color: #041218; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 800; transform: translateY(80px); opacity: 0; transition: .25s; z-index: 999; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  body.student-mode .control-group, body.student-mode .history-panel, body.student-mode .clinician-only { display: none !important; }
+</style>
+</head>
+<body>
+<header class="navbar">
+  <div class="nav-left">
+    <a href="index.html" class="back-btn" data-ot-home="1">← 返回訓練總覽</a>
+    <div class="module-title">⚡ 霓虹節奏打地鼠 <span class="tag-pill">K3–P3｜ADHD 抑制與節律</span></div>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-ghost" id="studentModeBtn">🧒 學生模式</button>
+    <button class="btn btn-ghost" id="soundToggleBtn">🔊 節拍音：開</button>
+    <button class="btn btn-ghost" id="btnReset">🔄 重新開始</button>
+  </div>
+</header>
+
+<div class="control-bar">
+  <div class="control-group">
+    <span class="student-pill" id="studentBadge">個案：一般訓練</span>
+    <label style="font-weight:800;">節奏速度：</label>
+    <select id="diffSelect">
+      <option value="easy">初階（慢拍｜少干擾陷阱）</option>
+      <option value="medium" selected>進階（中拍｜高壓電陷阱干擾）</option>
+      <option value="hard">挑戰（快拍｜高比例抑制煞車）</option>
+    </select>
+  </div>
+</div>
+
+<main class="container">
+  <div class="hud-strip" id="statusStrip">
+    <div style="font-weight:900;color:var(--cyan);" id="beatProgressText">節拍回合：0 / 20</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <div class="hud-chip">⚡ 命中：<span id="liveHit" style="color:var(--cyan);">0</span></div>
+      <div class="hud-chip">🚨 搶拍/誤按：<span id="liveImp" style="color:var(--magenta);">0</span></div>
+      <div class="hud-chip">💤 漏接：<span id="liveMiss" style="color:var(--amber);">0</span></div>
+    </div>
+  </div>
+
+  <div class="arena-card" id="arenaCard">
+    <div class="rule-bar">
+      <div style="font-size:13.5px;font-weight:700;">
+        <span style="color:var(--cyan);">⚡ 看到綠色電池：立即點擊！</span>　｜　
+        <span style="color:var(--magenta);">💣 看到粉紅炸彈：忍住別按！</span>
+      </div>
+      <button class="btn btn-neon" id="btnStart">🚀 啟動節奏訓練</button>
+    </div>
+
+    <div class="pads-grid" id="padsGrid"></div>
+    <div class="feedback-strip" id="feedbackStrip">點擊「🚀 啟動節奏訓練」後，跟隨穩定鼓點節奏作答！</div>
+  </div>
+
+  <div class="summary-card" id="summaryCard">
+    <div style="text-align:center;">
+      <div style="font-size:40px;">🎧</div>
+      <h2>霓虹節奏抑制訓練完成！</h2>
+      <p style="color:var(--muted);font-size:14px;">衝動抑制、反應時機與持續節律專注力分析</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-box"><div class="val" id="sumAcc">100%</div><div class="lbl">綜合抑制正確率</div></div>
+      <div class="metric-box"><div class="val" id="sumImp" style="color:var(--magenta);">0</div><div class="lbl">衝動搶拍／誤按</div></div>
+      <div class="metric-box"><div class="val" id="sumMiss" style="color:var(--amber);">0</div><div class="lbl">目標漏接次數</div></div>
+      <div class="metric-box"><div class="val" id="sumRt">0 ms</div><div class="lbl">平均反應時間</div></div>
+    </div>
+    <div class="soap-toolbar">
+      <div class="soap-mode-switch">
+        <button type="button" class="mode-tab-btn active" id="btnSoapBrief" onclick="switchSoapFormat('brief')">📝 簡短版（≤150字）</button>
+        <button type="button" class="mode-tab-btn" id="btnSoapDetail" onclick="switchSoapFormat('detail')">📄 詳細版（含歷次分析）</button>
+      </div>
+      <span style="font-size:12px;font-weight:700;color:var(--muted);" id="soapCharMeta">字數：0 / 150 字</span>
+    </div>
+    <div class="soap-box" id="soapSummaryText"></div>
+    <div class="history-panel" id="historyPanel" style="display:none;">
+      <h3 style="font-size:14px;margin-bottom:10px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+      <div class="history-table-wrap"><table class="history-table" id="historyTable"></table></div>
+      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">清除紀錄</button>
+      </div>
+    </div>
+    <div class="summary-actions">
+      <button class="btn btn-neon clinician-only" id="btnCopySoap">📋 複製 SOAP 評估紀錄</button>
+      <button class="btn btn-secondary" id="btnRetry">🔄 再來一首</button>
+      <a href="index.html" class="btn btn-secondary" data-ot-home="1">← 返回訓練總覽</a>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+  <!-- ============================================================
+       OT 統一串接層 v1 — 所有子分頁共用同一份，區塊內容請勿改動
+       ============================================================ -->
+  <script>
+  window.OT = (function () {
+    'use strict';
+    var KEY_OWNER = 'ot-active-owner-v1';
+    var KEY_STUDENT = 'ot-active-student-v1';
+    var KEY_UI = 'ot-ui-mode-v1';
+    var MAX_RECORDS = 200;
+    var HOME_PAGE = 'index.html';
+
+    function readJSON(key, fallback) {
+      try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function params() {
+      try { return new URLSearchParams(window.location.search); }
+      catch (e) { return new URLSearchParams(''); }
+    }
+    function context() {
+      var p = params();
+      var owner = readJSON(KEY_OWNER, null) || {};
+      var ui = p.get('ui') || localStorage.getItem(KEY_UI) || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+<script>
+(function () {
+  'use strict';
+  const MODULE_META = { id: 'ef-neon-rhythm', name: '霓虹節奏打地鼠', domain: '執行功能與抑制' };
+  const BRIEF_MAX = 150;
+  const DIFF_CFG = {
+    easy: { beats: 16, intervalMs: 1450, showMs: 1150, nogoRate: 0.25 },
+    medium: { beats: 20, intervalMs: 1150, showMs: 900, nogoRate: 0.35 },
+    hard: { beats: 24, intervalMs: 920, showMs: 720, nogoRate: 0.42 }
+  };
+
+  let diff = 'medium', student = '', soundOn = true;
+  let running = false, beatIdx = 0, totalBeats = 20, beatTimer = null, hideTimer = null;
+  let activePad = -1, activeType = '', padSpawnTs = 0, padHandled = false;
+  let hitCount = 0, impErrs = 0, missErrs = 0, rtList = [], startTime = 0;
+  let soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+  const $ = id => document.getElementById(id);
+  function showToast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+  function beep(f, d, type) {
+    if (!soundOn) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type || 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.055, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+    } catch (_) {}
+  }
+
+  function buildGrid() {
+    const grid = $('padsGrid');
+    grid.innerHTML = '';
+    for (let i = 0; i < 6; i++) {
+      const pad = document.createElement('div');
+      pad.className = 'neon-pad';
+      pad.dataset.idx = i;
+      pad.innerHTML = `<div class="beat-ring"></div><div class="pad-icon"></div><div class="pad-tag"></div>`;
+      pad.addEventListener('pointerdown', e => { e.preventDefault(); onPadTap(i); });
+      grid.appendChild(pad);
+    }
+  }
+
+  function clearAllPads() {
+    document.querySelectorAll('.neon-pad').forEach(p => {
+      p.classList.remove('go-active', 'nogo-active');
+      p.querySelector('.pad-icon').textContent = '';
+      p.querySelector('.pad-tag').textContent = '';
+      p.querySelector('.beat-ring').style.borderColor = 'transparent';
+    });
+  }
+
+  function resetState() {
+    clearTimeout(beatTimer); clearTimeout(hideTimer);
+    running = false; beatIdx = 0; activePad = -1; activeType = ''; padHandled = false;
+    hitCount = 0; impErrs = 0; missErrs = 0; rtList = [];
+    clearAllPads();
+    $('beatProgressText').textContent = `節拍回合：0 / ${DIFF_CFG[diff].beats}`;
+    $('liveHit').textContent = '0'; $('liveImp').textContent = '0'; $('liveMiss').textContent = '0';
+    $('btnStart').disabled = false;
+    $('summaryCard').classList.remove('show');
+    $('arenaCard').style.display = 'block';
+    $('statusStrip').style.display = 'flex';
+    $('feedbackStrip').className = 'feedback-strip';
+    $('feedbackStrip').textContent = '點擊「🚀 啟動節奏訓練」後，跟隨穩定鼓點節奏作答！';
+  }
+
+  function startTraining() {
+    diff = $('diffSelect').value;
+    resetState();
+    running = true;
+    totalBeats = DIFF_CFG[diff].beats;
+    startTime = performance.now();
+    $('btnStart').disabled = true;
+    nextBeat();
+  }
+
+  function nextBeat() {
+    if (!running) return;
+    if (beatIdx >= totalBeats) { finishGame(); return; }
+    beatIdx++;
+    $('beatProgressText').textContent = `節拍回合：${beatIdx} / ${totalBeats}`;
+
+    const cfg = DIFF_CFG[diff];
+    clearAllPads();
+    activePad = Math.floor(Math.random() * 6);
+    activeType = Math.random() < cfg.nogoRate ? 'nogo' : 'go';
+    padHandled = false;
+    padSpawnTs = performance.now();
+
+    const pad = document.querySelector(`.neon-pad[data-idx="${activePad}"]`);
+    if (pad) {
+      if (activeType === 'go') {
+        pad.classList.add('go-active');
+        pad.querySelector('.pad-icon').textContent = '⚡';
+        pad.querySelector('.pad-tag').textContent = '充電！';
+        pad.querySelector('.beat-ring').style.borderColor = '#00f5d4';
+        beep(440, 0.07, 'triangle');
+      } else {
+        pad.classList.add('nogo-active');
+        pad.querySelector('.pad-icon').textContent = '💣';
+        pad.querySelector('.pad-tag').textContent = '忍住！';
+        pad.querySelector('.beat-ring').style.borderColor = '#f72585';
+        beep(220, 0.09, 'sawtooth');
+      }
+    }
+
+    hideTimer = setTimeout(() => {
+      if (running && activeType === 'go' && !padHandled) {
+        missErrs++;
+        $('liveMiss').textContent = missErrs;
+        $('feedbackStrip').className = 'feedback-strip err';
+        $('feedbackStrip').textContent = '💤 漏接電池了！注意節拍提示喔。';
+      } else if (running && activeType === 'nogo' && !padHandled) {
+        hitCount++;
+        $('liveHit').textContent = hitCount;
+      }
+      clearAllPads();
+      activePad = -1;
+    }, cfg.showMs);
+
+    beatTimer = setTimeout(nextBeat, cfg.intervalMs);
+  }
+
+  function onPadTap(idx) {
+    if (!running) return;
+    if (idx !== activePad || activePad === -1) {
+      impErrs++;
+      beep(160, 0.12, 'square');
+      $('liveImp').textContent = impErrs;
+      $('feedbackStrip').className = 'feedback-strip err';
+      $('feedbackStrip').textContent = '🚨 搶拍／誤按空位！等發亮電池出現再按。';
+      return;
+    }
+    if (padHandled) return;
+    padHandled = true;
+    const rt = Math.round(performance.now() - padSpawnTs);
+    if (activeType === 'go') {
+      hitCount++;
+      rtList.push(rt);
+      beep(880, 0.08, 'sine');
+      $('liveHit').textContent = hitCount;
+      $('feedbackStrip').className = 'feedback-strip';
+      $('feedbackStrip').textContent = `⚡ 精準命中！（反應 ${rt} ms）`;
+      clearAllPads();
+    } else {
+      impErrs++;
+      beep(150, 0.16, 'square');
+      $('liveImp').textContent = impErrs;
+      $('feedbackStrip').className = 'feedback-strip err';
+      $('feedbackStrip').textContent = '💥 踩到高壓電陷阱！看到粉紅炸彈要煞車忍住喔！';
+      clearAllPads();
+    }
+  }
+
+  function finishGame() {
+    clearTimeout(beatTimer); clearTimeout(hideTimer);
+    running = false;
+    const timeSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
+    const totalErrs = impErrs + missErrs;
+    const acc = Math.max(0, Math.round((hitCount / Math.max(1, hitCount + totalErrs)) * 100));
+    const avgRt = rtList.length ? Math.round(rtList.reduce((a, b) => a + b, 0) / rtList.length) : 0;
+
+    $('sumAcc').textContent = acc + '%';
+    $('sumImp').textContent = impErrs;
+    $('sumMiss').textContent = missErrs;
+    $('sumRt').textContent = avgRt + ' ms';
+
+    lastCtx = { student, diff, acc, impErrs, missErrs, totalErrs, avgRt, timeSec, totalBeats };
+    if (window.OT) {
+      window.OT.saveRecord(MODULE_META, {
+        ts: Date.now(), student, diff, accuracy: acc, errs: totalErrs, impErrs, missErrs, avgRt, timeSec,
+        metricScore: acc, metricLabel: '抑制' + acc + '%',
+        detailText: `難度:${diff}｜正確率${acc}%｜搶拍誤按${impErrs}次｜漏接${missErrs}次｜均反應${avgRt}ms`
+      });
+    }
+    renderSoap();
+    renderHistory();
+    $('arenaCard').style.display = 'none';
+    $('statusStrip').style.display = 'none';
+    $('summaryCard').classList.add('show');
+  }
+
+  function renderSoap() {
+    if (!lastCtx) return;
+    const hist = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    const n = hist.length;
+    $('btnSoapBrief').classList.toggle('active', soapFormat === 'brief');
+    $('btnSoapDetail').classList.toggle('active', soapFormat === 'detail');
+    let text = '';
+    if (soapFormat === 'brief') {
+      const s = lastCtx.student ? `(${lastCtx.student})` : '';
+      text = `【OT霓虹節奏】${s}${lastCtx.diff}｜準${lastCtx.acc}%、搶拍${lastCtx.impErrs}、漏${lastCtx.missErrs}、RT${lastCtx.avgRt}ms。累計${n}次；${lastCtx.impErrs > lastCtx.missErrs ? '強化動作前煞車抑制' : '維持節律專注'}。`;
+      if (text.length > BRIEF_MAX) text = text.slice(0, BRIEF_MAX - 1) + '。';
+      $('soapCharMeta').textContent = `字數：${text.length} / ${BRIEF_MAX} 字`;
+    } else {
+      const today = new Date().toISOString().split('T')[0];
+      text = [
+        '【OT 臨床訓練紀錄：霓虹節奏打地鼠（ADHD 反應抑制與節律專注）】',
+        `日期：${today}${lastCtx.student ? ' ｜ 個案：' + lastCtx.student : ''}`,
+        `表現數據：完成 ${lastCtx.totalBeats} 拍節奏任務，綜合抑制正確率 ${lastCtx.acc}%，衝動搶拍／誤按 ${lastCtx.impErrs} 次，漏接 ${lastCtx.missErrs} 次，平均反應時間 ${lastCtx.avgRt} ms。`,
+        `臨床觀察：${lastCtx.impErrs >= 3 ? '個案反應速度偏快但衝動誤按（Commission Error）較多，建議先降低節拍速度並加入「停—看—按」口語自我提示。' : '個案能配合聽視覺節拍穩定作答並有效抑制 No-Go 干擾刺激，前額葉煞車控制表現良好。'}`,
+        `累計紀錄：本裝置共 ${n} 筆縱向紀錄。`
+      ].join('\n');
+      $('soapCharMeta').textContent = `字數：${text.length} 字（詳細版）`;
+    }
+    $('soapSummaryText').textContent = text;
+  }
+
+  window.switchSoapFormat = fmt => { soapFormat = fmt; renderSoap(); };
+
+  function renderHistory() {
+    const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+    if (!arr.length) { $('historyPanel').style.display = 'none'; return; }
+    $('historyPanel').style.display = 'block';
+    const rows = arr.slice(0, 10).map((h, i) => {
+      const d = new Date(Number(h.ts) || Date.now());
+      const ds = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      return `<tr><td>${ds}${i===0?' <b>(本次)</b>':''}</td><td>${h.diff||'—'}</td><td>${h.metricScore ?? h.accuracy ?? '—'}%</td><td>${h.errs ?? 0}</td><td>${h.avgRt ?? '—'}ms</td></tr>`;
+    }).join('');
+    $('historyTable').innerHTML = '<thead><tr><th>時間</th><th>難度</th><th>抑制率</th><th>錯誤總數</th><th>平均反應</th></tr></thead><tbody>' + rows + '</tbody>';
+  }
+
+  function init() {
+    if (window.OT) {
+      window.OT.bindHomeLinks();
+      const c = window.OT.context();
+      student = c.student;
+      if (student) $('studentBadge').textContent = '個案：' + student;
+      if (c.diff) $('diffSelect').value = c.diff;
+      document.body.classList.toggle('student-mode', c.ui === 'student');
+      $('studentModeBtn').textContent = c.ui === 'student' ? '🩺 治療師模式' : '🧒 學生模式';
+    }
+    buildGrid();
+    $('studentModeBtn').addEventListener('click', () => {
+      const isS = !document.body.classList.contains('student-mode');
+      document.body.classList.toggle('student-mode', isS);
+      try { localStorage.setItem('ot-ui-mode-v1', isS ? 'student' : 'clinician'); } catch (e) {}
+      $('studentModeBtn').textContent = isS ? '🩺 治療師模式' : '🧒 學生模式';
+    });
+    $('soundToggleBtn').addEventListener('click', () => { soundOn = !soundOn; $('soundToggleBtn').textContent = soundOn ? '🔊 節拍音：開' : '🔇 節拍音：關'; });
+    $('diffSelect').addEventListener('change', () => { diff = $('diffSelect').value; resetState(); });
+    $('btnStart').addEventListener('click', startTraining);
+    $('btnReset').addEventListener('click', resetState);
+    $('btnRetry').addEventListener('click', resetState);
+    $('btnCopySoap').addEventListener('click', () => navigator.clipboard?.writeText($('soapSummaryText').textContent).then(() => showToast('已複製 SOAP 紀錄')));
+    $('btnClearHistory').addEventListener('click', () => { window.OT?.clearRecords(MODULE_META.id); renderHistory(); showToast('已清除紀錄'); });
+    resetState();
+  }
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
