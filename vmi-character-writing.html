@@ -492,6 +492,7 @@
       <div class="stat-chip">⏱️ 時間：<span id="liveTime">0.0s</span></div>
       <div class="stat-chip good">✅ 筆順正確：<span id="liveStrokeOk">0</span></div>
       <div class="stat-chip bad">⚠️ 錯筆/出界：<span id="liveErrors">0</span></div>
+      <div class="stat-chip" id="pressureChip">✒️ 筆壓：<span id="livePressure">—</span></div>
     </div>
   </div>
 
@@ -571,6 +572,10 @@
       <div class="metric-box">
         <div class="val good" id="sumSmooth">95%</div>
         <div class="lbl">運筆流暢平滑度</div>
+      </div>
+      <div class="metric-box">
+        <div class="val" id="sumPressure">—</div>
+        <div class="lbl">平均落筆壓力</div>
       </div>
     </div>
 
@@ -1191,6 +1196,11 @@
     completedStrokes: [],
     activePoints: [],
     isDrawing: false,
+    activePointerId: null,
+    activePointerType: '',
+    lastPenTs: 0,
+    pressureSamples: [],
+    currentPressure: null,
     strokeErrors: 0,
     outEvents: 0,
     wasInBounds: true,
@@ -1237,6 +1247,7 @@
     liveTime: $('liveTime'),
     liveStrokeOk: $('liveStrokeOk'),
     liveErrors: $('liveErrors'),
+    livePressure: $('livePressure'),
 
     arenaCard: $('arenaCard'),
     taskTitle: $('taskTitle'),
@@ -1264,6 +1275,7 @@
     sumErrCount: $('sumErrCount'),
     sumAvgDev: $('sumAvgDev'),
     sumSmooth: $('sumSmooth'),
+    sumPressure: $('sumPressure'),
     btnSoapBrief: $('btnSoapBrief'),
     btnSoapDetail: $('btnSoapDetail'),
     soapCharMeta: $('soapCharMeta'),
@@ -1430,6 +1442,7 @@
      8. 畫布尺寸與書寫格線 / 筆畫軌道繪製
      ============================================================ */
   function resizeCanvases() {
+    if (el.arenaCard && el.arenaCard.style.display === 'none') return;
     const rect = el.canvasWrap.getBoundingClientRect();
     canvasSize = Math.max(260, rect.width);
     dpr = window.devicePixelRatio || 1;
@@ -1635,17 +1648,31 @@
 
   function drawSmoothUserLine(pts, color, width) {
     if (!pts || pts.length < 2) return;
+    const hasPressure = pts.some(pt => typeof pt.p === 'number' && pt.p > 0);
     drawCtx.save();
-    drawCtx.beginPath();
-    drawCtx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) {
-      drawCtx.lineTo(pts[i].x, pts[i].y);
-    }
     drawCtx.lineCap = 'round';
     drawCtx.lineJoin = 'round';
-    drawCtx.lineWidth = width;
     drawCtx.strokeStyle = color;
-    drawCtx.stroke();
+    if (!hasPressure) {
+      drawCtx.beginPath();
+      drawCtx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) {
+        drawCtx.lineTo(pts[i].x, pts[i].y);
+      }
+      drawCtx.lineWidth = width;
+      drawCtx.stroke();
+    } else {
+      for (let i = 1; i < pts.length; i++) {
+        const p0 = pts[i - 1];
+        const p1 = pts[i];
+        const pr = typeof p1.p === 'number' && p1.p > 0 ? p1.p : (typeof p0.p === 'number' && p0.p > 0 ? p0.p : 0.45);
+        drawCtx.beginPath();
+        drawCtx.moveTo(p0.x, p0.y);
+        drawCtx.lineTo(p1.x, p1.y);
+        drawCtx.lineWidth = Math.max(2.5, width * (0.65 + pr * 0.8));
+        drawCtx.stroke();
+      }
+    }
     drawCtx.restore();
   }
 
@@ -1751,8 +1778,47 @@
     return minD;
   }
 
+  function extractPenPressure(e) {
+    if (e && e.pointerType === 'pen' && typeof e.pressure === 'number' && isFinite(e.pressure) && e.pressure > 0 && e.pressure <= 1) {
+      return e.pressure;
+    }
+    return null;
+  }
+
+  function updatePressureHUD(p) {
+    if (!el.livePressure) return;
+    if (typeof p === 'number' && isFinite(p) && p > 0) {
+      el.livePressure.textContent = Math.round(p * 100) + '%';
+    } else if (state.pressureSamples.length > 0) {
+      const avg = state.pressureSamples.reduce((a, b) => a + b, 0) / state.pressureSamples.length;
+      el.livePressure.textContent = '均 ' + Math.round(avg * 100) + '%';
+    } else {
+      el.livePressure.textContent = '—';
+    }
+  }
+
   function onPointerDown(e) {
     if (state.animating) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const pType = e.pointerType || 'mouse';
+    const now = Date.now();
+    // 防手掌誤觸：Apple Pencil 使用中或剛離筆 1.2 秒內忽略 touch
+    if (pType === 'touch') {
+      if (state.isDrawing && state.activePointerType === 'pen') return;
+      if (now - state.lastPenTs < 1200) return;
+    }
+    if (pType === 'pen') {
+      state.lastPenTs = now;
+      // 若手掌先誤觸，Apple Pencil 落筆時立即接管並清除誤觸筆跡
+      if (state.isDrawing && state.activePointerType === 'touch') {
+        try { el.drawCanvas.releasePointerCapture(state.activePointerId); } catch (_) {}
+        state.isDrawing = false;
+        state.activePoints = [];
+      }
+    }
+    if (state.isDrawing) return;
+
     const ch = state.charQueue[state.currentIdx];
     const model = state.charModels[ch];
     if (!model) return;
@@ -1760,8 +1826,17 @@
     if (!state.charStartTime) state.charStartTime = performance.now();
 
     const pos = getPointerCanvasPos(e);
+    const p = extractPenPressure(e);
+    if (p !== null) {
+      state.pressureSamples.push(p);
+      state.currentPressure = p;
+      updatePressureHUD(p);
+    }
+
     state.isDrawing = true;
-    state.activePoints = [pos];
+    state.activePointerId = e.pointerId;
+    state.activePointerType = pType;
+    state.activePoints = [{ x: pos.x, y: pos.y, p }];
     try { el.drawCanvas.setPointerCapture(e.pointerId); } catch (_) {}
 
     if (state.practiceMode === 'stroke_order' && !state.memoryHidden) {
@@ -1785,45 +1860,71 @@
 
   function onPointerMove(e) {
     if (!state.isDrawing) return;
-    const pos = getPointerCanvasPos(e);
-    const prev = state.activePoints[state.activePoints.length - 1];
-    if (prev) {
-      state.userLenPx += Math.hypot(pos.x - prev.x, pos.y - prev.y);
+    if (state.activePointerId !== null && e.pointerId !== state.activePointerId) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) {
+      onPointerUp(e);
+      return;
     }
-    state.activePoints.push(pos);
+    if (e.pointerType === 'pen') state.lastPenTs = Date.now();
 
+    const coalesced = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : null;
+    const events = (coalesced && coalesced.length > 0) ? coalesced : [e];
     const ch = state.charQueue[state.currentIdx];
     const model = state.charModels[ch];
-    if (model) {
-      const targetStrokes = (state.practiceMode === 'stroke_order' && model.strokes[state.currentStrokeIdx])
-        ? [model.strokes[state.currentStrokeIdx]]
-        : model.strokes;
-      const dist = minDistanceToAnyStroke(pos, targetStrokes);
-      state.devSum += dist;
-      state.devSamples++;
 
-      const halfW = getTrackWidthPx() * 0.65;
-      const inBounds = dist <= halfW;
-      if (state.wasInBounds && !inBounds && !state.memoryHidden) {
-        state.outEvents++;
-        sndError();
-        el.feedbackStrip.className = 'feedback-strip fb-miss';
-        el.feedbackStrip.textContent = `⚠️ 超出字形軌道（偏離 ${Math.round(dist)} px），請沿軌道線內書寫！`;
-        updateLiveHUD();
-      } else if (inBounds && !state.memoryHidden) {
-        el.feedbackStrip.className = 'feedback-strip';
-        el.feedbackStrip.textContent = `運筆穩定（偏離 ${Math.round(dist)} px）`;
+    for (let i = 0; i < events.length; i++) {
+      const ev = events[i];
+      const pos = getPointerCanvasPos(ev);
+      const prev = state.activePoints[state.activePoints.length - 1];
+      if (prev) {
+        const segLen = Math.hypot(pos.x - prev.x, pos.y - prev.y);
+        if (segLen < 0.5 && events.length > 1) continue;
+        state.userLenPx += segLen;
       }
-      state.wasInBounds = inBounds;
+      const p = extractPenPressure(ev);
+      if (p !== null) {
+        state.pressureSamples.push(p);
+        state.currentPressure = p;
+      }
+      state.activePoints.push({ x: pos.x, y: pos.y, p });
+
+      if (model) {
+        const targetStrokes = (state.practiceMode === 'stroke_order' && model.strokes[state.currentStrokeIdx])
+          ? [model.strokes[state.currentStrokeIdx]]
+          : model.strokes;
+        const dist = minDistanceToAnyStroke(pos, targetStrokes);
+        state.devSum += dist;
+        state.devSamples++;
+
+        const halfW = getTrackWidthPx() * 0.65;
+        const inBounds = dist <= halfW;
+        if (state.wasInBounds && !inBounds && !state.memoryHidden) {
+          state.outEvents++;
+          sndError();
+          el.feedbackStrip.className = 'feedback-strip fb-miss';
+          el.feedbackStrip.textContent = `⚠️ 超出字形軌道（偏離 ${Math.round(dist)} px），請沿軌道線內書寫！`;
+          updateLiveHUD();
+        } else if (inBounds && !state.memoryHidden) {
+          el.feedbackStrip.className = 'feedback-strip';
+          el.feedbackStrip.textContent = `運筆穩定（偏離 ${Math.round(dist)} px${p !== null ? '｜筆壓 ' + Math.round(p * 100) + '%' : ''}）`;
+        }
+        state.wasInBounds = inBounds;
+      }
     }
 
+    if (state.currentPressure !== null) updatePressureHUD(state.currentPressure);
     redrawUserStrokes();
   }
 
   function onPointerUp(e) {
     if (!state.isDrawing) return;
+    if (state.activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== state.activePointerId) return;
     state.isDrawing = false;
-    try { el.drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+    state.activePointerId = null;
+    state.activePointerType = '';
+    state.currentPressure = null;
+    updatePressureHUD(null);
+    try { if (e && e.pointerId !== undefined) el.drawCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
 
     const ch = state.charQueue[state.currentIdx];
     const model = state.charModels[ch];
@@ -1912,6 +2013,9 @@
     }
 
     const avgDev = state.devSamples > 0 ? (state.devSum / state.devSamples) : 0;
+    const avgPressurePct = state.pressureSamples.length > 0
+      ? Math.round((state.pressureSamples.reduce((a, b) => a + b, 0) / state.pressureSamples.length) * 100)
+      : null;
     const totalStrokes = model.strokes.length;
     const accuracy = Math.max(0, Math.round(((totalStrokes) / (totalStrokes + state.strokeErrors)) * 100));
 
@@ -1924,6 +2028,7 @@
       strokeErrors: state.strokeErrors,
       outEvents: state.outEvents,
       avgDev,
+      avgPressurePct,
       accuracy
     };
 
@@ -2032,6 +2137,11 @@
     state.completedStrokes = [];
     state.activePoints = [];
     state.isDrawing = false;
+    state.activePointerId = null;
+    state.activePointerType = '';
+    state.pressureSamples = [];
+    state.currentPressure = null;
+    updatePressureHUD(null);
     state.strokeErrors = 0;
     state.outEvents = 0;
     state.wasInBounds = true;
@@ -2114,6 +2224,7 @@
     el.summaryCard.classList.remove('show');
     el.arenaCard.style.display = 'block';
     el.statusStrip.style.display = 'flex';
+    requestAnimationFrame(resizeCanvases);
     switchCharacter(0);
   }
 
@@ -2158,6 +2269,7 @@
       if (isFinite(n)) h.totalTimeSec = n;
     }
     if (asNum(h.smoothness) === null) h.smoothness = null;
+    if (asNum(h.avgPressurePct) === null) h.avgPressurePct = null;
     return h;
   }
 
@@ -2228,10 +2340,11 @@
         : '維持流暢度並升階窄軌默寫');
 
     const stuPart = ctx.student ? `(${ctx.student})` : '';
-    let text = `【OT筆順運筆】${stuPart}${mShort}｜準${acc}%、錯${errs}、滑${smooth}%。${trendPart}；${planPart}。`;
+    const pressPart = ctx.avgPressurePct !== null ? `、壓${ctx.avgPressurePct}%` : '';
+    let text = `【OT筆順運筆】${stuPart}${mShort}｜準${acc}%、錯${errs}、滑${smooth}%${pressPart}。${trendPart}；${planPart}。`;
 
     if (text.length > BRIEF_MAX_CHARS) {
-      text = `【OT筆順運筆】${mShort}｜準${acc}%、錯${errs}、滑${smooth}%。${trendPart}；${planPart}。`;
+      text = `【OT筆順運筆】${mShort}｜準${acc}%、錯${errs}、滑${smooth}%${pressPart}。${trendPart}；${planPart}。`;
     }
     if (text.length > BRIEF_MAX_CHARS) {
       text = text.slice(0, BRIEF_MAX_CHARS - 1) + '。';
@@ -2313,9 +2426,16 @@
     const header = '【OT 臨床訓練紀錄：視動整合與書寫前奏 — 中英文字形筆順與運筆訓練】';
     const dateLine = `日期：${today}${ctx.student ? ` ｜ 個案：${ctx.student}` : ''}`;
     const setupLine = `訓練設定：字組「${ctx.charListStr}」（共 ${ctx.totalCount} 字）｜模式：${modeMap[ctx.practiceMode]}｜難度：${diffMap[ctx.diff]}`;
-    const perfLine = `表現數據：完成 ${ctx.doneCount}/${ctx.totalCount} 字，總書寫時間 ${ctx.totalTimeSec} 秒，筆順一次正確率 ${ctx.strokeAcc}%，錯筆/出界共 ${ctx.totalErrs} 次，平均軌跡偏離 ${ctx.avgDevPx.toFixed(1)} px，運筆流暢平滑度 ${ctx.smoothness}%。`;
+    const pressTxt = ctx.avgPressurePct !== null ? `，平均落筆壓力 ${ctx.avgPressurePct}%` : '';
+    let pressObs = '';
+    if (ctx.avgPressurePct !== null) {
+      if (ctx.avgPressurePct < 20) pressObs = ' 落筆壓力偏輕（<20%），建議加強手部本體覺與握筆施力回饋訓練。';
+      else if (ctx.avgPressurePct > 75) pressObs = ' 落筆壓力偏重（>75%），宜引導放鬆遠端指節與調整握筆張力以防疲勞。';
+      else pressObs = ' 落筆施力適中穩定，有助維持書寫耐力。';
+    }
+    const perfLine = `表現數據：完成 ${ctx.doneCount}/${ctx.totalCount} 字，總書寫時間 ${ctx.totalTimeSec} 秒，筆順一次正確率 ${ctx.strokeAcc}%，錯筆/出界共 ${ctx.totalErrs} 次，平均軌跡偏離 ${ctx.avgDevPx.toFixed(1)} px，運筆流暢平滑度 ${ctx.smoothness}%${pressTxt}。`;
     const errLine = `錯誤型態分析：${ctx.errorChars.length > 0 ? '較需協助字形為 ' + ctx.errorChars.join('、') : '所有練習字形皆平穩完成，無顯著筆順錯誤或出界'}。`;
-    const obsLine = `臨床觀察與建議：${clinicalObs}`;
+    const obsLine = `臨床觀察與建議：${clinicalObs}${pressObs}`;
     const longitudinalBlock = `【歷次紀錄縱向整合分析】\n${analyzeAllHistory(ctx, allHistory)}`;
 
     return [header, dateLine, setupLine, perfLine, errLine, obsLine, '---', longitudinalBlock].join('\n');
@@ -2375,6 +2495,7 @@
       const accN = asNum(h.strokeAcc);
       const errN = asNum(h.totalErrs);
       const smoothN = asNum(h.smoothness);
+      const pressN = asNum(h.avgPressurePct);
       return '<tr>' +
         '<td>' + ds + tag + '</td>' +
         '<td>' + mLabel + '</td>' +
@@ -2383,13 +2504,14 @@
         '<td>' + (accN === null ? '—' : accN + '%') + '</td>' +
         '<td>' + (errN === null ? '—' : errN) + '</td>' +
         '<td>' + (smoothN === null ? '—' : smoothN + '%') + '</td>' +
+        '<td>' + (pressN === null ? '—' : pressN + '%') + '</td>' +
         '</tr>';
     }).join('');
 
     el.historyTable.innerHTML =
       '<thead><tr>' +
       '<th>時間</th><th>模式</th><th>完成</th><th>時間</th>' +
-      '<th>筆順率</th><th>錯筆/出界</th><th>平滑度</th>' +
+      '<th>筆順率</th><th>錯筆/出界</th><th>平滑度</th><th>平均壓力</th>' +
       '</tr></thead><tbody>' + rows + '</tbody>';
   }
 
@@ -2415,6 +2537,9 @@
       const elapsed = state.charStartTime ? (performance.now() - state.charStartTime) : 1000;
       state.totalElapsedMs += elapsed;
       const avgDev = state.devSamples > 0 ? (state.devSum / state.devSamples) : 0;
+      const avgPressurePct = state.pressureSamples.length > 0
+        ? Math.round((state.pressureSamples.reduce((a, b) => a + b, 0) / state.pressureSamples.length) * 100)
+        : null;
       const done = state.completedStrokes.length >= curModel.strokes.length;
       state.charResults[state.currentIdx] = {
         char: curCh,
@@ -2425,6 +2550,7 @@
         strokeErrors: state.strokeErrors,
         outEvents: state.outEvents,
         avgDev,
+        avgPressurePct,
         accuracy: Math.max(0, Math.round((state.completedStrokes.length / (state.completedStrokes.length + state.strokeErrors)) * 100))
       };
     }
@@ -2434,13 +2560,18 @@
     const totalCount = state.charQueue.length;
     const totalTimeSec = (state.totalElapsedMs / 1000).toFixed(1);
 
-    let totalStrokes = 0, totalStrokeErr = 0, totalOut = 0, devSumAll = 0, devCnt = 0;
+    let totalStrokes = 0, totalStrokeErr = 0, totalOut = 0, devSumAll = 0, devCnt = 0, pressSum = 0, pressCnt = 0;
     valid.forEach(r => {
       totalStrokes += r.strokes;
       totalStrokeErr += r.strokeErrors;
       totalOut += r.outEvents;
       if (r.avgDev > 0) { devSumAll += r.avgDev; devCnt++; }
+      if (typeof r.avgPressurePct === 'number' && isFinite(r.avgPressurePct)) {
+        pressSum += r.avgPressurePct;
+        pressCnt++;
+      }
     });
+    const avgPressurePct = pressCnt > 0 ? Math.round(pressSum / pressCnt) : null;
 
     const strokeAcc = (totalStrokes + totalStrokeErr) > 0
       ? Math.round((totalStrokes / (totalStrokes + totalStrokeErr)) * 100)
@@ -2455,6 +2586,7 @@
     el.sumErrCount.textContent = `${totalErrs}`;
     el.sumAvgDev.textContent = `${avgDevPx.toFixed(1)} px`;
     el.sumSmooth.textContent = `${smoothness}%`;
+    if (el.sumPressure) el.sumPressure.textContent = avgPressurePct !== null ? `${avgPressurePct}%` : '—';
 
     const charListStr = state.charQueue.join('、');
     const errorChars = valid
@@ -2475,6 +2607,7 @@
       totalErrs,
       avgDevPx,
       smoothness,
+      avgPressurePct,
       errorChars
     };
     lastSessionCtx = ctx;
@@ -2493,13 +2626,15 @@
       strokeAcc,
       totalErrs,
       smoothness,
+      avgPressurePct,
       /* 跨頁契約欄位 */
       metricScore: strokeAcc,
-      metricLabel: '筆順' + strokeAcc + '%',
+      metricLabel: avgPressurePct !== null ? ('筆順' + strokeAcc + '%｜壓' + avgPressurePct + '%') : ('筆順' + strokeAcc + '%'),
       errs: totalErrs,
       timeSec: Number(Number(totalTimeSec).toFixed(1)),
       detailText: ({ stroke_order: '筆順描紅', free_trace: '自由運筆', memory_write: '記憶默寫' }[state.practiceMode] || '筆順運筆') +
         '｜完成' + doneCount + '/' + totalCount + '字' +
+        (avgPressurePct !== null ? '｜筆壓均' + avgPressurePct + '%' : '') +
         '｜筆順率' + strokeAcc + '%｜錯筆/出界' + totalErrs + '次' +
         '｜平均偏離' + Number(avgDevPx).toFixed(1) + 'px｜平滑度' + smoothness + '%'
     });
@@ -2588,6 +2723,7 @@
     el.drawCanvas.addEventListener('pointermove', onPointerMove);
     el.drawCanvas.addEventListener('pointerup', onPointerUp);
     el.drawCanvas.addEventListener('pointercancel', onPointerUp);
+    el.drawCanvas.addEventListener('lostpointercapture', onPointerUp);
     el.drawCanvas.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
     el.drawCanvas.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
 
