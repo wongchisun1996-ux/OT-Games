@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>能量深蹲／摸高跳：AI 下肢肌力追蹤｜OT 臨床介入平台</title>
+  <style>
+    :root { --bg1:#2c0b0e; --bg2:#5c1916; --card:rgba(255,255,255,0.95); --accent:#ea580c; --text:#0f172a; --muted:#475569; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif; background:linear-gradient(160deg,var(--bg1),var(--bg2)); color:var(--text); min-height:100vh; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 16px; background:rgba(44,11,14,0.94); border-bottom:1px solid rgba(251,146,60,0.3); color:#fff; position:sticky; top:0; z-index:30; }
+    .topbar-left, .topbar-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn-nav, .pill-btn { background:rgba(255,255,255,0.12); color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,0.25); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .pill-btn.active { background:#f59e0b; color:#1e293b; border-color:#f59e0b; }
+    body.student-mode .clinician-only { display:none !important; }
+    .wrap { max-width:1040px; margin:0 auto; padding:14px; }
+    .card { background:var(--card); border-radius:20px; padding:18px; border:2px solid #fed7aa; box-shadow:0 14px 32px rgba(0,0,0,0.3); margin-bottom:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    @media(max-width:720px){ .grid-3{grid-template-columns:1fr;} }
+    .diff-btn { border:2px solid #cbd5e1; border-radius:14px; background:#fff; padding:12px; text-align:left; cursor:pointer; }
+    .diff-btn.active { border-color:var(--accent); background:#fff7ed; }
+    .btn-primary { background:linear-gradient(135deg,#f97316,#c2410c); color:#fff; border:none; border-radius:14px; padding:12px 22px; font-size:15px; font-weight:800; cursor:pointer; }
+    .btn-secondary { background:#e2e8f0; color:#0f172a; border:none; border-radius:12px; padding:9px 15px; font-size:13px; font-weight:700; cursor:pointer; }
+    .stage-layout { display:grid; grid-template-columns:1.5fr 1fr; gap:14px; align-items:start; }
+    @media(max-width:860px){ .stage-layout{grid-template-columns:1fr;} }
+    .cam-box { position:relative; width:100%; aspect-ratio:4/3; background:#190708; border-radius:18px; overflow:hidden; border:3px solid #fb923c; }
+    .cam-box video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+    .cam-box.rear video { transform:none; }
+    .cam-box.privacy video { opacity:0.04; }
+    .cam-box canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .hud-top { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; gap:8px; pointer-events:none; z-index:5; }
+    .hud-chip { background:rgba(15,23,42,0.82); color:#f8fafc; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:800; }
+    .hud-chip.ok { background:rgba(16,185,129,0.9); }
+    .hud-chip.warn { background:rgba(239,68,68,0.9); }
+    .info-panel { background:linear-gradient(180deg,#fff7ed,#ffedd5); border-radius:18px; padding:16px; border:2px solid #fdba74; text-align:center; }
+    .fuel-bar-bg { height:18px; background:#fff; border-radius:999px; overflow:hidden; border:2px solid #fb923c; margin:10px 0; }
+    .fuel-bar-fill { height:100%; width:0%; background:linear-gradient(90deg,#f59e0b,#ef4444); transition:width 0.15s; }
+    .metric-row { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:12px; }
+    .metric-box { background:#fff; border-radius:12px; padding:10px; text-align:center; }
+    .metric-val { font-size:20px; font-weight:900; color:#c2410c; }
+    .metric-lbl { font-size:11px; color:#475569; font-weight:700; }
+    .sim-controls { margin-top:10px; padding:10px; background:#fef3c7; border:1px dashed #f59e0b; border-radius:12px; display:none; }
+    .sim-controls.show { display:block; }
+    .soap-tabs { display:flex; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap; }
+    .soap-tab { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+    .soap-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .soap-box { background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; font-size:14px; line-height:1.65; white-space:pre-wrap; }
+    .ai-box { background:#fff7ed; border:1.5px solid #fdba74; border-radius:14px; padding:14px; margin-top:12px; }
+    .snap-strip { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .snap-strip img { width:110px; height:82px; object-fit:cover; border-radius:8px; border:2px solid #fb923c; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:8px 6px; border-bottom:1px solid #e2e8f0; text-align:left; }
+    th { background:#f8fafc; color:#475569; }
+    .hidden { display:none !important; }
+    .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.2s; z-index:99; }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-nav" href="index.html" data-ot-home>← 返回訓練總覽</a>
+      <span style="font-size:16px;font-weight:800;">🚀 能量深蹲／摸高跳（下肢肌力與動作計畫）</span>
+    </div>
+    <div class="topbar-right">
+      <button id="btnStudentMode" class="pill-btn" type="button">🧒 學生模式</button>
+      <button id="btnSound" class="pill-btn active" type="button">🔊 音效：開</button>
+      <button id="btnRestartTop" class="pill-btn" type="button">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="setupView" class="card">
+      <h1 style="margin:0 0 8px;">🚀 火山火箭深蹲發射台</h1>
+      <p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px;">
+        先「深蹲」為火箭充能，再向上「雙手摸高跳躍」發射火箭！iPad 鏡頭會即時量測<strong>膝關節屈曲深度（°）</strong>並偵測是否出現<strong>膝內扣（Knee Valgus）</strong>代償，強化下肢肌力與動作序列計畫。
+      </p>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <button class="diff-btn" data-diff="easy" type="button">
+          <div style="font-weight:800;">🌱 初階：微蹲起跳（K1–P1）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">5 次循環｜膝屈曲 ≤ 130° 即充能完成</div>
+        </button>
+        <button class="diff-btn active" data-diff="medium" type="button">
+          <div style="font-weight:800;">🔥 進階：標準深蹲（P2–P4）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">8 次循環｜膝屈曲 ≤ 115° ＋ 雙手過頭摸高</div>
+        </button>
+        <button class="diff-btn" data-diff="hard" type="button">
+          <div style="font-weight:800;">🚀 高階：極限火箭（P5–中學）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">10 次循環｜膝屈曲 ≤ 100° ＋ 高爆發跳躍</div>
+        </button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="btnStartCam" class="btn-primary" type="button">📷 開啟鏡頭並開始訓練</button>
+        <button id="btnStartSim" class="btn-secondary" type="button">🎮 無鏡頭模擬測試</button>
+        <span id="modelStatus" style="font-size:12px;color:#475569;font-weight:700;"></span>
+      </div>
+    </section>
+
+    <section id="playView" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <span id="progBadge" style="background:#ea580c;color:#fff;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800;">0 / 8 發射</span>
+          <span id="phaseLabel" style="font-size:17px;font-weight:900;margin-left:8px;color:#9a3412;">步驟 1：請蹲下幫火箭充能！</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btnPrivacy" class="btn-secondary" type="button">🕶️ 去識別骨架：關</button>
+          <button id="btnFlipCam" class="btn-secondary" type="button">🔁 切換前後鏡頭</button>
+          <button id="btnFinishEarly" class="btn-secondary clinician-only" type="button">⏹️ 結束結算</button>
+        </div>
+      </div>
+
+      <div class="stage-layout">
+        <div>
+          <div id="camBox" class="cam-box">
+            <video id="camVideo" playsinline muted autoplay></video>
+            <canvas id="poseCanvas"></canvas>
+            <div class="hud-top">
+              <span id="hudPose" class="hud-chip">等待偵測下肢骨架...</span>
+              <span id="hudKnee" class="hud-chip">膝角: --°</span>
+            </div>
+          </div>
+          <div id="simControls" class="sim-controls">
+            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;">🎮 模擬測試模式：依序點擊「深蹲充能 → 摸高發射」</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="simSquat" class="btn-secondary" type="button">1️⃣ 模擬深蹲充能 (98°)</button>
+              <button id="simLaunch" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">2️⃣ 模擬摸高發射 (+1)</button>
+              <button id="simValgus" class="btn-secondary" type="button">⚠️ 模擬膝內扣警告</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-panel">
+          <div style="font-size:38px;" id="rocketIcon">🚀</div>
+          <div style="font-size:14px;font-weight:900;color:#9a3412;">火箭燃料能量槽</div>
+          <div class="fuel-bar-bg"><div id="fuelBar" class="fuel-bar-fill"></div></div>
+          <div id="liveFeedback" style="font-size:13.5px;font-weight:700;color:#c2410c;min-height:40px;">雙腳與肩同寬站好，慢慢往下蹲蓄力！</div>
+          <div class="metric-row">
+            <div class="metric-box"><div id="mReps" class="metric-val">0 / 8</div><div class="metric-lbl">成功發射次數</div></div>
+            <div class="metric-box"><div id="mAngle" class="metric-val">--°</div><div class="metric-lbl">最低膝角平均</div></div>
+            <div class="metric-box"><div id="mValgus" class="metric-val">0</div><div class="metric-lbl">膝內扣警示</div></div>
+            <div class="metric-box"><div id="mState" class="metric-val">蓄力中</div><div class="metric-lbl">目前動作階段</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultView" class="card hidden">
+      <h2>🎉 火山火箭發射任務完成！</h2>
+      <div class="metric-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px;">
+        <div class="metric-box" style="background:#fff7ed;"><div id="rScore" class="metric-val">--%</div><div class="metric-lbl">深蹲跳躍完成率</div></div>
+        <div class="metric-box" style="background:#fff7ed;"><div id="rAngle" class="metric-val">--°</div><div class="metric-lbl">平均深蹲膝角</div></div>
+        <div class="metric-box" style="background:#fff7ed;"><div id="rValgus" class="metric-val">0 次</div><div class="metric-lbl">膝內扣代償警示</div></div>
+        <div class="metric-box" style="background:#fff7ed;"><div id="rTime" class="metric-val">-- s</div><div class="metric-lbl">總訓練時間</div></div>
+      </div>
+
+      <div class="ai-box clinician-only">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div style="font-weight:900;color:#9a3412;">🤖 AI 臨床動作視覺觀察</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input id="geminiKeyInput" type="password" placeholder="選填 Gemini API Key（留空則用內建規則 AI）" style="padding:6px 10px;border-radius:8px;border:1px solid #fdba74;font-size:12px;width:240px;" />
+            <button id="btnRunAi" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✨ 產生 AI 動作觀察</button>
+          </div>
+        </div>
+        <div id="aiOutput" style="font-size:13.5px;line-height:1.65;color:#7c2d12;white-space:pre-wrap;"></div>
+        <div id="snapStrip" class="snap-strip"></div>
+      </div>
+
+      <div class="clinician-only" style="margin-top:16px;">
+        <div class="soap-tabs">
+          <button id="tabBrief" class="soap-tab active" type="button">📝 簡短版 (≤150字)</button>
+          <button id="tabDetail" class="soap-tab" type="button">📊 詳細版 (含歷次分析)</button>
+          <span id="charCount" style="font-size:12px;color:#64748b;font-weight:700;margin-left:auto;">字數：0 / 150 字</span>
+        </div>
+        <div id="soapText" class="soap-box"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button id="btnCopySoap" class="btn-primary" type="button">📋 複製 SOAP 評估紀錄</button>
+          <button id="btnPlayAgain" class="btn-secondary" type="button">🔄 再練一輪</button>
+          <a class="btn-secondary" style="text-decoration:none;" href="index.html" data-ot-home>← 返回訓練總覽</a>
+        </div>
+      </div>
+
+      <div class="clinician-only" style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+          <button id="btnClearHist" class="btn-secondary" style="padding:5px 10px;font-size:12px;" type="button">清除本裝置紀錄</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>時間</th><th>難度</th><th>完成率</th><th>平均膝角</th><th>膝內扣警示</th></tr></thead><tbody id="histBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+
+  <script>
+  window.OT = (function () {
+    var KEY_OWNER = 'ot_active_owner_v1';
+    var KEY_STUDENT = 'ot_active_student_v1';
+    var HOME_PAGE = 'index.html';
+    var MAX_RECORDS = 200;
+
+    function readJSON(k, fallback) {
+      try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function activeOwner() {
+      var o = readJSON(KEY_OWNER, null);
+      if (o && typeof o === 'object' && o.ownerId) return o;
+      return { ownerId: '', email: '', name: '' };
+    }
+    function context() {
+      var p = new URLSearchParams(window.location.search);
+      var owner = activeOwner();
+      var ui = p.get('ui') || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const MODULE_META = { id: 'gm-power-squatjump', name: '能量深蹲／摸高跳（下肢肌力與動作計畫）', domain: '粗大動作與下肢肌力' };
+    const CFG = {
+      easy:   { label: '初階 (5次/130°)', target: 5,  maxKnee: 130 },
+      medium: { label: '進階 (8次/115°)', target: 8,  maxKnee: 115 },
+      hard:   { label: '高階 (10次/100°)', target: 10, maxKnee: 100 }
+    };
+    let diff = 'medium', student = '', soundOn = true, privacyMode = false, facingMode = 'user';
+    let simMode = false, running = false, stream = null, poseLandmarker = null, rafId = 0;
+    let reps = 0, charged = false, valgusCount = 0, kneeMins = [], curMinKnee = 180, totalStartTs = 0, snapshots = [];
+    let valgusCooldown = 0, aiObservation = '', soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+    const $ = id => document.getElementById(id);
+    function toast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+    function beep(f, d) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; o.type = 'sawtooth';
+        g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      } catch (e) {}
+    }
+
+    function initCtx() {
+      if (window.OT) {
+        const c = window.OT.context(); student = c.student || '';
+        if (c.diff && CFG[c.diff]) diff = c.diff;
+        window.OT.applyUiMode(); window.OT.bindHomeLinks();
+      }
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.diff === diff);
+        b.onclick = () => { diff = b.dataset.diff; document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff)); };
+      });
+      const k = localStorage.getItem('ot-gemini-api-key') || ''; if (k) $('geminiKeyInput').value = k;
+    }
+
+    async function loadPoseModel() {
+      if (poseLandmarker) return poseLandmarker;
+      $('modelStatus').textContent = '⏳ 正在載入 AI 姿態偵測模型...';
+      const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      poseLandmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: 'GPU' },
+        runningMode: 'VIDEO', numPoses: 1
+      });
+      $('modelStatus').textContent = '✅ AI 模型就緒';
+      return poseLandmarker;
+    }
+
+    async function startCamera() {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      $('camVideo').srcObject = stream;
+      $('camBox').classList.toggle('rear', facingMode === 'environment');
+      await $('camVideo').play();
+    }
+
+    function beginSession(useSim) {
+      simMode = useSim;
+      reps = 0; charged = false; valgusCount = 0; kneeMins = []; curMinKnee = 180; snapshots = [];
+      totalStartTs = performance.now();
+      $('setupView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('playView').classList.remove('hidden');
+      $('simControls').classList.toggle('show', simMode);
+      updateLiveUI();
+      running = true;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function updateLiveUI() {
+      const tgt = CFG[diff].target;
+      $('progBadge').textContent = `${reps} / ${tgt} 發射`;
+      $('mReps').textContent = `${reps} / ${tgt}`;
+      $('mValgus').textContent = valgusCount;
+      const avgA = kneeMins.length ? Math.round(kneeMins.reduce((a,b)=>a+b,0)/kneeMins.length) : null;
+      $('mAngle').textContent = avgA !== null ? avgA + '°' : '--°';
+      $('fuelBar').style.width = charged ? '100%' : '15%';
+      $('mState').textContent = charged ? '滿格待發射' : '深蹲蓄力中';
+      $('phaseLabel').textContent = charged ? '步驟 2：雙手向上摸高跳躍發射！' : '步驟 1：請蹲下幫火箭充能！';
+    }
+
+    function captureSnapshot() {
+      if (snapshots.length >= 3) return;
+      try {
+        const tmp = document.createElement('canvas'); tmp.width = 480; tmp.height = 360;
+        const c = tmp.getContext('2d');
+        if (!privacyMode && !simMode && $('camVideo').readyState >= 2) {
+          c.save(); if (facingMode === 'user') { c.translate(480,0); c.scale(-1,1); }
+          c.drawImage($('camVideo'),0,0,480,360); c.restore();
+        } else { c.fillStyle='#190708'; c.fillRect(0,0,480,360); }
+        c.drawImage($('poseCanvas'),0,0,480,360);
+        snapshots.push(tmp.toDataURL('image/jpeg', 0.68));
+      } catch (e) {}
+    }
+
+    function angle3(a, b, c) {
+      const abx = a.x - b.x, aby = a.y - b.y, cbx = c.x - b.x, cby = c.y - b.y;
+      const dot = abx * cbx + aby * cby;
+      const mag = Math.hypot(abx, aby) * Math.hypot(cbx, cby) || 0.0001;
+      return Math.acos(Math.max(-1, Math.min(1, dot / mag))) * 180 / Math.PI;
+    }
+
+    function doCharge(minAngle) {
+      if (charged) return;
+      charged = true; curMinKnee = minAngle;
+      beep(440, 0.12);
+      $('liveFeedback').textContent = '🔥 燃料已滿！雙手舉高用力往上跳發射火箭！';
+      updateLiveUI();
+    }
+
+    function doLaunch() {
+      if (!charged) { toast('請先深蹲充能再發射！'); return; }
+      charged = false; reps++; kneeMins.push(curMinKnee); curMinKnee = 180;
+      beep(820, 0.18);
+      $('liveFeedback').textContent = '🚀 火箭發射成功！再蹲下來充能！';
+      if (reps === 1 || reps === Math.floor(CFG[diff].target / 2)) captureSnapshot();
+      updateLiveUI();
+      if (reps >= CFG[diff].target) finishSession();
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const canvas = $('poseCanvas'), ctx = canvas.getContext('2d');
+      if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+        canvas.width = canvas.clientWidth || 640; canvas.height = canvas.clientHeight || 480;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!simMode && poseLandmarker && $('camVideo').readyState >= 2) {
+        const res = poseLandmarker.detectForVideo($('camVideo'), now);
+        if (res && res.landmarks && res.landmarks[0]) {
+          const lm = res.landmarks[0];
+          const mx = p => (facingMode === 'user' ? 1 - p.x : p.x) * canvas.width;
+          const my = p => p.y * canvas.height;
+          [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b]) => {
+            ctx.strokeStyle = charged ? '#f97316' : '#fbbf24'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(mx(lm[a]), my(lm[a])); ctx.lineTo(mx(lm[b]), my(lm[b])); ctx.stroke();
+          });
+          const lk = angle3(lm[23], lm[25], lm[27]);
+          const rk = angle3(lm[24], lm[26], lm[28]);
+          const avgK = Math.round((lk + rk) / 2);
+          $('hudPose').textContent = '全身下肢追蹤中 ✓'; $('hudPose').className = 'hud-chip ok';
+          $('hudKnee').textContent = `膝角: ${avgK}°`;
+
+          // Check knee valgus during squat
+          const kneeW = Math.abs(lm[25].x - lm[26].x), ankW = Math.abs(lm[27].x - lm[28].x);
+          if (avgK < 145 && kneeW < ankW * 0.72 && now > valgusCooldown) {
+            valgusCount++; valgusCooldown = now + 1500;
+            captureSnapshot();
+            $('liveFeedback').textContent = '⚠️ 注意膝蓋不要往內夾（膝內扣），膝蓋對準腳尖！';
+            updateLiveUI();
+          }
+
+          if (!charged && avgK <= CFG[diff].maxKnee) {
+            doCharge(avgK);
+          } else if (charged) {
+            if (avgK < curMinKnee) curMinKnee = avgK;
+            const armsOverhead = lm[15].y < lm[0].y && lm[16].y < lm[0].y;
+            if (avgK > 162 && armsOverhead) {
+              doLaunch();
+              if (!running) return;
+            }
+          }
+        } else {
+          $('hudPose').textContent = '請退後讓全身入鏡'; $('hudPose').className = 'hud-chip warn';
+        }
+      }
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function buildRuleAi(c) {
+      return `【內建下肢肌力生物力學分析】\n• 完成度與深蹲深度：完成率 ${c.scorePct}%，平均最低膝屈曲角 ${c.avgAngle}°，出現膝內扣警示 ${c.errs} 次。\n• 臨床判讀：${c.errs > 1 ? '下蹲或起跳瞬間出現膝內扣（Knee Valgus）代償，提示臀中肌與髖外旋肌群控制不足，建議加入彈力帶抗阻力引導。' : '下蹲與起跳力線維持良好，雙膝穩定無明顯內扣，下肢爆發與動作序列控制佳。'}`;
+    }
+
+    async function runAi() {
+      if (!lastCtx) return;
+      const key = ($('geminiKeyInput').value || '').trim();
+      if (key) localStorage.setItem('ot-gemini-api-key', key);
+      if (!key || snapshots.length === 0) { aiObservation = buildRuleAi(lastCtx); $('aiOutput').textContent = aiObservation; renderSoap(); return; }
+      $('aiOutput').textContent = '⏳ 正在呼叫 Gemini 視覺模型分析深蹲與跳躍力線...';
+      try {
+        const parts = [{ text: `你是兒童職能治療師，請依據「能量深蹲／摸高跳」數據與關鍵影格提供120-160字繁體中文臨床觀察（下肢力線、膝內扣、軀幹前傾代償、起跳緩衝與建議）。數據：完成率=${lastCtx.scorePct}%、平均膝角=${lastCtx.avgAngle}°、膝內扣警示=${lastCtx.errs}次。` }];
+        snapshots.forEach(s => { const b = s.split(',')[1]; if (b) parts.push({ inline_data: { mime_type:'image/jpeg', data:b } }); });
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contents:[{ parts }] })
+        });
+        const j = await resp.json(); const t = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (t) { aiObservation = '【Gemini AI 視覺動作觀察】\n' + t.trim(); $('aiOutput').textContent = aiObservation; renderSoap(); }
+        else throw new Error(j?.error?.message || '無回應');
+      } catch (e) {
+        aiObservation = buildRuleAi(lastCtx) + `\n（註：視覺連線失敗：${e.message}）`;
+        $('aiOutput').textContent = aiObservation; renderSoap();
+      }
+    }
+
+    function finishSession() {
+      running = false; cancelAnimationFrame(rafId);
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      const totalSec = Number(((performance.now() - totalStartTs) / 1000).toFixed(1));
+      const scorePct = Math.min(100, Math.round((reps / CFG[diff].target) * 100));
+      const avgAngle = kneeMins.length ? Math.round(kneeMins.reduce((a,b)=>a+b,0)/kneeMins.length) : 0;
+      lastCtx = { scorePct, avgAngle, errs: valgusCount, totalSec, diffLabel: CFG[diff].label };
+      aiObservation = buildRuleAi(lastCtx);
+
+      if (window.OT) {
+        window.OT.saveRecord(MODULE_META, {
+          student, diff, diffLabel: CFG[diff].label,
+          metricScore: scorePct, errs: valgusCount, timeSec: totalSec, avgAngle, simMode,
+          detailText: `能量深蹲跳(${CFG[diff].label})｜完成${scorePct}%｜平均膝角${avgAngle}°｜膝內扣${valgusCount}次`
+        });
+      }
+      $('rScore').textContent = scorePct + '%'; $('rAngle').textContent = avgAngle + '°';
+      $('rValgus').textContent = valgusCount + ' 次'; $('rTime').textContent = totalSec + ' s';
+      $('aiOutput').textContent = aiObservation;
+      const st = $('snapStrip'); st.innerHTML = '';
+      snapshots.forEach(s => { const i = document.createElement('img'); i.src = s; st.appendChild(i); });
+      $('playView').classList.add('hidden'); $('resultView').classList.remove('hidden');
+      renderSoap(); renderHistory();
+    }
+
+    function renderSoap() {
+      if (!lastCtx) return;
+      const c = lastCtx, who = student ? `（${student}）` : '';
+      let txt = soapFormat === 'brief'
+        ? `【OT深蹲摸高跳】${who}${c.diffLabel}｜完成${c.scorePct}%、平均膝角${c.avgAngle}°、膝內扣${c.errs}次。${c.errs > 1 ? '需強化下肢力線與臀中肌穩定' : '下肢肌力與序列動作控制佳'}。`
+        : `【OT 粗大動作下肢肌力評估｜能量深蹲／摸高跳】${who}\n• 訓練參數：${c.diffLabel}｜歷時 ${c.totalSec} 秒\n• 量化表現：完成率 ${c.scorePct}%｜平均深蹲膝屈曲角 ${c.avgAngle}°｜膝內扣代償 ${c.errs} 次\n• ${aiObservation}`;
+      if (soapFormat === 'brief' && txt.length > 150) txt = txt.slice(0, 149) + '。';
+      $('charCount').textContent = soapFormat === 'brief' ? `字數：${txt.length} / 150 字` : `字數：${txt.length} 字`;
+      $('soapText').textContent = txt;
+    }
+
+    function renderHistory() {
+      const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+      const tb = $('histBody'); tb.innerHTML = '';
+      if (!arr.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;">尚無紀錄</td></tr>'; return; }
+      arr.slice(0, 20).forEach(r => {
+        const d = new Date(r.ts || Date.now());
+        const t = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel||r.diff||'-'}</td><td><strong>${r.metricScore??'-'}%</strong></td><td>${r.avgAngle??'-'}°</td><td>${r.errs??0} 次</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    $('btnStartCam').onclick = async () => { try { await startCamera(); await loadPoseModel(); beginSession(false); } catch(e) { toast('鏡頭啟動失敗，切換模擬模式'); beginSession(true); } };
+    $('btnStartSim').onclick = () => beginSession(true);
+    $('simSquat').onclick = () => doCharge(98);
+    $('simLaunch').onclick = () => doLaunch();
+    $('simValgus').onclick = () => { valgusCount++; updateLiveUI(); toast('已記錄一次膝內扣警示'); };
+    $('btnFinishEarly').onclick = finishSession;
+    $('btnPrivacy').onclick = () => { privacyMode = !privacyMode; $('camBox').classList.toggle('privacy', privacyMode); $('btnPrivacy').textContent = privacyMode ? '🕶️ 去識別骨架：開' : '🕶️ 去識別骨架：關'; };
+    $('btnFlipCam').onclick = async () => { if (simMode) return; facingMode = facingMode === 'user' ? 'environment' : 'user'; await startCamera(); };
+    $('btnRunAi').onclick = runAi;
+    $('tabBrief').onclick = () => { soapFormat='brief'; $('tabBrief').classList.add('active'); $('tabDetail').classList.remove('active'); renderSoap(); };
+    $('tabDetail').onclick = () => { soapFormat='detail'; $('tabDetail').classList.add('active'); $('tabBrief').classList.remove('active'); renderSoap(); };
+    $('btnCopySoap').onclick = () => navigator.clipboard.writeText($('soapText').textContent).then(() => toast('已複製 SOAP 紀錄'));
+    $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+    $('btnRestartTop').onclick = () => { running=false; cancelAnimationFrame(rafId); if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;} $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+    $('btnClearHist').onclick = () => { if(window.OT) window.OT.clearRecords(MODULE_META.id); renderHistory(); toast('已清除紀錄'); };
+    $('btnStudentMode').onclick = () => { document.body.classList.toggle('student-mode'); $('btnStudentMode').classList.toggle('active', document.body.classList.contains('student-mode')); };
+    $('btnSound').onclick = () => { soundOn=!soundOn; $('btnSound').classList.toggle('active', soundOn); $('btnSound').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; };
+    initCtx();
+  })();
+  </script>
+</body>
+</html>
