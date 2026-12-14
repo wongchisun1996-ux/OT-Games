@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>極限衝浪前庭平衡：AI 動態重心追蹤｜OT 臨床介入平台</title>
+  <style>
+    :root { --bg1:#06394c; --bg2:#0e7490; --card:rgba(255,255,255,0.95); --accent:#0891b2; --text:#0f172a; --muted:#475569; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC",sans-serif; background:linear-gradient(160deg,var(--bg1),var(--bg2)); color:var(--text); min-height:100vh; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:10px 16px; background:rgba(6,57,76,0.94); border-bottom:1px solid rgba(103,232,249,0.28); color:#fff; position:sticky; top:0; z-index:30; }
+    .topbar-left, .topbar-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .btn-nav, .pill-btn { background:rgba(255,255,255,0.12); color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,0.25); border-radius:999px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .pill-btn.active { background:#f59e0b; color:#1e293b; border-color:#f59e0b; }
+    body.student-mode .clinician-only { display:none !important; }
+    .wrap { max-width:1040px; margin:0 auto; padding:14px; }
+    .card { background:var(--card); border-radius:20px; padding:18px; border:2px solid #a5f3fc; box-shadow:0 14px 32px rgba(0,0,0,0.28); margin-bottom:14px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    @media(max-width:720px){ .grid-3{grid-template-columns:1fr;} }
+    .diff-btn { border:2px solid #cbd5e1; border-radius:14px; background:#fff; padding:12px; text-align:left; cursor:pointer; }
+    .diff-btn.active { border-color:var(--accent); background:#ecfeff; }
+    .btn-primary { background:linear-gradient(135deg,#06b6d4,#0e7490); color:#fff; border:none; border-radius:14px; padding:12px 22px; font-size:15px; font-weight:800; cursor:pointer; }
+    .btn-secondary { background:#e2e8f0; color:#0f172a; border:none; border-radius:12px; padding:9px 15px; font-size:13px; font-weight:700; cursor:pointer; }
+    .stage-layout { display:grid; grid-template-columns:1.5fr 1fr; gap:14px; align-items:start; }
+    @media(max-width:860px){ .stage-layout{grid-template-columns:1fr;} }
+    .cam-box { position:relative; width:100%; aspect-ratio:4/3; background:#042430; border-radius:18px; overflow:hidden; border:3px solid #22d3ee; }
+    .cam-box video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+    .cam-box.rear video { transform:none; }
+    .cam-box.privacy video { opacity:0.04; }
+    .cam-box canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .hud-top { position:absolute; top:10px; left:10px; right:10px; display:flex; justify-content:space-between; gap:8px; pointer-events:none; z-index:5; }
+    .hud-chip { background:rgba(15,23,42,0.82); color:#f8fafc; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:800; }
+    .hud-chip.ok { background:rgba(16,185,129,0.9); }
+    .hud-chip.warn { background:rgba(239,68,68,0.9); }
+    .ocean-panel { background:linear-gradient(180deg,#cffafe,#67e8f9 65%,#0891b2 100%); border-radius:18px; padding:14px; border:2px solid #22d3ee; text-align:center; }
+    .surf-lane { position:relative; height:140px; background:rgba(255,255,255,0.45); border-radius:14px; overflow:hidden; border:2px solid rgba(8,145,178,0.35); margin:8px 0; }
+    .surf-player { position:absolute; bottom:10px; width:48px; height:48px; margin-left:-24px; font-size:32px; transition:left 0.08s linear, transform 0.1s; left:50%; }
+    .surf-obj { position:absolute; font-size:26px; width:36px; margin-left:-18px; text-align:center; }
+    .metric-row { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:10px; }
+    .metric-box { background:rgba(255,255,255,0.92); border-radius:12px; padding:9px; text-align:center; }
+    .metric-val { font-size:19px; font-weight:900; color:#0e7490; }
+    .metric-lbl { font-size:11px; color:#475569; font-weight:700; }
+    .sim-controls { margin-top:10px; padding:10px; background:#fef3c7; border:1px dashed #f59e0b; border-radius:12px; display:none; }
+    .sim-controls.show { display:block; }
+    .soap-tabs { display:flex; gap:8px; margin-bottom:10px; align-items:center; flex-wrap:wrap; }
+    .soap-tab { border:1.5px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer; }
+    .soap-tab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .soap-box { background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:14px; font-size:14px; line-height:1.65; white-space:pre-wrap; }
+    .ai-box { background:#ecfeff; border:1.5px solid #67e8f9; border-radius:14px; padding:14px; margin-top:12px; }
+    .snap-strip { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .snap-strip img { width:110px; height:82px; object-fit:cover; border-radius:8px; border:2px solid #22d3ee; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:8px 6px; border-bottom:1px solid #e2e8f0; text-align:left; }
+    th { background:#f8fafc; color:#475569; }
+    .hidden { display:none !important; }
+    .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.2s; z-index:99; }}
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-nav" href="index.html" data-ot-home>← 返回訓練總覽</a>
+      <span style="font-size:16px;font-weight:800;">🏄 極限衝浪前庭平衡（大量前庭覺）</span>
+    </div>
+    <div class="topbar-right">
+      <button id="btnStudentMode" class="pill-btn" type="button">🧒 學生模式</button>
+      <button id="btnSound" class="pill-btn active" type="button">🔊 音效：開</button>
+      <button id="btnRestartTop" class="pill-btn" type="button">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="setupView" class="card">
+      <h1 style="margin:0 0 8px;">🏄 極限衝浪前庭平衡島</h1>
+      <p style="color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px;">
+        可搭配平衡木、楔形墊、氣墊軟墊或原地站立！個案透過<strong>身體左右重心轉移</strong>控制衝浪板閃避礁石、收集海星，遇到巨浪時<strong>深蹲壓低重心</strong>通過。iPad 鏡頭同步量測<strong>重心轉移速度、前庭頭部穩定角（°）與左右動態平衡控制</strong>。
+      </p>
+      <div class="grid-3" style="margin-bottom:14px;">
+        <button class="diff-btn" data-diff="easy" type="button">
+          <div style="font-weight:800;">🌊 初階：平靜海灣（K1–P1）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">35 秒航程｜慢速海浪｜基礎左右重心轉移</div>
+        </button>
+        <button class="diff-btn active" data-diff="medium" type="button">
+          <div style="font-weight:800;">🏄 進階：乘風破浪（P2–P4）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">45 秒航程｜左右移動 ＋ 深蹲避巨浪</div>
+        </button>
+        <button class="diff-btn" data-diff="hard" type="button">
+          <div style="font-weight:800;">🌪️ 高階：極限浪潮（P5–中學）</div>
+          <div style="font-size:12px;color:#475569;margin-top:4px;">60 秒航程｜高速連續重心切換與頭部穩定要求</div>
+        </button>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="btnStartCam" class="btn-primary" type="button">📷 開啟鏡頭並開始衝浪</button>
+        <button id="btnStartSim" class="btn-secondary" type="button">🎮 無鏡頭模擬測試</button>
+        <span id="modelStatus" style="font-size:12px;color:#475569;font-weight:700;"></span>
+      </div>
+    </section>
+
+    <section id="playView" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <span id="timeBadge" style="background:#0891b2;color:#fff;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800;">剩餘 45 秒</span>
+          <span style="font-size:16px;font-weight:800;margin-left:8px;color:#164e63;">身體左右傾移閃避礁石🪨，吃海星⭐，遇巨浪🌊請蹲下！</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btnPrivacy" class="btn-secondary" type="button">🕶️ 去識別骨架：關</button>
+          <button id="btnFlipCam" class="btn-secondary" type="button">🔁 切換前後鏡頭</button>
+          <button id="btnFinishEarly" class="btn-secondary clinician-only" type="button">⏹️ 結束結算</button>
+        </div>
+      </div>
+
+      <div class="stage-layout">
+        <div>
+          <div id="camBox" class="cam-box">
+            <video id="camVideo" playsinline muted autoplay></video>
+            <canvas id="poseCanvas"></canvas>
+            <div class="hud-top">
+              <span id="hudPose" class="hud-chip">等待偵測全身骨架...</span>
+              <span id="hudHead" class="hud-chip">頭部穩定角: 0°</span>
+            </div>
+          </div>
+          <div id="simControls" class="sim-controls">
+            <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;">🎮 模擬測試模式：左右滑動模擬重心轉移</div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <input id="simXRange" type="range" min="15" max="85" value="50" style="flex:1;min-width:160px;" />
+              <label style="font-size:12px;font-weight:700;"><input id="simDuck" type="checkbox" /> 蹲下避浪</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="ocean-panel">
+          <div style="font-size:15px;font-weight:900;color:#164e63;">🌊 衝浪海道實況</div>
+          <div id="surfLane" class="surf-lane">
+            <div id="surfPlayer" class="surf-player">🏄</div>
+          </div>
+          <div id="liveFeedback" style="font-size:13px;font-weight:800;color:#155e75;min-height:34px;">左右移動重心控制方向，保持頭部穩定！</div>
+          <div class="metric-row">
+            <div class="metric-box"><div id="mStars" class="metric-val">0</div><div class="metric-lbl">收集海星 ⭐</div></div>
+            <div class="metric-box"><div id="mHits" class="metric-val">0</div><div class="metric-lbl">撞擊礁石／浪</div></div>
+            <div class="metric-box"><div id="mHead" class="metric-val">0°</div><div class="metric-lbl">平均頭部晃動</div></div>
+            <div class="metric-box"><div id="mShift" class="metric-val">0%</div><div class="metric-lbl">重心活動幅</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultView" class="card hidden">
+      <h2>🎉 極限衝浪前庭訓練完成！</h2>
+      <div class="metric-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:14px;">
+        <div class="metric-box" style="background:#ecfeff;"><div id="rScore" class="metric-val">--%</div><div class="metric-lbl">前庭閃避成功率</div></div>
+        <div class="metric-box" style="background:#ecfeff;"><div id="rStars" class="metric-val">0 ⭐</div><div class="metric-lbl">收集海星數</div></div>
+        <div class="metric-box" style="background:#ecfeff;"><div id="rHead" class="metric-val">--°</div><div class="metric-lbl">平均頭部穩定角</div></div>
+        <div class="metric-box" style="background:#ecfeff;"><div id="rHits" class="metric-val">0 次</div><div class="metric-lbl">障礙撞擊次數</div></div>
+      </div>
+
+      <div class="ai-box clinician-only">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div style="font-weight:900;color:#155e75;">🤖 AI 前庭覺臨床動作觀察</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <input id="geminiKeyInput" type="password" placeholder="選填 Gemini API Key（留空則用內建規則 AI）" style="padding:6px 10px;border-radius:8px;border:1px solid #67e8f9;font-size:12px;width:240px;" />
+            <button id="btnRunAi" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✨ 產生 AI 動作觀察</button>
+          </div>
+        </div>
+        <div id="aiOutput" style="font-size:13.5px;line-height:1.65;color:#164e63;white-space:pre-wrap;"></div>
+        <div id="snapStrip" class="snap-strip"></div>
+      </div>
+
+      <div class="clinician-only" style="margin-top:16px;">
+        <div class="soap-tabs">
+          <button id="tabBrief" class="soap-tab active" type="button">📝 簡短版 (≤150字)</button>
+          <button id="tabDetail" class="soap-tab" type="button">📊 詳細版 (含歷次分析)</button>
+          <span id="charCount" style="font-size:12px;color:#64748b;font-weight:700;margin-left:auto;">字數：0 / 150 字</span>
+        </div>
+        <div id="soapText" class="soap-box"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button id="btnCopySoap" class="btn-primary" type="button">📋 複製 SOAP 評估紀錄</button>
+          <button id="btnPlayAgain" class="btn-secondary" type="button">🔄 再練一輪</button>
+          <a class="btn-secondary" style="text-decoration:none;" href="index.html" data-ot-home>← 返回訓練總覽</a>
+        </div>
+      </div>
+
+      <div class="clinician-only" style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+          <button id="btnClearHist" class="btn-secondary" style="padding:5px 10px;font-size:12px;" type="button">清除本裝置紀錄</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>時間</th><th>難度</th><th>閃避率</th><th>海星</th><th>頭部穩定</th><th>撞擊</th></tr></thead><tbody id="histBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+
+  <script>
+  window.OT = (function () {
+    var KEY_OWNER = 'ot_active_owner_v1';
+    var KEY_STUDENT = 'ot_active_student_v1';
+    var HOME_PAGE = 'index.html';
+    var MAX_RECORDS = 200;
+
+    function readJSON(k, fallback) {
+      try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function activeOwner() {
+      var o = readJSON(KEY_OWNER, null);
+      if (o && typeof o === 'object' && o.ownerId) return o;
+      return { ownerId: '', email: '', name: '' };
+    }
+    function context() {
+      var p = new URLSearchParams(window.location.search);
+      var owner = activeOwner();
+      var ui = p.get('ui') || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      var mode = p.get('mode') || '';
+      if (['practice', 'timed'].indexOf(mode) === -1) mode = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, mode: mode, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() {
+      for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; }
+      return null;
+    }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && b.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const MODULE_META = { id: 'gm-si-vestibular-surf', name: '極限衝浪前庭平衡（大量前庭覺）', domain: '感覺統合：前庭與重心' };
+    const CFG = {
+      easy:   { label: '初階 (35秒)', dur: 35, speed: 52, spawnMs: 1650 },
+      medium: { label: '進階 (45秒)', dur: 45, speed: 70, spawnMs: 1300 },
+      hard:   { label: '高階 (60秒)', dur: 60, speed: 92, spawnMs: 1000 }
+    };
+    let diff = 'medium', student = '', soundOn = true, privacyMode = false, facingMode = 'user';
+    let simMode = false, running = false, stream = null, poseLandmarker = null, rafId = 0;
+    let playerX = 50, isDucking = false, stars = 0, hits = 0, objs = [], lastSpawnTs = 0, startTs = 0, lastTs = 0;
+    let headTilts = [], xSamples = [], snapshots = [], aiObservation = '', soapFormat = 'brief', lastCtx = null, audioCtx = null;
+
+    const $ = id => document.getElementById(id);
+    function toast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+    function beep(f, d) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      } catch (e) {}
+    }
+
+    function initCtx() {
+      if (window.OT) {
+        const c = window.OT.context(); student = c.student || '';
+        if (c.diff && CFG[c.diff]) diff = c.diff;
+        window.OT.applyUiMode(); window.OT.bindHomeLinks();
+      }
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.diff === diff);
+        b.onclick = () => { diff = b.dataset.diff; document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff)); };
+      });
+      const k = localStorage.getItem('ot-gemini-api-key') || ''; if (k) $('geminiKeyInput').value = k;
+    }
+
+    async function loadPoseModel() {
+      if (poseLandmarker) return poseLandmarker;
+      $('modelStatus').textContent = '⏳ 正在載入 AI 姿態偵測模型...';
+      const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      poseLandmarker = await vision.PoseLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: 'GPU' },
+        runningMode: 'VIDEO', numPoses: 1
+      });
+      $('modelStatus').textContent = '✅ AI 模型就緒';
+      return poseLandmarker;
+    }
+
+    async function startCamera() {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      $('camVideo').srcObject = stream;
+      $('camBox').classList.toggle('rear', facingMode === 'environment');
+      await $('camVideo').play();
+    }
+
+    function beginSession(useSim) {
+      simMode = useSim;
+      stars = 0; hits = 0; objs.forEach(o => o.el.remove()); objs = [];
+      headTilts = []; xSamples = []; snapshots = [];
+      startTs = performance.now(); lastTs = startTs; lastSpawnTs = startTs;
+      $('setupView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('playView').classList.remove('hidden');
+      $('simControls').classList.toggle('show', simMode);
+      running = true;
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function captureSnapshot() {
+      if (snapshots.length >= 3) return;
+      try {
+        const tmp = document.createElement('canvas'); tmp.width = 480; tmp.height = 360;
+        const c = tmp.getContext('2d');
+        if (!privacyMode && !simMode && $('camVideo').readyState >= 2) {
+          c.save(); if (facingMode === 'user') { c.translate(480,0); c.scale(-1,1); }
+          c.drawImage($('camVideo'),0,0,480,360); c.restore();
+        } else { c.fillStyle='#042430'; c.fillRect(0,0,480,360); }
+        c.drawImage($('poseCanvas'),0,0,480,360);
+        snapshots.push(tmp.toDataURL('image/jpeg', 0.68));
+      } catch (e) {}
+    }
+
+    function spawnObj() {
+      const r = Math.random();
+      const type = r < 0.5 ? 'star' : (r < 0.8 ? 'rock' : 'wave');
+      const el = document.createElement('div');
+      el.className = 'surf-obj';
+      el.textContent = type === 'star' ? '⭐' : (type === 'rock' ? '🪨' : '🌊');
+      const x = type === 'wave' ? 50 : (18 + Math.random() * 64);
+      el.style.left = x + '%';
+      el.style.top = '-10px';
+      if (type === 'wave') el.style.width = '90%';
+      $('surfLane').appendChild(el);
+      objs.push({ type, x, y: -10, el });
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+      const elapsed = (now - startTs) / 1000;
+      const rem = Math.max(0, Math.ceil(CFG[diff].dur - elapsed));
+      $('timeBadge').textContent = `剩餘 ${rem} 秒`;
+      if (elapsed >= CFG[diff].dur) { finishSession(); return; }
+
+      const canvas = $('poseCanvas'), ctx = canvas.getContext('2d');
+      if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+        canvas.width = canvas.clientWidth || 640; canvas.height = canvas.clientHeight || 480;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (simMode) {
+        playerX = Number($('simXRange').value) || 50;
+        isDucking = $('simDuck').checked;
+        headTilts.push(Math.abs(playerX - 50) * 0.12);
+        xSamples.push(playerX);
+      } else if (poseLandmarker && $('camVideo').readyState >= 2) {
+        const res = poseLandmarker.detectForVideo($('camVideo'), now);
+        if (res && res.landmarks && res.landmarks[0]) {
+          const lm = res.landmarks[0];
+          const mx = p => (facingMode === 'user' ? 1 - p.x : p.x) * canvas.width;
+          const my = p => p.y * canvas.height;
+          [[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b]) => {
+            ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(mx(lm[a]), my(lm[a])); ctx.lineTo(mx(lm[b]), my(lm[b])); ctx.stroke();
+          });
+          const shMidX = (mx(lm[11]) + mx(lm[12])) / canvas.width * 50;
+          playerX = Math.max(12, Math.min(88, shMidX));
+          xSamples.push(playerX);
+          const headTilt = Math.abs(Math.atan2(lm[8].y - lm[7].y, Math.abs(lm[8].x - lm[7].x) || 0.01) * 180 / Math.PI);
+          headTilts.push(headTilt);
+          $('hudHead').textContent = `頭部穩定角: ${headTilt.toFixed(1)}°`;
+          // Check ducking (knee angle proxy: hip close to knee vertically)
+          const thighRatio = Math.abs(lm[25].y - lm[23].y) / Math.max(0.1, Math.abs(lm[23].y - lm[11].y));
+          isDucking = thighRatio < 0.52;
+          $('hudPose').textContent = isDucking ? '深蹲避浪中 ✓' : '站立重心追蹤 ✓';
+          $('hudPose').className = 'hud-chip ok';
+        } else {
+          $('hudPose').textContent = '請站在鏡頭中央'; $('hudPose').className = 'hud-chip warn';
+        }
+      }
+
+      $('surfPlayer').style.left = playerX + '%';
+      $('surfPlayer').style.transform = `scale(${isDucking ? 0.72 : 1}) rotate(${(playerX - 50) * 0.4}deg)`;
+
+      if (now - lastSpawnTs >= CFG[diff].spawnMs) {
+        spawnObj(); lastSpawnTs = now;
+      }
+
+      for (let i = objs.length - 1; i >= 0; i--) {
+        const o = objs[i];
+        o.y += CFG[diff].speed * dt;
+        o.el.style.top = o.y + 'px';
+        if (o.y >= 95 && o.y <= 125) {
+          if (o.type === 'star' && Math.abs(o.x - playerX) < 15) {
+            stars++; beep(760, 0.1); $('mStars').textContent = stars;
+            $('liveFeedback').textContent = '⭐ 接到海星！重心轉移很精準！';
+            if (stars === 3) captureSnapshot();
+            o.el.remove(); objs.splice(i, 1); continue;
+          } else if (o.type === 'rock' && Math.abs(o.x - playerX) < 13) {
+            hits++; beep(220, 0.15); $('mHits').textContent = hits;
+            $('liveFeedback').textContent = '🪨 撞到礁石！左右傾移速度再快一點！';
+            captureSnapshot();
+            o.el.remove(); objs.splice(i, 1); continue;
+          } else if (o.type === 'wave' && !isDucking) {
+            hits++; beep(200, 0.16); $('mHits').textContent = hits;
+            $('liveFeedback').textContent = '🌊 巨浪來襲！記得蹲下壓低重心通過！';
+            captureSnapshot();
+            o.el.remove(); objs.splice(i, 1); continue;
+          }
+        }
+        if (o.y > 145) { o.el.remove(); objs.splice(i, 1); }
+      }
+
+      const avgH = headTilts.length ? (headTilts.reduce((a,b)=>a+b,0)/headTilts.length).toFixed(1) : '0.0';
+      $('mHead').textContent = avgH + '°';
+      const rangeX = xSamples.length ? Math.round(Math.max(...xSamples) - Math.min(...xSamples)) : 0;
+      $('mShift').textContent = rangeX + '%';
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function buildRuleAi(c) {
+      return `【內建前庭覺生物力學分析】\n• 動態平衡表現：前庭閃避成功率 ${c.scorePct}%（海星 ${c.stars} 顆、撞擊 ${c.hits} 次），平均頭部穩定角 ${c.avgHead}°。\n• 臨床判讀：${c.avgHead > 9 ? '身體左右重心轉移時頭部伴隨明顯傾倒，顯示前庭-頸部翻正反應（Righting Reaction）與視覺穩定待強化。' : '動態重心切換期間頭部能維持水平穩定，前庭與本體覺整合反應良好。'}`;
+    }
+
+    async function runAi() {
+      if (!lastCtx) return;
+      const key = ($('geminiKeyInput').value || '').trim();
+      if (key) localStorage.setItem('ot-gemini-api-key', key);
+      if (!key || snapshots.length === 0) { aiObservation = buildRuleAi(lastCtx); $('aiOutput').textContent = aiObservation; renderSoap(); return; }
+      $('aiOutput').textContent = '⏳ 正在呼叫 Gemini 視覺模型分析前庭動態平衡...';
+      try {
+        const parts = [{ text: `你是兒童職能治療師，請依據「極限衝浪前庭平衡」數據與關鍵影格提供120-160字繁體中文臨床觀察（動態重心轉移品質、頭部翻正穩定、代償動作與前庭介入建議）。數據：閃避率=${lastCtx.scorePct}%、海星=${lastCtx.stars}、撞擊=${lastCtx.hits}、頭部穩定角=${lastCtx.avgHead}°。` }];
+        snapshots.forEach(s => { const b = s.split(',')[1]; if (b) parts.push({ inline_data: { mime_type:'image/jpeg', data:b } }); });
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contents:[{ parts }] })
+        });
+        const j = await resp.json(); const t = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (t) { aiObservation = '【Gemini AI 視覺動作觀察】\n' + t.trim(); $('aiOutput').textContent = aiObservation; renderSoap(); }
+        else throw new Error(j?.error?.message || '無回應');
+      } catch (e) {
+        aiObservation = buildRuleAi(lastCtx) + `\n（註：視覺連線失敗：${e.message}）`;
+        $('aiOutput').textContent = aiObservation; renderSoap();
+      }
+    }
+
+    function finishSession() {
+      running = false; cancelAnimationFrame(rafId);
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      const totalSec = CFG[diff].dur;
+      const denom = Math.max(1, stars + hits);
+      const scorePct = Math.round((stars / denom) * 100);
+      const avgHead = headTilts.length ? Number((headTilts.reduce((a,b)=>a+b,0)/headTilts.length).toFixed(1)) : 0;
+      lastCtx = { scorePct, stars, hits, avgHead, totalSec, diffLabel: CFG[diff].label };
+      aiObservation = buildRuleAi(lastCtx);
+
+      if (window.OT) {
+        window.OT.saveRecord(MODULE_META, {
+          student, diff, diffLabel: CFG[diff].label,
+          metricScore: scorePct, errs: hits, timeSec: totalSec, stars, avgHead, simMode,
+          detailText: `衝浪前庭平衡(${CFG[diff].label})｜閃避${scorePct}%｜海星${stars}｜頭穩${avgHead}°｜撞擊${hits}次`
+        });
+      }
+      $('rScore').textContent = scorePct + '%'; $('rStars').textContent = stars + ' ⭐';
+      $('rHead').textContent = avgHead + '°'; $('rHits').textContent = hits + ' 次';
+      $('aiOutput').textContent = aiObservation;
+      const st = $('snapStrip'); st.innerHTML = '';
+      snapshots.forEach(s => { const i = document.createElement('img'); i.src = s; st.appendChild(i); });
+      $('playView').classList.add('hidden'); $('resultView').classList.remove('hidden');
+      renderSoap(); renderHistory();
+    }
+
+    function renderSoap() {
+      if (!lastCtx) return;
+      const c = lastCtx, who = student ? `（${student}）` : '';
+      let txt = soapFormat === 'brief'
+        ? `【OT前庭衝浪平衡】${who}${c.diffLabel}｜閃避${c.scorePct}%、海星${c.stars}、頭穩${c.avgHead}°、撞擊${c.hits}次。${c.avgHead > 9 ? '需強化動態重心時頭部翻正' : '動態前庭重心整合佳'}。`
+        : `【OT 感覺統合評估｜極限衝浪前庭平衡】${who}\n• 訓練參數：${c.diffLabel}\n• 量化表現：前庭閃避率 ${c.scorePct}%｜收集海星 ${c.stars} 顆｜撞擊 ${c.hits} 次｜平均頭部穩定角 ${c.avgHead}°\n• ${aiObservation}`;
+      if (soapFormat === 'brief' && txt.length > 150) txt = txt.slice(0, 149) + '。';
+      $('charCount').textContent = soapFormat === 'brief' ? `字數：${txt.length} / 150 字` : `字數：${txt.length} 字`;
+      $('soapText').textContent = txt;
+    }
+
+    function renderHistory() {
+      const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+      const tb = $('histBody'); tb.innerHTML = '';
+      if (!arr.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;">尚無紀錄</td></tr>'; return; }
+      arr.slice(0, 20).forEach(r => {
+        const d = new Date(r.ts || Date.now());
+        const t = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel||r.diff||'-'}</td><td><strong>${r.metricScore??'-'}%</strong></td><td>${r.stars??0}</td><td>${r.avgHead??'-'}°</td><td>${r.errs??0} 次</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    $('btnStartCam').onclick = async () => { try { await startCamera(); await loadPoseModel(); beginSession(false); } catch(e) { toast('鏡頭啟動失敗，切換模擬模式'); beginSession(true); } };
+    $('btnStartSim').onclick = () => beginSession(true);
+    $('btnFinishEarly').onclick = finishSession;
+    $('btnPrivacy').onclick = () => { privacyMode = !privacyMode; $('camBox').classList.toggle('privacy', privacyMode); $('btnPrivacy').textContent = privacyMode ? '🕶️ 去識別骨架：開' : '🕶️ 去識別骨架：關'; };
+    $('btnFlipCam').onclick = async () => { if (simMode) return; facingMode = facingMode === 'user' ? 'environment' : 'user'; await startCamera(); };
+    $('btnRunAi').onclick = runAi;
+    $('tabBrief').onclick = () => { soapFormat='brief'; $('tabBrief').classList.add('active'); $('tabDetail').classList.remove('active'); renderSoap(); };
+    $('tabDetail').onclick = () => { soapFormat='detail'; $('tabDetail').classList.add('active'); $('tabBrief').classList.remove('active'); renderSoap(); };
+    $('btnCopySoap').onclick = () => navigator.clipboard.writeText($('soapText').textContent).then(() => toast('已複製 SOAP 紀錄'));
+    $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+    $('btnRestartTop').onclick = () => { running=false; cancelAnimationFrame(rafId); if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;} $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+    $('btnClearHist').onclick = () => { if(window.OT) window.OT.clearRecords(MODULE_META.id); renderHistory(); toast('已清除紀錄'); };
+    $('btnStudentMode').onclick = () => { document.body.classList.toggle('student-mode'); $('btnStudentMode').classList.toggle('active', document.body.classList.contains('student-mode')); };
+    $('btnSound').onclick = () => { soundOn=!soundOn; $('btnSound').classList.toggle('active', soundOn); $('btnSound').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; };
+    initCtx();
+  })();
+  </script>
+</body>
+</html>
