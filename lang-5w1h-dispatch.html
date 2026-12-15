@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>急診室 5W1H 情報接線生｜OT 臨床介入平台</title>
+  <style>
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body.student-mode .clinician-only { display:none !important; }
+    .hidden { display:none !important; }
+    .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.2s; z-index:99; }
+    .toast.show { opacity:1; }
+    
+    body { margin:0; font-family:"Noto Sans TC","PingFang TC",sans-serif; background:#030b14; color:#e2e8f0; min-height:100vh; background-image:linear-gradient(rgba(6,182,212,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(6,182,212,0.06) 1px,transparent 1px); background-size:28px 28px; }
+    .dispatch-bar { background:#091829; border-bottom:2px solid #06b6d4; padding:10px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; position:sticky; top:0; z-index:30; }
+    .live-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#f43f5e; box-shadow:0 0 8px #f43f5e; margin-right:6px; }
+    .btn-nav, .pill-btn { background:#0f2740; color:#67e8f9; border:1px solid #0e7490; border-radius:6px; padding:6px 12px; font-size:12px; font-weight:800; text-decoration:none; cursor:pointer; }
+    .pill-btn.active { background:#06b6d4; color:#030b14; border-color:#06b6d4; }
+    .wrap { max-width:1000px; margin:0 auto; padding:16px; }
+    .panel { background:#091829; border:1.5px solid #0e7490; border-radius:12px; padding:20px; box-shadow:0 0 32px rgba(6,182,212,0.14); }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0; }
+    @media(max-width:700px){ .grid-3{grid-template-columns:1fr;} }
+    .diff-btn { background:#0f2740; border:1.5px solid #155e75; color:#cffafe; border-radius:8px; padding:12px; text-align:left; cursor:pointer; }
+    .diff-btn.active { border-color:#f43f5e; background:#3b0d19; box-shadow:0 0 14px rgba(244,63,94,0.3); }
+    .btn-primary { background:#f43f5e; color:#fff; border:none; border-radius:8px; padding:11px 20px; font-size:14px; font-weight:900; cursor:pointer; }
+    .btn-primary:disabled { opacity:0.45; }
+    .btn-secondary { background:#0f2740; color:#a5f3fc; border:1px solid #0e7490; border-radius:8px; padding:9px 15px; font-size:13px; font-weight:700; cursor:pointer; }
+    .terminal-screen { background:#020617; border:1px solid #06b6d4; border-radius:8px; padding:12px 14px; margin:10px 0; font-family:monospace,"Noto Sans TC"; color:#67e8f9; }
+    .clue-btn { background:#0f2740; color:#e0f2fe; border:1.5px solid #22d3ee; border-radius:6px; padding:8px 12px; font-size:13.5px; font-weight:700; cursor:pointer; }
+    .clue-btn.sel { background:#06b6d4; color:#030b14; }
+    .dispatch-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0; }
+    @media(max-width:600px){ .dispatch-grid{grid-template-columns:1fr;} }
+    .slot-5w { background:#0f172a; border:1.5px dashed #f43f5e; border-radius:8px; padding:11px; cursor:pointer; min-height:70px; }
+    .slot-5w strong { color:#fda4af; font-size:12.5px; display:block; margin-bottom:4px; }
+    .slot-5w .val { color:#fff; font-size:14px; font-weight:800; }
+    .ai-feedback-box { margin-top:12px; background:#042f2e; border:1.5px solid #14b8a6; border-radius:8px; padding:12px 14px; color:#ccfbf1; font-size:14px; line-height:1.6; display:none; }
+    .ai-feedback-box.show { display:block; }
+    .metric-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0; }
+    @media(max-width:600px){ .metric-row{grid-template-columns:repeat(2,1fr);} }
+    .metric-box { background:#0f2740; border:1px solid #0e7490; border-radius:8px; padding:10px; text-align:center; }
+    .metric-val { font-size:20px; font-weight:900; color:#22d3ee; }
+    .metric-lbl { font-size:11px; color:#94a3b8; }
+    .soap-tabs { display:flex; gap:8px; margin-bottom:8px; align-items:center; flex-wrap:wrap; }
+    .soap-tab { background:#0f2740; color:#bae6fd; border:1px solid #0e7490; border-radius:6px; padding:6px 12px; font-size:13px; font-weight:700; cursor:pointer; }
+    .soap-tab.active { background:#06b6d4; color:#030b14; border-color:#06b6d4; }
+    .soap-box { background:#020617; border:1px solid #0e7490; border-radius:8px; padding:12px; color:#e2e8f0; font-size:14px; line-height:1.6; white-space:pre-wrap; }
+    table { width:100%; border-collapse:collapse; font-size:13px; color:#e2e8f0; }
+    th, td { padding:8px 6px; border-bottom:1px solid #155e75; text-align:left; }
+    th { color:#22d3ee; }
+    
+  </style>
+</head>
+<body>
+  
+    <header class="dispatch-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a class="btn-nav" href="index.html" data-ot-home>← 返回總覽</a>
+        <span style="font-size:16px;font-weight:900;color:#67e8f9;"><span class="live-dot"></span>急診室 5W1H 情報接線生</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnStudentMode" class="pill-btn" type="button">🧒 學生模式</button>
+        <button id="btnSound" class="pill-btn active" type="button">🔊 音效：開</button>
+        <button id="btnRestartTop" class="pill-btn" type="button">🔄 重新開始</button>
+      </div>
+    </header>
+    
+  <main class="wrap">
+    <section id="setupView" class="panel">
+      
+    <h1 style="margin:0 0 8px;color:#22d3ee;">📞 5W1H 緊急調度控制台</h1>
+    <p style="font-size:14px;line-height:1.6;color:#cbd5e1;margin:0;">緊急來電進線！請冷靜從混亂的線索中篩選出「Who 誰 / Where 何地 / What 發生何事 / Help 需要什麼協助」，並忽略多餘廢話。</p>
+    <div class="grid-3">
+      <button class="diff-btn" data-diff="easy" type="button"><div style="font-weight:900;">🌱 實習接線員（P1–P2）</div><div style="font-size:12px;color:#94a3b8;margin-top:4px;">3 情境｜基礎 4 格提取</div></button>
+      <button class="diff-btn active" data-diff="medium" type="button"><div style="font-weight:900;">⚡ 值班調度員（P3–P5）</div><div style="font-size:12px;color:#94a3b8;margin-top:4px;">4 情境｜含干擾雜訊</div></button>
+      <button class="diff-btn" data-diff="hard" type="button"><div style="font-weight:900;">🔥 總指揮中心（P5–中學）</div><div style="font-size:12px;color:#94a3b8;margin-top:4px;">5 情境｜緊湊線索全挑戰</div></button>
+    </div>
+    <button id="btnStart" class="btn-primary" type="button">📡 戴上耳麥！接通第一線</button>
+    
+    </section>
+    <section id="playView" class="panel hidden">
+      
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span id="qBadge" style="background:#f43f5e;color:#fff;padding:4px 12px;border-radius:4px;font-size:12px;font-weight:900;">CH-01 / 04</span>
+      <span style="font-size:12px;color:#22d3ee;font-family:monospace;">STATUS: INCOMING CALL...</span>
+    </div>
+    <div class="terminal-screen">
+      <div id="qScene" style="font-size:16px;font-weight:900;">情境：...</div>
+    </div>
+    <div style="font-size:12.5px;color:#94a3b8;margin-bottom:8px;">點選線索卡 → 填入下方 4 個對講機頻道（不要選多餘廢話）：</div>
+    <div id="cluePool" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;"></div>
+    <div class="dispatch-grid">
+      <div class="slot-5w" data-k="who"><strong>CH-1 👤 誰（WHO）</strong><div class="val"></div></div>
+      <div class="slot-5w" data-k="where"><strong>CH-2 📍 何地（WHERE）</strong><div class="val"></div></div>
+      <div class="slot-5w" data-k="what"><strong>CH-3 🚨 發生什麼事（WHAT）</strong><div class="val"></div></div>
+      <div class="slot-5w" data-k="help"><strong>CH-4 🆘 需要什麼協助（HELP）</strong><div class="val"></div></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button id="btnCheck" class="btn-primary" type="button">📡 發送回報＋取得 AI 點評</button>
+      <button id="btnReset" class="btn-secondary" type="button">↩️ 清空頻道</button>
+      <button id="btnNext" class="btn-secondary hidden" type="button">➡️ 下一通求救</button>
+    </div>
+    
+      <div id="aiFeedbackBox" class="ai-feedback-box"></div>
+    </section>
+    <section id="resultView" class="panel hidden">
+      
+      <h2 class="res-title">📡 調度中心執勤完成！</h2>
+      <div class="metric-row">
+        <div class="metric-box"><div id="rAcc" class="metric-val">--%</div><div class="metric-lbl">語言組織正確率</div></div>
+        <div class="metric-box"><div id="rErr" class="metric-val">0 次</div><div class="metric-lbl">邏輯／離題錯誤</div></div>
+        <div class="metric-box"><div id="rTime" class="metric-val">-- s</div><div class="metric-lbl">總完成時間</div></div>
+        <div class="metric-box"><div id="rCount" class="metric-val">-- 題</div><div class="metric-lbl">完成題數</div></div>
+      </div>
+      <div class="ai-feedback-box show clinician-only" style="margin-bottom:14px;">
+        <div style="font-weight:900;margin-bottom:4px;">🤖 Gemini 3.5 Flash Lite 臨床語言分析</div>
+        <div id="finalAiSummary" style="white-space:pre-wrap;">⏳ 正在生成臨床語言分析...</div>
+      </div>
+      <div class="clinician-only">
+        <div class="soap-tabs">
+          <button id="tabBrief" class="soap-tab active" type="button">📝 簡短版 (≤150字)</button>
+          <button id="tabDetail" class="soap-tab" type="button">📊 詳細版 (含歷次分析)</button>
+          <span id="charCount" style="font-size:12px;font-weight:700;margin-left:auto;opacity:0.75;">字數：0 / 150 字</span>
+        </div>
+        <div id="soapText" class="soap-box"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button id="btnCopySoap" class="btn-primary" type="button">📋 複製 SOAP 評估紀錄</button>
+          <button id="btnPlayAgain" class="btn-secondary" type="button">🔄 再練一輪</button>
+          <a class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;" href="index.html" data-ot-home>← 返回訓練總覽</a>
+        </div>
+      </div>
+      <div class="clinician-only" style="margin-top:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+          <button id="btnClearHist" class="btn-secondary" style="padding:5px 10px;font-size:12px;" type="button">清除本裝置紀錄</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>時間</th><th>難度</th><th>正確率</th><th>錯誤數</th><th>歷時</th></tr></thead><tbody id="histBody"></tbody></table>
+        </div>
+      </div>
+    
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script>
+  window.OT = (function () {
+    var KEY_OWNER = 'ot_active_owner_v1';
+    var KEY_STUDENT = 'ot_active_student_v1';
+    var HOME_PAGE = 'index.html';
+    var MAX_RECORDS = 200;
+    function readJSON(k, fallback) {
+      try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function activeOwner() {
+      var o = readJSON(KEY_OWNER, null);
+      if (o && typeof o === 'object' && o.ownerId) return o;
+      return { ownerId: '', email: '', name: '' };
+    }
+    function context() {
+      var p = new URLSearchParams(window.location.search);
+      var owner = activeOwner();
+      var ui = p.get('ui') || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() { for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; } return null; }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    let diff = 'medium', student = '', soundOn = true, audioCtx = null, startTs = 0, soapFormat = 'brief', lastCtx = null, aiSummary = '';
+    function toast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+    function beep(f, d) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      } catch (e) {}
+    }
+    
+    const LANG_GAS_URL = 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec';
+    async function askGeminiInstant(promptText) {
+      const gasUrl = (localStorage.getItem('ot-gm-ai-gas-url-v1') || LANG_GAS_URL).trim();
+      const resp = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'analyzeVision', prompt: promptText, images: [], apiKey: '' })
+      });
+      const json = await resp.json();
+      if (json && json.ok && json.text) return json.text.trim();
+      throw new Error((json && json.error) || 'AI 服務暫無回應');
+    }
+
+    
+    const MODULE_META = { id: 'lang-5w1h-dispatch', name: '急診室 5W1H 情報接線生', domain: '語言組織：5W1H結構' };
+    const SHORT_NAME = '5W1H情報接線生';
+    const DIFF_LABEL = { easy: '初階 (3情境)', medium: '進階 (4情境)', hard: '高階 (5情境)' };
+    const BANK = [
+      { scene:'下課時同學在走廊滑倒了', who:'二年甲班的小明', where:'二樓音樂教室走廊', what:'不小心滑倒膝蓋破皮', help:'請保健室阿姨幫忙擦藥', fluff:['我今天穿白色球鞋','走廊牆壁掛著風景畫'] },
+      { scene:'在百貨公司和媽媽走散', who:'八歲的陳小安', where:'三樓玩具部服務台旁', what:'和媽媽走散找不到人', help:'請工作人員幫忙廣播找媽媽', fluff:['那個機器人玩具好酷','我早餐吃了蛋餅'] },
+      { scene:'教室洗手台水管漏水', who:'值日生小華', where:'三年二班走廊洗手台', what:'水龍頭關不緊一直噴水', help:'請總務處叔叔來修理', fluff:['水花濺起來亮晶晶的','等一下要上英文課'] },
+      { scene:'電腦教室投影機打不開', who:'五年級組長小琪', where:'四樓電腦教室講台', what:'投影機一直閃紅燈沒畫面', help:'請資訊老師來檢查連線', fluff:['冷氣吹起來很涼快','桌上有二十台電腦'] },
+      { scene:'校門口撿到陌生人的錢包', who:'四年級的阿哲', where:'學校大門口警衛室旁', what:'地上有一個黑色皮夾', help:'請警衛伯伯代為保管失物招領', fluff:['警衛室養了一隻烏龜','天空中飛過一隻麻雀'] }
+    ];
+    let items = [], idx = 0, sel = null, filled = {}, okCount = 0, errs = 0, logs = [];
+    function startGame() {
+      const n = diff === 'easy' ? 3 : (diff === 'medium' ? 4 : 5);
+      items = BANK.slice(0, n); idx = 0; okCount = 0; errs = 0; logs = []; loadQ();
+    }
+    function loadQ() {
+      const q = items[idx]; sel = null; filled = { who:'', where:'', what:'', help:'' };
+      $('qBadge').textContent = `CH-0${idx + 1} / 0${items.length}`;
+      $('qScene').textContent = `來電通報情境：${q.scene}`;
+      $('aiFeedbackBox').classList.remove('show'); $('btnNext').classList.add('hidden'); $('btnCheck').disabled = false;
+      document.querySelectorAll('.slot-5w .val').forEach(v => v.textContent = '');
+      const pool = $('cluePool'); pool.innerHTML = '';
+      [q.who, q.where, q.what, q.help, ...q.fluff].sort(() => Math.random() - 0.5).forEach(txt => {
+        const b = document.createElement('button'); b.className = 'clue-btn'; b.type = 'button'; b.textContent = txt;
+        b.onclick = () => {
+          document.querySelectorAll('.clue-btn').forEach(x => x.classList.remove('sel'));
+          b.classList.add('sel'); sel = { el: b, txt }; beep(490, 0.06);
+        };
+        pool.appendChild(b);
+      });
+    }
+    document.querySelectorAll('.slot-5w').forEach(s => {
+      s.onclick = () => {
+        if (!sel) return;
+        filled[s.dataset.k] = sel.txt;
+        s.querySelector('.val').textContent = sel.txt;
+        sel.el.remove(); sel = null; beep(620, 0.08);
+      };
+    });
+    $('btnReset').onclick = loadQ;
+    $('btnCheck').onclick = async () => {
+      const q = items[idx];
+      if (!filled.who || !filled.where || !filled.what || !filled.help) { toast('請先把 5W1H 四個頻道填齊！'); return; }
+      $('btnCheck').disabled = true;
+      const isOk = filled.who === q.who && filled.where === q.where && filled.what === q.what && filled.help === q.help;
+      if (isOk) { okCount++; beep(760, 0.14); } else { errs++; beep(230, 0.15); }
+      const msg = `您好，我是${filled.who}，目前在${filled.where}，發生了「${filled.what}」，${filled.help}。`;
+      logs.push({ scene: q.scene, ok: isOk, msg });
+      const box = $('aiFeedbackBox'); box.classList.add('show');
+      box.textContent = `📡 回報內容：「${msg}」\n⏳ Gemini AI 正在評估 5W1H 資訊完整度...`;
+      $('btnNext').classList.remove('hidden');
+      try {
+        const aiTxt = await askGeminiInstant(`你是兒童語言／生活功能治療師，請用繁體中文（45-70字）點評個案的緊急回報：「${msg}」（情境：${q.scene}，是否正確：${isOk}）。讚美清晰之處或指出漏掉/錯置的5W1H要素。`);
+        box.textContent = (isOk ? '✅ 情報清晰無誤！\n' : '⚠️ 頻道有混入廢話或錯置！\n') + `📡 語音稿：${msg}\n🤖 AI 即時回饋：${aiTxt}`;
+      } catch (e) {
+        box.textContent = isOk ? '✅ 5W1H 要素完整、表達清晰！' : '⚠️ 有混入無關細節，請再核對「人／地／事／求助」四項！';
+      }
+    };
+    $('btnNext').onclick = () => {
+      idx++;
+      if (idx < items.length) loadQ();
+      else {
+        const acc = Math.round((okCount / items.length) * 100);
+        showResults(acc, errs, items.length, `5W1H 結構化提取正確率 ${acc}%，錯誤 ${errs} 次。`, `你是OT治療師，請總結「5W1H 情報接線生」表現（80-120字繁體中文）：正確率${acc}%、錯誤${errs}次，紀錄：${JSON.stringify(logs)}`);
+      }
+    };
+    
+    
+    function initBase() {
+      if (window.OT) {
+        const c = window.OT.context(); student = c.student || '';
+        if (c.diff && ['easy','medium','hard'].includes(c.diff)) diff = c.diff;
+        window.OT.applyUiMode(); window.OT.bindHomeLinks();
+      }
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.diff === diff);
+        b.onclick = () => { diff = b.dataset.diff; document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff)); };
+      });
+      $('btnStart').onclick = () => {
+        startTs = performance.now();
+        $('setupView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('playView').classList.remove('hidden');
+        $('aiFeedbackBox').classList.remove('show');
+        startGame();
+      };
+      $('tabBrief').onclick = () => { soapFormat='brief'; $('tabBrief').classList.add('active'); $('tabDetail').classList.remove('active'); renderSoap(); };
+      $('tabDetail').onclick = () => { soapFormat='detail'; $('tabDetail').classList.add('active'); $('tabBrief').classList.remove('active'); renderSoap(); };
+      $('btnCopySoap').onclick = () => navigator.clipboard.writeText($('soapText').textContent).then(() => toast('已複製 SOAP 紀錄'));
+      $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+      $('btnRestartTop').onclick = () => { $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+      $('btnClearHist').onclick = () => { if(window.OT) window.OT.clearRecords(MODULE_META.id); renderHistory(); toast('已清除紀錄'); };
+      $('btnStudentMode').onclick = () => { document.body.classList.toggle('student-mode'); $('btnStudentMode').classList.toggle('active', document.body.classList.contains('student-mode')); };
+      $('btnSound').onclick = () => { soundOn=!soundOn; $('btnSound').classList.toggle('active', soundOn); $('btnSound').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; };
+    }
+    function showResults(acc, errs, count, ruleSummaryText, aiFinalPrompt) {
+      const totalSec = Number(((performance.now() - startTs) / 1000).toFixed(1));
+      lastCtx = { acc, errs, count, totalSec, diffLabel: DIFF_LABEL[diff] };
+      aiSummary = ruleSummaryText;
+      if (window.OT) {
+        window.OT.saveRecord(MODULE_META, {
+          student, diff, diffLabel: DIFF_LABEL[diff],
+          metricScore: acc, errs, timeSec: totalSec,
+          detailText: `${MODULE_META.name}(${DIFF_LABEL[diff]})｜正確${acc}%｜錯誤${errs}次｜歷時${totalSec}s`
+        });
+      }
+      $('rAcc').textContent = acc + '%'; $('rErr').textContent = errs + ' 次';
+      $('rTime').textContent = totalSec + ' s'; $('rCount').textContent = count + ' 題';
+      $('finalAiSummary').textContent = '⏳ 正在由 Gemini 3.5 Flash Lite 生成臨床語言分析...';
+      $('playView').classList.add('hidden'); $('resultView').classList.remove('hidden');
+      renderSoap(); renderHistory();
+      askGeminiInstant(aiFinalPrompt).then(txt => {
+        aiSummary = txt;
+        $('finalAiSummary').textContent = txt;
+        renderSoap();
+      }).catch(() => {
+        $('finalAiSummary').textContent = ruleSummaryText;
+      });
+    }
+    function renderSoap() {
+      if (!lastCtx) return;
+      const c = lastCtx, who = student ? `（${student}）` : '';
+      let txt = soapFormat === 'brief'
+        ? `【OT語言組織｜${SHORT_NAME}】${who}${c.diffLabel}｜正確${c.acc}%、錯誤${c.errs}次、${c.totalSec}s。${c.acc >= 80 ? '語言序列與重點組織表現佳' : '需強化語意組織與視覺鷹架提示'}。`
+        : `【OT 語言組織評估｜${MODULE_META.name}】${who}\n• 訓練參數：${c.diffLabel}｜完成 ${c.count} 題｜歷時 ${c.totalSec} 秒\n• 量化表現：正確率 ${c.acc}%｜邏輯／離題錯誤 ${c.errs} 次\n• AI 臨床觀察：${aiSummary}`;
+      if (soapFormat === 'brief' && txt.length > 150) txt = txt.slice(0, 149) + '。';
+      $('charCount').textContent = soapFormat === 'brief' ? `字數：${txt.length} / 150 字` : `字數：${txt.length} 字`;
+      $('soapText').textContent = txt;
+    }
+    function renderHistory() {
+      const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+      const tb = $('histBody'); tb.innerHTML = '';
+      if (!arr.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;opacity:0.65;">尚無紀錄</td></tr>'; return; }
+      arr.slice(0, 20).forEach(r => {
+        const d = new Date(r.ts || Date.now());
+        const t = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel||r.diff||'-'}</td><td><strong>${r.metricScore??'-'}%</strong></td><td>${r.errs??0} 次</td><td>${r.timeSec??'-'} s</td>`;
+        tb.appendChild(tr);
+      });
+    }
+    initBase();
+
+  })();
+  </script>
+</body>
+</html>
