@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>雙軌火車連接詞組裝站｜OT 臨床介入平台</title>
+  <style>
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body.student-mode .clinician-only { display:none !important; }
+    .hidden { display:none !important; }
+    .toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 18px; border-radius:999px; font-size:13px; font-weight:700; opacity:0; pointer-events:none; transition:opacity 0.2s; z-index:99; }
+    .toast.show { opacity:1; }
+    
+    body { margin:0; font-family:"Noto Sans TC","PingFang TC",sans-serif; background:linear-gradient(180deg,#bae6fd 0%,#fef3c7 100%); color:#1e293b; min-height:100vh; }
+    .station-bar { background:#0f766e; color:#fff; padding:10px 18px; border-bottom:5px solid #d97706; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; position:sticky; top:0; z-index:30; }
+    .btn-nav, .pill-btn { background:rgba(255,255,255,0.18); color:#fff; border:2px solid rgba(255,255,255,0.35); border-radius:999px; padding:6px 13px; font-size:12px; font-weight:800; text-decoration:none; cursor:pointer; }
+    .pill-btn.active { background:#fde047; color:#0f766e; border-color:#fde047; }
+    .wrap { max-width:980px; margin:0 auto; padding:16px; }
+    .panel { background:#fffbeb; border:3px solid #d97706; border-radius:26px; padding:22px; box-shadow:0 10px 0 rgba(180,83,9,0.22); }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0; }
+    @media(max-width:700px){ .grid-3{grid-template-columns:1fr;} }
+    .diff-btn { background:#fff; border:2px solid #cbd5e1; border-radius:18px; padding:14px; text-align:center; cursor:pointer; box-shadow:0 4px 0 #cbd5e1; }
+    .diff-btn.active { border-color:#0f766e; background:#ccfbf1; box-shadow:0 4px 0 #0f766e; }
+    .btn-primary { background:#0f766e; color:#fff; border:none; border-radius:16px; padding:12px 22px; font-size:15px; font-weight:900; cursor:pointer; box-shadow:0 5px 0 #115e59; }
+    .btn-primary:active { transform:translateY(3px); box-shadow:0 2px 0 #115e59; }
+    .btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+    .btn-secondary { background:#fde68a; color:#78350f; border:2px solid #d97706; border-radius:14px; padding:9px 16px; font-size:13px; font-weight:800; cursor:pointer; }
+    .railway-track { position:relative; background:#e0f2fe; border:3px solid #0284c7; border-radius:20px; padding:18px 14px 26px; margin:14px 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .railway-track::after { content:""; position:absolute; left:12px; right:12px; bottom:8px; height:8px; background:repeating-linear-gradient(90deg,#78350f 0 18px,transparent 18px 30px); border-top:2px solid #475569; }
+    .carriage { flex:1; min-width:175px; background:#fff; border:3px solid #0f766e; border-radius:16px; padding:14px; font-weight:900; font-size:15px; text-align:center; box-shadow:0 5px 0 #0f766e; }
+    .coupler { background:#fef08a; border:3px dashed #d97706; border-radius:14px; padding:10px 14px; font-weight:900; color:#92400e; }
+    .conn-btn { background:#fff; border:2px solid #d97706; border-radius:14px; padding:10px 16px; font-size:15px; font-weight:900; cursor:pointer; box-shadow:0 4px 0 #d97706; }
+    .conn-btn.sel { background:#d97706; color:#fff; }
+    .ai-feedback-box { margin-top:14px; background:#ecfdf5; border:2px solid #10b981; border-radius:16px; padding:12px 14px; font-size:14px; line-height:1.6; color:#065f46; display:none; }
+    .ai-feedback-box.show { display:block; }
+    .metric-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0; }
+    @media(max-width:600px){ .metric-row{grid-template-columns:repeat(2,1fr);} }
+    .metric-box { background:#fff; border:2px solid #fde68a; border-radius:14px; padding:10px; text-align:center; }
+    .metric-val { font-size:20px; font-weight:900; color:#0f766e; }
+    .metric-lbl { font-size:11px; color:#64748b; }
+    .soap-tabs { display:flex; gap:8px; margin-bottom:8px; align-items:center; flex-wrap:wrap; }
+    .soap-tab { border:2px solid #cbd5e1; background:#fff; border-radius:999px; padding:6px 13px; font-size:13px; font-weight:700; cursor:pointer; }
+    .soap-tab.active { background:#0f766e; color:#fff; border-color:#0f766e; }
+    .soap-box { background:#fff; border:2px solid #cbd5e1; border-radius:14px; padding:12px; font-size:14px; line-height:1.6; white-space:pre-wrap; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:8px 6px; border-bottom:1px solid #fde68a; text-align:left; }
+    
+  </style>
+</head>
+<body>
+  
+    <header class="station-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <a class="btn-nav" href="index.html" data-ot-home>← 返回總覽</a>
+        <span style="font-size:17px;font-weight:900;">🚂 雙軌火車連接詞組裝站</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnStudentMode" class="pill-btn" type="button">🧒 學生模式</button>
+        <button id="btnSound" class="pill-btn active" type="button">🔊 音效：開</button>
+        <button id="btnRestartTop" class="pill-btn" type="button">🔄 重新開始</button>
+      </div>
+    </header>
+    
+  <main class="wrap">
+    <section id="setupView" class="panel">
+      
+    <h1 style="margin:0 0 8px;color:#0f766e;">🚂 木質鐵道連接詞車站</h1>
+    <p style="font-size:14px;line-height:1.6;color:#475569;margin:0;">觀察兩節車廂的因果、轉折或條件關係，幫火車接上正確的連接詞車鉤！還可以用這組連接詞自己造句讓 AI 老師即時批改。</p>
+    <div class="grid-3">
+      <button class="diff-btn" data-diff="easy" type="button"><div style="font-weight:900;">🌱 慢車初階（P2–P3）</div><div style="font-size:12px;color:#475569;margin-top:4px;">4 班基礎因果／轉折</div></button>
+      <button class="diff-btn active" data-diff="medium" type="button"><div style="font-weight:900;">⚡ 區間進階（P3–P5）</div><div style="font-size:12px;color:#475569;margin-top:4px;">5 班混合邏輯接軌</div></button>
+      <button class="diff-btn" data-diff="hard" type="button"><div style="font-weight:900;">🔥 高鐵高階（P5–中學）</div><div style="font-size:12px;color:#475569;margin-top:4px;">6 班複合邏輯＋造句</div></button>
+    </div>
+    <button id="btnStart" class="btn-primary" type="button">🎫 買票進站！啟動火車</button>
+    
+    </section>
+    <section id="playView" class="panel hidden">
+      
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <span id="qBadge" style="background:#d97706;color:#fff;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:900;">第 1 / 5 班車</span>
+      <span style="font-size:14px;font-weight:800;color:#0f766e;">選對連接詞車鉤，兩節車廂就能順利發車！</span>
+    </div>
+    <div class="railway-track">
+      <div id="carA" class="carriage">...</div>
+      <div id="coupler" class="coupler">🔗 請選連接詞</div>
+      <div id="carB" class="carriage">...</div>
+    </div>
+    <div id="connPool" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;"></div>
+    <input id="customInput" type="text" placeholder="📢 車長廣播（選填）：試著用這組連接詞自己造一個新句子..." style="width:100%;padding:11px;border-radius:12px;border:2px solid #cbd5e1;font-size:14px;background:#fff;" />
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+      <button id="btnCheck" class="btn-primary" type="button">🚂 接軌發車並取得 AI 即時回饋</button>
+      <button id="btnNext" class="btn-secondary hidden" type="button">➡️ 下一班火車</button>
+    </div>
+    
+      <div id="aiFeedbackBox" class="ai-feedback-box"></div>
+    </section>
+    <section id="resultView" class="panel hidden">
+      
+      <h2 class="res-title">🚂 所有列車安全抵達終點站！</h2>
+      <div class="metric-row">
+        <div class="metric-box"><div id="rAcc" class="metric-val">--%</div><div class="metric-lbl">語言組織正確率</div></div>
+        <div class="metric-box"><div id="rErr" class="metric-val">0 次</div><div class="metric-lbl">邏輯／離題錯誤</div></div>
+        <div class="metric-box"><div id="rTime" class="metric-val">-- s</div><div class="metric-lbl">總完成時間</div></div>
+        <div class="metric-box"><div id="rCount" class="metric-val">-- 題</div><div class="metric-lbl">完成題數</div></div>
+      </div>
+      <div class="ai-feedback-box show clinician-only" style="margin-bottom:14px;">
+        <div style="font-weight:900;margin-bottom:4px;">🤖 Gemini 3.5 Flash Lite 臨床語言分析</div>
+        <div id="finalAiSummary" style="white-space:pre-wrap;">⏳ 正在生成臨床語言分析...</div>
+      </div>
+      <div class="clinician-only">
+        <div class="soap-tabs">
+          <button id="tabBrief" class="soap-tab active" type="button">📝 簡短版 (≤150字)</button>
+          <button id="tabDetail" class="soap-tab" type="button">📊 詳細版 (含歷次分析)</button>
+          <span id="charCount" style="font-size:12px;font-weight:700;margin-left:auto;opacity:0.75;">字數：0 / 150 字</span>
+        </div>
+        <div id="soapText" class="soap-box"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button id="btnCopySoap" class="btn-primary" type="button">📋 複製 SOAP 評估紀錄</button>
+          <button id="btnPlayAgain" class="btn-secondary" type="button">🔄 再練一輪</button>
+          <a class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;" href="index.html" data-ot-home>← 返回訓練總覽</a>
+        </div>
+      </div>
+      <div class="clinician-only" style="margin-top:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+          <button id="btnClearHist" class="btn-secondary" style="padding:5px 10px;font-size:12px;" type="button">清除本裝置紀錄</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table><thead><tr><th>時間</th><th>難度</th><th>正確率</th><th>錯誤數</th><th>歷時</th></tr></thead><tbody id="histBody"></tbody></table>
+        </div>
+      </div>
+    
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script>
+  window.OT = (function () {
+    var KEY_OWNER = 'ot_active_owner_v1';
+    var KEY_STUDENT = 'ot_active_student_v1';
+    var HOME_PAGE = 'index.html';
+    var MAX_RECORDS = 200;
+    function readJSON(k, fallback) {
+      try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function activeOwner() {
+      var o = readJSON(KEY_OWNER, null);
+      if (o && typeof o === 'object' && o.ownerId) return o;
+      return { ownerId: '', email: '', name: '' };
+    }
+    function context() {
+      var p = new URLSearchParams(window.location.search);
+      var owner = activeOwner();
+      var ui = p.get('ui') || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function num(v) { if (v === null || v === undefined || v === '') return null; var n = Number(v); return isFinite(n) ? n : null; }
+    function firstNum() { for (var i = 0; i < arguments.length; i++) { var n = num(arguments[i]); if (n !== null) return n; } return null; }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var src = payload || {};
+      var rec = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) rec[k] = src[k]; }
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      if (rec.metricScore === undefined || rec.metricScore === null) {
+        rec.metricScore = firstNum(src.metricScore, src.accuracy, src.acc, src.scorePct, src.correctRate, src.completionRate, src.score);
+      }
+      if (rec.errs === undefined || rec.errs === null) rec.errs = firstNum(src.errs, src.errors, src.totalErrs) || 0;
+      if (rec.timeSec === undefined || rec.timeSec === null) rec.timeSec = firstNum(src.timeSec, src.totalSec, src.totalTimeSec, src.durationSec);
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        if (!arr.some(function (r) { return r && r.recordId === rec.recordId; })) arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+  <script>
+  (function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    let diff = 'medium', student = '', soundOn = true, audioCtx = null, startTs = 0, soapFormat = 'brief', lastCtx = null, aiSummary = '';
+    function toast(m) { $('toast').textContent = m; $('toast').classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => $('toast').classList.remove('show'), 2200); }
+    function beep(f, d) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = f; o.type = 'sine';
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      } catch (e) {}
+    }
+    
+    const LANG_GAS_URL = 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec';
+    async function askGeminiInstant(promptText) {
+      const gasUrl = (localStorage.getItem('ot-gm-ai-gas-url-v1') || LANG_GAS_URL).trim();
+      const resp = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'analyzeVision', prompt: promptText, images: [], apiKey: '' })
+      });
+      const json = await resp.json();
+      if (json && json.ok && json.text) return json.text.trim();
+      throw new Error((json && json.error) || 'AI 服務暫無回應');
+    }
+
+    
+    const MODULE_META = { id: 'lang-causal-train', name: '雙軌火車連接詞組裝站', domain: '語言組織：複合句構' };
+    const SHORT_NAME = '雙軌火車連接詞';
+    const DIFF_LABEL = { easy: '初階 (4題)', medium: '進階 (5題)', hard: '高階 (6題)' };
+    const OPTS = ['因為…所以…', '雖然…但是…', '如果…就…', '不但…而且…'];
+    const BANK = [
+      { a:'今天下起傾盆大雨', b:'戶外體育課改到室內上', ans:'因為…所以…' },
+      { a:'他跑得氣喘吁吁', b:'依然沒有放棄繼續跑完終點', ans:'雖然…但是…' },
+      { a:'明天早上準時起床', b:'不會錯過校車', ans:'如果…就…' },
+      { a:'這本百科全書圖片精美', b:'文字解說也非常淺顯易懂', ans:'不但…而且…' },
+      { a:'昨晚熬夜玩平板太晚睡', b:'今天上課一直打哈欠', ans:'因為…所以…' },
+      { a:'這道數學題看起來很複雜', b:'只要畫出線段圖就能輕鬆解開', ans:'雖然…但是…' }
+    ];
+    let items = [], idx = 0, chosen = '', okCount = 0, errs = 0, logs = [];
+    function startGame() {
+      const n = diff === 'easy' ? 4 : (diff === 'medium' ? 5 : 6);
+      items = BANK.slice(0, n); idx = 0; okCount = 0; errs = 0; logs = []; loadQ();
+    }
+    function loadQ() {
+      const q = items[idx]; chosen = '';
+      $('qBadge').textContent = `第 ${idx + 1} / ${items.length} 班車`;
+      $('carA').textContent = '🚂 ' + q.a; $('carB').textContent = '🚃 ' + q.b;
+      $('coupler').textContent = '🔗 請選連接詞';
+      $('customInput').value = '';
+      $('aiFeedbackBox').classList.remove('show'); $('btnNext').classList.add('hidden'); $('btnCheck').disabled = false;
+      const pool = $('connPool'); pool.innerHTML = '';
+      OPTS.forEach(op => {
+        const b = document.createElement('button'); b.className = 'conn-btn'; b.type = 'button'; b.textContent = op;
+        b.onclick = () => {
+          chosen = op; $('coupler').textContent = '🔗 ' + op;
+          document.querySelectorAll('.conn-btn').forEach(x => x.classList.toggle('sel', x === b));
+          beep(520, 0.07);
+        };
+        pool.appendChild(b);
+      });
+    }
+    $('btnCheck').onclick = async () => {
+      if (!chosen) { toast('請先選擇連接詞車鉤！'); return; }
+      $('btnCheck').disabled = true;
+      const q = items[idx], isOk = chosen === q.ans;
+      if (isOk) { okCount++; beep(740, 0.14); } else { errs++; beep(220, 0.15); }
+      const custom = ($('customInput').value || '').trim();
+      logs.push({ a: q.a, b: q.b, chosen, ans: q.ans, ok: isOk, custom });
+      const box = $('aiFeedbackBox'); box.classList.add('show');
+      box.textContent = (isOk ? '🚂 接軌成功！' : `⚠️ 邏輯衝突！正確應為「${q.ans}」`) + '\n⏳ Gemini AI 正在分析句構邏輯...';
+      $('btnNext').classList.remove('hidden');
+      try {
+        const aiTxt = await askGeminiInstant(`你是兒童語言治療師，請用繁體中文（45-70字）即時回饋。句子兩段為「${q.a}」與「${q.b}」，個案選了「${chosen}」（標準為「${q.ans}」）${custom ? '，並自造句：「' + custom + '」' : ''}。請解釋兩句的因果/轉折/條件關係並給鼓勵。`);
+        box.textContent = (isOk ? '🚂 接軌發車成功！\n' : `⚠️ 軌道不合喔（應為「${q.ans}」）\n`) + '🤖 AI 即時回饋：' + aiTxt;
+      } catch (e) {
+        box.textContent = isOk ? '🚂 接軌發車成功！複合句邏輯很清楚！' : `⚠️ 這兩句適合用「${q.ans}」來連接喔！`;
+      }
+    };
+    $('btnNext').onclick = () => {
+      idx++;
+      if (idx < items.length) loadQ();
+      else {
+        const acc = Math.round((okCount / items.length) * 100);
+        showResults(acc, errs, items.length, `連接詞邏輯正確率 ${acc}%，誤選 ${errs} 次。`, `你是OT治療師，請總結「雙軌火車連接詞」訓練表現（80-120字繁體中文）：正確率${acc}%、錯誤${errs}次，紀錄：${JSON.stringify(logs)}`);
+      }
+    };
+    
+    
+    function initBase() {
+      if (window.OT) {
+        const c = window.OT.context(); student = c.student || '';
+        if (c.diff && ['easy','medium','hard'].includes(c.diff)) diff = c.diff;
+        window.OT.applyUiMode(); window.OT.bindHomeLinks();
+      }
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.diff === diff);
+        b.onclick = () => { diff = b.dataset.diff; document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff)); };
+      });
+      $('btnStart').onclick = () => {
+        startTs = performance.now();
+        $('setupView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('playView').classList.remove('hidden');
+        $('aiFeedbackBox').classList.remove('show');
+        startGame();
+      };
+      $('tabBrief').onclick = () => { soapFormat='brief'; $('tabBrief').classList.add('active'); $('tabDetail').classList.remove('active'); renderSoap(); };
+      $('tabDetail').onclick = () => { soapFormat='detail'; $('tabDetail').classList.add('active'); $('tabBrief').classList.remove('active'); renderSoap(); };
+      $('btnCopySoap').onclick = () => navigator.clipboard.writeText($('soapText').textContent).then(() => toast('已複製 SOAP 紀錄'));
+      $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+      $('btnRestartTop').onclick = () => { $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+      $('btnClearHist').onclick = () => { if(window.OT) window.OT.clearRecords(MODULE_META.id); renderHistory(); toast('已清除紀錄'); };
+      $('btnStudentMode').onclick = () => { document.body.classList.toggle('student-mode'); $('btnStudentMode').classList.toggle('active', document.body.classList.contains('student-mode')); };
+      $('btnSound').onclick = () => { soundOn=!soundOn; $('btnSound').classList.toggle('active', soundOn); $('btnSound').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關'; };
+    }
+    function showResults(acc, errs, count, ruleSummaryText, aiFinalPrompt) {
+      const totalSec = Number(((performance.now() - startTs) / 1000).toFixed(1));
+      lastCtx = { acc, errs, count, totalSec, diffLabel: DIFF_LABEL[diff] };
+      aiSummary = ruleSummaryText;
+      if (window.OT) {
+        window.OT.saveRecord(MODULE_META, {
+          student, diff, diffLabel: DIFF_LABEL[diff],
+          metricScore: acc, errs, timeSec: totalSec,
+          detailText: `${MODULE_META.name}(${DIFF_LABEL[diff]})｜正確${acc}%｜錯誤${errs}次｜歷時${totalSec}s`
+        });
+      }
+      $('rAcc').textContent = acc + '%'; $('rErr').textContent = errs + ' 次';
+      $('rTime').textContent = totalSec + ' s'; $('rCount').textContent = count + ' 題';
+      $('finalAiSummary').textContent = '⏳ 正在由 Gemini 3.5 Flash Lite 生成臨床語言分析...';
+      $('playView').classList.add('hidden'); $('resultView').classList.remove('hidden');
+      renderSoap(); renderHistory();
+      askGeminiInstant(aiFinalPrompt).then(txt => {
+        aiSummary = txt;
+        $('finalAiSummary').textContent = txt;
+        renderSoap();
+      }).catch(() => {
+        $('finalAiSummary').textContent = ruleSummaryText;
+      });
+    }
+    function renderSoap() {
+      if (!lastCtx) return;
+      const c = lastCtx, who = student ? `（${student}）` : '';
+      let txt = soapFormat === 'brief'
+        ? `【OT語言組織｜${SHORT_NAME}】${who}${c.diffLabel}｜正確${c.acc}%、錯誤${c.errs}次、${c.totalSec}s。${c.acc >= 80 ? '語言序列與重點組織表現佳' : '需強化語意組織與視覺鷹架提示'}。`
+        : `【OT 語言組織評估｜${MODULE_META.name}】${who}\n• 訓練參數：${c.diffLabel}｜完成 ${c.count} 題｜歷時 ${c.totalSec} 秒\n• 量化表現：正確率 ${c.acc}%｜邏輯／離題錯誤 ${c.errs} 次\n• AI 臨床觀察：${aiSummary}`;
+      if (soapFormat === 'brief' && txt.length > 150) txt = txt.slice(0, 149) + '。';
+      $('charCount').textContent = soapFormat === 'brief' ? `字數：${txt.length} / 150 字` : `字數：${txt.length} 字`;
+      $('soapText').textContent = txt;
+    }
+    function renderHistory() {
+      const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+      const tb = $('histBody'); tb.innerHTML = '';
+      if (!arr.length) { tb.innerHTML = '<tr><td colspan="5" style="text-align:center;opacity:0.65;">尚無紀錄</td></tr>'; return; }
+      arr.slice(0, 20).forEach(r => {
+        const d = new Date(r.ts || Date.now());
+        const t = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel||r.diff||'-'}</td><td><strong>${r.metricScore??'-'}%</strong></td><td>${r.errs??0} 次</td><td>${r.timeSec??'-'} s</td>`;
+        tb.appendChild(tr);
+      });
+    }
+    initBase();
+
+  })();
+  </script>
+</body>
+</html>
