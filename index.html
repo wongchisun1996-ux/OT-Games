@@ -935,9 +935,13 @@
           <label for="loginPasswordInput">密碼</label>
           <input type="password" id="loginPasswordInput" placeholder="請輸入密碼" />
         </div>
-        <div class="modal-actions" style="justify-content:space-between;">
+        <div id="loginErrorBox" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:9px 11px;border-radius:8px;font-size:12px;margin-bottom:10px;line-height:1.5;"></div>
+        <div class="modal-actions" style="justify-content:space-between;align-items:center;">
           <span style="font-size:11.5px;color:var(--muted);">初始帳號：xxx@gmail.com</span>
-          <button type="button" class="btn btn-primary" onclick="submitLogin()">登入</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="resetAndTestBackend()">🔌 重設並測試連線</button>
+            <button type="button" class="btn btn-primary" onclick="submitLogin()">登入</button>
+          </div>
         </div>
       </div>
 
@@ -1246,9 +1250,14 @@
     return 0;
   }
 
+  const GM_AI_ONLY_GAS_SNIPPET = 'AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT';
   function getGasUrl() {
     try {
       const saved = (localStorage.getItem(GSHEET_URL_KEY) || '').trim();
+      if (saved && saved.includes(GM_AI_ONLY_GAS_SNIPPET)) {
+        localStorage.removeItem(GSHEET_URL_KEY);
+        return DEFAULT_GAS_URL;
+      }
       return saved || DEFAULT_GAS_URL;
     } catch (e) {
       return DEFAULT_GAS_URL;
@@ -1296,13 +1305,27 @@
       requesterId: owner ? owner.ownerId : ''
     });
 
-    const resp = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body)
-    });
+    let resp;
+    try {
+      resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+    } catch (netErr) {
+      const isFile = location.protocol === 'file:';
+      throw new Error(isFile
+        ? '無法從本機 file:// 連線至後端（瀏覽器 CORS 限制），請改用 GitHub Pages 網址開啟'
+        : '無法連線至 Google Apps Script 後端（請檢查網路連線、GAS 部署網址或權限設定）');
+    }
     if (!resp.ok) throw new Error('網路請求失敗，狀態碼：' + resp.status);
-    const json = await resp.json();
+    const rawText = await resp.text();
+    let json;
+    try {
+      json = JSON.parse(rawText);
+    } catch (parseErr) {
+      throw new Error('後端未回傳有效 JSON（請確認 GAS 部署權限「誰可以存取」已設為「所有人」）');
+    }
     if (!json.ok) {
       if (json.authExpired) {
         clearAuthSession();
@@ -1373,11 +1396,45 @@
     document.getElementById('authModal').classList.remove('open');
   }
 
+  function setLoginErrorMsg(msg, isOk = false) {
+    const box = document.getElementById('loginErrorBox');
+    if (!box) return;
+    if (!msg) { box.style.display = 'none'; box.textContent = ''; return; }
+    box.style.display = 'block';
+    box.style.background = isOk ? '#f0fdf4' : '#fef2f2';
+    box.style.borderColor = isOk ? '#bbf7d0' : '#fecaca';
+    box.style.color = isOk ? '#166534' : '#991b1b';
+    box.textContent = msg;
+  }
+
+  async function resetAndTestBackend() {
+    try { localStorage.removeItem(GSHEET_URL_KEY); } catch (e) {}
+    setLoginErrorMsg('⏳ 正在重設為預設主後端並測試連線...', true);
+    try {
+      const resp = await fetch(DEFAULT_GAS_URL, { method: 'GET' });
+      const text = await resp.text();
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      if (/<!DOCTYPE|<html/i.test(text) && !/"ok"/i.test(text)) {
+        setLoginErrorMsg('⚠️ 已重設預設網址，但後端回傳 HTML 登入頁，請至 Google Apps Script「管理部署作業」確認執行身分為「我」且誰可以存取為「所有人」。');
+        return;
+      }
+      setLoginErrorMsg('✅ 後端連線正常！已重設為預設主平台 GAS 網址，請輸入帳號密碼登入。', true);
+      showToast('後端連線測試成功');
+    } catch (err) {
+      const isFile = location.protocol === 'file:';
+      setLoginErrorMsg(isFile
+        ? '❌ 目前為本機 file:// 開啟，瀏覽器會阻擋 GAS 連線，請改用 https://wongchisun1996-ux.github.io/OT-Games/ 開啟。'
+        : '❌ 無法連線至預設後端：' + err.message);
+    }
+  }
+
   async function submitLogin() {
     const email = document.getElementById('loginEmailInput').value.trim();
     const password = document.getElementById('loginPasswordInput').value;
     const btn = document.querySelector('#loginFormArea .btn-primary');
+    setLoginErrorMsg('');
     if (!email || !password) {
+      setLoginErrorMsg('請輸入帳號與密碼');
       showToast('請輸入帳號與密碼');
       return;
     }
@@ -1386,11 +1443,13 @@
       const res = await callGasApi({ action: 'login', email, password });
       saveAuthSession({ token: res.token, user: res.user, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 });
       document.getElementById('loginPasswordInput').value = '';
+      setLoginErrorMsg('');
       aiReportCache = null;
       renderAuthUI();
       showToast(`登入成功：${res.user.name || res.user.email}（僅可查閱本人歷次紀錄）`);
       await syncAllRecordsNow();
     } catch (err) {
+      setLoginErrorMsg('❌ 登入失敗：' + err.message);
       showToast('登入失敗：' + err.message);
     } finally {
       if (btn) btn.disabled = false;
