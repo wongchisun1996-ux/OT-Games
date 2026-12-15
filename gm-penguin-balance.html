@@ -353,7 +353,8 @@
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
           <div style="font-weight:900; color:#5b21b6;">🤖 AI 臨床動作視覺觀察（關鍵影格 ＋ 生物力學分析）</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-            <input id="geminiKeyInput" type="password" placeholder="選填 Gemini API Key（留空則用內建規則 AI）" style="padding:6px 10px; border-radius:8px; border:1px solid #c4b5fd; font-size:12px; width:240px;" />
+            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
+            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="padding:6px 10px; border-radius:8px; border:1px solid #c4b5fd; font-size:12px; width:240px;" />
             <button id="btnRunAi" class="btn-ai" type="button">✨ 產生 AI 動作觀察</button>
           </div>
         </div>
@@ -778,44 +779,39 @@
         : `平均軀幹側傾控制於 ${summary.avgTilt}° 內，核心中線控制穩定。`;
       return `【內建臨床生物力學分析】\n• 姿勢控制：整體穩定達成率 ${summary.scorePct}%，累計落地失衡 ${summary.totalTouchdowns} 次。\n• 代償與對稱性：${tiltNote}${sideNote}\n• 後續建議：若未輸入 Gemini API Key，系統已依骨架角度與重心軌跡自動完成分析；輸入 Key 可進一步對關鍵影格進行視覺質性觀察（如聳肩、膝內扣等）。`;
     }
+    async function callVisionViaGas(promptText, key) {
+      const gasUrl = (localStorage.getItem('ot-gsheet-url-v1') || 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec').trim();
+      let token = '';
+      try { const s = JSON.parse(localStorage.getItem('ot-auth-session-v1') || 'null'); if (s && s.token) token = s.token; } catch (e) {}
+      const images = snapshots.map(s => ({ mimeType: 'image/jpeg', data: (s.split(',')[1] || '') })).filter(x => x.data);
+      const resp = await fetch(gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'analyzeVision', prompt: promptText, images, apiKey: key || '', token })
+      });
+      const json = await resp.json();
+      if (json && json.ok && json.text) return json.text;
+      throw new Error((json && json.error) || 'GAS 尚未設定 analyzeVision 或無回傳');
+    }
+
 
     async function runAiObservation() {
       if (!lastCtx) return;
       const key = ($('geminiKeyInput').value || '').trim();
       if (key) localStorage.setItem('ot-gemini-api-key', key);
-      if (!key || snapshots.length === 0) {
-        aiObservation = generateRuleAiObservation(lastCtx);
-        $('aiOutput').textContent = aiObservation;
-        renderSoap();
-        toast('已產生臨床生物力學觀察');
-        return;
-      }
+      const gUrl = ($('gmGasUrlInput') ? $('gmGasUrlInput').value : '').trim();
+      if (gUrl) localStorage.setItem('ot-gm-ai-gas-url-v1', gUrl);
+      if (snapshots.length === 0) { aiObservation = generateRuleAiObservation(lastCtx); $('aiOutput').textContent = aiObservation; renderSoap(); return; }
       $('aiOutput').textContent = '⏳ 正在呼叫 Gemini 視覺模型分析關鍵影格與動作表現...';
       try {
-        const parts = [{
-          text: `你是一位資深兒童職能治療師（OT）。請根據以下個案在「企鵝平衡島（單腳站立訓練）」的數據與關鍵影格，提供簡潔專業的臨床動作觀察（繁體中文，約 120-180 字），包含：1. 姿勢與代償觀察（肩膀是否聳起、軀幹側傾、手臂平衡策略）2. 左右側表現差異 3. 臨床介入建議。\n數據：難度=${CFG[diff].label}、整體穩定率=${lastCtx.scorePct}%、抬左腳穩定=${lastCtx.leftPct}%、抬右腳穩定=${lastCtx.rightPct}%、平均軀幹傾角=${lastCtx.avgTilt}°、重心晃動=${lastCtx.avgSway}%、總落地=${lastCtx.totalTouchdowns}次。`
-        }];
-        snapshots.forEach(dataUrl => {
-          const b64 = dataUrl.split(',')[1];
-          if (b64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: b64 } });
-        });
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }] })
-        });
-        const json = await resp.json();
-        const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (txt) {
-          aiObservation = '【Gemini AI 視覺動作觀察】\n' + txt.trim();
-          $('aiOutput').textContent = aiObservation;
-          renderSoap();
-          toast('Gemini AI 視覺分析完成');
-        } else {
-          throw new Error(json?.error?.message || '無回傳文字');
-        }
+        const promptText = `你是一位資深兒童職能治療師（OT）。請根據以下個案在「企鵝平衡島（單腳站立訓練）」的數據與關鍵影格，提供簡潔專業的臨床動作觀察（繁體中文，約 120-180 字），包含：1. 姿勢與代償觀察（肩膀是否聳起、軀幹側傾、手臂平衡策略）2. 左右側表現差異 3. 臨床介入建議。\n數據：難度=${CFG[diff].label}、整體穩定率=${lastCtx.scorePct}%、抬左腳穩定=${lastCtx.leftPct}%、抬右腳穩定=${lastCtx.rightPct}%、平均軀幹傾角=${lastCtx.avgTilt}°、重心晃動=${lastCtx.avgSway}%、總落地=${lastCtx.totalTouchdowns}次。`;
+        const txt = await callVisionViaGas(promptText, key);
+        aiObservation = '【Gemini AI 視覺動作觀察】\n' + txt.trim();
+        $('aiOutput').textContent = aiObservation;
+        renderSoap();
+        toast('Gemini AI 視覺分析完成');
       } catch (err) {
-        aiObservation = generateRuleAiObservation(lastCtx) + `\n（註：視覺連線失敗：${err.message}）`;
+        aiObservation = generateRuleAiObservation(lastCtx) + `\n（註：GAS 視覺代理連線失敗：${err.message}）`;
         $('aiOutput').textContent = aiObservation;
         renderSoap();
       }
