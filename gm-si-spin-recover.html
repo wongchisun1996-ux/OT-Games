@@ -154,8 +154,8 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div style="font-weight:900;color:#312e81;">🤖 AI 前庭後穩定觀察</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
-            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="padding:6px 10px;border-radius:8px;border:1px solid #a5b4fc;font-size:12px;width:240px;" />
+            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
+            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #a5b4fc;font-size:12px;width:240px;" />
             <button id="btnRunAi" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✨ 產生 AI 動作觀察</button>
           </div>
         </div>
@@ -469,7 +469,7 @@
       return `【內建前庭後穩定分析】\n• 急停穩定表現：旋轉後煞車穩定率 ${c.scorePct}%，平均重心晃動 ${c.avgSway}%。\n• 臨床判讀：${c.avgSway > 3.2 ? '旋轉停止後出現較大身體晃動，顯示前庭半規管刺激後的煞車調節與視覺定錨（VOR）仍待強化。' : '旋轉後能迅速完成姿勢煞車與視覺定錨，前庭調控穩定度佳。'}`;
     }
     async function callVisionViaGas(promptText, key) {
-      const gasUrl = (localStorage.getItem('ot-gsheet-url-v1') || 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec').trim();
+      const gasUrl = (($('gmGasUrlInput') ? $('gmGasUrlInput').value : '').trim() || localStorage.getItem('ot-gm-ai-gas-url-v1') || 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec').trim();
       let token = '';
       try { const s = JSON.parse(localStorage.getItem('ot-auth-session-v1') || 'null'); if (s && s.token) token = s.token; } catch (e) {}
       const images = snapshots.map(s => ({ mimeType: 'image/jpeg', data: (s.split(',')[1] || '') })).filter(x => x.data);
