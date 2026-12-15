@@ -151,8 +151,8 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div style="font-weight:900;color:#3f6212;">🤖 AI 本體覺與肌肉耐力觀察</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
-            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="padding:6px 10px;border-radius:8px;border:1px solid #bef264;font-size:12px;width:240px;" />
+            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
+            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #bef264;font-size:12px;width:240px;" />
             <button id="btnRunAi" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✨ 產生 AI 動作觀察</button>
           </div>
         </div>
@@ -480,7 +480,7 @@
       return `【內建本體覺重工生物力學分析】\n• 肌肉耐力與承重：4 項關節壓縮／等長重工關卡平均完成率 ${c.scorePct}%，姿勢鬆脫中斷 ${c.errs} 次。\n• 臨床判讀：${c.errs > 3 ? '等長維持中後段易出現姿勢鬆脫，提示核心與近端肩胛／髖部抗重力耐力不足，建議分段縮短秒數並逐步增加阻力。' : '個案能穩定維持高本體覺重壓姿勢，近端關節穩定度與肌肉耐力表現良好。'}`;
     }
     async function callVisionViaGas(promptText, key) {
-      const gasUrl = (localStorage.getItem('ot-gsheet-url-v1') || 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec').trim();
+      const gasUrl = (($('gmGasUrlInput') ? $('gmGasUrlInput').value : '').trim() || localStorage.getItem('ot-gm-ai-gas-url-v1') || 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec').trim();
       let token = '';
       try { const s = JSON.parse(localStorage.getItem('ot-auth-session-v1') || 'null'); if (s && s.token) token = s.token; } catch (e) {}
       const images = snapshots.map(s => ({ mimeType: 'image/jpeg', data: (s.split(',')[1] || '') })).filter(x => x.data);
