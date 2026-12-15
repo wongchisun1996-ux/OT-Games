@@ -329,7 +329,7 @@
         b.onclick = () => { diff = b.dataset.diff; document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff)); };
       });
       const k = localStorage.getItem('ot-gemini-api-key') || ''; if (k) $('geminiKeyInput').value = k;
-      const gUrl = localStorage.getItem('ot-gm-ai-gas-url-v1') || '';
+      const gUrl = localStorage.getItem('ot-gm-ai-gas-url-v1') || 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec';
       if (gUrl && $('gmGasUrlInput')) $('gmGasUrlInput').value = gUrl;
     }
 
