@@ -2509,7 +2509,7 @@
         signature: buildRecordsSignature(targetRecords),
         briefSummary: res.briefSummary || '',
         detailedAnalysis: res.detailedAnalysis || '',
-        model: res.model || 'gemini-2.5-flash',
+        model: res.model || 'gemini-3.5-flash-lite',
         generatedAt: res.generatedAt || ''
       };
 
@@ -3186,7 +3186,7 @@
     }
     if (aiBadge) {
       if (reportData.isAi) {
-        aiBadge.textContent = `✨ Gemini AI 生成 (${reportData.model || 'gemini-2.5-flash'})`;
+        aiBadge.textContent = `✨ Gemini AI 生成 (${reportData.model || 'gemini-3.5-flash-lite'})`;
         aiBadge.style.background = '#ede9fe';
         aiBadge.style.color = '#5b21b6';
       } else {
