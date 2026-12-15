@@ -158,8 +158,8 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div style="font-weight:900;color:#155e75;">🤖 AI 前庭覺臨床動作觀察</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
-            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="padding:6px 10px;border-radius:8px;border:1px solid #67e8f9;font-size:12px;width:240px;" />
+            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
+            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #67e8f9;font-size:12px;width:240px;" />
             <button id="btnRunAi" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✨ 產生 AI 動作觀察</button>
           </div>
         </div>
@@ -485,7 +485,7 @@
       return `【內建前庭覺生物力學分析】\n• 動態平衡表現：前庭閃避成功率 ${c.scorePct}%（海星 ${c.stars} 顆、撞擊 ${c.hits} 次），平均頭部穩定角 ${c.avgHead}°。\n• 臨床判讀：${c.avgHead > 9 ? '身體左右重心轉移時頭部伴隨明顯傾倒，顯示前庭-頸部翻正反應（Righting Reaction）與視覺穩定待強化。' : '動態重心切換期間頭部能維持水平穩定，前庭與本體覺整合反應良好。'}`;
     }
     async function callVisionViaGas(promptText, key) {
-      const gasUrl = (localStorage.getItem('ot-gsheet-url-v1') || 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec').trim();
+      const gasUrl = (($('gmGasUrlInput') ? $('gmGasUrlInput').value : '').trim() || localStorage.getItem('ot-gm-ai-gas-url-v1') || 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec').trim();
       let token = '';
       try { const s = JSON.parse(localStorage.getItem('ot-auth-session-v1') || 'null'); if (s && s.token) token = s.token; } catch (e) {}
       const images = snapshots.map(s => ({ mimeType: 'image/jpeg', data: (s.split(',')[1] || '') })).filter(x => x.data);
