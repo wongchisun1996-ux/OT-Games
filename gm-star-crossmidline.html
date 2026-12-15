@@ -151,8 +151,8 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div style="font-weight:900;color:#5b21b6;">🤖 AI 臨床動作視覺觀察</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
-            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="padding:6px 10px;border-radius:8px;border:1px solid #c4b5fd;font-size:12px;width:240px;" />
+            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
+            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #c4b5fd;font-size:12px;width:240px;" />
             <button id="btnRunAi" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✨ 產生 AI 動作觀察</button>
           </div>
         </div>
@@ -497,7 +497,7 @@
       return `【內建跨中線生物力學分析】\n• 整體表現：跨中線正確率 ${c.acc}%，平均反應時間 ${c.avgRt} 秒，同側手代償 ${c.errs} 次。\n• 臨床判讀：${c.errs > 2 ? '個案在疲勞或快速切換側別時出現同側手代償傾向，提示前庭-本體覺與雙側大腦半球跨中線整合仍需視覺與口語提示。' : '個案能穩定使用對側手越過身體中線觸碰目標，無明顯軀幹代償。'}`;
     }
     async function callVisionViaGas(promptText, key) {
-      const gasUrl = (localStorage.getItem('ot-gsheet-url-v1') || 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec').trim();
+      const gasUrl = (($('gmGasUrlInput') ? $('gmGasUrlInput').value : '').trim() || localStorage.getItem('ot-gm-ai-gas-url-v1') || 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec').trim();
       let token = '';
       try { const s = JSON.parse(localStorage.getItem('ot-auth-session-v1') || 'null'); if (s && s.token) token = s.token; } catch (e) {}
       const images = snapshots.map(s => ({ mimeType: 'image/jpeg', data: (s.split(',')[1] || '') })).filter(x => x.data);
