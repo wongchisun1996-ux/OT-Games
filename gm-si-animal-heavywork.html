@@ -486,7 +486,7 @@
       try {
         const parts = [{ text: `你是兒童職能治療師，請依據「叢林大力士本體覺重壓挑戰」數據與關鍵影格提供120-160字繁體中文臨床觀察（肩胛翼狀突出/聳肩代償、核心穩定、深蹲力線與感覺統合建議）。數據：完成率=${lastCtx.scorePct}%、總秒數=${lastCtx.totalSec}s、鬆脫中斷=${lastCtx.errs}次。` }];
         snapshots.forEach(s => { const b = s.split(',')[1]; if (b) parts.push({ inline_data: { mime_type:'image/jpeg', data:b } }); });
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`, {
           method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ contents:[{ parts }] })
         });
         const j = await resp.json(); const t = j?.candidates?.[0]?.content?.parts?.[0]?.text;
