@@ -780,7 +780,7 @@
       return `【內建臨床生物力學分析】\n• 姿勢控制：整體穩定達成率 ${summary.scorePct}%，累計落地失衡 ${summary.totalTouchdowns} 次。\n• 代償與對稱性：${tiltNote}${sideNote}\n• 後續建議：若未輸入 Gemini API Key，系統已依骨架角度與重心軌跡自動完成分析；輸入 Key 可進一步對關鍵影格進行視覺質性觀察（如聳肩、膝內扣等）。`;
     }
     async function callVisionViaGas(promptText, key) {
-      const gasUrl = (localStorage.getItem('ot-gsheet-url-v1') || 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec').trim();
+      const gasUrl = (($('gmGasUrlInput') ? $('gmGasUrlInput').value : '').trim() || localStorage.getItem('ot-gm-ai-gas-url-v1') || 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec').trim();
       let token = '';
       try { const s = JSON.parse(localStorage.getItem('ot-auth-session-v1') || 'null'); if (s && s.token) token = s.token; } catch (e) {}
       const images = snapshots.map(s => ({ mimeType: 'image/jpeg', data: (s.split(',')[1] || '') })).filter(x => x.data);
