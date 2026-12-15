@@ -390,6 +390,7 @@
     .theme-sr { background: #ccfbf1; color: #0f766e; }
     .theme-ft { background: #ffedd5; color: #9a3412; }
     .theme-gm { background: #e0f2fe; color: #0369a1; }
+    .theme-lang { background: #fae8ff; color: #86198f; }
 
     .daily-hub-panel {
       background: var(--card);
@@ -1058,7 +1059,8 @@
     { id: 'vmi', name: '視動整合與書寫前奏', shortName: '視動與書寫', icon: '✍️', themeClass: 'theme-vmi', desc: '訓練手眼協調、軌跡運筆控制、幾何仿畫與中英文字形筆順空間佈局' },
     { id: 'sr', name: '感覺調節與社交情緒', shortName: '情緒與調節', icon: '🌿', themeClass: 'theme-sr', desc: '協助課室前視覺節律呼吸放鬆、警醒度自我調節與社交情緒線索辨識' },
     { id: 'ft', name: '挫折忍受與情緒調節 (Frustration Tolerance)', shortName: '挫折忍受', icon: '🔥', themeClass: 'theme-ft', desc: '以「可控失敗」設計訓練挫折忍受：40–60% 失敗帶、策略卡、安全閥、重試延遲與情緒自評紀錄；支援單人、雙人及 3–6 人同屏輪流' },
-    { id: 'gm', name: '粗大動作與姿勢控制 (Gross Motor & AI Vision)', shortName: '粗大動作', icon: '🐧', themeClass: 'theme-gm', desc: '利用 iPad 鏡頭即時追蹤全身關節骨架與平衡穩定度，並可結合 AI 進行臨床動作觀察與代償分析' }
+    { id: 'gm', name: '粗大動作與姿勢控制 (Gross Motor & AI Vision)', shortName: '粗大動作', icon: '🐧', themeClass: 'theme-gm', desc: '利用 iPad 鏡頭即時追蹤全身關節骨架與平衡穩定度，並可結合 AI 進行臨床動作觀察與代償分析' },
+    { id: 'lang', name: '語言組織與敘事表達 (Language Organization & AI)', shortName: '語言組織', icon: '💬', themeClass: 'theme-lang', desc: '針對語言組織力弱、敘事跳躍、離題或語用困難之個案，訓練事件序列、語意歸類、邏輯連接詞、5W1H 重點與摘要，並內建 AI 即時回饋' }
   ];
 
   const ACTIVITIES = [
@@ -1116,7 +1118,13 @@
     { id: 'gm-power-squatjump', category: 'gm', title: '能量深蹲／摸高跳（下肢肌力與動作計畫）', icon: '🚀', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Motor Control & Biomechanical FOR (AI Vision)', skills: ['下肢肌力控制', '深蹲膝屈曲角度', '序列動作計畫'], desc: '先深蹲為火箭充能再摸高跳躍發射，即時計算膝關節屈曲角度並偵測膝內扣（Knee Valgus）代償。', rationale: '結合序列動作計畫與下肢力線追蹤，提供深蹲深度與膝內扣即時回饋，並支援 AI 視覺臨床觀察。', file: 'gm-power-squatjump.html' },
     { id: 'gm-si-vestibular-surf', category: 'gm', title: '極限衝浪前庭平衡（大量前庭覺）', icon: '🏄', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Ayres Sensory Integration (Vestibular) FOR (AI Vision)', skills: ['動態重心轉移', '前庭頭部翻正穩定', '深蹲避浪控制'], desc: '透過身體左右重心轉移閃避礁石、收集海星並深蹲避開巨浪；iPad 鏡頭即時量測重心幅度與頭部翻正穩定角。', rationale: '提供大量前庭覺與動態平衡刺激，可搭配平衡木或軟墊執行，並量化前庭-頸部翻正反應表現。', file: 'gm-si-vestibular-surf.html' },
     { id: 'gm-si-animal-heavywork', category: 'gm', title: '叢林大力士本體覺重壓挑戰（Heavy Work）', icon: '🦍', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Ayres Sensory Integration (Proprioception) FOR (AI Vision)', skills: ['關節壓縮本體覺', '等長肌力耐力', '警醒度調節'], desc: '包含推山推牆、巨熊低蹲、大力士高舉與青蛙深蹲 4 道重工關卡，透過等長收縮提供大量深層本體覺輸入。', rationale: '專為感覺尋求、動作笨拙或警醒度過高學童設計，利用重工關節壓縮促進神經調節與近端關節穩定。', file: 'gm-si-animal-heavywork.html' },
-    { id: 'gm-si-spin-recover', category: 'gm', title: '陀螺儀旋轉定位與急停（前庭後穩定）', icon: '🌀', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Ayres Sensory Integration (VOR & Post-Rotational) FOR (AI Vision)', skills: ['前庭半規管刺激', '旋轉後急停煞車', '視覺前庭定錨'], desc: '依口令慢速原地轉圈後立即急停定格並盯住目標，鏡頭量化旋轉後的身體晃動幅度與姿勢煞車穩定率。', rationale: '訓練前庭半規管刺激後的快速煞車與 VOR 視覺定錨能力，改善旋轉後失衡與過動衝動反應。', file: 'gm-si-spin-recover.html' }
+    { id: 'gm-si-spin-recover', category: 'gm', title: '陀螺儀旋轉定位與急停（前庭後穩定）', icon: '🌀', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Ayres Sensory Integration (VOR & Post-Rotational) FOR (AI Vision)', skills: ['前庭半規管刺激', '旋轉後急停煞車', '視覺前庭定錨'], desc: '依口令慢速原地轉圈後立即急停定格並盯住目標，鏡頭量化旋轉後的身體晃動幅度與姿勢煞車穩定率。', rationale: '訓練前庭半規管刺激後的快速煞車與 VOR 視覺定錨能力，改善旋轉後失衡與過動衝動反應。', file: 'gm-si-spin-recover.html' },
+    { id: 'lang-story-reel', category: 'lang', title: '時間軸故事膠捲工坊', icon: '🎞️', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Narrative Discourse & Cognitive-Perceptual FOR (AI)', skills: ['事件時間序列', '敘事起承轉合', '干擾事件剔除'], desc: '電影剪輯膠捲風格：將打亂的事件卡依序排入時間軸並可嘗試口語複述，內建 Gemini 3.5 Flash Lite 即時敘事回饋。', rationale: '針對敘事跳躍、缺乏先後順序之個案，透過視覺膠捲鷹架建立有條理的時間序列組織。', file: 'lang-story-reel.html' },
+    { id: 'lang-mindmap-news', category: 'lang', title: '魔法樹狀分類新聞台', icon: '📺', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Semantic Categorization & Graphic Organizer FOR (AI)', skills: ['語意分類歸納', '主題抓重點', '抑制離題細節'], desc: '新聞播報室風格：先過濾離題便條，再將重點分類貼入「誰／做什麼／為什麼」欄位組合成新聞快報，享即時 AI 點評。', rationale: '改善講話散亂、容易離題之學障與執行功能弱學童，強化語意階層組織與主旨聚焦能力。', file: 'lang-mindmap-news.html' },
+    { id: 'lang-causal-train', category: 'lang', title: '雙軌火車連接詞組裝站', icon: '🚂', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Syntactic & Logical Cohesion FOR (AI)', skills: ['複合句構組織', '因果與轉折邏輯', '連接詞精準運用'], desc: '復古鐵道調度站：為兩節事件車廂選配「因為…所以／雖然…但是／如果…就」車鉤並可自造句，AI 即時批改邏輯。', rationale: '針對句法斷裂、只會講短句或因果錯置之個案，建立完整的複合句邏輯連接能力。', file: 'lang-causal-train.html' },
+    { id: 'lang-5w1h-dispatch', category: 'lang', title: '急診室 5W1H 情報接線生', icon: '📞', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Working Memory & IADL Functional Communication FOR (AI)', skills: ['5W1H 結構化表達', '關鍵訊息提取', 'IADL 求助溝通'], desc: '救援調度台風格：從生活突發情境線索中提取「人／地／事／求助」填入對講機並剔除廢話，獲 AI 即時完整度回饋。', rationale: '訓練個案在突發或高負荷情境下快速組織重點訊息，避免日常轉述與求助時漏掉關鍵要素。', file: 'lang-5w1h-dispatch.html' },
+    { id: 'lang-gist-compressor', category: 'lang', title: '太空翻譯官：長話短說壓縮機', icon: '🛸', ages: ['junior', 'senior', 'teen'], ageLabel: '高小 – 中學', forRef: 'Executive Function (Gist Extraction) FOR (AI)', skills: ['語意摘要壓縮', '去蕪存菁', '工作記憶重組'], desc: '太空全息終端風格：從冗長敘述中只保留 3 個核心詞塊（主詞＋動作＋結果），壓縮成精簡電報並獲 AI 即時指導。', rationale: '針對敘事冗長囉唆、抓不到重點之高年級個案，訓練語意主幹提取與修飾細節抑制。', file: 'lang-gist-compressor.html' },
+    { id: 'lang-pragmatic-mixer', category: 'lang', title: '社交情境換位調音台', icon: '🎚️', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Social Cognitive & Pragmatic Language FOR (AI)', skills: ['社交語用組織', '對象視角取替', '三段式禮貌表達'], desc: '木質錄音室調音台：針對老師、同學或店員調整說話語氣旋鈕，依序組裝「稱呼 → 原因 → 請求」並獲 AI 換位回饋。', rationale: '專為 ASD 及語用困難學童設計，將抽象的禮貌溝通轉化為可操作的三段式語言組織步驟。', file: 'lang-pragmatic-mixer.html' }
   ];
 
   const KNOWN_HISTORY_SOURCES = [
@@ -1140,7 +1148,13 @@
     { key: 'ot-gm-power-squatjump-history-v1', moduleName: '能量深蹲／摸高跳（下肢肌力與動作計畫）', domain: 'gm', domainShort: '粗大動作與下肢肌力' },
     { key: 'ot-gm-si-vestibular-surf-history-v1', moduleName: '極限衝浪前庭平衡（大量前庭覺）', domain: 'gm', domainShort: '感覺統合：前庭與重心' },
     { key: 'ot-gm-si-animal-heavywork-history-v1', moduleName: '叢林大力士本體覺重壓挑戰（Heavy Work）', domain: 'gm', domainShort: '感覺統合：本體覺重工' },
-    { key: 'ot-gm-si-spin-recover-history-v1', moduleName: '陀螺儀旋轉定位與急停（前庭後穩定）', domain: 'gm', domainShort: '感覺統合：前庭旋轉控制' }
+    { key: 'ot-gm-si-spin-recover-history-v1', moduleName: '陀螺儀旋轉定位與急停（前庭後穩定）', domain: 'gm', domainShort: '感覺統合：前庭旋轉控制' },
+    { key: 'ot-lang-story-reel-history-v1', moduleName: '時間軸故事膠捲工坊', domain: 'lang', domainShort: '語言組織：事件序列' },
+    { key: 'ot-lang-mindmap-news-history-v1', moduleName: '魔法樹狀分類新聞台', domain: 'lang', domainShort: '語言組織：語意歸類' },
+    { key: 'ot-lang-causal-train-history-v1', moduleName: '雙軌火車連接詞組裝站', domain: 'lang', domainShort: '語言組織：複合句構' },
+    { key: 'ot-lang-5w1h-dispatch-history-v1', moduleName: '急診室 5W1H 情報接線生', domain: 'lang', domainShort: '語言組織：5W1H結構' },
+    { key: 'ot-lang-gist-compressor-history-v1', moduleName: '太空翻譯官：長話短說壓縮機', domain: 'lang', domainShort: '語言組織：摘要壓縮' },
+    { key: 'ot-lang-pragmatic-mixer-history-v1', moduleName: '社交情境換位調音台', domain: 'lang', domainShort: '語言組織：社交語用' }
   ];
 
   let selectedCategory = 'all';
