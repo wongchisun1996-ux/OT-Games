@@ -1335,7 +1335,9 @@
       if (gasUrlField) gasUrlField.style.display = isAdmin ? 'block' : 'none';
       if (urlInput) urlInput.value = isAdmin ? getGasUrl() : '';
       document.getElementById('curUserDisplay').textContent = `${session.user.name} (${session.user.email})`;
-      document.getElementById('curRoleDisplay').textContent = `嚴格帳號隔離：僅限本人 (${session.user.email})`;
+      document.getElementById('curRoleDisplay').textContent = isAdmin
+        ? `嚴格帳號隔離（管理員｜可上傳雲端）：${session.user.email}`
+        : `一般治療師（僅本機儲存｜不上傳歷次紀錄至後端）：${session.user.email}`;
       if (isAdmin) loadAdminUserList();
     } else {
       badge.textContent = '未登入（已鎖定個案與歷次紀錄）';
@@ -2117,6 +2119,13 @@
       showToast('尚未設定雲端網址，僅重新整理您本機名下的紀錄');
       return;
     }
+    const sessionNow = getAuthSession();
+    const isAdminUser = Boolean(sessionNow && sessionNow.user && normalizeOwnerId(sessionNow.user.role) === 'admin');
+    if (!isAdminUser) {
+      refreshDailyHub();
+      showToast('一般治療師權限：歷次紀錄僅儲存於本機裝置（不上傳後端）');
+      return;
+    }
     try {
       const uploadStat = await uploadLocalRecordsToCloud(myLocalRecords, currentOwner);
 
@@ -2219,6 +2228,10 @@
    * 每次同步最多處理 200 筆，其餘留待下次，避免長請求。
    */
   async function uploadLocalRecordsToCloud(records, owner) {
+    const sess = getAuthSession();
+    if (!sess || !sess.user || normalizeOwnerId(sess.user.role) !== 'admin') {
+      return { uploaded: 0, skipped: records.length, pending: 0, blockedNonAdmin: true };
+    }
     const synced = readCloudSyncedSet();
     const unsynced = records.filter(r => !synced.has(cloudRecordSignature(r)));
     if (!unsynced.length) return { uploaded: 0, skipped: records.length, pending: 0 };
