@@ -157,8 +157,8 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
           <div style="font-weight:900;color:#9a3412;">🤖 AI 臨床動作視覺觀察</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
-            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="padding:6px 10px;border-radius:8px;border:1px solid #fdba74;font-size:12px;width:240px;" />
+            <input id="gmGasUrlInput" type="url" placeholder="專用 AI GAS 網址 (https://script.google.com/.../exec)" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px;width:270px;" />
+            <input id="geminiKeyInput" type="password" placeholder="選填 API Key（GAS 已設 Key 可留空）" style="display:none;padding:6px 10px;border-radius:8px;border:1px solid #fdba74;font-size:12px;width:240px;" />
             <button id="btnRunAi" class="btn-primary" style="padding:8px 14px;font-size:13px;" type="button">✨ 產生 AI 動作觀察</button>
           </div>
         </div>
@@ -471,7 +471,7 @@
       return `【內建下肢肌力生物力學分析】\n• 完成度與深蹲深度：完成率 ${c.scorePct}%，平均最低膝屈曲角 ${c.avgAngle}°，出現膝內扣警示 ${c.errs} 次。\n• 臨床判讀：${c.errs > 1 ? '下蹲或起跳瞬間出現膝內扣（Knee Valgus）代償，提示臀中肌與髖外旋肌群控制不足，建議加入彈力帶抗阻力引導。' : '下蹲與起跳力線維持良好，雙膝穩定無明顯內扣，下肢爆發與動作序列控制佳。'}`;
     }
     async function callVisionViaGas(promptText, key) {
-      const gasUrl = (localStorage.getItem('ot-gsheet-url-v1') || 'https://script.google.com/macros/s/AKfycbyfb5iPWw7kf3kMNtdunupsOoANfcCJJvIkK33R2gIMg76rCRzQvXtCfLlDHxLxGtnrzA/exec').trim();
+      const gasUrl = (($('gmGasUrlInput') ? $('gmGasUrlInput').value : '').trim() || localStorage.getItem('ot-gm-ai-gas-url-v1') || 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec').trim();
       let token = '';
       try { const s = JSON.parse(localStorage.getItem('ot-auth-session-v1') || 'null'); if (s && s.token) token = s.token; } catch (e) {}
       const images = snapshots.map(s => ({ mimeType: 'image/jpeg', data: (s.split(',')[1] || '') })).filter(x => x.data);
