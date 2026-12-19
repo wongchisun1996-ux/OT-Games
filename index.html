@@ -1128,7 +1128,8 @@
     { id: 'lang-causal-train', category: 'lang', title: '雙軌火車連接詞組裝站', icon: '🚂', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Syntactic & Logical Cohesion FOR (AI)', skills: ['複合句構組織', '因果與轉折邏輯', '連接詞精準運用'], desc: '復古鐵道調度站：為兩節事件車廂選配「因為…所以／雖然…但是／如果…就」車鉤並可自造句，AI 即時批改邏輯。', rationale: '針對句法斷裂、只會講短句或因果錯置之個案，建立完整的複合句邏輯連接能力。', file: 'lang-causal-train.html' },
     { id: 'lang-5w1h-dispatch', category: 'lang', title: '急診室 5W1H 情報接線生', icon: '📞', ages: ['junior', 'senior'], ageLabel: '初小 – 中學', forRef: 'Working Memory & IADL Functional Communication FOR (AI)', skills: ['5W1H 結構化表達', '關鍵訊息提取', 'IADL 求助溝通'], desc: '救援調度台風格：從生活突發情境線索中提取「人／地／事／求助」填入對講機並剔除廢話，獲 AI 即時完整度回饋。', rationale: '訓練個案在突發或高負荷情境下快速組織重點訊息，避免日常轉述與求助時漏掉關鍵要素。', file: 'lang-5w1h-dispatch.html' },
     { id: 'lang-gist-compressor', category: 'lang', title: '太空翻譯官：長話短說壓縮機', icon: '🛸', ages: ['junior', 'senior', 'teen'], ageLabel: '高小 – 中學', forRef: 'Executive Function (Gist Extraction) FOR (AI)', skills: ['語意摘要壓縮', '去蕪存菁', '工作記憶重組'], desc: '太空全息終端風格：從冗長敘述中只保留 3 個核心詞塊（主詞＋動作＋結果），壓縮成精簡電報並獲 AI 即時指導。', rationale: '針對敘事冗長囉唆、抓不到重點之高年級個案，訓練語意主幹提取與修飾細節抑制。', file: 'lang-gist-compressor.html' },
-    { id: 'lang-pragmatic-mixer', category: 'lang', title: '社交情境換位調音台', icon: '🎚️', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Social Cognitive & Pragmatic Language FOR (AI)', skills: ['社交語用組織', '對象視角取替', '三段式禮貌表達'], desc: '木質錄音室調音台：針對老師、同學或店員調整說話語氣旋鈕，依序組裝「稱呼 → 原因 → 請求」並獲 AI 換位回饋。', rationale: '專為 ASD 及語用困難學童設計，將抽象的禮貌溝通轉化為可操作的三段式語言組織步驟。', file: 'lang-pragmatic-mixer.html' }
+    { id: 'lang-pragmatic-mixer', category: 'lang', title: '社交情境換位調音台', icon: '🎚️', ages: ['junior', 'senior', 'teen'], ageLabel: '初小 – 中學', forRef: 'Social Cognitive & Pragmatic Language FOR (AI)', skills: ['社交語用組織', '對象視角取替', '三段式禮貌表達'], desc: '木質錄音室調音台：針對老師、同學或店員調整說話語氣旋鈕，依序組裝「稱呼 → 原因 → 請求」並獲 AI 換位回饋。', rationale: '專為 ASD 及語用困難學童設計，將抽象的禮貌溝通轉化為可操作的三段式語言組織步驟。', file: 'lang-pragmatic-mixer.html' },
+    { id: 'ft-xmas-workshop', category: 'ft', ft: true, title: '聖誕彈弓大作戰：雪球救禮物', icon: '🎄', ages: ['kinder', 'junior', 'senior'], ageLabel: '幼稚園 – 中學', forRef: 'Frustration Tolerance & Cognitive Flexibility (WCST)', skills: ['認知彈性 (Set-Shifting)', '挫折忍耐度', '情緒自我調節', '固著錯誤抑制'], desc: '憤怒鳥式彈弓物理拋射訓練！拉動枴杖糖彈弓擊倒積木救回禮物，自由切換紅重球（碎冰）、松果爆球（炸木）、金星星（無視風向），內建熱可可冷靜屋與韌性星回饋。', rationale: '結合 WCST 規則轉換與「可控失敗」挫折忍耐設計，量化舊規則固著錯誤、轉換後反應時間、冷靜重試韌性星與前後測情緒變化。', file: 'ft-xmas-workshop.html' }
   ];
 
   const KNOWN_HISTORY_SOURCES = [
@@ -1158,7 +1159,8 @@
     { key: 'ot-lang-causal-train-history-v1', moduleName: '雙軌火車連接詞組裝站', domain: 'lang', domainShort: '語言組織：複合句構' },
     { key: 'ot-lang-5w1h-dispatch-history-v1', moduleName: '急診室 5W1H 情報接線生', domain: 'lang', domainShort: '語言組織：5W1H結構' },
     { key: 'ot-lang-gist-compressor-history-v1', moduleName: '太空翻譯官：長話短說壓縮機', domain: 'lang', domainShort: '語言組織：摘要壓縮' },
-    { key: 'ot-lang-pragmatic-mixer-history-v1', moduleName: '社交情境換位調音台', domain: 'lang', domainShort: '語言組織：社交語用' }
+    { key: 'ot-lang-pragmatic-mixer-history-v1', moduleName: '社交情境換位調音台', domain: 'lang', domainShort: '語言組織：社交語用' },
+    { key: 'ot-ft-xmas-workshop-history-v1', moduleName: '聖誕彈弓大作戰：雪球救禮物', domain: 'ft', domainShort: '挫折忍耐與認知彈性' }
   ];
 
   let selectedCategory = 'all';
