@@ -1003,7 +1003,7 @@
     }
 
     function triggerMidAirAbility() {
-      if (!proj || !proj.active || proj.abilityUsed) return;
+      if (!proj || !proj.active || proj.abilityUsed || proj.grounded) return;
       proj.abilityUsed = true;
       abilitiesUsed++;
       if (proj.ammo === 'red') {
@@ -1147,18 +1147,20 @@
 
         const hitPad = DIFF_CFG[diff].hitBonus;
 
-        // Check targets
-        for (const t of targets) {
-          if (!t.alive) continue;
-          if (Math.hypot(proj.x - t.x, proj.y - t.y) < t.r + PROJ_R + hitPad) {
-            t.alive = false;
-            proj.hitSomething = true;
-            shakeAmt = 8;
-            sfxPop();
-            spawnParticles(t.x, t.y, '#fde047', 18);
-            addFloater(t.x, t.y - 22, lastMissed ? '💪 調整成功!' : '🎯 正中紅心!', '#4ade80');
-            if (proj.ammo === 'green') explodeGreen(proj.x, proj.y);
-            proj.vx *= 0.72; proj.vy *= 0.72;
+        // Check targets (only airborne shots deal direct KO — prevents rolling along the ground to clear stages!)
+        if (!proj.grounded) {
+          for (const t of targets) {
+            if (!t.alive) continue;
+            if (Math.hypot(proj.x - t.x, proj.y - t.y) < t.r + PROJ_R + hitPad) {
+              t.alive = false;
+              proj.hitSomething = true;
+              shakeAmt = 8;
+              sfxPop();
+              spawnParticles(t.x, t.y, '#fde047', 18);
+              addFloater(t.x, t.y - 22, lastMissed ? '💪 調整成功!' : '🎯 正中紅心!', '#4ade80');
+              if (proj.ammo === 'green') explodeGreen(proj.x, proj.y);
+              proj.vx *= 0.72; proj.vy *= 0.72;
+            }
           }
         }
 
@@ -1169,10 +1171,11 @@
           const cy = Math.max(b.y, Math.min(proj.y, b.y + b.h));
           const dist = Math.hypot(proj.x - cx, proj.y - cy);
           if (dist < PROJ_R) {
-            proj.hitSomething = true;
+            if (!proj.grounded || b.mat === 'bouncer') proj.hitSomething = true;
             sfxSmash();
             shakeAmt = 5;
             if (b.mat === 'bouncer') {
+              proj.grounded = false; proj.groundBounces = 0;
               bouncerHits++; stageBounceHit = true;
               const speed = Math.min(26, Math.hypot(proj.vx, proj.vy) * 1.12);
               if (Math.abs(proj.x - cx) > Math.abs(proj.y - cy)) {
@@ -1185,8 +1188,12 @@
               sfxPop(); spawnParticles(cx, cy, '#38bdf8', 12);
               addFloater(cx, cy - 18, '🌀 彈力彈射!', '#38bdf8');
             } else if (b.mat === 'tnt') {
-              b.hp = 0;
-              explodeTnt(b.x + b.w / 2, b.y + b.h / 2);
+              if (!proj.grounded) {
+                b.hp = 0;
+                explodeTnt(b.x + b.w / 2, b.y + b.h / 2);
+              } else {
+                proj.vx *= -0.35; proj.life = 0;
+              }
             } else if (b.mat === 'stone') {
               if (Math.abs(proj.x - cx) > Math.abs(proj.y - cy)) {
                 proj.vx *= -0.58;
@@ -1197,17 +1204,22 @@
               }
               addFloater(proj.x, proj.y - 18, '咚！試試高拋飛越石牆!', '#bae6fd');
             } else {
-              let dmg = 1;
-              if (proj.ammo === 'red' && b.mat === 'ice') dmg = 2;
-              if (proj.ammo === 'green' && b.mat === 'wood') { dmg = 2; explodeGreen(proj.x, proj.y); }
-              if (proj.ammo === 'gold') dmg = 2;
-              b.hp -= dmg;
-              spawnParticles(cx, cy, b.mat === 'ice' ? '#7dd3fc' : '#d97706', 12);
-              if (b.hp <= 0) {
-                addFloater(cx, cy - 14, b.mat === 'ice' ? '碎冰!' : '木箱破!', '#fde68a');
-                proj.vx *= 0.78;
+              if (proj.grounded) {
+                // Grounded snowball gently stops against walls instead of plowing through huts
+                proj.vx *= -0.25; proj.vy *= 0.2; proj.life = 0;
               } else {
-                proj.vx *= -0.42; proj.vy *= 0.55;
+                let dmg = 1;
+                if (proj.ammo === 'red' && b.mat === 'ice') dmg = 2;
+                if (proj.ammo === 'green' && b.mat === 'wood') { dmg = 2; explodeGreen(proj.x, proj.y); }
+                if (proj.ammo === 'gold') dmg = 2;
+                b.hp -= dmg;
+                spawnParticles(cx, cy, b.mat === 'ice' ? '#7dd3fc' : '#d97706', 12);
+                if (b.hp <= 0) {
+                  addFloater(cx, cy - 14, b.mat === 'ice' ? '碎冰!' : '木箱破!', '#fde68a');
+                  proj.vx *= 0.78;
+                } else {
+                  proj.vx *= -0.42; proj.vy *= 0.55;
+                }
               }
             }
             break;
@@ -1217,12 +1229,20 @@
         // Clean broken blocks right away so gravity drops immediately!
         blocks = blocks.filter(b => b.hp > 0);
 
-        // Ground bounce
-        if (proj.y > GROUND_Y - PROJ_R) {
+        // Soft snow ground impact: absorbs power & stops ground-bowling exploit
+        if (proj.y >= GROUND_Y - PROJ_R) {
           proj.y = GROUND_Y - PROJ_R;
-          proj.vy *= -0.4;
-          proj.vx *= 0.76;
-          if (Math.abs(proj.vy) < 1.3 && Math.abs(proj.vx) < 1.4) proj.idleFrames += 4;
+          proj.groundBounces = (proj.groundBounces || 0) + 1;
+          if (!proj.grounded) {
+            spawnParticles(proj.x, GROUND_Y, '#f8fafc', 10);
+            addFloater(Math.min(Math.max(proj.x, 120), W - 120), GROUND_Y - 34, '❄️ 落雪啦！拉高瞄準空中', '#bae6fd');
+          }
+          proj.grounded = true;
+          proj.vy *= -0.18;
+          proj.vx *= 0.35;
+          if (proj.groundBounces >= 2 || Math.abs(proj.vx) < 3.2) {
+            proj.life = 0;
+          }
         }
         if (Math.hypot(proj.vx, proj.vy) < 1.2) proj.idleFrames++;
 
