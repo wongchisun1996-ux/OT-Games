@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>聖誕彈弓大作戰：雪球救禮物｜OT 臨床介入平台</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #0a1b2e;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body.student-mode .clinician-only { display: none !important; }
+    .hidden { display: none !important; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(10, 27, 46, 0.94); backdrop-filter: blur(8px);
+      border-bottom: 2px solid #f59e0b;
+      padding: 8px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-nav, .pill-btn {
+      background: rgba(255,255,255,0.12); color: #f8fafc;
+      border: 1px solid rgba(251,191,36,0.45); border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800;
+      text-decoration: none; cursor: pointer; font-family: inherit;
+    }
+    .pill-btn.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+    .brand-title { font-size: 16px; font-weight: 900; color: #fde68a; }
+
+    .wrap { max-width: 980px; margin: 0 auto; padding: 12px; }
+    .panel {
+      background: #fffaf0; color: #1c1917;
+      border: 3px solid #f59e0b; border-radius: 24px;
+      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.48);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #991b1b 0%, #14532d 62%, #0f172a 100%);
+      color: #fff; border-radius: 18px; padding: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      border: 2px solid #fde68a; margin-bottom: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; color: #fde68a; }
+    .hero p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #f1f5f9; max-width: 600px; }
+    .hero-icon { font-size: 58px; line-height: 1; }
+
+    .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 14px; }
+    @media (max-width: 700px) { .diff-grid { grid-template-columns: 1fr; } }
+    .diff-btn {
+      background: #fff; border: 2px solid #cbd5e1; border-radius: 16px; padding: 14px;
+      text-align: left; cursor: pointer; box-shadow: 0 4px 0 #cbd5e1; font-family: inherit;
+    }
+    .diff-btn.active { border-color: #dc2626; background: #fef2f2; box-shadow: 0 4px 0 #dc2626; }
+    .diff-btn .d-title { font-size: 15px; font-weight: 900; }
+    .diff-btn .d-sub { font-size: 12px; color: #57534e; margin-top: 4px; line-height: 1.45; }
+
+    .mood-box {
+      background: #f0fdf4; border: 2px dashed #86efac; border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .mood-choices { display: flex; gap: 7px; flex-wrap: wrap; }
+    .mood-btn {
+      background: #fff; border: 2px solid #cbd5e1; border-radius: 12px;
+      padding: 6px 11px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .mood-btn.sel { background: #16a34a; color: #fff; border-color: #14532d; }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #ef4444, #b91c1c);
+      color: #fff; border: none; border-radius: 15px;
+      padding: 12px 24px; font-size: 15.5px; font-weight: 900;
+      cursor: pointer; box-shadow: 0 5px 0 #7f1d1d; font-family: inherit;
+    }
+    .btn-primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #7f1d1d; }
+    .btn-secondary {
+      background: #e7e5e4; color: #1c1917; border: 1.5px solid #a8a29e;
+      border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+
+    /* Game shell */
+    .game-shell {
+      background: #0d223a;
+      border: 3px solid #f59e0b;
+      border-radius: 22px;
+      padding: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .hud-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+    }
+    .hud-badge {
+      background: rgba(255,255,255,0.12); color: #fde68a;
+      border: 1px solid rgba(253,230,138,0.35); border-radius: 999px;
+      padding: 5px 12px; font-size: 12.5px; font-weight: 900;
+    }
+    .stage-tip {
+      background: linear-gradient(90deg, #14532d, #166534);
+      border: 2px solid #fde047; color: #fef3c7;
+      border-radius: 12px; padding: 7px 12px; margin-bottom: 8px;
+      font-size: 13.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative; width: 100%; border-radius: 16px; overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.22);
+      touch-action: none; background: #0c1f36;
+    }
+    #gameCanvas { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
+    #gameCanvas:active { cursor: grabbing; }
+
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-top: 10px;
+    }
+    .ammo-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ammo-btn {
+      background: rgba(255,255,255,0.1); color: #f8fafc;
+      border: 2px solid rgba(255,255,255,0.3); border-radius: 12px;
+      padding: 7px 12px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .ammo-btn.sel { background: #fef08a; color: #1c1917; border-color: #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,0.5); }
+
+    .util-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-hint {
+      background: #fef3c7; color: #92400e; border: 2px solid #f59e0b;
+      border-radius: 11px; padding: 7px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .btn-cocoa {
+      background: linear-gradient(180deg, #92400e, #78350f);
+      color: #fef3c7; border: 1.5px solid #fcd34d; border-radius: 11px;
+      padding: 7px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(7, 19, 36, 0.82);
+      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 60;
+    }
+    .modal-card {
+      background: #fffaf0; color: #1c1917;
+      border: 4px solid #f59e0b; border-radius: 24px;
+      padding: 24px; max-width: 400px; width: 100%; text-align: center;
+    }
+    .cocoa-circle {
+      width: 116px; height: 116px; border-radius: 50%; margin: 14px auto;
+      background: radial-gradient(circle at 35% 30%, #fde68a, #d97706 60%, #78350f);
+      display: flex; align-items: center; justify-content: center; font-size: 48px;
+      border: 5px solid #fff; box-shadow: 0 0 24px rgba(245,158,11,0.55);
+      transition: transform 2.1s ease-in-out;
+    }
+    .cocoa-circle.inhale { transform: scale(1.22); }
+
+    /* Result View */
+    .badge-award {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 3px solid #d97706; border-radius: 18px;
+      padding: 14px 16px; display: flex; align-items: center; gap: 14px; margin: 12px 0;
+    }
+    .metric-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+    @media (max-width: 640px) { .metric-row { grid-template-columns: repeat(2, 1fr); } }
+    .metric-box { background: #fff; border: 2px solid #e7e5e4; border-radius: 14px; padding: 11px; text-align: center; }
+    .metric-val { font-size: 21px; font-weight: 900; color: #dc2626; }
+    .metric-lbl { font-size: 11.5px; color: #57534e; font-weight: 700; margin-top: 2px; }
+    .ai-box {
+      background: #f5f3ff; border: 2px solid #c4b5fd; border-radius: 14px;
+      padding: 13px 15px; font-size: 14px; line-height: 1.65; color: #3b0764;
+      margin-bottom: 14px; white-space: pre-wrap;
+    }
+    .soap-tabs { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
+    .soap-tab {
+      border: 1.5px solid #cbd5e1; background: #fff; border-radius: 999px;
+      padding: 6px 14px; font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .soap-tab.active { background: #15803d; color: #fff; border-color: #14532d; }
+    .soap-box {
+      background: #fff; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 14px; font-size: 14px; line-height: 1.65; white-space: pre-wrap;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid #e7e5e4; text-align: left; }
+    th { background: #f5f5f4; color: #57534e; font-size: 12px; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fde68a; padding: 10px 18px;
+      border-radius: 999px; font-size: 13px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn-nav" href="index.html" data-ot-home>← 返回訓練總覽</a>
+      <span class="brand-title">🎄 聖誕彈弓大作戰：雪球救禮物</span>
+    </div>
+    <div class="topbar-right">
+      <button id="btnStudentMode" class="pill-btn" type="button">🧒 學生模式</button>
+      <button id="btnSound" class="pill-btn active" type="button">🔊 音效：開</button>
+      <button id="btnRestartTop" class="pill-btn" type="button">🔄 重新開始</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Setup View -->
+    <section id="setupView" class="panel">
+      <div class="hero">
+        <div>
+          <h1>🎯 聖誕彈弓大作戰（憤怒鳥風）</h1>
+          <p>用手指／滑鼠<strong>向後拉動糖果拐杖彈弓</strong>，瞄準拋物線發射，把躲在冰塊與木箱後面的搗蛋精靈 🧝 全部撞飛！<br/>沒打中沒關係——<strong>換個彈藥、換個高拋角度再試一次</strong>，就是最強的腦袋轉彎與不放棄練習！</p>
+        </div>
+        <div class="hero-icon">🏹</div>
+      </div>
+
+      <div style="font-size:13px;font-weight:900;color:#44403c;">選擇闖關難度：</div>
+      <div class="diff-grid">
+        <button class="diff-btn" data-diff="easy" type="button">
+          <div class="d-title">🌱 小雪球見習（K3–P2）</div>
+          <div class="d-sub">3 關｜無風｜長虛線瞄準線｜輕鬆撞飛搗蛋精靈</div>
+        </button>
+        <button class="diff-btn active" data-diff="medium" type="button">
+          <div class="d-title">⚡ 馴鹿砲手（P2–P4）</div>
+          <div class="d-sub">4 關｜冰牆＋木箱混合堡壘｜微風干擾｜自由切換 3 種彈藥</div>
+        </button>
+        <button class="diff-btn" data-diff="hard" type="button">
+          <div class="d-title">🔥 北極神射手（P5–中學）</div>
+          <div class="d-sub">5 關｜強風＋高牆障礙｜必須善用「金星星破風」與高拋弧線</div>
+        </button>
+      </div>
+
+      <div class="mood-box">
+        <div>
+          <strong style="font-size:14px;color:#14532d;">🌡️ 開戰前，你的心情像什麼？</strong>
+          <div style="font-size:12px;color:#166534;">（記錄情緒溫度，看看闖關後的變化）</div>
+        </div>
+        <div class="mood-choices" id="preMoodRow">
+          <button type="button" class="mood-btn sel" data-mood="5">😄 很開心</button>
+          <button type="button" class="mood-btn" data-mood="4">🙂 平靜</button>
+          <button type="button" class="mood-btn" data-mood="3">😐 普通</button>
+          <button type="button" class="mood-btn" data-mood="2">😣 有點緊張</button>
+          <button type="button" class="mood-btn" data-mood="1">😤 有點煩</button>
+        </div>
+      </div>
+
+      <button id="btnStart" class="btn-primary" type="button">🏹 拉弓開戰！救回聖誕禮物</button>
+    </section>
+
+    <!-- Play View -->
+    <section id="playView" class="game-shell hidden">
+      <div class="hud-top">
+        <span class="hud-badge" id="hudStage">🎄 第 1 / 4 關</span>
+        <span class="hud-badge" id="hudTargets">🧝 剩餘精靈：2</span>
+        <span class="hud-badge" id="hudResilience">💪 韌性星：0</span>
+        <span class="hud-badge" id="hudWind">🌬️ 風力：平靜</span>
+      </div>
+
+      <div class="stage-tip">
+        <span id="stageHintText">🎯 拉動彈弓往後拖曳，放開就能發射！</span>
+        <span id="shotsBadge" style="background:rgba(0,0,0,0.3);padding:2px 10px;border-radius:999px;font-size:12px;">本關已發射 0 次</span>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="920" height="460"></canvas>
+      </div>
+
+      <div class="controls-row">
+        <div class="ammo-bar">
+          <span style="font-size:12px;font-weight:800;color:#cbd5e1;">切換彈藥：</span>
+          <button type="button" class="ammo-btn sel" data-ammo="red">🔴 紅重球（碎冰）</button>
+          <button type="button" class="ammo-btn" data-ammo="green">🟢 松果爆球（炸木箱）</button>
+          <button type="button" class="ammo-btn" data-ammo="gold">🟡 金星星（破強風）</button>
+        </div>
+        <div class="util-bar">
+          <button id="btnHint" class="btn-hint" type="button">💡 延長瞄準線</button>
+          <button id="btnCocoa" class="btn-cocoa" type="button">☕ 熱可可冷靜屋</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result View -->
+    <section id="resultView" class="panel hidden">
+      <h2 style="margin:0 0 6px;color:#991b1b;">🎆 所有搗蛋精靈都飛走啦！</h2>
+
+      <div class="badge-award">
+        <div id="awardEmoji" style="font-size:46px;">🏆</div>
+        <div>
+          <div style="font-size:11.5px;font-weight:900;color:#b45309;">本輪解鎖聖誕勳章</div>
+          <div id="awardName" style="font-size:17px;font-weight:900;color:#92400e;">彈弓神射手</div>
+          <div id="awardDesc" style="font-size:13px;color:#78350f;">善用策略與冷靜調整，成功救回所有聖誕禮物！</div>
+        </div>
+      </div>
+
+      <div class="mood-box" style="margin:12px 0;">
+        <div>
+          <strong style="font-size:14px;color:#14532d;">🌡️ 闖關後，你的心情怎麼樣？</strong>
+          <div style="font-size:12px;color:#166534;">（點選會自動更新情緒變化紀錄）</div>
+        </div>
+        <div class="mood-choices" id="postMoodRow">
+          <button type="button" class="mood-btn" data-mood="5">😄 很開心</button>
+          <button type="button" class="mood-btn" data-mood="4">🙂 平靜</button>
+          <button type="button" class="mood-btn" data-mood="3">😐 普通</button>
+          <button type="button" class="mood-btn" data-mood="2">😣 有點累</button>
+          <button type="button" class="mood-btn" data-mood="1">😤 有點煩</button>
+        </div>
+      </div>
+
+      <div class="metric-row">
+        <div class="metric-box"><div id="rAcc" class="metric-val">--%</div><div class="metric-lbl">射擊效能評分</div></div>
+        <div class="metric-box"><div id="rSwitches" class="metric-val">0 次</div><div class="metric-lbl">策略換彈次數</div></div>
+        <div class="metric-box"><div id="rResilience" class="metric-val">0 顆</div><div class="metric-lbl">韌性星（恢復/冷靜）</div></div>
+        <div class="metric-box"><div id="rTime" class="metric-val">-- s</div><div class="metric-lbl">總闖關時間</div></div>
+      </div>
+
+      <div class="ai-box clinician-only">
+        <div style="font-weight:900;margin-bottom:4px;">🤖 Gemini 3.5 Flash Lite 臨床觀察（挫折忍耐度 × 認知彈性）</div>
+        <div id="finalAiSummary">⏳ 正在生成臨床觀察摘要...</div>
+      </div>
+
+      <div class="clinician-only">
+        <div class="soap-tabs">
+          <button id="tabBrief" class="soap-tab active" type="button">📝 簡短版 (≤150字)</button>
+          <button id="tabDetail" class="soap-tab" type="button">📊 詳細版 (含歷次分析)</button>
+          <span id="charCount" style="font-size:12px;font-weight:700;margin-left:auto;color:#57534e;">字數：0 / 150 字</span>
+        </div>
+        <div id="soapText" class="soap-box"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button id="btnCopySoap" class="btn-primary" type="button">📋 複製 SOAP 評估紀錄</button>
+          <button id="btnPlayAgain" class="btn-secondary" type="button">🔄 再玩一輪</button>
+          <a class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;" href="index.html" data-ot-home>← 返回訓練總覽</a>
+        </div>
+      </div>
+
+      <div class="clinician-only" style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 style="margin:0;font-size:15px;">📈 歷次紀錄（本裝置｜最多保存 200 筆）</h3>
+          <button id="btnClearHist" class="btn-secondary" style="padding:5px 10px;font-size:12px;" type="button">清除本裝置紀錄</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>時間</th><th>難度</th><th>評分</th><th>換彈次數</th><th>韌性星</th><th>情緒變化</th><th>歷時</th></tr></thead>
+            <tbody id="histBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hot Cocoa Breathing Modal -->
+  <div id="cocoaModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="font-size:13px;font-weight:900;color:#b45309;">☕ 熱可可冷靜屋</div>
+      <h3 style="margin:6px 0 4px;">深呼吸，調整一下瞄準角度</h3>
+      <div id="cocoaHint" style="font-size:14px;font-weight:800;color:#15803d;">慢慢吸氣…聞聞香濃巧克力</div>
+      <div id="cocoaCircle" class="cocoa-circle">☕</div>
+      <div style="font-size:12.5px;color:#57534e;margin-bottom:12px;">完成後會獲得 1 顆「韌性星」＋本關虛線延長瞄準！</div>
+      <button id="btnCloseCocoa" class="btn-primary hidden" type="button">✨ 充好電，再拉一次弓！</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+  window.OT = (function () {
+    var KEY_OWNER = 'ot_active_owner_v1';
+    var KEY_STUDENT = 'ot_active_student_v1';
+    var HOME_PAGE = 'index.html';
+    var MAX_RECORDS = 200;
+    function readJSON(k, fallback) {
+      try { var raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function activeOwner() {
+      var o = readJSON(KEY_OWNER, null);
+      if (o && typeof o === 'object' && o.ownerId) return o;
+      return { ownerId: '', email: '', name: '' };
+    }
+    function context() {
+      var p = new URLSearchParams(window.location.search);
+      var owner = activeOwner();
+      var ui = p.get('ui') || '';
+      if (ui !== 'student' && ui !== 'clinician') ui = 'clinician';
+      var diff = p.get('diff') || '';
+      if (['easy', 'medium', 'hard'].indexOf(diff) === -1) diff = '';
+      return {
+        student: String(p.get('student') || localStorage.getItem(KEY_STUDENT) || '').trim(),
+        ownerId: String(p.get('ownerId') || owner.ownerId || '').trim(),
+        therapist: String(p.get('therapist') || owner.email || '').trim(),
+        ownerName: owner.name || '',
+        diff: diff, ui: ui,
+        returnTo: p.get('return') || HOME_PAGE
+      };
+    }
+    function applyUiMode() {
+      var ui = context().ui;
+      document.body.classList.toggle('student-mode', ui === 'student');
+      return ui;
+    }
+    function homeUrl() {
+      var c = context();
+      var q = new URLSearchParams();
+      if (c.student) q.set('student', c.student);
+      q.set('ui', c.ui);
+      var s = q.toString();
+      return s ? HOME_PAGE + '?' + s : HOME_PAGE;
+    }
+    function bindHomeLinks() {
+      var links = document.querySelectorAll('a[data-ot-home], a[href="' + HOME_PAGE + '"], a[href="./' + HOME_PAGE + '"]');
+      for (var i = 0; i < links.length; i++) links[i].setAttribute('href', homeUrl());
+    }
+    function makeId() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function sortDesc(arr) { return arr.sort(function (a, b) { return (Number(b && b.ts) || 0) - (Number(a && a.ts) || 0); }); }
+    function saveRecord(meta, payload) {
+      var c = context();
+      var key = 'ot-' + meta.id + '-history-v1';
+      var rec = Object.assign({}, payload || {});
+      rec.recordId = rec.recordId || makeId();
+      rec.ts = Number(rec.ts) || Date.now();
+      rec.moduleKey = key;
+      rec.moduleName = meta.name;
+      rec.domainShort = meta.domain;
+      rec.ownerId = rec.ownerId || c.ownerId;
+      rec.createdBy = rec.createdBy || c.therapist;
+      rec.therapistId = rec.therapistId || c.ownerId;
+      if (rec.student === undefined || rec.student === null) rec.student = c.student || '';
+      try {
+        var arr = readJSON(key, []);
+        if (!Array.isArray(arr)) arr = [];
+        var idx = arr.findIndex(function (r) { return r && r.recordId === rec.recordId; });
+        if (idx >= 0) arr[idx] = rec;
+        else arr.unshift(rec);
+        sortDesc(arr);
+        localStorage.setItem(key, JSON.stringify(arr.slice(0, MAX_RECORDS)));
+      } catch (e) {}
+      return rec;
+    }
+    function loadRecords(activityId) {
+      var arr = readJSON('ot-' + activityId + '-history-v1', []);
+      return Array.isArray(arr) ? arr : [];
+    }
+    function clearRecords(activityId) {
+      try { localStorage.removeItem('ot-' + activityId + '-history-v1'); } catch (e) {}
+    }
+    return { context: context, applyUiMode: applyUiMode, homeUrl: homeUrl, bindHomeLinks: bindHomeLinks, saveRecord: saveRecord, loadRecords: loadRecords, clearRecords: clearRecords, MAX_RECORDS: MAX_RECORDS };
+  })();
+  </script>
+
+  <script>
+  (function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const canvas = $('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const GROUND_Y = 398;
+    const SLING = { x: 158, y: 318 };
+    const MAX_PULL = 112;
+    const GRAV = 0.36;
+
+    const MODULE_META = { id: 'ft-xmas-workshop', name: '聖誕彈弓大作戰：雪球救禮物', domain: '挫折忍耐與認知彈性' };
+    const AI_GAS_URL = 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec';
+
+    const AMMO_META = {
+      red:   { color: '#ef4444', stroke: '#fef08a', emoji: '🔴', label: '紅重球' },
+      green: { color: '#22c55e', stroke: '#fde047', emoji: '🟢', label: '松果爆球' },
+      gold:  { color: '#f59e0b', stroke: '#ffffff', emoji: '🟡', label: '金星星' }
+    };
+
+    // Handcrafted physics stages (Angry Birds style!)
+    const ALL_STAGES = [
+      {
+        tip: '🌱 冰塊堡壘：向後拉動彈弓，試試用「🔴 紅重球」直接撞碎冰塊！',
+        wind: 0,
+        blocks: [
+          { x: 610, y: 328, w: 28, h: 70, mat: 'ice', hp: 1 },
+          { x: 700, y: 328, w: 28, h: 70, mat: 'ice', hp: 1 },
+          { x: 604, y: 304, w: 130, h: 24, mat: 'wood', hp: 2 }
+        ],
+        targets: [
+          { x: 669, y: 374, r: 22, emoji: '🧝' },
+          { x: 669, y: 280, r: 22, emoji: '⛄' }
+        ]
+      },
+      {
+        tip: '🪵 木箱護盾：換成「🟢 松果爆球」撞木箱會引發小爆炸喔！',
+        wind: -0.04,
+        blocks: [
+          { x: 560, y: 318, w: 32, h: 80, mat: 'wood', hp: 2 },
+          { x: 645, y: 318, w: 32, h: 80, mat: 'wood', hp: 2 },
+          { x: 730, y: 318, w: 32, h: 80, mat: 'wood', hp: 2 },
+          { x: 554, y: 294, w: 214, h: 24, mat: 'ice', hp: 1 }
+        ],
+        targets: [
+          { x: 612, y: 374, r: 22, emoji: '🧝' },
+          { x: 698, y: 374, r: 22, emoji: '🧝' },
+          { x: 660, y: 270, r: 22, emoji: '⛄' }
+        ]
+      },
+      {
+        tip: '💨 逆風來襲！右方吹來強風——試著切換「🟡 金星星（破風）」直飛！',
+        wind: -0.14,
+        blocks: [
+          { x: 590, y: 310, w: 30, h: 88, mat: 'ice', hp: 1 },
+          { x: 690, y: 258, w: 34, h: 140, mat: 'wood', hp: 2 },
+          { x: 584, y: 286, w: 106, h: 24, mat: 'ice', hp: 1 }
+        ],
+        targets: [
+          { x: 638, y: 374, r: 22, emoji: '🧝' },
+          { x: 760, y: 374, r: 22, emoji: '🧝' },
+          { x: 707, y: 234, r: 22, emoji: '⛄' }
+        ]
+      },
+      {
+        tip: '🏰 高牆雙塔：直線會被石牆擋住，試著「高拋大弧線」飛過去！',
+        wind: -0.09,
+        blocks: [
+          { x: 470, y: 278, w: 34, h: 120, mat: 'stone', hp: 99 },
+          { x: 640, y: 318, w: 28, h: 80, mat: 'wood', hp: 2 },
+          { x: 745, y: 318, w: 28, h: 80, mat: 'ice', hp: 1 },
+          { x: 634, y: 294, w: 145, h: 24, mat: 'wood', hp: 2 }
+        ],
+        targets: [
+          { x: 704, y: 374, r: 22, emoji: '🧝' },
+          { x: 704, y: 270, r: 22, emoji: '🧝' },
+          { x: 820, y: 374, r: 22, emoji: '⛄' }
+        ]
+      },
+      {
+        tip: '👑 終極雪人城堡：靈活混用「碎冰／爆木箱／破風」與高拋路線！',
+        wind: -0.17,
+        blocks: [
+          { x: 455, y: 298, w: 30, h: 100, mat: 'stone', hp: 99 },
+          { x: 585, y: 318, w: 28, h: 80, mat: 'ice', hp: 1 },
+          { x: 685, y: 318, w: 28, h: 80, mat: 'wood', hp: 2 },
+          { x: 785, y: 318, w: 28, h: 80, mat: 'ice', hp: 1 },
+          { x: 580, y: 294, w: 140, h: 24, mat: 'wood', hp: 2 },
+          { x: 680, y: 270, w: 140, h: 24, mat: 'ice', hp: 1 }
+        ],
+        targets: [
+          { x: 642, y: 374, r: 22, emoji: '🧝' },
+          { x: 742, y: 374, r: 22, emoji: '🧝' },
+          { x: 748, y: 246, r: 22, emoji: '⛄' }
+        ]
+      }
+    ];
+
+    const DIFF_CFG = {
+      easy:   { label: '小雪球見習', stages: [0, 1, 2], windScale: 0, baseDots: 20 },
+      medium: { label: '馴鹿砲手', stages: [0, 1, 2, 3], windScale: 0.75, baseDots: 12 },
+      hard:   { label: '北極神射手', stages: [0, 1, 2, 3, 4], windScale: 1.0, baseDots: 8 }
+    };
+
+    let diff = 'medium', student = '', soundOn = true, audioCtx = null;
+    let preMood = 5, postMood = null, lastSavedRec = null;
+    let soapFormat = 'brief', aiSummary = '';
+
+    // Runtime
+    let stageList = [], stagePos = 0, curWind = 0;
+    let blocks = [], targets = [], particles = [], floaters = [], trail = [];
+    let snow = [], stars = [];
+    let curAmmo = 'red', ammoSwitchCount = 0, hintsUsed = 0, cocoaUsed = 0;
+    let extendAimDots = false;
+    let totalShots = 0, hitShots = 0, stageShots = 0, consecMiss = 0, lastMissed = false;
+    let resilienceStars = 0, sessionStartTs = 0;
+    let shakeAmt = 0;
+    let running = false, paused = false, rafId = null;
+
+    // Projectile / Slingshot state
+    let dragging = false;
+    let proj = null; // { x, y, vx, vy, ammo, active, life, hitSomething }
+    let pullPos = { x: SLING.x, y: SLING.y };
+
+    function toast(m) {
+      $('toast').textContent = m; $('toast').classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => $('toast').classList.remove('show'), 2200);
+    }
+    function tone(f, d, type = 'triangle', vol = 0.08) {
+      if (!soundOn) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + d);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + d);
+      } catch (e) {}
+    }
+    function sfxLaunch() { tone(320, 0.14, 'triangle', 0.09); setTimeout(() => tone(520, 0.1, 'sine', 0.06), 40); }
+    function sfxPop() { tone(680, 0.09, 'triangle', 0.09); setTimeout(() => tone(940, 0.14, 'triangle', 0.08), 55); }
+    function sfxSmash() { tone(190, 0.11, 'square', 0.05); }
+    function sfxMiss() { tone(210, 0.14, 'sine', 0.07); }
+    function sfxStageClear() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'triangle', 0.09), i * 95)); }
+
+    async function askGemini(promptText) {
+      const resp = await fetch(AI_GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'analyzeVision', prompt: promptText, images: [], apiKey: '' })
+      });
+      const json = await resp.json();
+      if (json && json.ok && json.text) return json.text.trim();
+      throw new Error((json && json.error) || 'AI 暫無回應');
+    }
+
+    function initScenery() {
+      stars = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * 210, r: 1 + Math.random() * 2, t: Math.random() * Math.PI * 2 }));
+      snow = Array.from({ length: 42 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.5 + Math.random() * 2.2, sp: 0.6 + Math.random() * 1.1 }));
+    }
+
+    function loadStage(i) {
+      const cfg = DIFF_CFG[diff];
+      const def = ALL_STAGES[stageList[i]];
+      curWind = def.wind * cfg.windScale;
+      blocks = def.blocks.map(b => ({ ...b, maxHp: b.hp }));
+      targets = def.targets.map(t => ({ ...t, alive: true }));
+      particles = []; floaters = []; trail = [];
+      proj = null; dragging = false; pullPos = { x: SLING.x, y: SLING.y };
+      stageShots = 0; extendAimDots = false;
+      $('stageHintText').textContent = def.tip;
+      updateHud();
+    }
+
+    function updateHud() {
+      const left = targets.filter(t => t.alive).length;
+      $('hudStage').textContent = `🎄 第 ${stagePos + 1} / ${stageList.length} 關`;
+      $('hudTargets').textContent = `🧝 剩餘精靈：${left}`;
+      $('hudResilience').textContent = `💪 韌性星：${resilienceStars}`;
+      $('shotsBadge').textContent = `本關已發射 ${stageShots} 次`;
+      $('hudWind').textContent = Math.abs(curWind) < 0.01 ? '🌬️ 風力：平靜' : (curWind < 0 ? '💨 逆風向左 ←' : '💨 順風向右 →');
+    }
+
+    function spawnParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4.8;
+        particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, color, r: 3 + Math.random() * 4 });
+      }
+    }
+    function addFloater(x, y, text, color) { floaters.push({ x, y, text, color, life: 1 }); }
+
+    function getCanvasPt(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (W / rect.width),
+        y: (e.clientY - rect.top) * (H / rect.height)
+      };
+    }
+
+    function launchFromPull() {
+      const dx = SLING.x - pullPos.x;
+      const dy = SLING.y - pullPos.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 14) { pullPos = { x: SLING.x, y: SLING.y }; return; }
+      const scale = 0.165;
+      proj = {
+        x: pullPos.x, y: pullPos.y,
+        vx: dx * scale, vy: dy * scale,
+        ammo: curAmmo, active: true, life: 220, hitSomething: false
+      };
+      trail = [];
+      totalShots++; stageShots++;
+      sfxLaunch();
+      updateHud();
+    }
+
+    function explodeGreen(cx, cy) {
+      shakeAmt = 10;
+      spawnParticles(cx, cy, '#f59e0b', 22);
+      spawnParticles(cx, cy, '#22c55e', 16);
+      blocks.forEach(b => {
+        if (b.hp <= 0 || b.mat === 'stone') return;
+        const bx = b.x + b.w / 2, by = b.y + b.h / 2;
+        if (Math.hypot(bx - cx, by - cy) < 95) { b.hp -= 2; }
+      });
+      targets.forEach(t => {
+        if (t.alive && Math.hypot(t.x - cx, t.y - cy) < 88) {
+          t.alive = false;
+          spawnParticles(t.x, t.y, '#fde047', 16);
+          addFloater(t.x, t.y - 20, '💥 爆破擊飛!', '#fde047');
+        }
+      });
+    }
+
+    function stepPhysics() {
+      if (proj && proj.active) {
+        const windAcc = proj.ammo === 'gold' ? 0 : curWind;
+        proj.vx += windAcc;
+        proj.vy += GRAV;
+        proj.x += proj.vx;
+        proj.y += proj.vy;
+        proj.life--;
+        if (proj.life % 2 === 0) trail.push({ x: proj.x, y: proj.y });
+        if (trail.length > 26) trail.shift();
+
+        // Check targets
+        for (const t of targets) {
+          if (!t.alive) continue;
+          if (Math.hypot(proj.x - t.x, proj.y - t.y) < t.r + 16) {
+            t.alive = false;
+            proj.hitSomething = true;
+            shakeAmt = 7;
+            sfxPop();
+            spawnParticles(t.x, t.y, '#fde047', 18);
+            addFloater(t.x, t.y - 22, lastMissed ? '💪 調整成功!' : '🎯 正中紅心!', '#4ade80');
+            if (proj.ammo === 'green') explodeGreen(proj.x, proj.y);
+            proj.vx *= 0.6; proj.vy *= 0.6;
+          }
+        }
+
+        // Check blocks
+        for (const b of blocks) {
+          if (b.hp <= 0) continue;
+          const cx = Math.max(b.x, Math.min(proj.x, b.x + b.w));
+          const cy = Math.max(b.y, Math.min(proj.y, b.y + b.h));
+          const dist = Math.hypot(proj.x - cx, proj.y - cy);
+          if (dist < 16) {
+            proj.hitSomething = true;
+            sfxSmash();
+            shakeAmt = 5;
+            if (b.mat === 'stone') {
+              // Ricochet off stone wall
+              if (Math.abs(proj.x - cx) > Math.abs(proj.y - cy)) proj.vx *= -0.6;
+              else proj.vy *= -0.6;
+              addFloater(proj.x, proj.y - 16, '咚！試試高拋飛過去!', '#bae6fd');
+            } else {
+              let dmg = 1;
+              if (proj.ammo === 'red' && b.mat === 'ice') dmg = 2;
+              if (proj.ammo === 'green' && b.mat === 'wood') { dmg = 2; explodeGreen(proj.x, proj.y); }
+              b.hp -= dmg;
+              spawnParticles(cx, cy, b.mat === 'ice' ? '#7dd3fc' : '#d97706', 12);
+              if (b.hp <= 0) {
+                addFloater(cx, cy - 14, b.mat === 'ice' ? '碎冰!' : '木箱破!', '#fde68a');
+                proj.vx *= 0.72;
+              } else {
+                proj.vx *= -0.45; proj.vy *= 0.5;
+              }
+            }
+            break;
+          }
+        }
+
+        // Ground bounce / end shot
+        if (proj.y > GROUND_Y - 14) {
+          proj.y = GROUND_Y - 14;
+          proj.vy *= -0.42;
+          proj.vx *= 0.74;
+          if (Math.abs(proj.vy) < 1.2) proj.life -= 25;
+        }
+        if (proj.x > W + 40 || proj.x < -40 || proj.life <= 0) {
+          if (proj.hitSomething) {
+            hitShots++;
+            if (lastMissed) { resilienceStars++; toast('太棒了！調整策略成功命中＋1 韌性星 💪'); }
+            lastMissed = false; consecMiss = 0;
+          } else {
+            lastMissed = true; consecMiss++;
+            sfxMiss();
+            addFloater(Math.min(Math.max(proj.x, 120), W - 120), 340, '噗通！換角度或換彈藥試試～', '#bae6fd');
+            if (consecMiss >= 3) {
+              consecMiss = 0;
+              openCocoaModal(true);
+            }
+          }
+          proj = null;
+          blocks = blocks.filter(b => b.hp > 0);
+          updateHud();
+
+          // Check stage clear
+          if (targets.every(t => !t.alive)) {
+            sfxStageClear();
+            setTimeout(() => {
+              stagePos++;
+              if (stagePos < stageList.length) {
+                toast(`🎉 過關！進入第 ${stagePos + 1} 關`);
+                loadStage(stagePos);
+              } else {
+                finishGame();
+              }
+            }, 680);
+          }
+        }
+      }
+
+      if (shakeAmt > 0) shakeAmt = Math.max(0, shakeAmt - 0.6);
+      snow.forEach(s => {
+        s.y += s.sp; s.x += curWind * 14;
+        if (s.y > H) { s.y = -6; s.x = Math.random() * W; }
+        if (s.x > W) s.x = 0; if (s.x < 0) s.x = W;
+      });
+      particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.life -= 0.032; });
+      particles = particles.filter(p => p.life > 0);
+      floaters.forEach(f => { f.y -= 1.0; f.life -= 0.017; });
+      floaters = floaters.filter(f => f.life > 0);
+    }
+
+    function draw() {
+      ctx.save();
+      if (shakeAmt > 0) ctx.translate((Math.random() - 0.5) * shakeAmt, (Math.random() - 0.5) * shakeAmt);
+
+      // Night sky
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#09182e');
+      sky.addColorStop(0.65, '#133154');
+      sky.addColorStop(1, '#1e4a6d');
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+      // Moon
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath(); ctx.arc(825, 62, 28, 0, Math.PI * 2); ctx.fill();
+
+      // Stars
+      stars.forEach(st => {
+        st.t += 0.04;
+        ctx.fillStyle = `rgba(255,250,210,${0.4 + 0.5 * Math.abs(Math.sin(st.t))})`;
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Distant snowy hill
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath(); ctx.moveTo(0, GROUND_Y);
+      ctx.quadraticCurveTo(260, 320, 520, GROUND_Y);
+      ctx.quadraticCurveTo(750, 330, W, GROUND_Y);
+      ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+
+      // Ground
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(0, GROUND_Y, W, 4);
+
+      // Candy-cane slingshot back post
+      ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(SLING.x, GROUND_Y); ctx.lineTo(SLING.x, SLING.y + 18); ctx.stroke();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 5; ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.moveTo(SLING.x, GROUND_Y); ctx.lineTo(SLING.x, SLING.y + 18); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Back elastic band
+      if (!proj) {
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(SLING.x - 14, SLING.y); ctx.lineTo(pullPos.x, pullPos.y); ctx.stroke();
+      }
+
+      // Parabolic aim trajectory preview when dragging!
+      if (dragging && !proj) {
+        const dx = SLING.x - pullPos.x, dy = SLING.y - pullPos.y;
+        const scale = 0.165;
+        let tx = pullPos.x, ty = pullPos.y, tvx = dx * scale, tvy = dy * scale;
+        const dots = extendAimDots ? 26 : DIFF_CFG[diff].baseDots;
+        const windAcc = curAmmo === 'gold' ? 0 : curWind;
+        for (let i = 0; i < dots; i++) {
+          for (let k = 0; k < 2; k++) { tvx += windAcc; tvy += GRAV; tx += tvx; ty += tvy; }
+          if (ty > GROUND_Y) break;
+          ctx.fillStyle = `rgba(254, 240, 138, ${Math.max(0.18, 1 - i / dots)})`;
+          ctx.beginPath(); ctx.arc(tx, ty, 4.2 - (i * 0.08), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Blocks
+      blocks.forEach(b => {
+        if (b.hp <= 0) return;
+        if (b.mat === 'ice') {
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.85)'; ctx.strokeStyle = '#e0f2fe';
+        } else if (b.mat === 'wood') {
+          ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fde68a';
+        } else {
+          ctx.fillStyle = '#475569'; ctx.strokeStyle = '#cbd5e1';
+        }
+        ctx.lineWidth = 3;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+      });
+
+      // Targets (Elves & Snowmen)
+      targets.forEach(t => {
+        if (!t.alive) return;
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '36px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(t.emoji, t.x, t.y + 2);
+      });
+
+      // Flight trail
+      trail.forEach((p, idx) => {
+        ctx.fillStyle = `rgba(255,255,255,${(idx / trail.length) * 0.7})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Projectile (flying or loaded in sling)
+      const am = AMMO_META[proj ? proj.ammo : curAmmo];
+      const px = proj ? proj.x : pullPos.x;
+      const py = proj ? proj.y : pullPos.y;
+      ctx.fillStyle = am.color;
+      ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = am.stroke; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(proj ? (proj.ammo === 'gold' ? '⭐' : '❄️') : (curAmmo === 'gold' ? '⭐' : '❄️'), px, py + 1);
+
+      // Front elastic band + sling fork
+      if (!proj) {
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(SLING.x + 14, SLING.y); ctx.lineTo(pullPos.x, pullPos.y); ctx.stroke();
+      }
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(SLING.x - 14, SLING.y); ctx.lineTo(SLING.x, SLING.y + 22); ctx.lineTo(SLING.x + 14, SLING.y);
+      ctx.stroke();
+
+      // Snow
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      snow.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); });
+
+      // Burst particles
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Floating texts
+      floaters.forEach(f => {
+        ctx.globalAlpha = Math.max(0, f.life);
+        ctx.font = '900 19px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a'; ctx.fillText(f.text, f.x + 2, f.y + 2);
+        ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y);
+      });
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function loop() {
+      if (!running) return;
+      if (!paused) stepPhysics();
+      draw();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function openCocoaModal(auto = false) {
+      paused = true;
+      $('cocoaModal').classList.remove('hidden');
+      $('btnCloseCocoa').classList.add('hidden');
+      const circle = $('cocoaCircle'), hint = $('cocoaHint');
+      hint.textContent = auto ? '沒打中沒關係～先深呼吸一口！' : '慢慢吸氣…聞聞香濃熱可可';
+      circle.classList.add('inhale');
+      tone(392, 0.7, 'sine', 0.05);
+      setTimeout(() => { hint.textContent = '慢慢吐氣…放鬆肩膀'; circle.classList.remove('inhale'); tone(330, 0.8, 'sine', 0.05); }, 2100);
+      setTimeout(() => { hint.textContent = '準備好了！虛線瞄準已為你延長 ✨'; $('btnCloseCocoa').classList.remove('hidden'); }, 4100);
+    }
+
+    function finishGame() {
+      running = false; if (rafId) cancelAnimationFrame(rafId);
+      const totalSec = Number(((performance.now() - sessionStartTs) / 1000).toFixed(1));
+      const acc = Math.min(100, Math.round((hitShots / Math.max(1, totalShots)) * 100));
+      const diffLabel = DIFF_CFG[diff].label;
+
+      let award = { e: '🏹', n: '聖誕彈弓神射手', d: '精準擊飛全部搗蛋精靈，救回所有聖誕禮物！' };
+      if (cocoaUsed > 0) award = { e: '☕', n: '暖心可可調節大師', d: '懂得停下來深呼吸再調整角度，超有智慧！' };
+      else if (ammoSwitchCount >= 2) award = { e: '🧠', n: '彈藥策略轉彎王', d: '遇到不同材質與風向會靈活切換彈藥破關！' };
+      else if (resilienceStars >= 2) award = { e: '💪', n: '鋼鐵不倒翁砲手', d: '打偏不氣餒，調整力道與弧線後漂亮逆轉！' };
+      $('awardEmoji').textContent = award.e; $('awardName').textContent = award.n; $('awardDesc').textContent = award.d;
+
+      const payload = {
+        student, diff, diffLabel,
+        metricScore: acc,
+        errs: Math.max(0, totalShots - hitShots),
+        ammoSwitchCount,
+        resilienceStars,
+        hintsUsed,
+        cocoaUsed,
+        totalShots,
+        timeSec: totalSec,
+        preSam: preMood,
+        postSam: postMood,
+        deltaSam: postMood === null ? null : (postMood - preMood),
+        detailText: `聖誕彈弓大作戰(${diffLabel})｜命中${acc}%｜換彈${ammoSwitchCount}次｜韌性星${resilienceStars}｜歷時${totalSec}s`
+      };
+      lastSavedRec = window.OT ? window.OT.saveRecord(MODULE_META, payload) : payload;
+      aiSummary = `完成 ${stageList.length} 關，總發射 ${totalShots} 次、命中率 ${acc}%，主動切換彈藥策略 ${ammoSwitchCount} 次，韌性星 ${resilienceStars} 顆，冷靜屋 ${cocoaUsed} 次。`;
+
+      $('rAcc').textContent = acc + '%';
+      $('rSwitches').textContent = ammoSwitchCount + ' 次';
+      $('rResilience').textContent = resilienceStars + ' 顆';
+      $('rTime').textContent = totalSec + ' s';
+      $('finalAiSummary').textContent = '⏳ 正在由 Gemini 3.5 Flash Lite 生成臨床觀察...';
+
+      $('playView').classList.add('hidden'); $('resultView').classList.remove('hidden');
+      renderSoap(); renderHistory();
+
+      askGemini(`你是兒童職能治療師，請用繁體中文（70-110字）總結憤怒鳥風「聖誕彈弓大作戰」表現：難度${diffLabel}、完成${stageList.length}關、射擊${totalShots}次、命中率${acc}%、切換彈藥策略${ammoSwitchCount}次、韌性星${resilienceStars}顆、瞄準提示${hintsUsed}次、熱可可冷靜${cocoaUsed}次、前測心情${preMood}/5。請評估認知彈性與挫折忍耐並給予下次建議。`)
+        .then(txt => { aiSummary = txt; $('finalAiSummary').textContent = txt; renderSoap(); })
+        .catch(() => { $('finalAiSummary').textContent = aiSummary; });
+    }
+
+    function renderSoap() {
+      if (!lastSavedRec) return;
+      const r = lastSavedRec, who = student ? `（${student}）` : '';
+      const moodStr = r.postSam === null ? `前${r.preSam}/5` : `情緒${r.preSam}→${r.postSam}/5`;
+      let txt = '';
+      if (soapFormat === 'brief') {
+        txt = `【OT挫折忍耐×認知彈性｜聖誕彈弓大作戰】${who}${r.diffLabel}｜命中${r.metricScore}%、換彈${r.ammoSwitchCount}次、韌性星${r.resilienceStars}、冷靜${r.cocoaUsed}次、${moodStr}、${r.timeSec}s。${r.ammoSwitchCount >= 1 ? '能彈性調整彈藥策略' : '可引導嘗試切換彈藥與弧線'}。`;
+        if (txt.length > 150) txt = txt.slice(0, 149) + '。';
+        $('charCount').textContent = `字數：${txt.length} / 150 字`;
+      } else {
+        txt = `【OT 臨床評估｜聖誕彈弓大作戰：雪球救禮物】${who}\n• 訓練參數：${r.diffLabel}｜${stageList.length} 關全破｜發射 ${r.totalShots} 次｜歷時 ${r.timeSec} 秒\n• 認知彈性：射擊命中率 ${r.metricScore}%｜主動換彈策略 ${r.ammoSwitchCount} 次｜提示使用 ${r.hintsUsed} 次\n• 挫折忍耐：韌性星 ${r.resilienceStars} 顆｜熱可可冷靜屋 ${r.cocoaUsed} 次｜${moodStr}\n• 臨床觀察與建議：${aiSummary}`;
+        $('charCount').textContent = `字數：${txt.length} 字`;
+      }
+      $('soapText').textContent = txt;
+    }
+
+    function renderHistory() {
+      const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+      const tb = $('histBody'); tb.innerHTML = '';
+      if (!arr.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#78716c;">尚無紀錄</td></tr>'; return; }
+      arr.slice(0, 20).forEach(r => {
+        const d = new Date(r.ts || Date.now());
+        const t = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        const moodTxt = (r.preSam && r.postSam) ? `${r.preSam}→${r.postSam}` : (r.preSam ? `${r.preSam}/5` : '-');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel || r.diff || '-'}</td><td><strong>${r.metricScore ?? '-'}%</strong></td><td>${r.ammoSwitchCount ?? 0}</td><td>${r.resilienceStars ?? 0}</td><td>${moodTxt}</td><td>${r.timeSec ?? '-'}s</td>`;
+        tb.appendChild(tr);
+      });
+    }
+
+    function startGame() {
+      stageList = DIFF_CFG[diff].stages.slice();
+      stagePos = 0; totalShots = 0; hitShots = 0; ammoSwitchCount = 0; hintsUsed = 0; cocoaUsed = 0;
+      resilienceStars = 0; consecMiss = 0; lastMissed = false; postMood = null; curAmmo = 'red';
+      document.querySelectorAll('.ammo-btn').forEach(b => b.classList.toggle('sel', b.dataset.ammo === 'red'));
+      document.querySelectorAll('#postMoodRow .mood-btn').forEach(x => x.classList.remove('sel'));
+      initScenery(); loadStage(0);
+      sessionStartTs = performance.now();
+      running = true; paused = false;
+      $('setupView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('playView').classList.remove('hidden');
+      loop();
+    }
+
+    function init() {
+      if (window.OT) {
+        const c = window.OT.context(); student = c.student || '';
+        if (c.diff && DIFF_CFG[c.diff]) diff = c.diff;
+        window.OT.applyUiMode(); window.OT.bindHomeLinks();
+      }
+      document.querySelectorAll('.diff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.diff === diff);
+        b.onclick = () => { diff = b.dataset.diff; document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff)); };
+      });
+      document.querySelectorAll('.ammo-btn').forEach(b => {
+        b.onclick = () => {
+          if (b.dataset.ammo !== curAmmo) {
+            curAmmo = b.dataset.ammo;
+            ammoSwitchCount++;
+            document.querySelectorAll('.ammo-btn').forEach(x => x.classList.toggle('sel', x === b));
+            toast(`已切換為「${AMMO_META[curAmmo].label}」！`);
+          }
+        };
+      });
+      document.querySelectorAll('#preMoodRow .mood-btn').forEach(b => {
+        b.onclick = () => { preMood = Number(b.dataset.mood); document.querySelectorAll('#preMoodRow .mood-btn').forEach(x => x.classList.toggle('sel', x === b)); };
+      });
+      document.querySelectorAll('#postMoodRow .mood-btn').forEach(b => {
+        b.onclick = () => {
+          postMood = Number(b.dataset.mood);
+          document.querySelectorAll('#postMoodRow .mood-btn').forEach(x => x.classList.toggle('sel', x === b));
+          if (lastSavedRec && window.OT) {
+            lastSavedRec.postSam = postMood; lastSavedRec.deltaSam = postMood - preMood;
+            window.OT.saveRecord(MODULE_META, lastSavedRec); renderSoap(); renderHistory(); toast('已更新情緒變化紀錄！');
+          }
+        };
+      });
+
+      // Drag slingshot pointer events
+      canvas.addEventListener('pointerdown', e => {
+        if (!running || paused || proj) return;
+        const pt = getCanvasPt(e);
+        if (Math.hypot(pt.x - SLING.x, pt.y - SLING.y) < 110) {
+          dragging = true;
+          canvas.setPointerCapture(e.pointerId);
+        }
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        const pt = getCanvasPt(e);
+        const dx = pt.x - SLING.x, dy = pt.y - SLING.y;
+        const d = Math.hypot(dx, dy);
+        if (d > MAX_PULL) {
+          pullPos = { x: SLING.x + (dx / d) * MAX_PULL, y: SLING.y + (dy / d) * MAX_PULL };
+        } else {
+          pullPos = pt;
+        }
+      });
+      canvas.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        launchFromPull();
+        pullPos = { x: SLING.x, y: SLING.y };
+      });
+
+      $('btnHint').onclick = () => {
+        hintsUsed++; extendAimDots = true;
+        toast('💡 瞄準虛線已延長！拉拉看試試弧線吧');
+      };
+      $('btnCocoa').onclick = () => { if (running && !paused) openCocoaModal(false); };
+      $('btnCloseCocoa').onclick = () => {
+        $('cocoaModal').classList.add('hidden');
+        cocoaUsed++; resilienceStars++; extendAimDots = true; paused = false;
+        updateHud(); toast('暖好身子啦！獲得 1 顆韌性星＋延長虛線 💪');
+      };
+
+      $('btnStart').onclick = startGame;
+      $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+      $('btnRestartTop').onclick = () => { running = false; if (rafId) cancelAnimationFrame(rafId); $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+      $('tabBrief').onclick = () => { soapFormat = 'brief'; $('tabBrief').classList.add('active'); $('tabDetail').classList.remove('active'); renderSoap(); };
+      $('tabDetail').onclick = () => { soapFormat = 'detail'; $('tabDetail').classList.add('active'); $('tabBrief').classList.remove('active'); renderSoap(); };
+      $('btnCopySoap').onclick = () => navigator.clipboard.writeText($('soapText').textContent).then(() => toast('已複製 SOAP 紀錄'));
+      $('btnClearHist').onclick = () => { if (window.OT) window.OT.clearRecords(MODULE_META.id); renderHistory(); toast('已清除本裝置紀錄'); };
+      $('btnStudentMode').onclick = () => {
+        document.body.classList.toggle('student-mode');
+        $('btnStudentMode').classList.toggle('active', document.body.classList.contains('student-mode'));
+      };
+      $('btnSound').onclick = () => {
+        soundOn = !soundOn; $('btnSound').classList.toggle('active', soundOn);
+        $('btnSound').textContent = soundOn ? '🔊 音效：開' : '🔇 音效：關';
+      };
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
