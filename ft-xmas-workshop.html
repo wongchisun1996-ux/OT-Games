@@ -35,7 +35,7 @@
     .pill-btn.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
     .brand-title { font-size: 16px; font-weight: 900; color: #fde68a; }
 
-    .wrap { max-width: 980px; margin: 0 auto; padding: 12px; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 12px; }
     .panel {
       background: #fffaf0; color: #1c1917;
       border: 3px solid #f59e0b; border-radius: 24px;
@@ -49,8 +49,8 @@
       border: 2px solid #fde68a; margin-bottom: 16px;
     }
     .hero h1 { margin: 0 0 6px; font-size: 24px; color: #fde68a; }
-    .hero p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #f1f5f9; max-width: 600px; }
-    .hero-icon { font-size: 58px; line-height: 1; }
+    .hero p { margin: 0; font-size: 13.5px; line-height: 1.55; color: #f1f5f9; max-width: 640px; }
+    .hero-icon { font-size: 56px; line-height: 1; }
 
     .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 14px; }
     @media (max-width: 700px) { .diff-grid { grid-template-columns: 1fr; } }
@@ -92,24 +92,60 @@
       background: #0d223a;
       border: 3px solid #f59e0b;
       border-radius: 22px;
-      padding: 12px;
+      padding: 12px 12px 18px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.55);
     }
     .hud-top {
       display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+      flex-wrap: wrap; gap: 6px; margin-bottom: 8px;
     }
+    .hud-left, .hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .hud-badge {
       background: rgba(255,255,255,0.12); color: #fde68a;
       border: 1px solid rgba(253,230,138,0.35); border-radius: 999px;
-      padding: 5px 12px; font-size: 12.5px; font-weight: 900;
+      padding: 5px 11px; font-size: 12px; font-weight: 900;
+    }
+    .hud-btn {
+      background: rgba(245,158,11,0.2); color: #fef3c7;
+      border: 1px solid #f59e0b; border-radius: 999px;
+      padding: 5px 11px; font-size: 12px; font-weight: 900;
+      cursor: pointer; font-family: inherit;
     }
     .stage-tip {
       background: linear-gradient(90deg, #14532d, #166534);
       border: 2px solid #fde047; color: #fef3c7;
       border-radius: 12px; padding: 7px 12px; margin-bottom: 8px;
-      font-size: 13.5px; font-weight: 800;
+      font-size: 13px; font-weight: 800;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    }
+
+    /* Quick ammo row placed ABOVE canvas so iPad floating buttons never obscure it */
+    .controls-row {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+    }
+    .ammo-bar { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .ammo-btn {
+      background: rgba(255,255,255,0.11); color: #f8fafc;
+      border: 2px solid rgba(255,255,255,0.28); border-radius: 12px;
+      padding: 6px 11px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .ammo-btn.sel { background: #fef08a; color: #1c1917; border-color: #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,0.5); }
+
+    .util-bar { display: flex; gap: 7px; flex-wrap: wrap; }
+    .btn-hint {
+      background: #fef3c7; color: #92400e; border: 2px solid #f59e0b;
+      border-radius: 11px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .btn-cocoa {
+      background: linear-gradient(180deg, #92400e, #78350f);
+      color: #fef3c7; border: 1.5px solid #fcd34d; border-radius: 11px;
+      padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .btn-finish {
+      background: rgba(56,189,248,0.2); color: #e0f2fe; border: 1.5px solid #38bdf8;
+      border-radius: 11px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
     }
 
     .canvas-wrap {
@@ -120,40 +156,34 @@
     #gameCanvas { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
     #gameCanvas:active { cursor: grabbing; }
 
-    .controls-row {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 8px; margin-top: 10px;
-    }
-    .ammo-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .ammo-btn {
-      background: rgba(255,255,255,0.1); color: #f8fafc;
-      border: 2px solid rgba(255,255,255,0.3); border-radius: 12px;
-      padding: 7px 12px; font-size: 12.5px; font-weight: 800;
-      cursor: pointer; font-family: inherit;
-    }
-    .ammo-btn.sel { background: #fef08a; color: #1c1917; border-color: #f59e0b; box-shadow: 0 0 12px rgba(245,158,11,0.5); }
-
-    .util-bar { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-hint {
-      background: #fef3c7; color: #92400e; border: 2px solid #f59e0b;
-      border-radius: 11px; padding: 7px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
-    }
-    .btn-cocoa {
-      background: linear-gradient(180deg, #92400e, #78350f);
-      color: #fef3c7; border: 1.5px solid #fcd34d; border-radius: 11px;
-      padding: 7px 12px; font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
-    }
-
-    /* Modals */
+    /* Level Picker Modal */
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(7, 19, 36, 0.82);
-      display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 60;
+      position: fixed; inset: 0; background: rgba(7, 19, 36, 0.84);
+      display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 60;
     }
     .modal-card {
       background: #fffaf0; color: #1c1917;
       border: 4px solid #f59e0b; border-radius: 24px;
-      padding: 24px; max-width: 400px; width: 100%; text-align: center;
+      padding: 20px; max-width: 420px; width: 100%; text-align: center;
     }
+    .modal-card.wide { max-width: 780px; text-align: left; max-height: 88vh; overflow-y: auto; }
+    .world-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 12px; }
+    .world-tab {
+      background: #e7e5e4; color: #1c1917; border: 1.5px solid #a8a29e;
+      border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    .world-tab.active { background: #14532d; color: #fef3c7; border-color: #14532d; }
+    .stage-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .stage-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stage-cell {
+      background: #fff; border: 2px solid #cbd5e1; border-radius: 12px;
+      padding: 10px 6px; text-align: center; cursor: pointer; font-family: inherit;
+      font-weight: 900; color: #1c1917;
+    }
+    .stage-cell.cur { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .stage-cell.cleared { border-color: #16a34a; background: #f0fdf4; }
+    .stage-cell .sc-star { display: block; font-size: 11px; margin-top: 2px; color: #d97706; }
+
     .cocoa-circle {
       width: 116px; height: 116px; border-radius: 50%; margin: 14px auto;
       background: radial-gradient(circle at 35% 30%, #fde68a, #d97706 60%, #78350f);
@@ -194,7 +224,7 @@
     th { background: #f5f5f4; color: #57534e; font-size: 12px; }
 
     .toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
       background: #0f172a; color: #fde68a; padding: 10px 18px;
       border-radius: 999px; font-size: 13px; font-weight: 800;
       opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
@@ -206,7 +236,7 @@
   <header class="topbar">
     <div class="topbar-left">
       <a class="btn-nav" href="index.html" data-ot-home>← 返回訓練總覽</a>
-      <span class="brand-title">🎄 聖誕彈弓大作戰：雪球救禮物</span>
+      <span class="brand-title">🎄 聖誕彈弓大作戰：雪球救禮物（60 關完整版）</span>
     </div>
     <div class="topbar-right">
       <button id="btnStudentMode" class="pill-btn" type="button">🧒 學生模式</button>
@@ -220,25 +250,26 @@
     <section id="setupView" class="panel">
       <div class="hero">
         <div>
-          <h1>🎯 聖誕彈弓大作戰（憤怒鳥風）</h1>
-          <p>用手指／滑鼠<strong>向後拉動糖果拐杖彈弓</strong>，瞄準拋物線發射，把躲在冰塊與木箱後面的搗蛋精靈 🧝 全部撞飛！<br/>沒打中沒關係——<strong>換個彈藥、換個高拋角度再試一次</strong>，就是最強的腦袋轉彎與不放棄練習！</p>
+          <h1>🎯 聖誕彈弓大作戰（60 關｜憤怒鳥風）</h1>
+          <p>按住左側彈弓（或畫面左半邊）<strong>向後拉動糖果拐杖彈弓</strong>，瞄準拋物線發射，撞倒積木、讓搗蛋精靈與雪人摔落通關！<br/>
+          全 <strong>5 大聖誕主題世界 × 12 關＝60 關</strong>，支援隨時選關、重力掉落連鎖倒塌與即時換彈策略！</p>
         </div>
         <div class="hero-icon">🏹</div>
       </div>
 
-      <div style="font-size:13px;font-weight:900;color:#44403c;">選擇闖關難度：</div>
+      <div style="font-size:13px;font-weight:900;color:#44403c;">選擇訓練難度（全模式皆可自由挑戰 1–60 關）：</div>
       <div class="diff-grid">
         <button class="diff-btn" data-diff="easy" type="button">
           <div class="d-title">🌱 小雪球見習（K3–P2）</div>
-          <div class="d-sub">3 關｜無風｜長虛線瞄準線｜輕鬆撞飛搗蛋精靈</div>
+          <div class="d-sub">無風干擾｜超長瞄準虛線｜寬鬆撞擊判定，適合建立成就感</div>
         </button>
         <button class="diff-btn active" data-diff="medium" type="button">
           <div class="d-title">⚡ 馴鹿砲手（P2–P4）</div>
-          <div class="d-sub">4 關｜冰牆＋木箱混合堡壘｜微風干擾｜自由切換 3 種彈藥</div>
+          <div class="d-sub">適中風力（0.7×）｜標準瞄準虛線｜鼓勵切換 3 種彈藥破關</div>
         </button>
         <button class="diff-btn" data-diff="hard" type="button">
           <div class="d-title">🔥 北極神射手（P5–中學）</div>
-          <div class="d-sub">5 關｜強風＋高牆障礙｜必須善用「金星星破風」與高拋弧線</div>
+          <div class="d-sub">完整風力（1.0×）｜進階短瞄準線｜善用「金星星破風」與高拋</div>
         </button>
       </div>
 
@@ -256,51 +287,62 @@
         </div>
       </div>
 
-      <button id="btnStart" class="btn-primary" type="button">🏹 拉弓開戰！救回聖誕禮物</button>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <button id="btnStart" class="btn-primary" type="button">🏹 從第 1 關開戰！</button>
+        <button id="btnOpenPickerSetup" class="btn-secondary" type="button">🗺️ 選擇關卡（1–60 關）</button>
+        <span id="progressSummary" style="font-size:12.5px;font-weight:800;color:#15803d;"></span>
+      </div>
     </section>
 
     <!-- Play View -->
     <section id="playView" class="game-shell hidden">
       <div class="hud-top">
-        <span class="hud-badge" id="hudStage">🎄 第 1 / 4 關</span>
-        <span class="hud-badge" id="hudTargets">🧝 剩餘精靈：2</span>
-        <span class="hud-badge" id="hudResilience">💪 韌性星：0</span>
-        <span class="hud-badge" id="hudWind">🌬️ 風力：平靜</span>
+        <div class="hud-left">
+          <span class="hud-badge" id="hudStage">🎄 第 1 / 60 關</span>
+          <span class="hud-badge" id="hudTargets">🧝 剩餘：2</span>
+          <span class="hud-badge" id="hudResilience">💪 韌性星：0</span>
+          <span class="hud-badge" id="hudWind">🌬️ 平靜</span>
+        </div>
+        <div class="hud-right">
+          <button id="btnOpenPicker" class="hud-btn" type="button">🗺️ 選關</button>
+          <button id="btnResetStage" class="hud-btn" type="button">↺ 重來本關</button>
+          <button id="btnFinishEarly" class="btn-finish" type="button">✅ 結算紀錄</button>
+        </div>
       </div>
 
       <div class="stage-tip">
-        <span id="stageHintText">🎯 拉動彈弓往後拖曳，放開就能發射！</span>
+        <span id="stageHintText">🎯 按住左方彈弓往後拉，放開就發射！</span>
         <span id="shotsBadge" style="background:rgba(0,0,0,0.3);padding:2px 10px;border-radius:999px;font-size:12px;">本關已發射 0 次</span>
-      </div>
-
-      <div class="canvas-wrap">
-        <canvas id="gameCanvas" width="920" height="460"></canvas>
       </div>
 
       <div class="controls-row">
         <div class="ammo-bar">
-          <span style="font-size:12px;font-weight:800;color:#cbd5e1;">切換彈藥：</span>
+          <span style="font-size:12px;font-weight:800;color:#cbd5e1;">彈藥：</span>
           <button type="button" class="ammo-btn sel" data-ammo="red">🔴 紅重球（碎冰）</button>
           <button type="button" class="ammo-btn" data-ammo="green">🟢 松果爆球（炸木箱）</button>
-          <button type="button" class="ammo-btn" data-ammo="gold">🟡 金星星（破強風）</button>
+          <button type="button" class="ammo-btn" data-ammo="gold">🟡 金星星（破風）</button>
         </div>
         <div class="util-bar">
           <button id="btnHint" class="btn-hint" type="button">💡 延長瞄準線</button>
           <button id="btnCocoa" class="btn-cocoa" type="button">☕ 熱可可冷靜屋</button>
         </div>
       </div>
+
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="960" height="480"></canvas>
+      </div>
     </section>
 
     <!-- Result View -->
     <section id="resultView" class="panel hidden">
-      <h2 style="margin:0 0 6px;color:#991b1b;">🎆 所有搗蛋精靈都飛走啦！</h2>
+      <h2 id="resultHeadline" style="margin:0 0 6px;color:#991b1b;">🎆 本輪闖關完成！</h2>
 
       <div class="badge-award">
         <div id="awardEmoji" style="font-size:46px;">🏆</div>
         <div>
           <div style="font-size:11.5px;font-weight:900;color:#b45309;">本輪解鎖聖誕勳章</div>
           <div id="awardName" style="font-size:17px;font-weight:900;color:#92400e;">彈弓神射手</div>
-          <div id="awardDesc" style="font-size:13px;color:#78350f;">善用策略與冷靜調整，成功救回所有聖誕禮物！</div>
+          <div id="awardDesc" style="font-size:13px;color:#78350f;">善用策略與冷靜調整，成功救回聖誕禮物！</div>
         </div>
       </div>
 
@@ -319,8 +361,8 @@
       </div>
 
       <div class="metric-row">
-        <div class="metric-box"><div id="rAcc" class="metric-val">--%</div><div class="metric-lbl">射擊效能評分</div></div>
-        <div class="metric-box"><div id="rSwitches" class="metric-val">0 次</div><div class="metric-lbl">策略換彈次數</div></div>
+        <div class="metric-box"><div id="rAcc" class="metric-val">--%</div><div class="metric-lbl">射擊命中率</div></div>
+        <div class="metric-box"><div id="rCleared" class="metric-val">0 關</div><div class="metric-lbl">本輪通關數</div></div>
         <div class="metric-box"><div id="rResilience" class="metric-val">0 顆</div><div class="metric-lbl">韌性星（恢復/冷靜）</div></div>
         <div class="metric-box"><div id="rTime" class="metric-val">-- s</div><div class="metric-lbl">總闖關時間</div></div>
       </div>
@@ -351,13 +393,25 @@
         </div>
         <div style="overflow-x:auto;">
           <table>
-            <thead><tr><th>時間</th><th>難度</th><th>評分</th><th>換彈次數</th><th>韌性星</th><th>情緒變化</th><th>歷時</th></tr></thead>
+            <thead><tr><th>時間</th><th>難度</th><th>通關</th><th>命中</th><th>換彈</th><th>韌性星</th><th>情緒</th><th>歷時</th></tr></thead>
             <tbody id="histBody"></tbody>
           </table>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Stage Picker Modal -->
+  <div id="pickerModal" class="modal-overlay hidden">
+    <div class="modal-card wide">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 style="margin:0;color:#991b1b;">🗺️ 選擇關卡（共 60 關）</h3>
+        <button id="btnClosePicker" class="btn-secondary" style="padding:5px 12px;" type="button">✕ 關閉</button>
+      </div>
+      <div class="world-tabs" id="worldTabs"></div>
+      <div class="stage-grid" id="stageGrid"></div>
+    </div>
+  </div>
 
   <!-- Hot Cocoa Breathing Modal -->
   <div id="cocoaModal" class="modal-overlay hidden">
@@ -366,7 +420,7 @@
       <h3 style="margin:6px 0 4px;">深呼吸，調整一下瞄準角度</h3>
       <div id="cocoaHint" style="font-size:14px;font-weight:800;color:#15803d;">慢慢吸氣…聞聞香濃巧克力</div>
       <div id="cocoaCircle" class="cocoa-circle">☕</div>
-      <div style="font-size:12.5px;color:#57534e;margin-bottom:12px;">完成後會獲得 1 顆「韌性星」＋本關虛線延長瞄準！</div>
+      <div style="font-size:12.5px;color:#57534e;margin-bottom:12px;">完成後會獲得 1 顆「韌性星」＋本關超長虛線瞄準！</div>
       <button id="btnCloseCocoa" class="btn-primary hidden" type="button">✨ 充好電，再拉一次弓！</button>
     </div>
   </div>
@@ -465,12 +519,15 @@
     const canvas = $('gameCanvas');
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
-    const GROUND_Y = 398;
-    const SLING = { x: 158, y: 318 };
-    const MAX_PULL = 112;
-    const GRAV = 0.36;
+    const GROUND_Y = 416;
+    const SLING = { x: 162, y: 298 }; // Raised sling so kids can easily pull down-left for high arcs!
+    const MAX_PULL = 122;
+    const PULL_SCALE = 0.205; // Max v0 = ~25 px/frame -> plenty of power to cross entire canvas even against wind!
+    const GRAV = 0.34;
+    const PROJ_R = 16;
 
     const MODULE_META = { id: 'ft-xmas-workshop', name: '聖誕彈弓大作戰：雪球救禮物', domain: '挫折忍耐與認知彈性' };
+    const PROGRESS_KEY = 'ot-ft-xmas-progress-v1';
     const AI_GAS_URL = 'https://script.google.com/macros/s/AKfycbz_bRPxjR6TVzV-xBRYzhy9Ix3_w5HQEWEh0aLvb5TWWVeTgBljhzCsv8nYR0CsZktT/exec';
 
     const AMMO_META = {
@@ -479,109 +536,253 @@
       gold:  { color: '#f59e0b', stroke: '#ffffff', emoji: '🟡', label: '金星星' }
     };
 
-    // Handcrafted physics stages (Angry Birds style!)
-    const ALL_STAGES = [
-      {
-        tip: '🌱 冰塊堡壘：向後拉動彈弓，試試用「🔴 紅重球」直接撞碎冰塊！',
-        wind: 0,
-        blocks: [
-          { x: 610, y: 328, w: 28, h: 70, mat: 'ice', hp: 1 },
-          { x: 700, y: 328, w: 28, h: 70, mat: 'ice', hp: 1 },
-          { x: 604, y: 304, w: 130, h: 24, mat: 'wood', hp: 2 }
-        ],
-        targets: [
-          { x: 669, y: 374, r: 22, emoji: '🧝' },
-          { x: 669, y: 280, r: 22, emoji: '⛄' }
-        ]
-      },
-      {
-        tip: '🪵 木箱護盾：換成「🟢 松果爆球」撞木箱會引發小爆炸喔！',
-        wind: -0.04,
-        blocks: [
-          { x: 560, y: 318, w: 32, h: 80, mat: 'wood', hp: 2 },
-          { x: 645, y: 318, w: 32, h: 80, mat: 'wood', hp: 2 },
-          { x: 730, y: 318, w: 32, h: 80, mat: 'wood', hp: 2 },
-          { x: 554, y: 294, w: 214, h: 24, mat: 'ice', hp: 1 }
-        ],
-        targets: [
-          { x: 612, y: 374, r: 22, emoji: '🧝' },
-          { x: 698, y: 374, r: 22, emoji: '🧝' },
-          { x: 660, y: 270, r: 22, emoji: '⛄' }
-        ]
-      },
-      {
-        tip: '💨 逆風來襲！右方吹來強風——試著切換「🟡 金星星（破風）」直飛！',
-        wind: -0.14,
-        blocks: [
-          { x: 590, y: 310, w: 30, h: 88, mat: 'ice', hp: 1 },
-          { x: 690, y: 258, w: 34, h: 140, mat: 'wood', hp: 2 },
-          { x: 584, y: 286, w: 106, h: 24, mat: 'ice', hp: 1 }
-        ],
-        targets: [
-          { x: 638, y: 374, r: 22, emoji: '🧝' },
-          { x: 760, y: 374, r: 22, emoji: '🧝' },
-          { x: 707, y: 234, r: 22, emoji: '⛄' }
-        ]
-      },
-      {
-        tip: '🏰 高牆雙塔：直線會被石牆擋住，試著「高拋大弧線」飛過去！',
-        wind: -0.09,
-        blocks: [
-          { x: 470, y: 278, w: 34, h: 120, mat: 'stone', hp: 99 },
-          { x: 640, y: 318, w: 28, h: 80, mat: 'wood', hp: 2 },
-          { x: 745, y: 318, w: 28, h: 80, mat: 'ice', hp: 1 },
-          { x: 634, y: 294, w: 145, h: 24, mat: 'wood', hp: 2 }
-        ],
-        targets: [
-          { x: 704, y: 374, r: 22, emoji: '🧝' },
-          { x: 704, y: 270, r: 22, emoji: '🧝' },
-          { x: 820, y: 374, r: 22, emoji: '⛄' }
-        ]
-      },
-      {
-        tip: '👑 終極雪人城堡：靈活混用「碎冰／爆木箱／破風」與高拋路線！',
-        wind: -0.17,
-        blocks: [
-          { x: 455, y: 298, w: 30, h: 100, mat: 'stone', hp: 99 },
-          { x: 585, y: 318, w: 28, h: 80, mat: 'ice', hp: 1 },
-          { x: 685, y: 318, w: 28, h: 80, mat: 'wood', hp: 2 },
-          { x: 785, y: 318, w: 28, h: 80, mat: 'ice', hp: 1 },
-          { x: 580, y: 294, w: 140, h: 24, mat: 'wood', hp: 2 },
-          { x: 680, y: 270, w: 140, h: 24, mat: 'ice', hp: 1 }
-        ],
-        targets: [
-          { x: 642, y: 374, r: 22, emoji: '🧝' },
-          { x: 742, y: 374, r: 22, emoji: '🧝' },
-          { x: 748, y: 246, r: 22, emoji: '⛄' }
-        ]
-      }
+    const WORLDS = [
+      { id: 0, name: '❄️ 冰晶雪屋', range: [0, 11], skyTop: '#081b33', skyMid: '#123b66', skyBot: '#1d5d8c' },
+      { id: 1, name: '🪵 聖誕木工坊', range: [12, 23], skyTop: '#1b1629', skyMid: '#372948', skyBot: '#5c3c4f' },
+      { id: 2, name: '💨 寒風北極原', range: [24, 35], skyTop: '#09232e', skyMid: '#134e5e', skyBot: '#2d6a7a' },
+      { id: 3, name: '🏰 石牆雙塔城', range: [36, 47], skyTop: '#13172b', skyMid: '#242f54', skyBot: '#394b78' },
+      { id: 4, name: '👑 聖誕終極堡', range: [48, 59], skyTop: '#240f19', skyMid: '#4f1d2f', skyBot: '#1d4d3e' }
     ];
 
+    // Helper builders to construct 60 grounded, physically verified Angry Birds stages
+    function mkHut(x, mat, w = 112, h = 76) {
+      return [
+        { x: x, y: GROUND_Y - h, w: 24, h, mat, hp: mat === 'ice' ? 1 : 2 },
+        { x: x + w - 24, y: GROUND_Y - h, w: 24, h, mat, hp: mat === 'ice' ? 1 : 2 },
+        { x: x - 6, y: GROUND_Y - h - 22, w: w + 12, h: 22, mat, hp: mat === 'ice' ? 1 : 2 }
+      ];
+    }
+    function mkPillar(x, h, mat) {
+      return { x, y: GROUND_Y - h, w: 28, h, mat, hp: mat === 'stone' ? 99 : (mat === 'ice' ? 1 : 2) };
+    }
+    function mkBeam(x, y, w, mat) {
+      return { x, y, w, h: 22, mat, hp: mat === 'stone' ? 99 : (mat === 'ice' ? 1 : 2) };
+    }
+    function tgt(x, y, emoji = '🧝') {
+      return { x, y, r: 22, emoji };
+    }
+
+    function buildStages() {
+      const list = [];
+      // Deterministic pseudo-random helper for balanced variety
+      function rnd(seed) {
+        const s = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+        return s - Math.floor(s);
+      }
+
+      // World 1 (1-12): 冰晶雪屋 — Easy, zero/tiny wind, teaches direct hit & ice break
+      for (let i = 0; i < 12; i++) {
+        const bx = 540 + (i % 4) * 42;
+        const blocks = [];
+        const targets = [];
+        const pat = i % 4;
+        if (pat === 0) {
+          blocks.push(...mkHut(bx, 'ice', 120, 74));
+          targets.push(tgt(bx + 60, GROUND_Y - 22, '🧝'));
+          if (i >= 4) targets.push(tgt(bx + 60, GROUND_Y - 96 - 22, '⛄'));
+        } else if (pat === 1) {
+          blocks.push(...mkHut(bx - 30, 'ice', 100, 70));
+          blocks.push(mkPillar(bx + 125, 76, 'ice'));
+          targets.push(tgt(bx + 20, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 175, GROUND_Y - 22, '⛄'));
+        } else if (pat === 2) {
+          blocks.push(...mkHut(bx, 'ice', 130, 76));
+          blocks.push(mkBeam(bx + 12, GROUND_Y - 166, 106, 'ice'));
+          blocks.push({ x: bx + 16, y: GROUND_Y - 144, w: 22, h: 46, mat: 'ice', hp: 1 });
+          blocks.push({ x: bx + 92, y: GROUND_Y - 144, w: 22, h: 46, mat: 'ice', hp: 1 });
+          targets.push(tgt(bx + 65, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 65, GROUND_Y - 98 - 22, '⛄'));
+        } else {
+          blocks.push(mkPillar(bx - 40, 68, 'ice'));
+          blocks.push(...mkHut(bx + 40, 'ice', 126, 78));
+          targets.push(tgt(bx + 6, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 103, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 103, GROUND_Y - 100 - 22, '⛄'));
+        }
+        list.push({
+          world: 0,
+          tip: `❄️ 冰晶雪屋 ${i + 1}：用「🔴 紅重球」直接撞碎冰塊，積木倒了精靈也會摔落喔！`,
+          wind: i < 6 ? 0 : (i % 2 === 0 ? -0.025 : 0.025),
+          blocks, targets
+        });
+      }
+
+      // World 2 (13-24): 聖誕木工坊 — Wood crates & explosive pine-cone combo
+      for (let i = 0; i < 12; i++) {
+        const bx = 520 + (i % 3) * 48;
+        const blocks = [];
+        const targets = [];
+        const pat = i % 4;
+        if (pat === 0) {
+          blocks.push(...mkHut(bx, 'wood', 130, 82));
+          blocks.push(mkPillar(bx + 175, 86, 'wood'));
+          targets.push(tgt(bx + 65, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 65, GROUND_Y - 104 - 22, '⛄'));
+          targets.push(tgt(bx + 225, GROUND_Y - 22, '🧝'));
+        } else if (pat === 1) {
+          blocks.push(...mkHut(bx - 30, 'wood', 110, 76));
+          blocks.push(...mkHut(bx + 110, 'wood', 110, 76));
+          targets.push(tgt(bx + 25, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 165, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 165, GROUND_Y - 98 - 22, '⛄'));
+        } else if (pat === 2) {
+          blocks.push(mkPillar(bx, 90, 'wood'));
+          blocks.push(mkPillar(bx + 90, 90, 'wood'));
+          blocks.push(mkPillar(bx + 180, 90, 'wood'));
+          blocks.push(mkBeam(bx - 6, GROUND_Y - 112, 220, 'ice'));
+          targets.push(tgt(bx + 58, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 148, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 104, GROUND_Y - 112 - 22, '⛄'));
+        } else {
+          blocks.push(...mkHut(bx, 'wood', 140, 84));
+          blocks.push({ x: bx + 20, y: GROUND_Y - 166, w: 22, h: 60, mat: 'wood', hp: 2 });
+          blocks.push({ x: bx + 98, y: GROUND_Y - 166, w: 22, h: 60, mat: 'wood', hp: 2 });
+          blocks.push(mkBeam(bx + 14, GROUND_Y - 188, 112, 'ice'));
+          targets.push(tgt(bx + 70, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 70, GROUND_Y - 106 - 22, '🧝'));
+          targets.push(tgt(bx + 70, GROUND_Y - 188 - 22, '⛄'));
+        }
+        list.push({
+          world: 1,
+          tip: `🪵 聖誕木工坊 ${i + 13}：換「🟢 松果爆球」炸木箱，範圍爆破超解壓！`,
+          wind: (i % 3 === 0 ? -0.04 : (i % 3 === 1 ? 0.035 : 0)),
+          blocks, targets
+        });
+      }
+
+      // World 3 (25-36): 寒風北極原 — Headwind & Tailwind tactical shifting
+      for (let i = 0; i < 12; i++) {
+        const bx = 540 + Math.floor(rnd(i + 25) * 110);
+        const dir = i % 2 === 0 ? -1 : 1;
+        const mag = 0.07 + (i % 4) * 0.015; // Noticeable wind, yet reachable even without gold on high pull!
+        const blocks = [];
+        const targets = [];
+        if (i % 3 === 0) {
+          blocks.push(...mkHut(bx, 'ice', 124, 82));
+          blocks.push(mkPillar(bx - 56, 108, 'wood'));
+          targets.push(tgt(bx + 62, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 62, GROUND_Y - 104 - 22, '⛄'));
+        } else if (i % 3 === 1) {
+          blocks.push(...mkHut(bx - 20, 'wood', 112, 78));
+          blocks.push(...mkHut(bx + 115, 'ice', 112, 78));
+          targets.push(tgt(bx + 36, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 171, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 171, GROUND_Y - 100 - 22, '⛄'));
+        } else {
+          blocks.push(mkPillar(bx, 118, 'wood'));
+          blocks.push(mkPillar(bx + 100, 82, 'ice'));
+          blocks.push(mkBeam(bx - 6, GROUND_Y - 140, 140, 'ice'));
+          targets.push(tgt(bx + 64, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 64, GROUND_Y - 140 - 22, '⛄'));
+          targets.push(tgt(bx + 175, GROUND_Y - 22, '🧝'));
+        }
+        list.push({
+          world: 2,
+          tip: `💨 ${dir < 0 ? '逆風' : '順風'}來襲（關卡 ${i + 25}）！試著切換「🟡 金星星」無視風向精準直飛！`,
+          wind: Number((dir * mag).toFixed(3)),
+          blocks, targets
+        });
+      }
+
+      // World 4 (37-48): 石牆雙塔城 — Indestructible stone walls requiring high lob arcs
+      for (let i = 0; i < 12; i++) {
+        const wallX = 415 + (i % 3) * 35;
+        const wallH = 88 + (i % 4) * 18;
+        const bx = wallX + 125 + (i % 2) * 30;
+        const blocks = [ mkPillar(wallX, wallH, 'stone') ];
+        const targets = [];
+        if (i % 3 === 0) {
+          blocks.push(...mkHut(bx, 'ice', 120, 76));
+          targets.push(tgt(bx + 60, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 60, GROUND_Y - 98 - 22, '⛄'));
+          targets.push(tgt(Math.min(875, bx + 165), GROUND_Y - 22, '🧝'));
+        } else if (i % 3 === 1) {
+          blocks.push(...mkHut(bx, 'wood', 132, 80));
+          blocks.push(mkPillar(bx + 165, 92, 'ice'));
+          targets.push(tgt(bx + 66, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 66, GROUND_Y - 102 - 22, '⛄'));
+          targets.push(tgt(Math.min(880, bx + 220), GROUND_Y - 22, '🧝'));
+        } else {
+          blocks.push(mkPillar(bx, 74, 'ice'));
+          blocks.push(mkPillar(bx + 90, 74, 'wood'));
+          blocks.push(mkPillar(bx + 180, 74, 'ice'));
+          blocks.push(mkBeam(bx - 6, GROUND_Y - 96, 220, 'wood'));
+          targets.push(tgt(bx + 58, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 148, GROUND_Y - 22, '🧝'));
+          targets.push(tgt(bx + 104, GROUND_Y - 96 - 22, '⛄'));
+        }
+        list.push({
+          world: 3,
+          tip: `🏰 石牆擋道（關卡 ${i + 37}）：往左下用力拉，用「高拋大弧線」飛越石牆！`,
+          wind: i % 2 === 0 ? -0.055 : 0.04,
+          blocks, targets
+        });
+      }
+
+      // World 5 (49-60): 聖誕老人終極堡 — Mixed castles, stone shields & shifting wind
+      for (let i = 0; i < 12; i++) {
+        const wallX = 410 + (i % 2) * 34;
+        const wallH = 92 + (i % 3) * 16;
+        const bx = 560 + (i % 3) * 20;
+        const blocks = [ mkPillar(wallX, wallH, 'stone') ];
+        const targets = [];
+        blocks.push(...mkHut(bx, i % 2 === 0 ? 'wood' : 'ice', 120, 78));
+        blocks.push(...mkHut(bx + 135, i % 2 === 0 ? 'ice' : 'wood', 120, 78));
+        blocks.push({ x: bx + 65, y: GROUND_Y - 170, w: 22, h: 70, mat: 'wood', hp: 2 });
+        blocks.push({ x: bx + 165, y: GROUND_Y - 170, w: 22, h: 70, mat: 'ice', hp: 1 });
+        blocks.push(mkBeam(bx + 55, GROUND_Y - 192, 145, 'ice'));
+        targets.push(tgt(bx + 60, GROUND_Y - 22, '🧝'));
+        targets.push(tgt(bx + 195, GROUND_Y - 22, '🧝'));
+        targets.push(tgt(bx + 127, GROUND_Y - 100 - 22, '🧝'));
+        targets.push(tgt(bx + 127, GROUND_Y - 192 - 22, '⛄'));
+        list.push({
+          world: 4,
+          tip: `👑 終極城堡 ${i + 49}：綜合運用「紅碎冰／綠爆木／金破風」與高拋路線！`,
+          wind: (i % 2 === 0 ? -1 : 1) * (0.08 + (i % 4) * 0.012),
+          blocks, targets
+        });
+      }
+      return list;
+    }
+
+    const ALL_STAGES = buildStages(); // Exactly 60 stages!
+
     const DIFF_CFG = {
-      easy:   { label: '小雪球見習', stages: [0, 1, 2], windScale: 0, baseDots: 20 },
-      medium: { label: '馴鹿砲手', stages: [0, 1, 2, 3], windScale: 0.75, baseDots: 12 },
-      hard:   { label: '北極神射手', stages: [0, 1, 2, 3, 4], windScale: 1.0, baseDots: 8 }
+      easy:   { label: '小雪球見習', windScale: 0,    baseDots: 24, hitBonus: 8 },
+      medium: { label: '馴鹿砲手',   windScale: 0.7,  baseDots: 16, hitBonus: 4 },
+      hard:   { label: '北極神射手', windScale: 1.0,  baseDots: 11, hitBonus: 0 }
     };
 
     let diff = 'medium', student = '', soundOn = true, audioCtx = null;
     let preMood = 5, postMood = null, lastSavedRec = null;
     let soapFormat = 'brief', aiSummary = '';
+    let clearedMap = {}; // { stageIndex: bestShots }
+    try { clearedMap = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') || {}; } catch (e) { clearedMap = {}; }
 
     // Runtime
-    let stageList = [], stagePos = 0, curWind = 0;
+    let stageIdx = 0, curWind = 0, pickerWorld = 0;
     let blocks = [], targets = [], particles = [], floaters = [], trail = [];
     let snow = [], stars = [];
     let curAmmo = 'red', ammoSwitchCount = 0, hintsUsed = 0, cocoaUsed = 0;
     let extendAimDots = false;
-    let totalShots = 0, hitShots = 0, stageShots = 0, consecMiss = 0, lastMissed = false;
+    let totalShots = 0, hitShots = 0, stageShots = 0, sessionCleared = 0, consecMiss = 0, lastMissed = false;
     let resilienceStars = 0, sessionStartTs = 0;
-    let shakeAmt = 0;
+    let shakeAmt = 0, clearingStage = false;
     let running = false, paused = false, rafId = null;
 
     // Projectile / Slingshot state
-    let dragging = false;
-    let proj = null; // { x, y, vx, vy, ammo, active, life, hitSomething }
+    let dragging = false, activePointerId = null;
+    let proj = null;
     let pullPos = { x: SLING.x, y: SLING.y };
+
+    function saveProgress() {
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(clearedMap)); } catch (e) {}
+      updateProgressSummary();
+    }
+    function updateProgressSummary() {
+      const n = Object.keys(clearedMap).length;
+      if ($('progressSummary')) $('progressSummary').textContent = n > 0 ? `⭐ 已通關進度：${n} / ${ALL_STAGES.length} 關` : `🎯 共 ${ALL_STAGES.length} 關等你挑戰`;
+    }
 
     function toast(m) {
       $('toast').textContent = m; $('toast').classList.add('show');
@@ -617,18 +818,20 @@
     }
 
     function initScenery() {
-      stars = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * 210, r: 1 + Math.random() * 2, t: Math.random() * Math.PI * 2 }));
-      snow = Array.from({ length: 42 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.5 + Math.random() * 2.2, sp: 0.6 + Math.random() * 1.1 }));
+      stars = Array.from({ length: 42 }, () => ({ x: Math.random() * W, y: Math.random() * 220, r: 1 + Math.random() * 2, t: Math.random() * Math.PI * 2 }));
+      snow = Array.from({ length: 46 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1.5 + Math.random() * 2.2, sp: 0.6 + Math.random() * 1.1 }));
     }
 
     function loadStage(i) {
+      stageIdx = Math.max(0, Math.min(ALL_STAGES.length - 1, i));
       const cfg = DIFF_CFG[diff];
-      const def = ALL_STAGES[stageList[i]];
+      const def = ALL_STAGES[stageIdx];
       curWind = def.wind * cfg.windScale;
-      blocks = def.blocks.map(b => ({ ...b, maxHp: b.hp }));
-      targets = def.targets.map(t => ({ ...t, alive: true }));
+      blocks = def.blocks.map(b => ({ ...b, maxHp: b.hp, vy: 0 }));
+      targets = def.targets.map(t => ({ ...t, alive: true, vy: 0 }));
       particles = []; floaters = []; trail = [];
-      proj = null; dragging = false; pullPos = { x: SLING.x, y: SLING.y };
+      proj = null; dragging = false; activePointerId = null; clearingStage = false;
+      pullPos = { x: SLING.x, y: SLING.y };
       stageShots = 0; extendAimDots = false;
       $('stageHintText').textContent = def.tip;
       updateHud();
@@ -636,16 +839,22 @@
 
     function updateHud() {
       const left = targets.filter(t => t.alive).length;
-      $('hudStage').textContent = `🎄 第 ${stagePos + 1} / ${stageList.length} 關`;
-      $('hudTargets').textContent = `🧝 剩餘精靈：${left}`;
+      const wName = WORLDS[ALL_STAGES[stageIdx].world].name;
+      $('hudStage').textContent = `${wName}｜第 ${stageIdx + 1} / ${ALL_STAGES.length} 關`;
+      $('hudTargets').textContent = `🧝 剩餘：${left}`;
       $('hudResilience').textContent = `💪 韌性星：${resilienceStars}`;
       $('shotsBadge').textContent = `本關已發射 ${stageShots} 次`;
-      $('hudWind').textContent = Math.abs(curWind) < 0.01 ? '🌬️ 風力：平靜' : (curWind < 0 ? '💨 逆風向左 ←' : '💨 順風向右 →');
+      if (Math.abs(curWind) < 0.01) {
+        $('hudWind').textContent = '🌬️ 平靜';
+      } else {
+        const strength = Math.abs(curWind) >= 0.09 ? '強' : '微';
+        $('hudWind').textContent = curWind < 0 ? `💨 ${strength}逆風 ←` : `💨 ${strength}順風 →`;
+      }
     }
 
     function spawnParticles(x, y, color, count = 14) {
       for (let i = 0; i < count; i++) {
-        const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4.8;
+        const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 5.0;
         particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, color, r: 3 + Math.random() * 4 });
       }
     }
@@ -664,11 +873,10 @@
       const dy = SLING.y - pullPos.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 14) { pullPos = { x: SLING.x, y: SLING.y }; return; }
-      const scale = 0.165;
       proj = {
         x: pullPos.x, y: pullPos.y,
-        vx: dx * scale, vy: dy * scale,
-        ammo: curAmmo, active: true, life: 220, hitSomething: false
+        vx: dx * PULL_SCALE, vy: dy * PULL_SCALE,
+        ammo: curAmmo, active: true, life: 260, hitSomething: false, idleFrames: 0
       };
       trail = [];
       totalShots++; stageShots++;
@@ -677,21 +885,104 @@
     }
 
     function explodeGreen(cx, cy) {
-      shakeAmt = 10;
-      spawnParticles(cx, cy, '#f59e0b', 22);
+      shakeAmt = 11;
+      spawnParticles(cx, cy, '#f59e0b', 24);
       spawnParticles(cx, cy, '#22c55e', 16);
       blocks.forEach(b => {
         if (b.hp <= 0 || b.mat === 'stone') return;
         const bx = b.x + b.w / 2, by = b.y + b.h / 2;
-        if (Math.hypot(bx - cx, by - cy) < 95) { b.hp -= 2; }
+        if (Math.hypot(bx - cx, by - cy) < 105) { b.hp -= 2; }
       });
       targets.forEach(t => {
-        if (t.alive && Math.hypot(t.x - cx, t.y - cy) < 88) {
+        if (t.alive && Math.hypot(t.x - cx, t.y - cy) < 96) {
           t.alive = false;
           spawnParticles(t.x, t.y, '#fde047', 16);
           addFloater(t.x, t.y - 20, '💥 爆破擊飛!', '#fde047');
         }
       });
+    }
+
+    // Gravity settling for blocks & targets (fixes floating snowmen/elves!)
+    function settleStructures() {
+      // Sort blocks from bottom to top so lower blocks settle first
+      blocks.sort((a, b) => (b.y + b.h) - (a.y + a.h));
+      for (const b of blocks) {
+        if (b.hp <= 0 || b.mat === 'stone') continue;
+        let supportY = GROUND_Y;
+        for (const o of blocks) {
+          if (o === b || o.hp <= 0) continue;
+          const overlapX = (b.x < o.x + o.w - 4) && (b.x + b.w > o.x + 4);
+          if (overlapX && o.y >= b.y + b.h - 4) {
+            supportY = Math.min(supportY, o.y);
+          }
+        }
+        if (b.y + b.h < supportY - 0.5) {
+          b.vy = (b.vy || 0) + GRAV * 0.85;
+          b.y += b.vy;
+          if (b.y + b.h >= supportY) {
+            if (b.vy > 7.5) { b.hp -= 1; spawnParticles(b.x + b.w / 2, supportY, '#fde68a', 6); }
+            b.y = supportY - b.h;
+            b.vy = 0;
+          }
+        } else {
+          b.vy = 0;
+        }
+      }
+
+      // Targets fall down when their supporting block breaks!
+      for (const t of targets) {
+        if (!t.alive) continue;
+        let supportY = GROUND_Y;
+        for (const b of blocks) {
+          if (b.hp <= 0) continue;
+          const overlapX = (t.x + t.r * 0.6 > b.x) && (t.x - t.r * 0.6 < b.x + b.w);
+          if (overlapX && b.y >= t.y + t.r - 8) {
+            supportY = Math.min(supportY, b.y);
+          }
+        }
+        if (t.y + t.r < supportY - 0.5) {
+          t.vy = (t.vy || 0) + GRAV * 0.9;
+          t.y += t.vy;
+          if (t.y + t.r >= supportY) {
+            const impact = t.vy;
+            t.y = supportY - t.r;
+            t.vy = 0;
+            // Knocked out from falling off a broken tower!
+            if (impact >= 5.2) {
+              t.alive = false;
+              sfxPop();
+              shakeAmt = 6;
+              spawnParticles(t.x, t.y, '#fde047', 16);
+              addFloater(t.x, t.y - 22, '💫 摔落擊倒!', '#fde047');
+              if (proj) proj.hitSomething = true;
+            }
+          }
+        } else {
+          t.vy = 0;
+        }
+      }
+    }
+
+    function checkStageClear() {
+      if (clearingStage) return;
+      if (targets.every(t => !t.alive)) {
+        clearingStage = true;
+        sfxStageClear();
+        sessionCleared++;
+        if (!clearedMap[stageIdx] || stageShots < clearedMap[stageIdx]) {
+          clearedMap[stageIdx] = Math.max(1, stageShots);
+          saveProgress();
+        }
+        setTimeout(() => {
+          if (!running) return;
+          if (stageIdx + 1 < ALL_STAGES.length) {
+            toast(`🎉 第 ${stageIdx + 1} 關過關！前進第 ${stageIdx + 2} 關`);
+            loadStage(stageIdx + 1);
+          } else {
+            finishGame(true);
+          }
+        }, 720);
+      }
     }
 
     function stepPhysics() {
@@ -703,20 +994,22 @@
         proj.y += proj.vy;
         proj.life--;
         if (proj.life % 2 === 0) trail.push({ x: proj.x, y: proj.y });
-        if (trail.length > 26) trail.shift();
+        if (trail.length > 30) trail.shift();
+
+        const hitPad = DIFF_CFG[diff].hitBonus;
 
         // Check targets
         for (const t of targets) {
           if (!t.alive) continue;
-          if (Math.hypot(proj.x - t.x, proj.y - t.y) < t.r + 16) {
+          if (Math.hypot(proj.x - t.x, proj.y - t.y) < t.r + PROJ_R + hitPad) {
             t.alive = false;
             proj.hitSomething = true;
-            shakeAmt = 7;
+            shakeAmt = 8;
             sfxPop();
             spawnParticles(t.x, t.y, '#fde047', 18);
             addFloater(t.x, t.y - 22, lastMissed ? '💪 調整成功!' : '🎯 正中紅心!', '#4ade80');
             if (proj.ammo === 'green') explodeGreen(proj.x, proj.y);
-            proj.vx *= 0.6; proj.vy *= 0.6;
+            proj.vx *= 0.72; proj.vy *= 0.72;
           }
         }
 
@@ -726,76 +1019,78 @@
           const cx = Math.max(b.x, Math.min(proj.x, b.x + b.w));
           const cy = Math.max(b.y, Math.min(proj.y, b.y + b.h));
           const dist = Math.hypot(proj.x - cx, proj.y - cy);
-          if (dist < 16) {
+          if (dist < PROJ_R) {
             proj.hitSomething = true;
             sfxSmash();
             shakeAmt = 5;
             if (b.mat === 'stone') {
-              // Ricochet off stone wall
-              if (Math.abs(proj.x - cx) > Math.abs(proj.y - cy)) proj.vx *= -0.6;
-              else proj.vy *= -0.6;
-              addFloater(proj.x, proj.y - 16, '咚！試試高拋飛過去!', '#bae6fd');
+              if (Math.abs(proj.x - cx) > Math.abs(proj.y - cy)) {
+                proj.vx *= -0.58;
+                proj.x += (proj.x < cx ? -4 : 4);
+              } else {
+                proj.vy *= -0.58;
+                proj.y += (proj.y < cy ? -4 : 4);
+              }
+              addFloater(proj.x, proj.y - 18, '咚！試試高拋飛越石牆!', '#bae6fd');
             } else {
               let dmg = 1;
               if (proj.ammo === 'red' && b.mat === 'ice') dmg = 2;
               if (proj.ammo === 'green' && b.mat === 'wood') { dmg = 2; explodeGreen(proj.x, proj.y); }
+              if (proj.ammo === 'gold') dmg = 2;
               b.hp -= dmg;
               spawnParticles(cx, cy, b.mat === 'ice' ? '#7dd3fc' : '#d97706', 12);
               if (b.hp <= 0) {
                 addFloater(cx, cy - 14, b.mat === 'ice' ? '碎冰!' : '木箱破!', '#fde68a');
-                proj.vx *= 0.72;
+                proj.vx *= 0.78;
               } else {
-                proj.vx *= -0.45; proj.vy *= 0.5;
+                proj.vx *= -0.42; proj.vy *= 0.55;
               }
             }
             break;
           }
         }
 
-        // Ground bounce / end shot
-        if (proj.y > GROUND_Y - 14) {
-          proj.y = GROUND_Y - 14;
-          proj.vy *= -0.42;
-          proj.vx *= 0.74;
-          if (Math.abs(proj.vy) < 1.2) proj.life -= 25;
+        // Clean broken blocks right away so gravity drops immediately!
+        blocks = blocks.filter(b => b.hp > 0);
+
+        // Ground bounce
+        if (proj.y > GROUND_Y - PROJ_R) {
+          proj.y = GROUND_Y - PROJ_R;
+          proj.vy *= -0.4;
+          proj.vx *= 0.76;
+          if (Math.abs(proj.vy) < 1.3 && Math.abs(proj.vx) < 1.4) proj.idleFrames += 4;
         }
-        if (proj.x > W + 40 || proj.x < -40 || proj.life <= 0) {
-          if (proj.hitSomething) {
+        if (Math.hypot(proj.vx, proj.vy) < 1.2) proj.idleFrames++;
+
+        // End shot cleanly (or immediately if stage already cleared!)
+        if (proj.x > W + 50 || proj.x < -50 || proj.life <= 0 || proj.idleFrames > 26 || targets.every(t => !t.alive)) {
+          if (proj.hitSomething || targets.every(t => !t.alive)) {
             hitShots++;
             if (lastMissed) { resilienceStars++; toast('太棒了！調整策略成功命中＋1 韌性星 💪'); }
             lastMissed = false; consecMiss = 0;
           } else {
             lastMissed = true; consecMiss++;
             sfxMiss();
-            addFloater(Math.min(Math.max(proj.x, 120), W - 120), 340, '噗通！換角度或換彈藥試試～', '#bae6fd');
+            addFloater(Math.min(Math.max(proj.x, 120), W - 120), 340, '噗通！試試拉高或換彈藥～', '#bae6fd');
             if (consecMiss >= 3) {
               consecMiss = 0;
               openCocoaModal(true);
             }
           }
           proj = null;
-          blocks = blocks.filter(b => b.hp > 0);
           updateHud();
-
-          // Check stage clear
-          if (targets.every(t => !t.alive)) {
-            sfxStageClear();
-            setTimeout(() => {
-              stagePos++;
-              if (stagePos < stageList.length) {
-                toast(`🎉 過關！進入第 ${stagePos + 1} 關`);
-                loadStage(stagePos);
-              } else {
-                finishGame();
-              }
-            }, 680);
-          }
         }
       }
 
+      // Apply gravity to blocks & targets every frame!
+      blocks = blocks.filter(b => b.hp > 0);
+      settleStructures();
+      updateHud();
+      checkStageClear();
+
       if (shakeAmt > 0) shakeAmt = Math.max(0, shakeAmt - 0.6);
       snow.forEach(s => {
-        s.y += s.sp; s.x += curWind * 14;
+        s.y += s.sp; s.x += curWind * 20;
         if (s.y > H) { s.y = -6; s.x = Math.random() * W; }
         if (s.x > W) s.x = 0; if (s.x < 0) s.x = W;
       });
@@ -809,16 +1104,16 @@
       ctx.save();
       if (shakeAmt > 0) ctx.translate((Math.random() - 0.5) * shakeAmt, (Math.random() - 0.5) * shakeAmt);
 
-      // Night sky
+      const world = WORLDS[ALL_STAGES[stageIdx].world];
       const sky = ctx.createLinearGradient(0, 0, 0, H);
-      sky.addColorStop(0, '#09182e');
-      sky.addColorStop(0.65, '#133154');
-      sky.addColorStop(1, '#1e4a6d');
+      sky.addColorStop(0, world.skyTop);
+      sky.addColorStop(0.65, world.skyMid);
+      sky.addColorStop(1, world.skyBot);
       ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
       // Moon
       ctx.fillStyle = '#fef9c3';
-      ctx.beginPath(); ctx.arc(825, 62, 28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(858, 62, 26, 0, Math.PI * 2); ctx.fill();
 
       // Stars
       stars.forEach(st => {
@@ -830,8 +1125,8 @@
       // Distant snowy hill
       ctx.fillStyle = '#cbd5e1';
       ctx.beginPath(); ctx.moveTo(0, GROUND_Y);
-      ctx.quadraticCurveTo(260, 320, 520, GROUND_Y);
-      ctx.quadraticCurveTo(750, 330, W, GROUND_Y);
+      ctx.quadraticCurveTo(280, 330, 560, GROUND_Y);
+      ctx.quadraticCurveTo(790, 340, W, GROUND_Y);
       ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
 
       // Ground
@@ -839,6 +1134,18 @@
       ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(0, GROUND_Y, W, 4);
+
+      // Visual wind arrow banner inside sky when wind active
+      if (Math.abs(curWind) >= 0.01) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fillRect(W / 2 - 86, 14, 172, 28);
+        ctx.font = '800 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = curAmmo === 'gold' ? '#fde047' : '#bae6fd';
+        const arrow = curWind < 0 ? '←←← 逆風' : '順風 →→→';
+        ctx.fillText(curAmmo === 'gold' ? '⭐ 金星星無視風向' : `${arrow} (${Math.round(Math.abs(curWind) * 100)}%)`, W / 2, 28);
+        ctx.restore();
+      }
 
       // Candy-cane slingshot back post
       ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 12; ctx.lineCap = 'round';
@@ -853,18 +1160,24 @@
         ctx.beginPath(); ctx.moveTo(SLING.x - 14, SLING.y); ctx.lineTo(pullPos.x, pullPos.y); ctx.stroke();
       }
 
+      // Subtle grab halo when idle
+      if (!proj && !dragging) {
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.35)'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.arc(SLING.x, SLING.y, 44, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
       // Parabolic aim trajectory preview when dragging!
       if (dragging && !proj) {
         const dx = SLING.x - pullPos.x, dy = SLING.y - pullPos.y;
-        const scale = 0.165;
-        let tx = pullPos.x, ty = pullPos.y, tvx = dx * scale, tvy = dy * scale;
-        const dots = extendAimDots ? 26 : DIFF_CFG[diff].baseDots;
+        let tx = pullPos.x, ty = pullPos.y, tvx = dx * PULL_SCALE, tvy = dy * PULL_SCALE;
+        const dots = extendAimDots ? 34 : DIFF_CFG[diff].baseDots;
         const windAcc = curAmmo === 'gold' ? 0 : curWind;
         for (let i = 0; i < dots; i++) {
           for (let k = 0; k < 2; k++) { tvx += windAcc; tvy += GRAV; tx += tvx; ty += tvy; }
           if (ty > GROUND_Y) break;
-          ctx.fillStyle = `rgba(254, 240, 138, ${Math.max(0.18, 1 - i / dots)})`;
-          ctx.beginPath(); ctx.arc(tx, ty, 4.2 - (i * 0.08), 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = `rgba(254, 240, 138, ${Math.max(0.22, 1 - i / (dots + 4))})`;
+          ctx.beginPath(); ctx.arc(tx, ty, Math.max(2.2, 4.5 - (i * 0.06)), 0, Math.PI * 2); ctx.fill();
         }
       }
 
@@ -872,9 +1185,9 @@
       blocks.forEach(b => {
         if (b.hp <= 0) return;
         if (b.mat === 'ice') {
-          ctx.fillStyle = 'rgba(125, 211, 252, 0.85)'; ctx.strokeStyle = '#e0f2fe';
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.86)'; ctx.strokeStyle = '#e0f2fe';
         } else if (b.mat === 'wood') {
-          ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fde68a';
+          ctx.fillStyle = b.hp === 1 ? '#92400e' : '#b45309'; ctx.strokeStyle = '#fde68a';
         } else {
           ctx.fillStyle = '#475569'; ctx.strokeStyle = '#cbd5e1';
         }
@@ -883,10 +1196,10 @@
         ctx.strokeRect(b.x, b.y, b.w, b.h);
       });
 
-      // Targets (Elves & Snowmen)
+      // Targets
       targets.forEach(t => {
         if (!t.alive) return;
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillStyle = 'rgba(255,255,255,0.24)';
         ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
         ctx.font = '36px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(t.emoji, t.x, t.y + 2);
@@ -898,12 +1211,12 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
       });
 
-      // Projectile (flying or loaded in sling)
+      // Projectile
       const am = AMMO_META[proj ? proj.ammo : curAmmo];
       const px = proj ? proj.x : pullPos.x;
       const py = proj ? proj.y : pullPos.y;
       ctx.fillStyle = am.color;
-      ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, PROJ_R, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = am.stroke; ctx.lineWidth = 3.5; ctx.stroke();
       ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(proj ? (proj.ammo === 'gold' ? '⭐' : '❄️') : (curAmmo === 'gold' ? '⭐' : '❄️'), px, py + 1);
@@ -922,7 +1235,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.68)';
       snow.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill(); });
 
-      // Burst particles
+      // Particles
       particles.forEach(p => {
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.color;
@@ -948,6 +1261,39 @@
       rafId = requestAnimationFrame(loop);
     }
 
+    function renderPicker() {
+      const tabs = $('worldTabs'); tabs.innerHTML = '';
+      WORLDS.forEach(w => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'world-tab' + (pickerWorld === w.id ? ' active' : '');
+        b.textContent = w.name;
+        b.onclick = () => { pickerWorld = w.id; renderPicker(); };
+        tabs.appendChild(b);
+      });
+      const grid = $('stageGrid'); grid.innerHTML = '';
+      const [lo, hi] = WORLDS[pickerWorld].range;
+      for (let i = lo; i <= hi; i++) {
+        const c = document.createElement('button');
+        c.type = 'button';
+        const isCleared = Boolean(clearedMap[i]);
+        c.className = 'stage-cell' + (i === stageIdx && running ? ' cur' : '') + (isCleared ? ' cleared' : '');
+        c.innerHTML = `第 ${i + 1} 關<span class="sc-star">${isCleared ? `⭐ ${clearedMap[i]}發` : '未挑戰'}</span>`;
+        c.onclick = () => {
+          $('pickerModal').classList.add('hidden');
+          if (!running) startSession(i);
+          else { loadStage(i); toast(`已跳至第 ${i + 1} 關`); }
+        };
+        grid.appendChild(c);
+      }
+    }
+
+    function openPicker() {
+      pickerWorld = running ? ALL_STAGES[stageIdx].world : 0;
+      renderPicker();
+      $('pickerModal').classList.remove('hidden');
+    }
+
     function openCocoaModal(auto = false) {
       paused = true;
       $('cocoaModal').classList.remove('hidden');
@@ -960,13 +1306,14 @@
       setTimeout(() => { hint.textContent = '準備好了！虛線瞄準已為你延長 ✨'; $('btnCloseCocoa').classList.remove('hidden'); }, 4100);
     }
 
-    function finishGame() {
+    function finishGame(allClear = false) {
       running = false; if (rafId) cancelAnimationFrame(rafId);
       const totalSec = Number(((performance.now() - sessionStartTs) / 1000).toFixed(1));
-      const acc = Math.min(100, Math.round((hitShots / Math.max(1, totalShots)) * 100));
+      const acc = totalShots > 0 ? Math.min(100, Math.round((hitShots / totalShots) * 100)) : 0;
       const diffLabel = DIFF_CFG[diff].label;
+      $('resultHeadline').textContent = allClear ? '👑 60 關全破！傳奇聖誕英雄！' : `🎆 本輪成功通過 ${sessionCleared} 關！`;
 
-      let award = { e: '🏹', n: '聖誕彈弓神射手', d: '精準擊飛全部搗蛋精靈，救回所有聖誕禮物！' };
+      let award = { e: '🏹', n: '聖誕彈弓神射手', d: '善用拋物線與策略調整，成功救回聖誕禮物！' };
       if (cocoaUsed > 0) award = { e: '☕', n: '暖心可可調節大師', d: '懂得停下來深呼吸再調整角度，超有智慧！' };
       else if (ammoSwitchCount >= 2) award = { e: '🧠', n: '彈藥策略轉彎王', d: '遇到不同材質與風向會靈活切換彈藥破關！' };
       else if (resilienceStars >= 2) award = { e: '💪', n: '鋼鐵不倒翁砲手', d: '打偏不氣餒，調整力道與弧線後漂亮逆轉！' };
@@ -975,6 +1322,7 @@
       const payload = {
         student, diff, diffLabel,
         metricScore: acc,
+        stagesCleared: sessionCleared,
         errs: Math.max(0, totalShots - hitShots),
         ammoSwitchCount,
         resilienceStars,
@@ -985,22 +1333,33 @@
         preSam: preMood,
         postSam: postMood,
         deltaSam: postMood === null ? null : (postMood - preMood),
-        detailText: `聖誕彈弓大作戰(${diffLabel})｜命中${acc}%｜換彈${ammoSwitchCount}次｜韌性星${resilienceStars}｜歷時${totalSec}s`
+        detailText: `聖誕彈弓大作戰(${diffLabel})｜通關${sessionCleared}關｜命中${acc}%｜換彈${ammoSwitchCount}次｜韌性星${resilienceStars}｜歷時${totalSec}s`
       };
+      const prevArr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
+      const prevRec = prevArr.length ? prevArr[0] : null;
+      const missCount = Math.max(0, totalShots - hitShots);
+      const avgShots = sessionCleared > 0 ? (totalShots / sessionCleared).toFixed(1) : '—';
+      const switchRate = totalShots > 0 ? Math.round((ammoSwitchCount / totalShots) * 100) : 0;
+      const trendStr = (prevRec && typeof prevRec.metricScore === 'number')
+        ? `較上次命中率 ${prevRec.metricScore}% ${acc >= prevRec.metricScore ? '提升 +' + (acc - prevRec.metricScore) : '下降 ' + (acc - prevRec.metricScore)}%`
+        : '為本裝置首次基準紀錄';
+
       lastSavedRec = window.OT ? window.OT.saveRecord(MODULE_META, payload) : payload;
-      aiSummary = `完成 ${stageList.length} 關，總發射 ${totalShots} 次、命中率 ${acc}%，主動切換彈藥策略 ${ammoSwitchCount} 次，韌性星 ${resilienceStars} 顆，冷靜屋 ${cocoaUsed} 次。`;
+      const flexNote = ammoSwitchCount >= 2 ? '能主動並彈性切換不同彈藥與拋射策略' : (ammoSwitchCount === 1 ? '初步嘗試策略轉換但仍偏好單一彈藥' : '尚未主動切換彈藥，策略固著度偏高');
+      const ftNote = (resilienceStars >= 2 || cocoaUsed > 0) ? '遇失誤後具良好自我調節與再嘗試韌性' : (missCount >= 3 ? '連續失誤時可增加深呼吸與角度修正引導' : '整體作答平穩、挫折負荷偏低');
+      aiSummary = `個案於「${diffLabel}」難度完成 ${sessionCleared} 關（歷時 ${totalSec} 秒，平均 ${avgShots} 發／關），共發射 ${totalShots} 次、命中 ${hitShots} 次（命中率 ${acc}%，${trendStr}）、失誤 ${missCount} 次；策略換彈 ${ammoSwitchCount} 次（換彈比 ${switchRate}%），瞄準提示 ${hintsUsed} 次，獲得韌性星 ${resilienceStars} 顆，使用熱可可冷靜屋 ${cocoaUsed} 次（前測心情 ${preMood}/5）。數據分析顯示個案${flexNote}，且${ftNote}，建議下次可循序導入高風力或石牆高拋關卡以強化彈性與挫折耐受度。`;
 
       $('rAcc').textContent = acc + '%';
-      $('rSwitches').textContent = ammoSwitchCount + ' 次';
+      $('rCleared').textContent = sessionCleared + ' 關';
       $('rResilience').textContent = resilienceStars + ' 顆';
       $('rTime').textContent = totalSec + ' s';
-      $('finalAiSummary').textContent = '⏳ 正在由 Gemini 3.5 Flash Lite 生成臨床觀察...';
+      $('finalAiSummary').textContent = '⏳ 正在由 Gemini 3.5 Flash Lite 生成含數據與分析的臨床段落...';
 
       $('playView').classList.add('hidden'); $('resultView').classList.remove('hidden');
       renderSoap(); renderHistory();
 
-      askGemini(`你是兒童職能治療師，請用繁體中文（70-110字）總結憤怒鳥風「聖誕彈弓大作戰」表現：難度${diffLabel}、完成${stageList.length}關、射擊${totalShots}次、命中率${acc}%、切換彈藥策略${ammoSwitchCount}次、韌性星${resilienceStars}顆、瞄準提示${hintsUsed}次、熱可可冷靜${cocoaUsed}次、前測心情${preMood}/5。請評估認知彈性與挫折忍耐並給予下次建議。`)
-        .then(txt => { aiSummary = txt; $('finalAiSummary').textContent = txt; renderSoap(); })
+      askGemini(`你是資深兒童職能治療師，請用「單一段落」（不分點、不換行，120–170字繁體中文）撰寫同時包含「具體數據」與「數據分析」的臨床評估：活動為憤怒鳥風「聖誕彈弓大作戰（60關版）」，難度${diffLabel}、本輪通關${sessionCleared}關、總歷時${totalSec}秒、平均${avgShots}發／關、總射擊${totalShots}次、命中${hitShots}次（命中率${acc}%，${trendStr}）、失誤${missCount}次、主動切換彈藥${ammoSwitchCount}次（換彈比${switchRate}%）、瞄準提示${hintsUsed}次、韌性星${resilienceStars}顆、熱可可冷靜屋${cocoaUsed}次、前測心情${preMood}/5。請務必把關鍵數字寫進句子中，再依據數據解讀認知彈性（策略轉換）與挫折忍耐度（失誤恢復／情緒調節），最後給出一句具體的下階段介入建議。`)
+        .then(txt => { aiSummary = txt.replace(/\n+/g, ' ').trim(); $('finalAiSummary').textContent = aiSummary; renderSoap(); })
         .catch(() => { $('finalAiSummary').textContent = aiSummary; });
     }
 
@@ -1010,11 +1369,11 @@
       const moodStr = r.postSam === null ? `前${r.preSam}/5` : `情緒${r.preSam}→${r.postSam}/5`;
       let txt = '';
       if (soapFormat === 'brief') {
-        txt = `【OT挫折忍耐×認知彈性｜聖誕彈弓大作戰】${who}${r.diffLabel}｜命中${r.metricScore}%、換彈${r.ammoSwitchCount}次、韌性星${r.resilienceStars}、冷靜${r.cocoaUsed}次、${moodStr}、${r.timeSec}s。${r.ammoSwitchCount >= 1 ? '能彈性調整彈藥策略' : '可引導嘗試切換彈藥與弧線'}。`;
+        txt = `【OT挫折忍耐×認知彈性｜聖誕彈弓大作戰】${who}${r.diffLabel}｜過${r.stagesCleared || 0}關、命中${r.metricScore}%、換彈${r.ammoSwitchCount}次、韌性星${r.resilienceStars}、冷靜${r.cocoaUsed}次、${moodStr}、${r.timeSec}s。${r.ammoSwitchCount >= 1 ? '能彈性調整彈藥策略' : '可引導切換彈藥與弧線'}。`;
         if (txt.length > 150) txt = txt.slice(0, 149) + '。';
         $('charCount').textContent = `字數：${txt.length} / 150 字`;
       } else {
-        txt = `【OT 臨床評估｜聖誕彈弓大作戰：雪球救禮物】${who}\n• 訓練參數：${r.diffLabel}｜${stageList.length} 關全破｜發射 ${r.totalShots} 次｜歷時 ${r.timeSec} 秒\n• 認知彈性：射擊命中率 ${r.metricScore}%｜主動換彈策略 ${r.ammoSwitchCount} 次｜提示使用 ${r.hintsUsed} 次\n• 挫折忍耐：韌性星 ${r.resilienceStars} 顆｜熱可可冷靜屋 ${r.cocoaUsed} 次｜${moodStr}\n• 臨床觀察與建議：${aiSummary}`;
+        txt = `【OT 臨床評估｜聖誕彈弓大作戰：雪球救禮物（60關版）】${who}\n• 訓練參數：${r.diffLabel}｜本輪通過 ${r.stagesCleared || 0} 關｜發射 ${r.totalShots} 次｜歷時 ${r.timeSec} 秒\n• 認知彈性：射擊命中率 ${r.metricScore}%｜主動換彈策略 ${r.ammoSwitchCount} 次｜提示使用 ${r.hintsUsed} 次\n• 挫折忍耐：韌性星 ${r.resilienceStars} 顆｜熱可可冷靜屋 ${r.cocoaUsed} 次｜${moodStr}\n• 臨床觀察與建議：${aiSummary}`;
         $('charCount').textContent = `字數：${txt.length} 字`;
       }
       $('soapText').textContent = txt;
@@ -1023,24 +1382,23 @@
     function renderHistory() {
       const arr = window.OT ? window.OT.loadRecords(MODULE_META.id) : [];
       const tb = $('histBody'); tb.innerHTML = '';
-      if (!arr.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#78716c;">尚無紀錄</td></tr>'; return; }
+      if (!arr.length) { tb.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#78716c;">尚無紀錄</td></tr>'; return; }
       arr.slice(0, 20).forEach(r => {
         const d = new Date(r.ts || Date.now());
         const t = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
         const moodTxt = (r.preSam && r.postSam) ? `${r.preSam}→${r.postSam}` : (r.preSam ? `${r.preSam}/5` : '-');
         const tr = document.createElement('tr');
-        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel || r.diff || '-'}</td><td><strong>${r.metricScore ?? '-'}%</strong></td><td>${r.ammoSwitchCount ?? 0}</td><td>${r.resilienceStars ?? 0}</td><td>${moodTxt}</td><td>${r.timeSec ?? '-'}s</td>`;
+        tr.innerHTML = `<td>${t}</td><td>${r.diffLabel || r.diff || '-'}</td><td>${r.stagesCleared ?? '-'}</td><td><strong>${r.metricScore ?? '-'}%</strong></td><td>${r.ammoSwitchCount ?? 0}</td><td>${r.resilienceStars ?? 0}</td><td>${moodTxt}</td><td>${r.timeSec ?? '-'}s</td>`;
         tb.appendChild(tr);
       });
     }
 
-    function startGame() {
-      stageList = DIFF_CFG[diff].stages.slice();
-      stagePos = 0; totalShots = 0; hitShots = 0; ammoSwitchCount = 0; hintsUsed = 0; cocoaUsed = 0;
+    function startSession(startAt = 0) {
+      totalShots = 0; hitShots = 0; sessionCleared = 0; ammoSwitchCount = 0; hintsUsed = 0; cocoaUsed = 0;
       resilienceStars = 0; consecMiss = 0; lastMissed = false; postMood = null; curAmmo = 'red';
       document.querySelectorAll('.ammo-btn').forEach(b => b.classList.toggle('sel', b.dataset.ammo === 'red'));
       document.querySelectorAll('#postMoodRow .mood-btn').forEach(x => x.classList.remove('sel'));
-      initScenery(); loadStage(0);
+      initScenery(); loadStage(startAt);
       sessionStartTs = performance.now();
       running = true; paused = false;
       $('setupView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('playView').classList.remove('hidden');
@@ -1053,6 +1411,7 @@
         if (c.diff && DIFF_CFG[c.diff]) diff = c.diff;
         window.OT.applyUiMode(); window.OT.bindHomeLinks();
       }
+      updateProgressSummary();
       document.querySelectorAll('.diff-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.diff === diff);
         b.onclick = () => { diff = b.dataset.diff; document.querySelectorAll('.diff-btn').forEach(x => x.classList.toggle('active', x.dataset.diff === diff)); };
@@ -1081,47 +1440,57 @@
         };
       });
 
-      // Drag slingshot pointer events
-      canvas.addEventListener('pointerdown', e => {
-        if (!running || paused || proj) return;
-        const pt = getCanvasPt(e);
-        if (Math.hypot(pt.x - SLING.x, pt.y - SLING.y) < 110) {
-          dragging = true;
-          canvas.setPointerCapture(e.pointerId);
-        }
-      });
-      canvas.addEventListener('pointermove', e => {
-        if (!dragging) return;
+      // Forgiving pointer drag anywhere on the left half (great for iPad touch!)
+      function updatePullFromEvent(e) {
         const pt = getCanvasPt(e);
         const dx = pt.x - SLING.x, dy = pt.y - SLING.y;
         const d = Math.hypot(dx, dy);
-        if (d > MAX_PULL) {
-          pullPos = { x: SLING.x + (dx / d) * MAX_PULL, y: SLING.y + (dy / d) * MAX_PULL };
-        } else {
-          pullPos = pt;
+        let nx = d > MAX_PULL ? SLING.x + (dx / d) * MAX_PULL : pt.x;
+        let ny = d > MAX_PULL ? SLING.y + (dy / d) * MAX_PULL : pt.y;
+        // Keep ball above the ground edge while dragging so elastic feels crisp
+        ny = Math.min(ny, GROUND_Y - PROJ_R - 4);
+        pullPos = { x: nx, y: ny };
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        if (!running || paused || proj) return;
+        const pt = getCanvasPt(e);
+        if (pt.x < W * 0.44 || Math.hypot(pt.x - SLING.x, pt.y - SLING.y) < 150) {
+          dragging = true;
+          activePointerId = e.pointerId;
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          updatePullFromEvent(e);
         }
       });
-      canvas.addEventListener('pointerup', () => {
-        if (!dragging) return;
-        dragging = false;
+      canvas.addEventListener('pointermove', e => {
+        if (!dragging || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+        updatePullFromEvent(e);
+      });
+      function releaseDrag(e) {
+        if (!dragging || (activePointerId !== null && e && e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+        dragging = false; activePointerId = null;
         launchFromPull();
         pullPos = { x: SLING.x, y: SLING.y };
-      });
+      }
+      canvas.addEventListener('pointerup', releaseDrag);
+      canvas.addEventListener('pointercancel', releaseDrag);
 
-      $('btnHint').onclick = () => {
-        hintsUsed++; extendAimDots = true;
-        toast('💡 瞄準虛線已延長！拉拉看試試弧線吧');
-      };
+      $('btnHint').onclick = () => { hintsUsed++; extendAimDots = true; toast('💡 瞄準虛線已延長！拉拉看試試弧線吧'); };
       $('btnCocoa').onclick = () => { if (running && !paused) openCocoaModal(false); };
       $('btnCloseCocoa').onclick = () => {
         $('cocoaModal').classList.add('hidden');
         cocoaUsed++; resilienceStars++; extendAimDots = true; paused = false;
         updateHud(); toast('暖好身子啦！獲得 1 顆韌性星＋延長虛線 💪');
       };
+      $('btnOpenPicker').onclick = openPicker;
+      $('btnOpenPickerSetup').onclick = openPicker;
+      $('btnClosePicker').onclick = () => $('pickerModal').classList.add('hidden');
+      $('btnResetStage').onclick = () => { if (running) { loadStage(stageIdx); toast('已重設本關！'); } };
+      $('btnFinishEarly').onclick = () => { if (running) finishGame(false); };
 
-      $('btnStart').onclick = startGame;
-      $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
-      $('btnRestartTop').onclick = () => { running = false; if (rafId) cancelAnimationFrame(rafId); $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); };
+      $('btnStart').onclick = () => startSession(0);
+      $('btnPlayAgain').onclick = () => { $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); updateProgressSummary(); };
+      $('btnRestartTop').onclick = () => { running = false; if (rafId) cancelAnimationFrame(rafId); $('playView').classList.add('hidden'); $('resultView').classList.add('hidden'); $('setupView').classList.remove('hidden'); updateProgressSummary(); };
       $('tabBrief').onclick = () => { soapFormat = 'brief'; $('tabBrief').classList.add('active'); $('tabDetail').classList.remove('active'); renderSoap(); };
       $('tabDetail').onclick = () => { soapFormat = 'detail'; $('tabDetail').classList.add('active'); $('tabBrief').classList.remove('active'); renderSoap(); };
       $('btnCopySoap').onclick = () => navigator.clipboard.writeText($('soapText').textContent).then(() => toast('已複製 SOAP 紀錄'));
